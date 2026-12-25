@@ -1,0 +1,3 @@
+export { KeyCap } from './KeyCap'
+export { changeSettings, reportStruggle, useQuality, useSettings } from './model'
+export { DEFAULTS, LOOK_SPEED, readSettings, TEXT_SIZES, type Settings } from './read-settings'

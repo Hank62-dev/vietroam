@@ -17,7 +17,7 @@ interface Props {
 
 /** A board next to a landmark, or a dish at a stall. */
 export function InfoCard({ title, text, sources, quote, action, onClose }: Props) {
-  useShortcut('KeyE', onClose)
+  useShortcut('act', onClose)
   return (
     <Dialog label={title} onClose={onClose} className="w-[min(34rem,calc(100vw-2rem))] rounded-md p-6 sm:p-8">
       <h2 className="font-hand text-2xl/[1.8]">{title}</h2>

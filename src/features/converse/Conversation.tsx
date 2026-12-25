@@ -7,7 +7,7 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
   const [script, setScript] = useState(lines), [at, setAt] = useState(0)
   const line = script[at], first = useRef<HTMLButtonElement>(null)
   const go = () => { if (at + 1 < script.length) setAt(at + 1); else onEnd() }
-  useShortcut('KeyE', go, !line?.choices)
+  useShortcut('act', go, !line?.choices)
   useShortcut('Escape', onEnd)
   useEffect(() => {
     if (document.pointerLockElement) document.exitPointerLock()
