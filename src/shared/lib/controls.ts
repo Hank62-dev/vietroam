@@ -60,19 +60,26 @@ export function takeScroll() {
   return scroll
 }
 
+/** What Vietnamese typing programs send instead of W, without telling which key it was. */
+const TELEX_W = /^[wưăơ]$/i
+/** Such a key comes without its release, unless the program lets that through. */
+const TELEX_HOLD_MS = 700
+
 /** Keyboard anywhere on the page, mouse on the canvas. Returns a function that stops listening. */
 export function listen(canvas: HTMLCanvasElement) {
   const stop = new AbortController(), on = { signal: stop.signal }
-  let dragging = false
+  let dragging = false, letGo: ReturnType<typeof setTimeout> | undefined
 
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return
-    const action = actionOf(event.code)
+    const typed = event.code === '' && TELEX_W.test(event.key), code = typed ? 'KeyW' : event.code, action = actionOf(code)
     if (action !== 'jump' && action !== 'run' && !(action && MOVES[action])) return
     if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return
     if (!event.code.startsWith('Shift')) event.preventDefault()     // arrows and Space would scroll
     if (action === 'jump' && !event.repeat) controls.jump = true
     controls.held.add(action)
+    clearTimeout(letGo)
+    if (typed) letGo = setTimeout(() => controls.held.delete(action), TELEX_HOLD_MS)
   }, on)
   addEventListener('keyup', ({ code }) => {
     const action = actionOf(code)
