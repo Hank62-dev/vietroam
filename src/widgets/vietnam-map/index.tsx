@@ -26,7 +26,7 @@ function PlaceCard({ id, stampIds, here, onPick }: { id: string } & Props) {
         <p className="mt-1 text-pretty">{ABOUT[id]}</p>
         <p className="mt-2 border-l-2 border-seal/60 pl-3 font-hand text-sm/[2] text-pretty text-ink/85">{NOTES[id]}</p>
         <p className={`mt-2 text-sm font-semibold ${open ? 'text-seal' : 'text-ink/65'}`}>{state}</p>
-        {open && onPick && <button type="button" onClick={() => onPick(id)} className="mt-3 min-h-12 w-full cursor-pointer rounded-md bg-seal px-6 font-semibold text-paper hover:bg-[#8f1d17] sm:w-auto">{t('Tới {0}', name)}</button>}
+        {open && onPick && <button type="button" onClick={() => onPick(id)} className="mt-3 min-h-12 w-full cursor-pointer rounded-md bg-seal px-4 font-semibold text-paper hover:bg-[#8f1d17]">{here === id ? t('Dạo {0}', name) : t('Tới {0}', name)}</button>}
       </div>
     </section>
   )
