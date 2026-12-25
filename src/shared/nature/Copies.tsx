@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Object3D, type BufferGeometry, type InstancedMesh, type Material } from 'three'
-import type { PlantSpot } from '../lib/plants'
+import type { Vec3 } from '@/shared/lib/world'
+
+export interface PlantSpot { at: Vec3; turn: number; scale: number }
 
 const place = new Object3D()
 

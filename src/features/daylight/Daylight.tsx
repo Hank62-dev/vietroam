@@ -5,21 +5,20 @@ import { playerView } from '@/entities/player'
 import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { gameClock } from '@/shared/lib/game-clock'
-import { darkness } from '../lib/aquarium'
-import { sunDirection, sunlight } from '../lib/atmosphere'
-import { createDaylight, daylightAt, moonDirection, moonlight } from '../lib/daylight'
-import { poolLights } from '../lib/lanterns'
-import { createOcean } from '../lib/ocean'
-import { createSkyMap, type SkyMap } from '../lib/sky-map'
-import { loadSurfaces } from '../lib/surfaces'
-import { bayUniforms } from '../shaders/common'
+import { sunDirection, sunlight } from '@/shared/nature/lib/atmosphere'
+import { createDaylight, daylightAt, moonDirection, moonlight } from '@/shared/nature/lib/daylight'
+import { poolLights } from './PoolLights'
+import { createOcean } from '@/shared/nature/lib/ocean'
+import { createSkyMap, type SkyMap } from '@/shared/nature/lib/sky-map'
+import { loadSurfaces } from '@/shared/nature/lib/surfaces'
+import { bayUniforms } from '@/shared/nature/shaders/common'
 
 const AWAY = 140
 /** Light of the sun above the air. The sky in shaders/sky-map.ts is painted for the same number. */
 const SUN = 20
 const SHADOWS = { high: { range: 46, pixels: 2048 }, low: { range: 32, pixels: 1024 } }
 
-const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null } = { sun: null, fog: null, sky: null, gl: null, scene: null }
+const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null; /** How dark it is indoors, 0 to 1. */ darkness: (x: number, z: number) => number } = { sun: null, fog: null, sky: null, gl: null, scene: null, darkness: () => 0 }
 const now = createDaylight(), moon = new Color()
 
 /** Lights the whole bay for an hour of the day, with sharp shadows around `centre`. */
@@ -37,7 +36,7 @@ function lightBay(hour: number, centre: Readonly<Vector3>) {
   uNight.value = now.night
   uEye.value = now.eye
   // In the shade of a street the eye opens further than in the open; without this, shade is nearly black.
-  if (bay.scene) bay.scene.environmentIntensity = (1 + 0.75 * now.day + 1.3 * now.night) * (1 - 0.9 * darkness(centre.x, centre.z))
+  if (bay.scene) bay.scene.environmentIntensity = (1 + 0.75 * now.day + 1.3 * now.night) * (1 - 0.9 * bay.darkness(centre.x, centre.z))
   if (sun) {
     // Moving in whole shadow pixels keeps the edges from crawling.
     const texel = (sun.shadow.camera.right * 2) / sun.shadow.mapSize.width * 8, snap = (value: number) => Math.round(value / texel) * texel
@@ -66,7 +65,8 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   }
 }
 
-export function Daylight() {
+export function Daylight({ darkness = bay.darkness }: { darkness?: (x: number, z: number) => number }) {
+  useEffect(() => { bay.darkness = darkness }, [darkness])
   const quality = useQuality(), { range, pixels } = SHADOWS[quality], gl = useThree((state) => state.gl), scene = useThree((state) => state.scene)
   useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)) }, [quality])
   useEffect(() => {

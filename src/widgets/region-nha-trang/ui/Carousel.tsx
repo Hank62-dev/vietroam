@@ -9,7 +9,7 @@ import { loadModels } from '@/shared/lib/model'
 import url from '../assets/things/carousel.glb?url'
 import { someone } from '../lib/crowd'
 import { CAROUSEL, CAROUSEL_FENCE, inPark } from '../lib/park'
-import { bulbPoints, createSparkle, sizeSparkle, type Bulb } from '../shaders/sparkle'
+import { bulbPoints, createSparkle, sizeSparkle, type Bulb } from '@/shared/nature/shaders/sparkle'
 import { createVehicleMaterial } from '../shaders/vehicle'
 
 const TAU = Math.PI * 2, SLICES = 12

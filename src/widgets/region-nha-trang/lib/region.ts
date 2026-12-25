@@ -1,3 +1,4 @@
+import './place'
 import type { Vec3 } from '@/shared/lib/world'
 import type { Interactable } from '@/entities/interactable'
 import { language, t } from '@/shared/i18n'
@@ -11,7 +12,7 @@ import { GUIDE_ID, PEOPLE } from './people'
 import { BENCH_SEATS, MEAL_SEATS } from './seats'
 import { SKETCHES, sketchSpot } from './sketches'
 import { ISLAND, islandHeight, TOWN } from './terrain'
-import { swellAt } from './swell'
+import { swellAt } from '@/shared/nature/lib/swell'
 import { BAR_COUNTER, CAFE_COUNTER } from './venues'
 import { soundMap } from './sound-map'
 

@@ -2,12 +2,12 @@ import { useMemo } from 'react'
 import { useProgress } from '@/entities/progress'
 import { LAYER } from '@/shared/config/scene'
 import { box, merge } from '@/shared/lib/mesh-kit'
-import { JOURNAL_SPOT } from '../lib/layout'
-import { surfaceMaterial } from '../shaders/surface'
+import type { Vec3 } from '@/shared/lib/world'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 /** Grandfather's sketchbook on the crate, until somebody takes it along. */
-export function OldJournal() {
-  const taken = useProgress((state) => state.save.hasJournal), [x, y, z] = JOURNAL_SPOT
+export function OldJournal({ at: [x, y, z] }: { at: Vec3 }) {
+  const taken = useProgress((state) => state.save.hasJournal)
   const book = useMemo(() => merge([
     box(0.36, 0.022, 0.27, '#7c4a26', { at: [0, 0.011, 0] }), box(0.34, 0.045, 0.25, '#f3e6c6', { at: [0.006, 0.044, 0] }), box(0.36, 0.022, 0.27, '#8a5530', { at: [0, 0.078, 0] }), box(0.03, 0.09, 0.27, '#6b3d1f', { at: [-0.18, 0.045, 0] }),
     // A ribbon around it, a loose sheet inside, and a pencil on top

@@ -1,7 +1,7 @@
 import { AdditiveBlending, ShaderMaterial, type IUniform } from 'three'
 import { SURFACE } from '@/shared/lib/mesh-kit'
 import { AQUARIUM } from '../lib/aquarium'
-import { bayUniforms } from './common'
+import { bayUniforms } from '@/shared/nature/shaders/common'
 
 // The aquarium has light of its own at every hour, so none of this asks what time it is outside.
 

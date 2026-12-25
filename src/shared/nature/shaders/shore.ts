@@ -2,7 +2,7 @@
  * How waves arrive at the beach, shared by the water and by the sand. The bed rises by 9 cm per metre, so a wave at `off` metres
  * from the beach runs at sqrt(g * 0.09 * off) and needs 2.13 * sqrt(off) seconds to arrive. While it slows down it grows (Green's law),
  * and it breaks when it is higher than 0.78 of the depth (McCowan). What is left runs up the sand and slides back like a ball on a slope.
- * shoreZ() and riverInside() are the same lines as in lib/terrain.ts.
+ * How far a point is from the beach comes from the place itself, see lib/place.ts.
  */
 export const shoreGlsl = /* glsl */ `
   const float PERIOD = 7.6, SLOPE = 0.09;
@@ -11,8 +11,7 @@ export const shoreGlsl = /* glsl */ `
   float patches(vec2 p) { return texture2D(uFoam, p * 0.125).b; }
   float specks(vec2 p) { return texture2D(uFoam, p * 0.015625).a; }
 
-  float shoreZ(float x) { return 5.0 * sin(x * 0.021) + 2.5 * sin(x * 0.057 + 1.3); }
-  float riverInside(vec2 p) { return 14.0 - abs(p.x + 210.0 - 6.0 * sin(p.y * 0.03)); }
+  #include <place_shore>
   /** Waves do not arrive everywhere at once. */
   float delay(float x) { return 9.0 * noise(vec2(x * 0.011, 5.0)) + 1.6 * noise(vec2(x * 0.09, 8.0)); }
   float sizeOf(float x, float n) { return 0.45 + 0.95 * noise(vec2(x * 0.024 + n * 3.7, n * 7.31)); }
@@ -20,9 +19,9 @@ export const shoreGlsl = /* glsl */ `
   /** Height of the wave above still water, foam it carries, and foam it has left behind. */
   vec3 breaker(vec2 p, float off) {
     if (off <= 0.0 || off > 130.0) return vec3(0.0);
-    float depth = off * SLOPE, turn = (uTime + delay(p.x) + 2.13 * sqrt(off)) / PERIOD, n = floor(turn + 0.42);
+    float depth = off * SLOPE, turn = (uTime + delay(along(p)) + 2.13 * sqrt(off)) / PERIOD, n = floor(turn + 0.42);
     float behind = (turn - n) * PERIOD * sqrt(9.81 * depth);
-    float grown = 0.42 * sizeOf(p.x, n) * pow(8.0 / max(depth, 0.02), 0.25), most = 0.78 * depth;
+    float grown = 0.42 * SURF * sizeOf(along(p), n) * pow(8.0 / max(depth, 0.02), 0.25), most = 0.78 * depth;
     float broken = smoothstep(0.85, 1.25, grown / most), height = min(grown, mix(most, 0.55 * depth + 0.05, broken)) * smoothstep(130.0, 60.0, off) * smoothstep(0.0, 1.2, off);
     float steep = clamp(grown / most, 0.0, 1.0), shape = behind < 0.0 ? behind / mix(6.0, 1.05, steep) : behind / mix(7.0, 3.4, steep);
     float roll = broken * smoothstep(-1.5, -0.7, behind) * smoothstep(2.4, 0.2, behind);
@@ -33,7 +32,7 @@ export const shoreGlsl = /* glsl */ `
   /** Metres that water has run up the sand, how long ago it arrived, and how far up the sand is still wet. */
   vec3 swash(float x) {
     float turn = (uTime + delay(x)) / PERIOD, n = floor(turn), since = (turn - n) * PERIOD;
-    float speed = 2.0 + 1.5 * sizeOf(x, n) + 0.5 * noise(vec2(x * 0.45, n)), last = 2.0 + 1.5 * sizeOf(x, n - 1.0) + 0.5 * noise(vec2(x * 0.45, n - 1.0));
+    float speed = mix(0.7, 1.0, SURF) * 2.0 + 1.5 * SURF * sizeOf(x, n) + 0.5 * noise(vec2(x * 0.45, n)), last = mix(0.7, 1.0, SURF) * 2.0 + 1.5 * SURF * sizeOf(x, n - 1.0) + 0.5 * noise(vec2(x * 0.45, n - 1.0));
     float run = speed * since - 0.95 * since * since, top = speed * speed / 3.8, before = last * last / 3.8;
     return vec3(max(run, -0.4), since, since > speed / 1.9 ? top : max(run, before));
   }

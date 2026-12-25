@@ -5,12 +5,12 @@ import { useQuality } from '@/entities/settings'
 import { LAYER } from '@/shared/config/scene'
 import { noise2 } from '@/shared/lib/noise'
 import { PALMS } from '../lib/palms'
-import { CREEPERS, FRANGIPANIS, HEDGES, isLawn, SHADE_TREES, type PlantSpot } from '../lib/plants'
+import { CREEPERS, FRANGIPANIS, HEDGES, isLawn, SHADE_TREES } from '../lib/plants'
 import { groundHeight } from '../lib/terrain'
-import { coconutPalm, creeper, frangipani, hedge, shadeTree, tuft, type Plant } from '../models/foliage'
-import { foliageMaterial, grassMaterial, GRASS_REACH } from '../shaders/foliage'
-import { surfaceMaterial } from '../shaders/surface'
-import { Copies } from './Copies'
+import { coconutPalm, creeper, frangipani, hedge, shadeTree, tuft, type Plant } from '@/shared/nature/models/foliage'
+import { foliageMaterial, grassMaterial, GRASS_REACH } from '@/shared/nature/shaders/foliage'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
+import { Copies, type PlantSpot } from '@/shared/nature/Copies'
 
 const place = new Object3D()
 

@@ -1,14 +1,9 @@
-import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { Color, Object3D, ShaderMaterial, type InstancedMesh } from 'three'
-import { playerView } from '@/entities/player'
+import { PoolLights } from '@/features/daylight'
 import { LAYER } from '@/shared/config/scene'
-import { LANTERNS, poolLights, POOLS } from '../lib/lanterns'
-import { bayUniforms } from '../shaders/common'
-
-/** Real lights are expensive, so three of them move to wherever the player is. */
-const LIGHTS = 3
-const near = POOLS.map((pool) => ({ pool, away: 0 }))
+import { LANTERNS, POOLS } from '../lib/lanterns'
+import { bayUniforms } from '@/shared/nature/shaders/common'
 
 /** Paper on ribs around a small lamp: brightest where one looks straight at it. */
 const paper = new ShaderMaterial({
@@ -44,27 +39,13 @@ export function Lanterns() {
     }
     mesh.current!.computeBoundingSphere()
   }, [])
-  useFrame(() => {
-    const on = Math.min(bayUniforms.uNight.value * 2, 1), { x, z } = playerView.position
-    for (const entry of near) entry.away = entry.pool.at[1] < -20 ? Infinity : Math.hypot(entry.pool.at[0] - x, entry.pool.at[2] - z)
-    near.sort((a, b) => a.away - b.away)
-    for (let i = 0; i < LIGHTS; i++) {
-      const light = poolLights[i], { pool, away } = near[i]!
-      if (!light) continue
-      light.position.set(...pool.at)
-      light.color.set(pool.color)
-      light.distance = pool.reach
-      // Fades with the distance, so that nobody sees a light move to another place.
-      light.intensity = pool.power * Math.max(on, pool.indoors ? 0.75 : 0) * Math.min(Math.max((110 - away) / 30, 0), 1)
-    }
-  })
   return (
     <>
       <group name={LAYER.modern}>
         <instancedMesh ref={mesh} args={[undefined, paper, LANTERNS.length]}><sphereGeometry args={[0.5, 24, 16]} /></instancedMesh>
       </group>
-      {/* Not in the group: when the number of lights changes, every shader has to be made again. */}
-      {Array.from({ length: LIGHTS }, (_, i) => <pointLight key={i} ref={(light) => { poolLights[i] = light }} decay={1.6} intensity={0} />)}
+      {/* Not in the group: the number of lights must not change. */}
+      <PoolLights pools={POOLS} />
     </>
   )
 }

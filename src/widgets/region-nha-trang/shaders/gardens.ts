@@ -1,6 +1,6 @@
 import { AdditiveBlending, DoubleSide, ShaderMaterial } from 'three'
 import { DOOR, POND, RISE, SILL } from '../lib/gardens'
-import { bayUniforms, commonGlsl } from './common'
+import { bayUniforms, commonGlsl } from '@/shared/nature/shaders/common'
 
 const vertexShader = 'varying vec3 vAt, vWorld; varying vec2 vUv; void main() { vAt = position; vUv = uv; vec4 at = modelMatrix * vec4(position, 1.0); vWorld = at.xyz; gl_Position = projectionMatrix * viewMatrix * at; }'
 /** What a white thing in there looks like: daylight through the glass, warm lamps at night. */

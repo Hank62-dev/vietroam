@@ -227,16 +227,16 @@ export function createLandMaterial() {
         vec3 bumps(vec2 p, float size, float layer) { vec3 r = textureGrad(uReliefs, vec3(p / size, layer), px / size, py / size).xyz; return vec3(r.xy * 2.0 - 1.0, r.z); }`)
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
         vec2 at = vAir.xz; px = dFdx(at); py = dFdy(at);
-        float off = shoreZ(at.x) - at.y, up = -off, pixel = max(fwidth(at.x), fwidth(at.y));
+        float off = offShore(at), up = -off, pixel = max(fwidth(at.x), fwidth(at.y));
         float green = smoothstep(-0.02, 0.10, diffuseColor.g - diffuseColor.r), soft_ = patches(at * 0.07), fine = patches(at * 0.6 + 7.0);
-        bool beach = vAir.z > -260.0; float steep = 0.0;
+        bool beach = onBeachSide(vAir); float steep = 0.0;
 
         // On a steep slope the picture of the ground would be drawn out into long streaks, so there it is laid on from the side.
         vec3 lie = abs(normalize(cross(dFdx(vAir), dFdy(vAir))));
-        if (lie.y < 0.62 && up > 60.0 || !beach && lie.y < 0.62) { at = lie.x > lie.z ? vAir.zy : vAir.xy; px = dFdx(at); py = dFdy(at); steep = smoothstep(0.62, 0.42, lie.y); }
+        if (lie.y < 0.62 && (up > 60.0 || !beach)) { at = lie.x > lie.z ? vAir.zy : vAir.xy; px = dFdx(at); py = dFdy(at); steep = smoothstep(0.62, 0.42, lie.y); }
 
         // Lawn on the flat land, scrub and rock where it is steep or far from people
-        float edge = smoothstep(0.25, 0.75, green + (specks(at * 1.9) - 0.5) * 2.8 * green * (1.0 - green)), wild = clamp(smoothstep(130.0, 175.0, vAir.z) + (beach ? 0.0 : 0.75), 0.0, 1.0);
+        float edge = smoothstep(0.25, 0.75, green + (specks(at * 1.9) - 0.5) * 2.8 * green * (1.0 - green)), wild = wildAt(vAir);
         vec3 color = vec3(0.0), bump = vec3(0.0, 0.0, 1.0);
         if (edge < 0.99) {
           // Dry sand, pale and warm, with the soft hollows of many feet
@@ -259,7 +259,7 @@ export function createLandMaterial() {
 
         vec3 swept = vec3(-9.0, 0.0, 0.0); float film = 0.0, lather = 0.0;
         if (beach && up > -4.0 && up < 6.5 && riverInside(at) < 0.0) {
-          swept = swash(at.x);
+          swept = swash(along(at));
           float bend = 0.3 * specks(at * 0.8), soaked = smoothstep(0.9, -0.3, up - swept.z - bend);
           vec3 dark = ground(at, 2.6, DAMP) / DAMP_MEAN * vec3(0.235, 0.18, 0.115);
           color = mix(color, dark, soaked * 0.92);

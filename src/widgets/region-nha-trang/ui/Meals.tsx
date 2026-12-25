@@ -6,7 +6,7 @@ import { merge } from '@/shared/lib/mesh-kit'
 import { MEAL_SEATS } from '../lib/seats'
 import { TABLES } from '../lib/tables'
 import { meal } from '../models/meal'
-import { surfaceMaterial } from '../shaders/surface'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 /** What the player has ordered. It stays on the table for as long as the player does. */
 export function Meals() {

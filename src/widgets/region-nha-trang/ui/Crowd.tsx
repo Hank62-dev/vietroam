@@ -10,7 +10,7 @@ import { isWithin } from '@/shared/lib/hours'
 import { merge } from '@/shared/lib/mesh-kit'
 import { createStrollers, OUT, STANDERS, stepStrollers, type Stander, type Stroller } from '../lib/crowd'
 import { meal } from '../models/meal'
-import { surfaceMaterial } from '../shaders/surface'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 /** Beyond this nobody can tell whether someone is there. */
 const SEEN = 95

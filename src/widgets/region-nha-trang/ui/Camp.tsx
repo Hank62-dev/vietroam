@@ -9,9 +9,9 @@ import { ball, blob, loft, merge, rod, turned } from '@/shared/lib/mesh-kit'
 import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
 import { FIRE_POOL } from '../lib/lanterns'
-import { swellAt } from '../lib/swell'
+import { swellAt } from '@/shared/nature/lib/swell'
 import { coracle } from '../models/boats'
-import { surfaceMaterial } from '../shaders/surface'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 /** Tongues of fire on a plane that always faces the eye. */
 const flames = new ShaderMaterial({

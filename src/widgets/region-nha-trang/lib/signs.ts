@@ -1,12 +1,11 @@
 import type { Vec3 } from '@/shared/lib/world'
+import type { Sign } from '@/shared/nature/Signs'
 import { ISLAND_PLAZA, TOWN } from './terrain'
 import { LETTERS } from './letters'
 import { DOOR, GARDENS } from './gardens'
 import { ARCH, GATE } from './park'
 import { BAR, CAFE } from './venues'
 import { LOTUS, MARKET_STALL, STALLS } from './layout'
-
-export interface Sign { text: string; at: Vec3; /** Width and height in metres. */ size: [number, number]; ink: string; paper: string; turn?: number; /** Letters that stand free, without a board. */ free?: boolean }
 
 const { x: DX, y: DY, z: DZ } = ISLAND_PLAZA
 const overStall = ([x, y, z]: Vec3, text: string, paper: string): Sign => ({ text, at: [x, y + 2.78, z - 1.12], size: [2.7, 0.5], ink: '#fff6e0', paper })

@@ -3,7 +3,7 @@
 import { mkdirSync, statSync, writeFileSync } from 'node:fs'
 import sharp from 'sharp'
 
-const FROM = 'assets-src/raw/polyhaven/surfaces', TO = 'src/widgets/region-nha-trang/assets/surfaces', SIZE = 1024
+const FROM = 'assets-src/raw/polyhaven/surfaces', TO = 'src/shared/nature/assets/surfaces', SIZE = 1024
 /** Name in the game, and the surface it comes from. The order is the order of the layers. */
 const LAYERS = {
   sand: 'coast_sand_01', damp: 'damp_beach_sand', grass: 'leafy_grass', scrub: 'sparse_grass', hill: 'aerial_grass_rock',

@@ -9,9 +9,9 @@ import { merge } from '@/shared/lib/mesh-kit'
 import { WHEEL_AXLE } from '../lib/layout'
 import { inPark, WHEEL_AT } from '../lib/park'
 import { cabinPaint, CABIN_DROP, WHEEL, wheelCabin, wheelPanes, wheelRim } from '../models/island'
-import { bayUniforms } from '../shaders/common'
-import { bulbPoints, createSparkle, sizeSparkle, type Bulb } from '../shaders/sparkle'
-import { surfaceMaterial } from '../shaders/surface'
+import { bayUniforms } from '@/shared/nature/shaders/common'
+import { bulbPoints, createSparkle, sizeSparkle, type Bulb } from '@/shared/nature/shaders/sparkle'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 /** Seconds for one turn. */
 const TURN_SECONDS = 240, TAU = Math.PI * 2, BOTTOM = -Math.PI / 2

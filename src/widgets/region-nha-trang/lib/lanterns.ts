@@ -1,4 +1,4 @@
-import type { PointLight } from 'three'
+import type { Pool } from '@/features/daylight'
 import type { Vec3 } from '@/shared/lib/world'
 import { GARDENS } from './gardens'
 import { CAROUSEL, inPark, WHEEL_AT } from './park'
@@ -13,7 +13,6 @@ const strings: [from: Vec3, to: Vec3, count: number][] = [
   [[78, TOWN + 3.7, 63], [124, TOWN + 3.7, 63], 20],
 ]
 
-type Pool = { at: Vec3; power: number; reach: number; color: string; indoors?: boolean }
 /** The player's fire. Far below as long as there is none. */
 export const FIRE_POOL: Pool = { at: [0, -60, 0], power: 0, reach: 20, color: '#ff8f3f', indoors: true }
 
@@ -30,9 +29,6 @@ export const POOLS: Pool[] = [
   { at: [387, TOWN + 3, 100.6], power: 42, reach: 16, color: '#49a9ff', indoors: true }, { at: [378.6, TOWN + 2.7, 106], power: 32, reach: 15, color: '#5cc0ff', indoors: true }, { at: [390, TOWN + 2.7, 114], power: 32, reach: 15, color: '#5cc0ff', indoors: true }, { at: [401.4, TOWN + 2.7, 106], power: 32, reach: 15, color: '#5cc0ff', indoors: true },
   { at: [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 7, ISLAND_PLAZA.z - 6], power: 60, reach: 38, color: '#ffd9a0' }, { at: [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 8, ISLAND_PLAZA.z - 31], power: 80, reach: 36, color: '#ffc98a' }, { at: [ISLAND_PLAZA.x + 92, ISLAND_PLAZA.y + 8, ISLAND_PLAZA.z - 7], power: 90, reach: 40, color: '#ffc0d0' }, { at: inPark(CAROUSEL.x, CAROUSEL.z + 9.5, 4.6), power: 90, reach: 34, color: '#ffc063' }, { at: inPark(CAROUSEL.x, CAROUSEL.z, 3.6), power: 60, reach: 22, color: '#ffc063' }, { at: inPark(WHEEL_AT.x, WHEEL_AT.z + 8, 7), power: 90, reach: 40, color: '#ff9fc4' }, { at: [ISLAND_PLAZA.x + 150, ISLAND_PLAZA.y + 6, ISLAND_PLAZA.z + 2], power: 70, reach: 38, color: '#7fd4ff' }, { at: [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 9, ISLAND_PLAZA.z + 12], power: 50, reach: 30, color: '#ffe0b0' },
 ]
-
-/** The few real lights, which wander to the pools around the player. */
-export const poolLights: (PointLight | null)[] = []
 
 /** Rows of paper lanterns on strings that sag in the middle. */
 export const LANTERNS = strings.flatMap(([from, to, count]) => Array.from({ length: count }, (_, i) => {

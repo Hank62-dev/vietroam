@@ -2,8 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D, type BufferGeometry, type InstancedMesh } from 'three'
 import { useQuality } from '@/entities/settings'
 import { WOODS, type Tree } from '../lib/forest'
-import { crown as createCrown } from '../models/foliage'
-import { foliageMaterial } from '../shaders/foliage'
+import { crown as createCrown } from '@/shared/nature/models/foliage'
+import { foliageMaterial } from '@/shared/nature/shaders/foliage'
 
 function Wood({ trees, crown, share }: { trees: Tree[]; crown: BufferGeometry; share: number }) {
   const mesh = useRef<InstancedMesh>(null)

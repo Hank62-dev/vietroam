@@ -1,5 +1,5 @@
 import { loadModels, type Model } from '@/shared/lib/model'
-import { inAir } from '../shaders/air'
+import { inAir } from '@/shared/nature/shaders/air'
 
 const files = import.meta.glob<string>('../assets/things/*.glb', { eager: true, query: '?url', import: 'default' })
 const wanted = new Map<string, Promise<Model[]>>()

@@ -4,9 +4,10 @@ import { LAYER } from '@/shared/config/scene'
 import { withDetail } from '@/shared/lib/detail'
 import { strips } from '@/shared/lib/mesh-kit'
 import { ROPE, SCENERY } from '../lib/scenery'
-import { surfaceMaterial } from '../shaders/surface'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 import { Carousel } from './Carousel'
-import { Signs } from './Signs'
+import { Signs } from '@/shared/nature/Signs'
+import { SIGNS } from '../lib/signs'
 import { SkyWheel } from './SkyWheel'
 
 /** Long rows of things are cut into lengths of this many metres. */
@@ -29,7 +30,7 @@ export function Scenery() {
         <Parts modern />
         <SkyWheel />
         <Suspense><Carousel /></Suspense>
-        <Signs />
+        <Signs signs={SIGNS} />
         <mesh geometry={rope}><meshStandardMaterial color="#39434a" /></mesh>
       </group>
     </>

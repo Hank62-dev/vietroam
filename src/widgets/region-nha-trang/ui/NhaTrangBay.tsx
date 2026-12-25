@@ -7,22 +7,23 @@ import { withDetail } from '@/shared/lib/detail'
 import { gameClock } from '@/shared/lib/game-clock'
 import { strips } from '@/shared/lib/mesh-kit'
 import { createFarIslandGeometry, createHonTreGeometry, createMainlandGeometry } from '../lib/land-geometry'
-import { CABLE, PLATFORMS } from '../lib/layout'
+import { darkness } from '../lib/aquarium'
+import { CABLE, JOURNAL_SPOT, PLATFORMS } from '../lib/layout'
 import { createSeaGeometry } from '../lib/sea-geometry'
 import { nhaTrangLand } from '../lib/world-shape'
-import { bayUniforms } from '../shaders/common'
-import { createSkyMaterial } from '../shaders/sky'
-import { landMaterial } from '../shaders/surface'
-import { createWaterMaterial } from '../shaders/water'
+import { bayUniforms } from '@/shared/nature/shaders/common'
+import { createSkyMaterial } from '@/shared/nature/shaders/sky'
+import { landMaterial } from '@/shared/nature/shaders/surface'
+import { createWaterMaterial } from '@/shared/nature/shaders/water'
 import { Aquarium } from './Aquarium'
 import { Boats } from './Boats'
 import { Camp } from './Camp'
-import { Daylight } from './Daylight'
+import { Daylight } from '@/features/daylight'
 import { Forest } from './Forest'
 import { Gardens } from './Gardens'
 import { Lanterns } from './Lanterns'
 import { Meals } from './Meals'
-import { OldJournal } from './OldJournal'
+import { OldJournal } from '@/features/interact'
 import { People } from './People'
 import { Greenery } from './Plants'
 import { Scenery } from './Scenery'
@@ -53,7 +54,7 @@ export function NhaTrangBay() {
 
   return (
     <>
-      <Daylight />
+      <Daylight darkness={darkness} />
       {/* After everything solid: most of the sky is hidden behind it. */}
       <mesh material={skyMaterial} frustumCulled={false} renderOrder={1}>
         <sphereGeometry args={[1, 32, 16]} />
@@ -70,7 +71,7 @@ export function NhaTrangBay() {
       <Aquarium />
       <Gardens />
       <Greenery />
-      <OldJournal />
+      <OldJournal at={JOURNAL_SPOT} />
       <Suspense><Chairs /></Suspense>
       <Meals />
       <People />

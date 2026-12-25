@@ -1,6 +1,6 @@
 import { smoothstep } from '@/shared/lib/math'
 import { GRAVITY, TILES, wavesOf } from './ocean'
-import { shoreZ } from './terrain'
+import { currentPlace } from './place'
 
 /** The long waves of the picture in shaders/ocean.ts, worked out for single places: for boats and swimmers. */
 const TURN = Math.PI * 2, waves = TILES.slice(0, 2).flatMap((tile, i) => wavesOf(tile, 77 + i * 1311).map(({ x, y, z, w }) => {
@@ -12,5 +12,6 @@ const TURN = Math.PI * 2, waves = TILES.slice(0, 2).flatMap((tile, i) => wavesOf
 export function swellAt(x: number, z: number, time: number): number {
   let sum = 0
   for (const { kx, kz, high, start, omega } of waves) sum += high * Math.cos(kx * x + kz * z - omega * time + start)
-  return sum * (smoothstep(4, 45, shoreZ(x) - z) + 0.08)
+  const { calm, offShore } = currentPlace()
+  return sum * calm * (smoothstep(4, 45, offShore(x, z)) + 0.08)
 }

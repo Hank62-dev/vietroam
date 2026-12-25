@@ -9,10 +9,10 @@ import { merge } from '@/shared/lib/mesh-kit'
 import { someone } from '../lib/crowd'
 import { courseOf, FLEET, type Glint } from '../lib/fleet'
 import { VENUE_GLINTS } from '../lib/venues'
-import { swellAt } from '../lib/swell'
+import { swellAt } from '@/shared/nature/lib/swell'
 import { coracle, ghe, trawler } from '../models/boats'
-import { bayUniforms, GLINTS } from '../shaders/common'
-import { surfaceMaterial } from '../shaders/surface'
+import { bayUniforms, GLINTS } from '@/shared/nature/shaders/common'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 const SQUID: [number, number, number] = [70, 96, 84]
 const atSea = FLEET.flatMap(({ lamps }) => (lamps ? [{ at: [0, 3.1, 0] as [number, number, number], paint: SQUID.map((part) => part * lamps) as [number, number, number], away: 0 }] : []))

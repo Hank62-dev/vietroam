@@ -1,12 +1,11 @@
 import { noise2 } from '@/shared/lib/noise'
 import type { Vec3 } from '@/shared/lib/world'
+import type { PlantSpot } from '@/shared/nature/Copies'
 import { BLOCKS } from './layout'
 import { LOTUS, onLotusSquare } from './lotus'
 import { inPark, PARK_BEDS, PARK_TREES } from './park'
 import { onVenue } from './venues'
 import { groundHeight, shoreZ, TEMPLE_HILL, TOWN } from './terrain'
-
-export interface PlantSpot { at: Vec3; turn: number; scale: number }
 
 const range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
 const onLand = (x: number, z: number): Vec3 => [x, groundHeight(x, z), z]

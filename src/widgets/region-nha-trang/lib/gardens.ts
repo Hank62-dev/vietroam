@@ -1,7 +1,7 @@
 import { noise2 } from '@/shared/lib/noise'
+import type { PlantSpot } from '@/shared/nature/Copies'
 import type { Block, Vec3 } from '@/shared/lib/world'
 import { DOMES, inPark } from './park'
-import type { PlantSpot } from './plants'
 
 // Four glass houses that one can walk into. Everything here is measured from the middle of a house; the door is on the side of the sea (+z).
 

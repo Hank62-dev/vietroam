@@ -1,8 +1,8 @@
 import { Color, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { sunDirection, sunlight } from '@/widgets/region-nha-trang/lib/atmosphere'
-import { createDaylight, daylightAt } from '@/widgets/region-nha-trang/lib/daylight'
-import { GRAVITY, spectrum, TILES, wavesOf } from '@/widgets/region-nha-trang/lib/ocean'
+import { sunDirection, sunlight } from '@/shared/nature/lib/atmosphere'
+import { createDaylight, daylightAt } from '@/shared/nature/lib/daylight'
+import { GRAVITY, spectrum, TILES, wavesOf } from '@/shared/nature/lib/ocean'
 
 describe('the sea', () => {
   it('has waves as high as oceanographers expect for the wind', () => {
