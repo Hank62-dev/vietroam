@@ -1,0 +1,30 @@
+import js from '@eslint/js'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import reactHooks from 'eslint-plugin-react-hooks'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+// Feature-Sliced Design: a layer may import only from the layers after it, and only through a slice's index.ts.
+const LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
+const SLICED = ['pages', 'widgets', 'features', 'entities']
+
+const boundaries = LAYERS.map((layer, i) => ({
+  files: [`src/${layer}/**/*.{ts,tsx}`],
+  rules: {
+    'no-restricted-imports': ['error', {
+      patterns: [
+        ...LAYERS.slice(0, SLICED.includes(layer) ? i + 1 : i).map((upper) => ({ regex: `^@/${upper}/`, message: `"${layer}" must not import from "${upper}".` })),
+        { regex: `^@/(${SLICED.join('|')})/[^/]+/.+`, message: 'Import a slice through its index.ts.' },
+      ],
+    }],
+  },
+}))
+
+export default defineConfig([
+  globalIgnores(['dist', 'playwright-report', 'test-results']),
+  js.configs.recommended,
+  tseslint.configs.recommended,
+  reactHooks.configs.flat.recommended,
+  { files: ['scripts/**/*.mjs'], languageOptions: { globals: globals.node } },
+  ...boundaries,
+])
