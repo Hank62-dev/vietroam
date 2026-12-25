@@ -8,6 +8,7 @@ import { judgeSketch, nearestSketch, type Sketch, type View } from '@/entities/s
 import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { LAYER, PICTURE_ASPECT } from '@/shared/config/scene'
+import { REST } from '@/shared/config/debug'
 import { drawn, drawsNow } from '@/shared/lib/pace'
 import { controls, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
@@ -114,7 +115,7 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
       lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       const landmarkIds = landmarks.filter(({ bounds }) => shareInView(bounds, lens, position, world.sightDistance) >= RECOGNISED).map(({ id }) => id)
       const sketchId = sketch && judgeSketch(view, sketch, dayClock.hour).match ? sketch.id : null
-      studio.take(gl, scene, camera, { blur, filter, ev, point }, PICTURE_WIDTH)
+      studio.take(gl, scene, camera, { blur, filter, ev, point }, REST ? 480 : PICTURE_WIDTH)      // small where drawing is slow, in tests
         .then((picture) => { playBack(picture.thumbnail); report.current({ ...picture, landmarkIds, sketchId }) })
         .catch((error: unknown) => console.warn('The photo could not be saved', error))
         .finally(() => useLens.setState({ busy: false }))

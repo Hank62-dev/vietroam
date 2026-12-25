@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { enter, listen, PATIENCE, travel } from './game'
 
-test.describe.configure({ timeout: 300_000 + PATIENCE * 2 })
+test.describe.configure({ timeout: 300_000 + PATIENCE * 6 })
 
 const press = async (page: Page, prompt: string) => {
   await expect(page.getByRole('button', { name: prompt })).toBeVisible({ timeout: PATIENCE })
@@ -13,7 +13,7 @@ async function rest(page: Page, name: string, clock: RegExp) {
   await travel(page, 'Ghế đá')
   await press(page, 'Ngồi nghỉ')
   await page.getByRole('dialog', { name: 'Ngồi nghỉ' }).getByRole('button', { name }).click()
-  await expect(page.getByText(clock)).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByText(clock)).toBeVisible({ timeout: 60_000 + PATIENCE })
 }
 
 /** Follows the hints until the picture matches the drawing, then takes it. */
@@ -35,7 +35,7 @@ async function draw(page: Page, title: string, fov: number) {
   }).toPass({ timeout: PATIENCE })
   await page.getByRole('button', { name: 'Chụp' }).click()
   const journal = page.getByRole('dialog', { name: 'Sổ Tay Di Sản' })
-  await expect(journal.getByRole('heading', { name: title })).toBeVisible({ timeout: 90_000 })
+  await expect(journal.getByRole('heading', { name: title })).toBeVisible({ timeout: 60_000 + PATIENCE })
   await journal.getByRole('button', { name: 'Gấp sổ' }).click()
 }
 

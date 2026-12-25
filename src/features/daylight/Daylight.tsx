@@ -60,7 +60,6 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   for (const light of poolLights) if (light) light.intensity = 0
   const back = gl && scene && sky?.visit(gl, scene, hour)
   return () => {
-    if (!drawsNow()) return
     lightBay(dayClock.hour, playerView.position)
     poolLights.forEach((light, i) => { if (light) light.intensity = lamps[i]! })
     if (back) back()
@@ -86,6 +85,7 @@ export function Daylight({ darkness = bay.darkness }: { darkness?: (x: number, z
     }
   }, [quality, gl, scene])
   useFrame(() => {
+    if (!drawsNow()) return
     lightBay(dayClock.hour, playerView.position)
     bay.sky?.update(gl, scene, dayClock.hour, gameClock.elapsed)
     running.ocean?.update(gl)
