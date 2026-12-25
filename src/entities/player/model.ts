@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { create } from 'zustand'
 import type { Vec3 } from '@/shared/lib/world'
+import type { Seat } from './seat'
 
 /** Where the player is right now. Changes every frame, so it is read inside useFrame and never rendered. */
 export const playerView = {
@@ -10,6 +11,8 @@ export const playerView = {
   grounded: true,
   /** Floor of the vehicle that carries the player, if any. Its owner keeps it up to date. */
   carrier: null as Vector3 | null,
+  /** Where the player sits, or is about to sit down. Walking off ends it. */
+  seat: null as Seat | null,
 }
 
 /** What the interface needs to know about the player. Changes rarely. */

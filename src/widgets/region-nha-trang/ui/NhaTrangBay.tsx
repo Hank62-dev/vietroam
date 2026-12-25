@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import type { Camera, Mesh, Scene, WebGLRenderer } from 'three'
 import { useQuality } from '@/entities/settings'
 import { Cabins } from '@/features/ride-cable-car'
@@ -18,10 +18,12 @@ import { Daylight } from './Daylight'
 import { Fish } from './Fish'
 import { Forest } from './Forest'
 import { Lanterns } from './Lanterns'
+import { Meals } from './Meals'
 import { OldJournal } from './OldJournal'
 import { Palms } from './Palms'
 import { People } from './People'
 import { Scenery } from './Scenery'
+import { Chairs } from './Things'
 
 const FAR_ISLANDS = [
   { size: [520, 220, 95], seed: 9.4, position: [-520, 0, -1350] },
@@ -61,6 +63,8 @@ export function NhaTrangBay() {
       <Fish />
       <Palms />
       <OldJournal />
+      <Suspense><Chairs /></Suspense>
+      <Meals />
       <People />
       <Lanterns />
       <Cabins loop={CABLE} platforms={PLATFORMS} />

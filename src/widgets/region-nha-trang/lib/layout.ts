@@ -3,6 +3,7 @@ import { t } from '@/shared/i18n'
 import type { Block, Spot, Vec3 } from '@/shared/lib/world'
 import { mandapaColumns } from '../models/cham'
 import { PALMS } from './palms'
+import { TABLES } from './tables'
 import { groundHeight, ISLAND_PLAZA, islandHeight, TEMPLE_HILL, TOWN } from './terrain'
 
 // What the player can stand on and bump into. Plain things, like streets and steps, are drawn from these blocks as they are;
@@ -83,7 +84,7 @@ const beach = [
   ...BOATS.flatMap(boat), ...BASKETS.map(([x, y, z]) => cylinder(x, y, z, 1.9, 0.52, WOOD, SOLID)),
   box(JOURNAL_SPOT[0], JOURNAL_SPOT[1] - 0.05, JOURNAL_SPOT[2], 0.9, 0.5, 0.7, WOOD, SOLID),
   // Food: bún chả cá and nem nướng, then the night market
-  ...[...STALLS, ...MARKET].flatMap(stall),
+  ...[...STALLS, ...MARKET].flatMap(stall), ...TABLES.map(({ at: [x, y, z] }) => box(x, y, z, 1.5, 0.73, 0.7, STEEL, SOLID)),
   // Hotels across the road
   ...HOTELS.map(({ at, size, paint }) => box(...at, ...size, paint, { hidden: true, modern: true })),
 ]

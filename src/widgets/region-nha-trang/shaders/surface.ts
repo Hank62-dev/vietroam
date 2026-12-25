@@ -93,6 +93,11 @@ const patternGlsl = /* glsl */ `
       float bar = max(line(min(inside.x, 1.0 - inside.x), 0.03, pixel.x / 1.6), line(min(inside.y, 1.0 - inside.y), 0.025, pixel.y / 2.2));
       color = mix(color * 0.3, vec3(0.7), bar); bump.z = mix(0.05, 0.5, bar);
       glow = (1.0 - bar) * uNight * vec3(0.55, 0.42, 0.26);
+    } else if ${is('steel')} {
+      color *= 0.85 + 0.2 * noise(at * vec2(3.0, 90.0)); bump.z = 0.3 + 0.12 * noise(at * 9.0);
+    } else if ${is('broth')} {
+      vec2 drop = fract(at * 60.0) - 0.5; float oil = smoothstep(0.3, 0.24, length(drop)) * step(0.55, hash(floor(at * 60.0)));
+      color = mix(color, color * vec3(1.25, 0.9, 0.45), oil); bump.z = 0.08;
     }
     return color;
   }
@@ -135,6 +140,7 @@ export function createSurfaceMaterial(doubleSided = false) {
       .replace('#include <common>', `#include <common>\nvarying vec3 vAir;\n${commonGlsl}\n${patternGlsl}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lampGlow, bump; diffuseColor.rgb = surfaceColor(diffuseColor.rgb, lampGlow, bump);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(bump.z, 0.04, 1.0);')
+      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = int(vSurface.x + 0.5) == ${SURFACE.steel} ? 0.9 : 0.0;`)
       .replace('#include <normal_fragment_maps>', 'normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampGlow;')
       .replace('#include <opaque_fragment>', AIR)

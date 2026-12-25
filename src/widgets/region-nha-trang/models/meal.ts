@@ -1,0 +1,47 @@
+import type { BufferGeometry } from 'three'
+import { ball, box, capsule, move, ring, rod, turned } from '@/shared/lib/mesh-kit'
+import type { Vec3 } from '@/shared/lib/world'
+
+const CHINA = '#f3f0e8', STEEL = '#b9c0c4', range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
+/** The same scatter every time. */
+const chance = (i: number) => { const s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s) }
+
+/** Folding steel table, 72 cm high, with what stands on every table of a street kitchen. */
+export const table = (at: Vec3): BufferGeometry[] => move([
+  box(0.72, 0.025, 0.9, STEEL, { at: [0, 0.708, 0], surface: 'steel' }), box(0.74, 0.03, 0.02, STEEL, { at: [0, 0.7, 0.45], surface: 'steel' }), box(0.74, 0.03, 0.02, STEEL, { at: [0, 0.7, -0.45], surface: 'steel' }), box(0.02, 0.03, 0.9, STEEL, { at: [0.36, 0.7, 0], surface: 'steel' }), box(0.02, 0.03, 0.9, STEEL, { at: [-0.36, 0.7, 0], surface: 'steel' }),
+  ...[-1, 1].flatMap((side) => [-1, 1].map((lean) => rod(0.011, 0.011, 1.0, STEEL, { at: [lean * 0.0, 0.35, side * 0.38], turn: [0, 0, lean * 0.76], surface: 'steel' }, 6))),
+  // Chopsticks and spoons in a tin, chilli sauce, fish sauce, paper napkins, limes
+  turned([[0.038, 0], [0.042, 0.11], [0.038, 0.11], [0.035, 0.01]], STEEL, { at: [0.03, 0.72, 0.33], surface: 'steel' }, 12), ...range(9, (i) => rod(0.0035, 0.0025, 0.22, i % 4 ? '#8a4a2a' : STEEL, { at: [0.03 + (chance(i) - 0.5) * 0.045, 0.835, 0.33 + (chance(i + 9) - 0.5) * 0.045], turn: [(chance(i + 3) - 0.5) * 0.3, 0, (chance(i + 5) - 0.5) * 0.3] }, 5)),
+  turned([[0, 0], [0.026, 0], [0.026, 0.1], [0.01, 0.135], [0.008, 0.165], [0, 0.165]], '#b3261a', { at: [-0.1, 0.72, 0.36] }, 10), rod(0.009, 0.011, 0.022, '#2f8a47', { at: [-0.1, 0.89, 0.36] }, 8),
+  turned([[0, 0], [0.024, 0], [0.024, 0.11], [0.009, 0.15], [0.009, 0.18], [0, 0.18]], '#5a2d14', { at: [0.13, 0.72, 0.37] }, 10), box(0.12, 0.07, 0.07, '#2c7a8c', { at: [0.24, 0.755, 0.3] }), box(0.1, 0.012, 0.05, '#f6f4ee', { at: [0.24, 0.795, 0.3] }),
+  turned([[0, 0], [0.03, 0], [0.05, 0.02], [0.047, 0.022], [0.028, 0.005], [0, 0.005]], CHINA, { at: [-0.23, 0.72, 0.33] }, 12), ...range(4, (i) => ball(0.014, i % 2 ? '#7fa83a' : '#94b84c', { at: [-0.23 + Math.cos(i * 1.6) * 0.018, 0.735, 0.33 + Math.sin(i * 1.6) * 0.018] }, 7)),
+], { at })
+
+/** Everything on a plate or in a bowl stands on y = 0. */
+const bowl = (radius: number, height: number, rim = '#2c5a8f') => [
+  turned([[0, 0.012], [radius * 0.45, 0.012], [radius * 0.45, 0], [radius * 0.52, 0], [radius * 0.55, height * 0.16], [radius * 0.86, height * 0.55], [radius, height], [radius * 0.965, height], [radius * 0.82, height * 0.56], [radius * 0.5, height * 0.2], [0, height * 0.18]], CHINA, {}, 28),
+  ring(radius * 0.985, 0.0028, rim, { at: [0, height, 0], turn: [Math.PI / 2, 0, 0] }, 28),
+]
+const plate = (radius: number, color = CHINA) => turned([[0, 0.004], [radius * 0.55, 0.004], [radius * 0.6, 0], [radius * 0.66, 0.005], [radius, 0.02], [radius * 0.985, 0.023], [radius * 0.68, 0.011], [0, 0.01]], color, {}, 28)
+const herbs = (count: number, spread: number, seed: number) => range(count, (i) => ball(0.016 + chance(i + seed) * 0.012, ['#4d8a34', '#3a7030', '#6da344', '#5a8f3a'][i % 4]!, { at: [(chance(i * 3 + seed) - 0.5) * spread, 0.012 + chance(i * 5 + seed) * 0.03, (chance(i * 7 + seed) - 0.5) * spread], scale: [1.3, 0.22, 0.8], turn: [chance(i) - 0.5, i * 2.1, chance(i + 1) - 0.5] }, 6))
+
+const noodles = () => [
+  ...bowl(0.105, 0.082), turned([[0, 0.066], [0.095, 0.066]], '#c98a45', { surface: 'broth' }, 28),
+  ...range(34, (i) => ring(0.022 + chance(i) * 0.03, 0.0026, '#f4ecd9', { at: [(chance(i + 40) - 0.5) * 0.085, 0.064 + chance(i + 80) * 0.006, (chance(i + 120) - 0.5) * 0.085], turn: [Math.PI / 2 + (chance(i + 7) - 0.5) * 0.4, (chance(i + 17) - 0.5) * 0.4, i], scale: [1, 0.7, 1] }, 12, 4.2)),
+  ...range(5, (i) => rod(0.021, 0.021, 0.007, '#d8974a', { at: [Math.cos(i * 1.1) * 0.045, 0.074 + i * 0.002, Math.sin(i * 1.1) * 0.045], turn: [0.25, i, 0.2] }, 12)),
+  ...range(12, (i) => rod(0.0035, 0.0035, 0.003, i % 3 ? '#5da03c' : '#d3382a', { at: [(chance(i + 200) - 0.5) * 0.12, 0.077, (chance(i + 230) - 0.5) * 0.12] }, 6)),
+  ...move([plate(0.095), ...herbs(16, 0.12, 5)], { at: [0.02, 0, -0.23] }),
+]
+const sausages = () => [
+  plate(0.13), ...range(6, (i) => capsule(0.0115, 0.085, '#8a3f1f', { at: [-0.055 + i * 0.022, 0.022, 0.004 * (i % 2)], turn: [Math.PI / 2, 0, 0.05 * (i % 3)] })), ...range(5, (i) => rod(0.0065, 0.0065, 0.1, '#c98638', { at: [-0.04 + i * 0.02, 0.036, 0.06], turn: [0, 0.4 + i * 0.1, Math.PI / 2] }, 7)),
+  ...move([plate(0.1), ...herbs(20, 0.13, 25)], { at: [0.03, 0, -0.25] }), ...move([plate(0.085), ...range(6, (i) => rod(0.074, 0.074, 0.0012, '#f3efe2', { at: [chance(i) * 0.006, 0.013 + i * 0.0018, 0] }, 20))], { at: [0.02, 0, 0.2] }),
+  ...move([...bowl(0.04, 0.032), turned([[0, 0.025], [0.034, 0.025]], '#a5612c', { surface: 'broth' }, 16), ...range(6, (i) => ball(0.003, '#e8cf9a', { at: [(chance(i) - 0.5) * 0.04, 0.027, (chance(i + 6) - 0.5) * 0.04] }, 5))], { at: [-0.12, 0, -0.13] }),
+]
+const cakes = () => [
+  plate(0.125, '#a65f3e'), ...range(8, (i) => { const angle = (i / 7) * Math.PI * 2, out = i === 7 ? 0 : 0.072; return [turned([[0, 0], [0.024, 0.004], [0.031, 0.02], [0.028, 0.023], [0, 0.017]], '#efdcae', { at: [Math.cos(angle) * out, 0.011, Math.sin(angle) * out] }, 14), ball(0.017, i % 2 ? '#f2b33c' : '#e98d5c', { at: [Math.cos(angle) * out, 0.03, Math.sin(angle) * out], scale: [1, 0.3, 1] }, 10), rod(0.003, 0.003, 0.003, '#4f963a', { at: [Math.cos(angle) * out + 0.006, 0.036, Math.sin(angle) * out] }, 5)] }).flat(),
+  ...move([...bowl(0.052, 0.045), turned([[0, 0.034], [0.045, 0.034]], '#b9762c', { surface: 'broth' }, 18), ball(0.012, '#a9622f', { at: [0.012, 0.035, 0.005] }, 8), rod(0.003, 0.003, 0.003, '#d3382a', { at: [-0.012, 0.036, 0.01] }, 5)], { at: [0.02, 0, -0.2] }),
+  ...move([plate(0.07), ...herbs(10, 0.08, 45)], { at: [0.02, 0, 0.2] }),
+]
+const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes }
+/** A dish as it comes to the table, in front of someone who looks towards +x. */
+export const meal = (foodId: string) => (MEALS[foodId] ?? noodles)()

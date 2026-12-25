@@ -2,13 +2,15 @@ import type { BufferGeometry } from 'three'
 import { GONDOLA } from '@/entities/cable-car'
 import { blob, box, cone, merge, rod } from '@/shared/lib/mesh-kit'
 import type { Block, Vec3 } from '@/shared/lib/world'
-import { basketBoat, bench, boat, crate, lampPosts, lotusTower, parasols, scooter, seating, stall } from '../models/beach'
+import { basketBoat, bench, boat, crate, lampPosts, lotusTower, parasols, scooter, stall } from '../models/beach'
 import { pylon, station } from '../models/cableway'
 import { chamTower, mandapa } from '../models/cham'
 import { castle, fountain, lookout, wheelLegs } from '../models/island'
+import { table } from '../models/meal'
 import { museumHall, tank, whale } from '../models/museum'
 import { frangipanis, hedge, house, shadeTrees } from '../models/town'
 import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, CASTLE, COLUMNS, FOUNTAIN, HOTELS, JOURNAL_SPOT, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STALLS, TANKS, TOWERS, WHEEL_AXLE } from './layout'
+import { TABLES } from './tables'
 import { groundHeight, ISLAND_PLAZA, TEMPLE_HILL, TOWN } from './terrain'
 
 const range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
@@ -37,7 +39,7 @@ const part = (id: string, modern: boolean, reach: number, build: () => BufferGeo
 export const SCENERY: Part[] = [
   part('sand', false, 260, () => [
     ...BOATS.slice(0, 2).flatMap(({ at, turn, paint }) => boat(paint, { at, turn: [0, turn, 0.03] })), ...BASKETS.flatMap(basketBoat), ...crate(JOURNAL_SPOT), ...BENCHES.slice(0, 9).flatMap(bench), ...plain(false, -160, 1000),
-    ...stall(STALLS[0], '#c0392b', 'pot'), ...stall(STALLS[1], '#2e7d6b', 'grill'), ...seating(onTown(17, 37.4), '#c8412f'), ...seating(onTown(20.6, 36.2), '#2f6fb0'), ...seating(onTown(27, 36.8), '#c8412f'),
+    ...stall(STALLS[0], '#c0392b', 'pot'), ...stall(STALLS[1], '#2e7d6b', 'grill'), ...TABLES.filter(({ at }) => at[2] < 50).flatMap(({ at }) => table(at)),
   ]),
   part('sea front', true, 300, () => [
     ...lampPosts(LAMPS), ...parasols(range(9, (i) => onLand(44 + i * 9, 13 + (i % 2) * 5))), ...range(11, (i) => hedge(onTown(-118 + i * 40, 43.2), 14, 1, ['#e0669a', '#f0b24a', '#e2725b'][i % 3]!)).flat(),
@@ -49,7 +51,7 @@ export const SCENERY: Part[] = [
   part('shade', false, 380, () => shadeTrees(range(17, (i) => onTown(-146 + i * 21.5, i % 2 ? 56.8 : 58))), () => range(17, (i) => blob(2.6, '#4c7a35', { at: [-146 + i * 21.5, TOWN + 4.6, i % 2 ? 56.8 : 58] }, 0))),
   ...[0, 1].map((half) => part(`hotels ${half}`, true, 5000, () => HOTELS.filter(({ at }) => at[0] < 60 === (half === 0)).flatMap(({ at, size, paint, near }, i) => house(at, size, paint, near, i)))),
   part('night market', false, 240, () => [
-    ...MARKET.flatMap((at, i) => stall(at, AWNINGS[i % 4]!, i === 0 ? 'clay' : GOODS[i % 5]!)), ...range(7, (i) => seating(onTown(84.5 + i * 5.6, 62.6 + (i % 2) * 0.9), i % 2 ? '#2f6fb0' : '#c8412f')).flat(),
+    ...MARKET.flatMap((at, i) => stall(at, AWNINGS[i % 4]!, i === 0 ? 'clay' : GOODS[i % 5]!)), ...TABLES.filter(({ at }) => at[2] > 50).flatMap(({ at }) => table(at)),
   ]),
   part('temple', false, 420, () => [
     ...plain(false, -1000, -160), ...TOWERS.flatMap(({ at, width, height }) => chamTower(at, width, height)), ...mandapa(COLUMNS), ...bench(BENCHES[9]!),

@@ -1,4 +1,4 @@
-import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, IcosahedronGeometry, Matrix4, Quaternion, Shape, Sphere, SphereGeometry, TorusGeometry, Vector3 } from 'three'
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Euler, ExtrudeGeometry, IcosahedronGeometry, LatheGeometry, Matrix4, Quaternion, Shape, Sphere, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Vec3 } from './world'
@@ -6,7 +6,7 @@ import type { Vec3 } from './world'
 // Small building set: coloured pieces that melt into one mesh, so that a whole object costs a single draw call.
 
 /** What a piece is made of. A shader that knows these numbers draws the pattern; any other one ignores them. */
-export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11 } as const
+export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11, steel: 12, broth: 13 } as const
 export type Surface = keyof typeof SURFACE
 
 interface Place {
@@ -88,6 +88,9 @@ export const cone = (radius: number, height: number, color: string, place?: Plac
 export const rod = (top: number, bottom: number, height: number, color: string, place?: Place, sides = 10) =>
   piece(measure(new CylinderGeometry(top, bottom, height, sides), () => 2 * Math.PI * Math.max(top, bottom), () => height), color, place)
 export const ring = (radius: number, tube: number, color: string, place?: Place, sides = 24, arc = Math.PI * 2) => piece(new TorusGeometry(radius, tube, 6, sides, arc), color, place)
+
+/** An outline of radius and height, turned around the y axis like on a potter's wheel. */
+export const turned = (outline: [radius: number, height: number][], color: string, place?: Place, sides = 24) => piece(new LatheGeometry(outline.map(([x, y]) => new Vector2(x, y)), sides), color, place)
 
 /** A flat outline in x and y with a thickness in z, centred on z. */
 export function slab(outline: [x: number, y: number][], depth: number, color: string, place?: Place) {

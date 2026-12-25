@@ -104,10 +104,3 @@ export function stall([x, y, z]: Vec3, awning: string, goods: 'pot' | 'grill' | 
   if (goods === 'fruit') parts.push(...Array.from({ length: 22 }, (_, i) => ball(0.11, ['#f0a030', '#d8412f', '#8fb443', '#f3d34a'][i % 4]!, { at: [-1.05 + (i % 11) * 0.21, 1.03 + (i > 10 ? 0.12 : 0), i > 10 ? 0.12 : -0.1] }, 8)), ...[-0.6, 0.5].map((px) => ball(0.2, '#5d8c3b', { at: [px, 1.06, 0.34] }, 10)))
   return move(parts, { at: [x, y, z] })
 }
-
-/** Low plastic table with four stools: the best seat in town. */
-export const seating = ([x, y, z]: Vec3, color: string): BufferGeometry[] => move([
-  soft(0.72, 0.05, 0.72, color, { at: [0, 0.5, 0] }), ...[-0.28, 0.28].flatMap((a) => [-0.28, 0.28].map((b) => rod(0.025, 0.03, 0.48, color, { at: [a, 0.24, b] }, 5))),
-  ...[[0.62, 0], [-0.62, 0.05], [0.04, 0.62], [-0.02, -0.62]].flatMap(([a, b]) => [rod(0.15, 0.19, 0.3, '#2f6fb0', { at: [a!, 0.15, b!] }, 8)]),
-  rod(0.07, 0.05, 0.07, '#f4efe4', { at: [0.12, 0.56, 0.08] }, 8), rod(0.03, 0.03, 0.18, '#7a3b22', { at: [-0.16, 0.61, -0.1] }, 6),
-], { at: [x, y, z] })
