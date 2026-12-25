@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { changeLanguage } from '@/entities/settings'
 import { language, t } from '@/shared/i18n'
-import logo from './logo.webp'
+import logo from '@/shared/ui/logo.webp'
 
 interface Props {
   ready: boolean
@@ -10,13 +10,15 @@ interface Props {
   onStart: () => void
   onRestart: () => void
   onMap: () => void
+  /** Watches the opening again. */
+  onStory: () => void
   onSettings: () => void
 }
 
 /** Each language is offered in its own words. */
 const other = language() === 'vi' ? { id: 'en', name: 'English' } as const : { id: 'vi', name: 'Tiếng Việt' } as const
 
-export function TitleScreen({ ready, started, onStart, onRestart, onMap, onSettings }: Props) {
+export function TitleScreen({ ready, started, onStart, onRestart, onMap, onStory, onSettings }: Props) {
   const [asking, setAsking] = useState(false), quiet = 'min-h-12 cursor-pointer rounded-md px-3 sm:px-4 font-semibold text-shadow-md hover:bg-paper/15'
   return (
     <main className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-ink/75 via-ink/15 via-55% to-transparent p-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-12">
@@ -38,6 +40,7 @@ export function TitleScreen({ ready, started, onStart, onRestart, onMap, onSetti
         </button>
         {ready && !asking && <button type="button" onClick={onMap} className={quiet}>{t('Bản đồ')}</button>}
         {ready && !asking && <button type="button" onClick={onSettings} className={quiet}>{t('Cài đặt')}</button>}
+        {ready && started && !asking && <button type="button" onClick={onStory} className={quiet}>{t('Xem lại mở đầu')}</button>}
         {ready && started && <button type="button" onClick={() => setAsking(!asking)} className={quiet}>{asking ? t('Thôi, giữ nguyên') : t('Bắt đầu lại từ đầu')}</button>}
       </div>
     </main>
