@@ -1,3 +1,4 @@
+import type { Look } from '@/shared/config/look'
 import type { SaveData } from '@/shared/config/save'
 import type { Vec3 } from '@/shared/lib/world'
 
@@ -14,7 +15,7 @@ export interface Npc {
   name: string
   position: Vec3
   yaw: number
-  outfit: { shirt: string; trousers: string; skin: string; hair: string; hat: 'non-la' | 'cap' | 'none' }
+  look: Look
   /** What this person has to say right now. Someone without it is busy working. */
   lines?: (save: SaveData) => Line[]
 }

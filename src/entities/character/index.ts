@@ -1,2 +1,3 @@
-export { Person, type Motion } from './Person'
-export type { Outfit } from './body'
+export { Person, loadPerson } from './Person'
+export type { Act, Motion } from './figure'
+export { TRAVELLER } from './traveller'

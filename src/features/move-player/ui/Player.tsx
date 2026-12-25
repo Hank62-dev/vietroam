@@ -1,11 +1,10 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { PerspectiveCamera, Vector3, type Group } from 'three'
-import { Person, type Motion } from '@/entities/character'
+import { Person, TRAVELLER, type Motion } from '@/entities/character'
 import type { CharacterWorld } from '@/entities/physics'
 import { playerView, takeTravel, usePlayerStore, type Travel } from '@/entities/player'
 import { useSession } from '@/entities/session'
-import { useQuality } from '@/entities/settings'
 import { LAYER } from '@/shared/config/scene'
 import { controls, listen, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
@@ -42,7 +41,7 @@ interface Props {
 
 export function Player({ world, spawn, partner }: Props) {
   const canvas = useThree((state) => state.gl.domElement), short = useThree((state) => state.size.height < 500)
-  const spot = useQuality() === 'low', game = useRef<State>(null), avatar = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true })
+  const game = useRef<State>(null), avatar = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true })
 
   useEffect(() => {
     controls.yaw = spawn.yaw
@@ -139,5 +138,5 @@ export function Player({ world, spawn, partner }: Props) {
     camera.lookAt(target)
   }, -50)
 
-  return <Person ref={avatar} name={LAYER.avatar} outfit="traveller" motion={motion} spot={spot} />
+  return <Person ref={avatar} name={LAYER.avatar} look={TRAVELLER} motion={motion} />
 }

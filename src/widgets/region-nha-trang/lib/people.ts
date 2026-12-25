@@ -47,8 +47,8 @@ function guideLines({ hasJournal, metNpcIds, completedSketchIds, stampIds }: Sav
 const beside = ([x, , z]: Vec3): Vec3 => [x + 0.4, TOWN, z + 1.3]
 
 export const PEOPLE: Npc[] = [
-  { id: GUIDE_ID, name: t('Bác Tư'), position: [-22, groundHeight(-22, 12.6), 12.6], yaw: 0.5, outfit: { shirt: '#4d7a94', trousers: '#3c4148', skin: '#a8704d', hair: '#c9c6be', hat: 'non-la' }, lines: guideLines },
-  { id: 'co-lanh', name: t('Cô Lành'), position: beside(STALLS[0]), yaw: 0, outfit: { shirt: '#c65b7c', trousers: '#2d2a35', skin: '#c98f68', hair: '#1f1a18', hat: 'none' } },
-  { id: 'anh-ba', name: 'Anh Ba', position: beside(STALLS[1]), yaw: 0, outfit: { shirt: '#e0b13f', trousers: '#3b4a5a', skin: '#b97d57', hair: '#1f1a18', hat: 'cap' } },
-  { id: 'chi-hoa', name: t('Chị Hoa'), position: beside(MARKET_STALL), yaw: 0, outfit: { shirt: '#6a9a62', trousers: '#2d2a35', skin: '#c98f68', hair: '#2a1d16', hat: 'non-la' } },
+  { id: GUIDE_ID, name: t('Bác Tư'), position: [-22, groundHeight(-22, 12.6), 12.6], yaw: 0.5, look: { body: 'male-adult-14', shirt: '#3f6377', trousers: '#33373d', tan: 1, hat: true }, lines: guideLines },
+  { id: 'co-lanh', name: t('Cô Lành'), position: beside(STALLS[0]), yaw: 0, look: { body: 'female-adult-03', shirt: '#a8455f', tan: 0.6 } },
+  { id: 'anh-ba', name: 'Anh Ba', position: beside(STALLS[1]), yaw: 0, look: { body: 'wood-male-01', tan: 0.7 } },
+  { id: 'chi-hoa', name: t('Chị Hoa'), position: beside(MARKET_STALL), yaw: 0, look: { body: 'female-adult-09', shirt: '#4f7a4a', tan: 0.7, hat: true } },
 ]

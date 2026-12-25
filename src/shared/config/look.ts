@@ -1,0 +1,15 @@
+/** People that exist as models: see scripts/assets/people.py. */
+export type BodyName =
+  | 'male-adult-01' | 'male-adult-09' | 'male-adult-10' | 'male-adult-14' | 'male-child-01' | 'sports-male-04' | 'wood-male-01'
+  | 'female-adult-02' | 'female-adult-03' | 'female-adult-05' | 'female-adult-09' | 'female-adult-12' | 'sports-female-02'
+
+/** What someone looks like. Colours are optional: without them the clothes stay as photographed. */
+export interface Look {
+  body: BodyName
+  shirt?: string
+  trousers?: string
+  /** 0 as photographed, 1 after a life in the sun. */
+  tan?: number
+  hat?: boolean
+  backpack?: boolean
+}
