@@ -15,7 +15,7 @@ export function DebugPanel() {
     ['Vị trí', reading.place],
   ]
   return (
-    <dl data-testid="debug-panel" className="absolute top-4 left-4 grid grid-cols-[auto_auto] gap-x-4 rounded bg-ink/80 px-3 py-2 text-xs tabular-nums">
+    <dl data-testid="debug-panel" className="pointer-events-none absolute bottom-4 left-4 grid grid-cols-[auto_auto] gap-x-4 rounded bg-ink/80 px-3 py-2 text-xs tabular-nums">
       {rows.map(([label, value]) => (
         <div key={label} className="contents"><dt>{label}</dt><dd className="text-right font-semibold">{value}</dd></div>
       ))}

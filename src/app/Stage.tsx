@@ -1,17 +1,15 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useRef } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { NeutralToneMapping } from 'three'
 import { AdaptResolution } from '@/features/adapt-resolution'
-import { Player, preloadPlayer, TouchControls } from '@/features/move-player'
+import { PlayInterface, PlayScene, preloadPlay, Studio } from '@/pages/play'
+import { DEBUG, FULL_DPR } from '@/shared/config/debug'
 import { gameClock } from '@/shared/lib/game-clock'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
-import { PlayHud } from '@/widgets/play-hud'
-import { NhaTrangBay, nhaTrangShape, nhaTrangSpots } from '@/widgets/region-nha-trang'
+import { NhaTrangBay } from '@/widgets/region-nha-trang'
 import { TitleCamera } from './TitleCamera'
 
-interface Props { playing: boolean; debug: boolean; onReady: () => void; onLeave: () => void }
-
-const FULL_DPR = Math.min(devicePixelRatio, 1.5)
+interface Props { playing: boolean; onReady: () => void; onLeave: () => void }
 
 /** Moves the game clock before anything else in the frame reads it. */
 function ClockDriver() {
@@ -22,15 +20,12 @@ function ClockDriver() {
 /** Reports once the first picture is on screen, after the shaders have compiled. */
 function ReadySignal({ onReady }: { onReady: () => void }) {
   const frames = useRef(0)
-  useFrame(() => { 
-    if (++frames.current !== 2) return
-    onReady()
-    preloadPlayer()
-  })
+  useFrame(() => { if (++frames.current === 2) onReady() })
   return null
 }
 
-export default function Stage({ playing, debug, onReady, onLeave }: Props) {
+export default function Stage({ playing, onReady, onLeave }: Props) {
+  const [settled, setSettled] = useState(false)
   return (
     <>
       <Canvas
@@ -44,16 +39,14 @@ export default function Stage({ playing, debug, onReady, onLeave }: Props) {
       >
         <ClockDriver />
         <NhaTrangBay />
-        {playing
-          ? <Suspense><Player shape={nhaTrangShape} spawn={nhaTrangSpots[0]!} /></Suspense>
-          : <TitleCamera />}
+        {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera />}
+        {settled && <Suspense><Studio /></Suspense>}
         <AdaptResolution full={FULL_DPR} />
-        <ReadySignal onReady={onReady} />
-        {debug && <DebugProbe />}
+        <ReadySignal onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
+        {DEBUG && <DebugProbe />}
       </Canvas>
-      {playing && <TouchControls />}
-      {playing && <PlayHud spots={nhaTrangSpots} onLeave={onLeave} />}
-      {debug && <DebugPanel />}
+      {playing && <Suspense><PlayInterface debug={DEBUG} onLeave={onLeave} /></Suspense>}
+      {DEBUG && <DebugPanel />}
     </>
   )
 }

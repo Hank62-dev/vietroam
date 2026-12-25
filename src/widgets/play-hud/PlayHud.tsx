@@ -4,52 +4,77 @@ import type { Spot } from '@/shared/lib/world'
 
 const ZONE_RADIUS = 95, HINT_SECONDS = 12
 
+// The hints are for the first visit; coming back from the journal must not repeat them.
+let hinted = false
+
 /** Name of the nearest zone, checked a few times a second. */
-function useZone(spots: Spot[]) {
+function useZone(spots: readonly Spot[]) {
   const [zone, setZone] = useState(spots[0])
   useEffect(() => {
-    const timer = setInterval(() => {
+    const look = () => {
       const { x, z } = playerView.position, away = ({ position }: Spot) => Math.hypot(position[0] - x, position[2] - z)
       const nearest = spots.reduce((best, spot) => (away(spot) < away(best) ? spot : best))
       if (away(nearest) < ZONE_RADIUS) setZone(nearest)
-    }, 300)
+    }
+    const timer = setInterval(look, 300)
     return () => clearInterval(timer)
   }, [spots])
   return zone
 }
 
-export function PlayHud({ spots, onLeave }: { spots: Spot[]; onLeave: () => void }) {
-  const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), [hint, setHint] = useState(true)
+interface Props {
+  spots: readonly Spot[]
+  /** More places to jump to, for testing. */
+  extraSpots: readonly Spot[]
+  hasJournal: boolean
+  /** Coloured pages, out of `total`. */
+  done: number
+  total: number
+  onJournal: () => void
+  onPhoto: () => void
+  onLeave: () => void
+}
+
+export function PlayHud({ spots, extraSpots, hasJournal, done, total, onJournal, onPhoto, onLeave }: Props) {
+  const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), [hint, setHint] = useState(!hinted)
   useEffect(() => {
-    const timer = setTimeout(() => setHint(false), HINT_SECONDS * 1000)
+    const timer = setTimeout(() => { hinted = true; setHint(false) }, HINT_SECONDS * 1000)
     return () => clearTimeout(timer)
   }, [])
 
-  const button = 'pointer-events-auto min-h-11 cursor-pointer rounded-md bg-ink/75 px-4 font-semibold hover:bg-ink'
+  const goal = !hasJournal ? 'Có một cuốn sổ cũ trên thùng gỗ gần mép nước.'
+    : done < total ? `Đã tô màu ${done}/${total} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.`
+      : `Cả ${total} trang ký họa ở đây đã có màu.`
+  const button = 'pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-ink/75 px-3 font-semibold whitespace-nowrap sm:px-4 hover:bg-ink'
+  const key = 'rounded border border-paper/40 px-1.5 text-xs pointer-coarse:hidden'
   return (
     <div className="pointer-events-none absolute inset-0">
       <div className={`absolute inset-0 bg-sea transition-opacity duration-300 ${rescued ? 'opacity-100' : 'opacity-0'}`} />
-      <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-end gap-2">
-        <label className={`${button} flex items-center gap-2 text-sm`}>
-          Đi nhanh
+      {/* Phones get two short rows: buttons, then places. Wider screens fit everything on one. */}
+      <div className="absolute inset-x-3 top-3 grid grid-cols-[auto_auto_1fr_auto] items-start gap-2 sm:inset-x-4 sm:top-4 sm:grid-cols-[auto_auto_1fr_auto_auto]">
+        <button type="button" onClick={onPhoto} className={button}>Máy ảnh <kbd className={key}>P</kbd></button>
+        {hasJournal ? <button type="button" onClick={onJournal} className={button}>Sổ tay <kbd className={key}>J</kbd></button> : <span />}
+        <button type="button" onClick={onLeave} className={`${button} col-start-4 row-start-1 sm:col-start-5`}>Về màn đầu</button>
+        <label className={`${button} text-sm max-sm:col-span-4 max-sm:w-fit sm:col-start-4 sm:row-start-1`}>
+          <span>Đi nhanh</span>
           <select
             value={zone?.id}
             onChange={(event) => {
-              const spot = spots.find(({ id }) => id === event.target.value)
+              const spot = [...spots, ...extraSpots].find(({ id }) => id === event.target.value)
               if (spot) requestTravel(spot)
               event.target.blur()                                  // so that the arrow keys walk again
             }}
-            className="min-h-11 cursor-pointer bg-transparent font-semibold *:text-ink"
+            className="min-h-11 max-w-48 cursor-pointer bg-transparent font-semibold *:text-ink"
           >
-            {spots.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            {[...spots, ...extraSpots].map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
-        <button type="button" onClick={onLeave} className={button}>Về màn đầu</button>
+        <p className="col-span-full w-fit max-w-sm rounded-md bg-ink/75 px-4 py-2 text-sm text-pretty">{goal}</p>
+        <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] text-shadow-lg sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>
       </div>
-      <p key={zone?.id} role="status" className="absolute inset-x-0 top-20 animate-zone text-center font-hand text-2xl/[1.8] text-shadow-lg sm:text-3xl/[1.8]">{zone?.name}</p>
-      <p className={`absolute inset-x-6 bottom-8 text-center text-shadow-lg transition-opacity duration-700 ${hint ? '' : 'opacity-0'}`}>
+      <p className={`absolute inset-x-6 bottom-8 text-center text-shadow-lg pointer-coarse:right-28 pointer-coarse:text-left transition-opacity duration-700 ${hint ? '' : 'opacity-0'}`}>
         <span className="pointer-coarse:hidden"><b>W A S D</b> đi · <b>Shift</b> chạy · <b>Space</b> nhảy · bấm vào cảnh rồi rê chuột để nhìn quanh, <b>Esc</b> để thả chuột</span>
-        <span className="hidden pr-24 pointer-coarse:inline">Kéo bên trái để đi, đẩy hết cỡ để chạy. Kéo bên phải để nhìn quanh.</span>
+        <span className="hidden pointer-coarse:inline">Kéo bên trái để đi, đẩy hết cỡ để chạy. Kéo bên phải để nhìn quanh.</span>
       </p>
     </div>
   )
