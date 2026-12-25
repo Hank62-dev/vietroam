@@ -1,14 +1,18 @@
 import { create } from 'zustand'
 import type { Action, Interactable } from '@/entities/interactable'
+import { loadPerson, outfitOf, type OutfitId } from '@/entities/character'
+import { change, clearCamp, countOf, ITEMS, useCamp, type Hammock, type ItemId } from '@/entities/item'
 import { addPhoto } from '@/entities/photo'
-import { playerView, type Travel } from '@/entities/player'
+import { bike, coracle, parkBike, playerView, type Deed, type Travel } from '@/entities/player'
 import { askToKeep, updateProgress, useProgress, type SaveData } from '@/entities/progress'
 import { questStep } from '@/entities/quest'
-import { openJournal, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
+import { openJournal, openMap, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
 import { dayClock } from '@/entities/time-of-day'
 import type { Shot } from '@/features/photo-mode'
-import { endRide, waitForCabin } from '@/features/ride-cable-car'
+import { endFair, startFair, useFair } from '@/features/ride-fair'
+import { endRide, useRide, waitForCabin } from '@/features/ride-cable-car'
 import { t } from '@/shared/i18n'
+import { gameClock } from '@/shared/lib/game-clock'
 import { controls } from '@/shared/lib/controls'
 import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
@@ -21,15 +25,17 @@ const REVEAL_AFTER_MS = 1500
 export const useNews = create<{ news: { id: number; text: string; good: boolean } | null }>(() => ({ news: null }))
 const tell = (text: string, good = false) => useNews.setState({ news: { id: performance.now(), text, good } })
 
+export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, kéo bạn vào bờ.'))
+
 const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
 
-export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId === region.id ? place : region.spots[0]!)
+export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId !== region.id ? region.spots[0]! : region.lost(...place.position) ? region.refuge(...place.position) : place)
 
 const openSketches = ({ completedSketchIds }: SaveData) => region.sketches.filter(({ id }) => !completedSketchIds.includes(id)).map(region.sketchSpot)
 const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
 
 /** Things the player can use right now. */
-export const openTargets = (save: SaveData): Interactable[] => [...region.targets, ...(save.hasJournal ? openSketches(save) : [region.journal])]
+export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), { id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } }, ...(save.hasJournal ? openSketches(save) : [region.journal])]
 
 /** Those worth a pillar of light: the next steps of the story. */
 export function guides(save: SaveData): Interactable[] {
@@ -65,6 +71,18 @@ export function act(action: Action) {
     case 'rest':
       playerView.seat = region.benches[action.seat]!
       return openRest()
+    case 'ride':
+      playerView.seat = null
+      playerView.riding = true
+      return
+    case 'hammock': return lieDown()
+    case 'fair': return startFair(action.ride)
+    case 'take': {
+      const { bag } = useProgress.getState().save, wanted = action.itemIds as ItemId[]
+      if (wanted.every((id) => change(bag, id, 1)[id] === bag[id])) return tell(t('Giỏ đồ đầy rồi, ăn uống bớt đã.'))
+      updateProgress((save) => ({ bag: wanted.reduce((all, id) => change(all, id, 1), save.bag) }))
+      return tell(t('Đã bỏ vào giỏ: {0}', ITEMS.filter(({ id }) => wanted.includes(id)).map(({ name }) => inSentence(name)).join(', ')))
+    }
     case 'board': return waitForCabin(action.station)
     case 'taste': {
       const { hours } = region.foods.find(({ id }) => id === action.foodId)!
@@ -72,6 +90,102 @@ export function act(action: Action) {
       updateProgress(({ tastedFoodIds }) => ({ tastedFoodIds: add(tastedFoodIds, action.foodId) }))
       playerView.seat = region.mealSeat(action.foodId)
       return openSubject('tasting', action.foodId)
+    }
+  }
+}
+
+const inSentence = (name: string) => name[0]!.toLowerCase() + name.slice(1)
+const spend = (id: ItemId, by: number) => updateProgress(({ bag }) => ({ bag: change(bag, id, by) }))
+
+/** Does something on the spot, with a sound at certain moments. */
+function start(act: Deed['act'], holding: string, seconds: number, onDone: () => void, sound?: { effect: Parameters<typeof playEffect>[0]; at: number[] }) {
+  playerView.seat = null
+  playerView.deed = { act, holding, seconds, spent: 0, onDone }
+  const deed = playerView.deed
+  for (const at of sound?.at ?? []) setTimeout(() => { if (playerView.deed === deed) playEffect(sound!.effect) }, at * 1000)
+}
+/** A place on the ground in front of the player. */
+const ahead = (far: number): [number, number, number] => { const { x, y, z } = playerView.position; return [x - Math.sin(playerView.facing) * far, y, z - Math.cos(playerView.facing) * far] }
+
+function lieDown() {
+  const { hammock } = useCamp.getState()
+  if (!hammock) return
+  const { middle, yaw } = hammock
+  playerView.seat = { position: middle, yaw, view: { yaw: yaw + 0.7, pitch: 0.14, reach: 3.8 }, pack: [1.1, 0, 0.5] }
+  openRest()
+}
+
+/** Changes clothes. The old ones stay on until the new ones are there. */
+export async function wear(id: OutfitId) {
+  await loadPerson(outfitOf(id).look)
+  updateProgress(() => ({ outfit: id }))
+  playEffect('page')
+}
+
+/** Takes something out of the bag and uses it. */
+export function takeOut(id: ItemId) {
+  resumeWalk()
+  const { bag, hasJournal } = useProgress.getState().save, { x, z } = playerView.position, afloat = playerView.swim !== null || playerView.rowing
+  switch (id) {
+    case 'ban-do': return openMap()
+    case 'may-anh': return openPhotoMode()
+    case 'so-tay': return hasJournal ? openJournal() : undefined
+  }
+  if (useRide.getState().cabin !== null || useFair.getState().ride) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
+  if (id === 'thung-chai') {
+    if (playerView.rowing) return
+    if (!playerView.swim) return tell(t('Bơi ra chỗ nước sâu đã, rồi thả thúng xuống.'))
+    if (playerView.swim.under) return tell(t('Ngoi lên mặt nước đã.'))
+    playerView.rowing = true
+    return
+  }
+  if (afloat) return tell(t('Lên bờ rồi hãy lấy ra dùng.'))
+  if (playerView.riding) return id === 'xe-may' ? undefined : tell(t('Xuống xe đã.'))
+  if (id === 'xe-may') {
+    if (playerView.position.y < 0.4) return tell(t('Lên chỗ đất khô hơn rồi gọi xe.'))
+    if (playerView.position.z < 6 && playerView.position.z > -300 && !region.onSand(x, z)) return tell(t('Chỗ này xe không vào được.'))
+    parkBike(playerView.position.toArray(), playerView.facing)
+    playerView.seat = null
+    playerView.riding = true
+    return
+  }
+  if (!playerView.grounded) return
+  switch (id) {
+    case 'banh-mi': case 'nuoc-suoi': case 'ca-phe': case 'dua': case 'nuoc-ep': {
+      if (countOf(bag, id) < 1) return tell(ITEMS.find((item) => item.id === id)!.more!)
+      return start('snack', id, 6.4, () => {
+        spend(id, -1)
+        playerView.freshUntil = gameClock.elapsed + 60
+        tell(id === 'banh-mi' ? t('Ngon quá! Có sức chạy nhanh hơn rồi.') : t('Đã khát! Có sức chạy nhanh hơn rồi.'))
+      }, id === 'banh-mi' ? { effect: 'bite', at: [1.2, 3.6, 5.9] } : { effect: 'sip', at: [1.1, 3.5, 5.8] })
+    }
+    case 'cuoc':
+      if (!region.onSand(x, z)) return tell(t('Ra bãi cát hãy cuốc.'))
+      useCamp.setState({ hole: null })
+      return start('dig', 'cuoc', 3.9, () => {
+        useCamp.setState({ hole: { at: ahead(1.05), since: gameClock.elapsed } })
+        if (Math.random() < 0.6) { spend('vo-oc', 1); tell(t('Đào được một vỏ ốc!'), true) } else tell(t('Chỉ có cát thôi. Thử chỗ khác xem.'))
+      }, { effect: 'dig', at: [0.88, 2.18, 3.48] })
+    case 'riu':
+      if (!region.onSand(x, z)) return tell(t('Ra bãi cát mới có gỗ khô để bổ.'))
+      useCamp.setState({ log: { at: ahead(1.05), yaw: playerView.facing } })
+      return start('chop', 'riu', 3.9, () => {
+        useCamp.setState({ log: null })
+        spend('cui', 2)
+        tell(t('Được hai khúc củi. Dùng bật lửa để nhóm.'), true)
+      }, { effect: 'chop', at: [0.88, 2.18, 3.48] })
+    case 'bat-lua':
+      if (!region.onSand(x, z)) return tell(t('Chỉ nhóm lửa trên bãi cát thôi, cho an toàn.'))
+      if (countOf(bag, 'cui') < 2) return tell(t('Cần hai khúc củi. Dùng rìu bổ gỗ khô trên bãi trước.'))
+      return start('light', 'bat-lua', 2.6, () => {
+        spend('cui', -2)
+        useCamp.setState({ fire: { at: ahead(1.05), since: gameClock.elapsed } })
+      }, { effect: 'flick', at: [0.9, 1.7] })
+    case 'day-thung': {
+      const hammock = region.hammockAt(x, z)
+      if (!hammock) return tell(t('Đứng vào giữa hai cây dừa gần nhau rồi thử lại.'))
+      useCamp.setState({ hammock })
+      return lieDown()
     }
   }
 }
@@ -117,7 +231,13 @@ let reveal: ReturnType<typeof setTimeout> | undefined
 export function endVisit() {
   clearTimeout(reveal)
   endRide()
-  playerView.seat = null
+  endFair()
+  playerView.seat = playerView.swim = null
+  playerView.riding = playerView.rowing = false
+  playerView.deed = null
+  playerView.freshUntil = 0
+  coracle.position.y = -60
+  clearCamp()
   resetSession()
   useNews.setState({ news: null })
 }

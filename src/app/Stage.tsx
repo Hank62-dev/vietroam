@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useRef, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { NoToneMapping } from 'three'
 import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
@@ -26,13 +26,6 @@ function ClockDriver() {
   return null
 }
 
-/** Reports once the first picture is on screen, after the shaders have compiled. */
-function ReadySignal({ onReady }: { onReady: () => void }) {
-  const frames = useRef(0)
-  useFrame(() => { if (++frames.current === 2) onReady() })
-  return null
-}
-
 export default function Stage({ playing, onReady, onLeave }: Props) {
   const [settled, setSettled] = useState(false), [lost, setLost] = useState(false), reading = useSession((state) => state.mode === 'journal'), full = useQuality() === 'low' ? Math.min(FULL_DPR, 1.25) : FULL_DPR
   return (
@@ -44,7 +37,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         camera={{ fov: 50, near: 0.15, far: 4000, position: [-9, 4.2, 17] }}
         gl={{ toneMapping: NoToneMapping, antialias: false }}
         // One frame is drawn in several steps, and the measurements are about all of them.
-        onCreated={({ gl }) => { gl.info.autoReset = false }}
+        onCreated={({ gl }) => { gl.info.autoReset = false; gl.debug.checkShaderErrors = DEBUG }}
         aria-label={t('Vịnh Nha Trang buổi sớm')}
         role="img"
       >
@@ -53,9 +46,8 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         <NhaTrangBay />
         {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera />}
         {settled && <Suspense><Studio /></Suspense>}
-        <Picture />
+        <Picture onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
         <AdaptResolution key={full} full={full} paused={reading} />
-        <ReadySignal onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
         {DEBUG && <DebugProbe />}
       </Canvas>
       {playing && <Suspense><PlayInterface debug={DEBUG} onLeave={onLeave} /></Suspense>}

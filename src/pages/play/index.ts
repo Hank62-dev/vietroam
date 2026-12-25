@@ -9,4 +9,4 @@ export const PlayInterface = lazy(face)
 export const Studio = lazy(studio)
 
 /** Fetches the game in the background while someone looks at the title. */
-export const preloadPlay = () => { Promise.all([scene().then(({ loadPhysics }) => loadPhysics()), face()]).catch(() => {}) }
+export const preloadPlay = () => { Promise.all([scene().then(({ loadPhysics, loadTraveller }) => Promise.all([loadPhysics(), loadTraveller()])), face()]).catch(() => {}) }

@@ -31,9 +31,13 @@
 
 @theme {
   --animate-rise: rise 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  --animate-draw: draw 0.9s ease-in-out 0.5s both;
+  --animate-grow: grow 0.9s ease-in-out 0.5s both;
   --animate-flash: flash 0.45s ease-out both;
   --animate-news: news 4s ease-out both;
   @keyframes rise { from { opacity: 0; translate: 0 0.75rem; } }
+  @keyframes draw { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+  @keyframes grow { from { scale: 0 1; } }
   @keyframes flash { from { opacity: 0.95; } to { opacity: 0; } }
   @keyframes news {
     0% { opacity: 0; translate: 0 0.5rem; }
@@ -42,26 +46,63 @@
   }
 }
 
-/* The back of the camera. The viewfinder is as large as a 3:2 picture can be in the space it gets. */
+/* The back of the camera: metal on top, a screen in the middle, leather where the hands hold it. The viewfinder is as large as a 3:2 picture can be. */
 .photo-body {
-  grid-template: 'sketch stage settings' 1fr / minmax(11rem, 15rem) minmax(0, 1fr) minmax(12rem, 15rem);
+  --metal: linear-gradient(180deg, #53585c 0, #33373a 7%, #26292c 60%, #17191b 100%);
+  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='2' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%233f4346' surfaceScale='1.5'%3E%3CfeDistantLight azimuth='235' elevation='56'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
+  grid-template: 'power eye release' 4.75rem 'sketch stage settings' minmax(0, 1fr) / minmax(12rem, 15rem) minmax(0, 1fr) minmax(13.5rem, 16rem);
+  color: #e9ebec;
 }
-.photo-sketch { grid-area: sketch; }
-.photo-settings { grid-area: settings; }
+.photo-power { grid-area: power; background: var(--metal); }
+.photo-eye { grid-area: eye; background: var(--metal); }
+.photo-release { grid-area: release; background: var(--metal); }
+.photo-sketch { grid-area: sketch; background: var(--leather); box-shadow: inset 0 0.6rem 1rem -0.5rem #000, inset -0.4rem 0 0.8rem -0.4rem #000; }
+.photo-settings { grid-area: settings; background: var(--leather); box-shadow: inset 0 0.6rem 1rem -0.5rem #000, inset 0.4rem 0 0.8rem -0.4rem #000; }
 .photo-stage { grid-area: stage; container-type: size; background: transparent; }
+.photo-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0.55rem #0b0c0d, inset 0 0 0 0.62rem #34383b; border-radius: 1.1rem; }
+.photo-stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 1.1rem; box-shadow: 0 0 0 2rem #1c1e20; }
+.photo-finder { width: min(calc(100cqw - 1.5rem), calc(150cqh - 2.25rem)); aspect-ratio: 3 / 2; box-shadow: 0 0 0 100vmax #0b0c0d; }
 .slider { grid-template: 'name value' auto 'range range' auto / 1fr auto; }
 .slider input { grid-area: range; }
-.photo-finder { width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; box-shadow: 0 0 0 100vmax var(--color-ink); }
+
+/* A ring with grooves that turns under a red mark. The slider itself lies invisible on top. */
+.wheel { display: grid; grid-template: 'name value' auto 'drum drum' 2.1rem / 1fr auto; row-gap: 0.35rem; font-size: 0.875rem; }
+.wheel-drum { position: relative; grid-area: drum; border-radius: 0.3rem; box-shadow: 0 1px 0 #ffffff24, 0 0.25rem 0.5rem #000a, inset 0 0 0 1px #000; background: linear-gradient(90deg, #000e, #0000 22% 78%, #000e), linear-gradient(180deg, #ffffff30, #0000 30% 65%, #0009), repeating-linear-gradient(90deg, #111314 0 2px, #4b5054 2px 4px, #2a2d30 4px 7px) calc(var(--turn) * -154px) 0; }
+.wheel-drum::before { content: ''; position: absolute; left: 50%; top: -0.3rem; border: 0.3rem solid transparent; border-top-color: #e2432f; translate: -50% 0; }
+.wheel-drum:has(:focus-visible) { outline: 3px solid var(--color-paper); outline-offset: 3px; }
+.wheel input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; }
+
+/* The dial for the film: the chosen one stands at the top. */
+.film-dial { position: relative; width: 8.6rem; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #43484c 0, #26292b 46%, #131516 47% 49%, #3a3e42 50%, #191b1d 62%), #191b1d; box-shadow: 0 0.35rem 0.8rem #000c, inset 0 1px 0 #ffffff40; transition: rotate 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.film-dial::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(#0000 0 3deg, #0008 3deg 6deg); mask: radial-gradient(circle, #0000 66%, #000 67%); }
+.film-dial button { position: absolute; left: 50%; top: 50%; width: 2.75rem; height: 2.75rem; margin: -1.375rem; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #c6cacd; }
+.film-dial button[aria-pressed='true'] { color: #ffc24d; }
+
+.shutter { position: relative; width: 3.9rem; height: 3.9rem; border-radius: 50%; cursor: pointer; background: radial-gradient(circle closest-side, #0000 0 60%, #000 62% 65%, #0000 67% 94%, #1a1c1e 97%), radial-gradient(circle closest-side at 50% 46%, #4a4f53 0, #1b1d1f 56%, #0000 64%), conic-gradient(#fbfcfc, #7b8287 14%, #e3e7e9 30%, #6b7175 52%, #d5dadd 70%, #858c91 86%, #fbfcfc); box-shadow: 0 0.3rem 0.7rem #000c; }
+.shutter:active { scale: 0.96; box-shadow: 0 0.1rem 0.25rem #000; }
+.eyecup { width: min(11rem, 60%); height: 100%; clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, #4b5054, #1a1c1e 45%); display: grid; place-items: center; }
+.eyecup > span { width: 58%; height: 62%; border-radius: 0.55rem; background: radial-gradient(ellipse at 38% 30%, #7d6fc0 0, #2d2f63 16%, #0c0d1c 48%, #000 70%); box-shadow: 0 0 0 0.35rem #0c0d0e, 0 0 0 0.45rem #3b4043; }
+
+@theme {
+  --animate-curtain: curtain 0.3s cubic-bezier(0.6, 0, 0.4, 1) both;
+  --animate-playback: playback 1.9s ease-out both;
+  --animate-focus: focus 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  @keyframes curtain { 0%, 100% { scale: 1 0; } 38%, 58% { scale: 1 1; } }
+  @keyframes playback { 0% { opacity: 0; } 8%, 88% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  @keyframes focus { from { scale: 1.5; border-color: #fff; } }
+}
 
 @media (orientation: portrait) {
-  .photo-body { grid-template: 'sketch' auto 'stage' minmax(0, 1fr) 'settings' auto / 100%; }
+  .photo-body { grid-template: 'power eye' 3.25rem 'sketch sketch' auto 'stage stage' minmax(0, 1fr) 'settings settings' auto 'release release' 5.25rem / auto minmax(0, 1fr); }
   .photo-sketch { flex-direction: row; align-items: center; }
-  .photo-settings .slider { grid-template: 'name range value' auto / 5.5rem 1fr 3rem; }
-  .photo-filters { flex-wrap: nowrap; overflow-x: auto; }
+  .photo-stage::after { border-radius: 0.6rem; }
+  .photo-settings .wheel { grid-template: 'name drum' 1.1rem 'value drum' 1.1rem / 4.6rem 1fr; gap: 0 0.8rem; font-size: 0.8125rem; line-height: 1.1rem; }
+  .photo-settings .wheel > :nth-child(2) { text-align: left; }
+  .film-dial { width: 7.2rem; }
 }
 
 /* The player's own choice; it starts as what the system asks for. */
-[data-calm] :is(.animate-rise, .animate-flash, .animate-stamp) { animation-duration: 0.01ms; animation-delay: 0s; }
+[data-calm] :is(.animate-rise, .animate-draw, .animate-grow, .animate-flash, .animate-stamp, .animate-curtain, .animate-focus) { animation-duration: 0.01ms; animation-delay: 0s; }
 [data-calm] * { transition-duration: 0.01ms !important; }
 
 @theme {
@@ -72,4 +113,41 @@
     75% { scale: 1.05; rotate: -9deg; }
     100% { scale: 1; rotate: -9deg; }
   }
+}
+
+/* The open rucksack: waxed canvas, leather straps with brass buckles, and a paper label on a string. */
+.rucksack {
+  --canvas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .09' numOctaves='2' stitchTiles='stitch' result='a'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .9' numOctaves='2' stitchTiles='stitch' result='b'/%3E%3CfeComposite in='a' in2='b' operator='arithmetic' k2='.5' k3='.5'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 .9 0 0 -.62'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3C/svg%3E");
+  background: none; color: var(--color-paper); box-shadow: none;
+}
+.rucksack-body { background: var(--canvas), radial-gradient(ellipse at 40% 20%, #4d5340, #2b2f25 75%); border-radius: 1.6rem 1.6rem 2.6rem 2.6rem; box-shadow: inset 0 0 0 0.35rem #23261d, inset 0 0 4rem #000a, 0 1.5rem 3rem #000a; overflow: hidden; }
+.rucksack-flap { height: 5.25rem; background: var(--canvas), linear-gradient(180deg, #7b8062, #5b6048); border-radius: 0 0 2.2rem 2.2rem; box-shadow: 0 0.5rem 1rem #000a, inset 0 -0.35rem 0 #6d4224, inset 0 -0.45rem 0 #2c1809; }
+.rucksack-patch { padding: 0 1rem; color: #f5dfb4; background: linear-gradient(160deg, #96603a, #67391c); border-radius: 0.4rem; outline: 2px dashed #e2bd87aa; outline-offset: -0.35rem; box-shadow: 0 2px 4px #0008; }
+.rucksack-strap { position: absolute; top: 0; bottom: -0.9rem; width: 2.1rem; left: 38%; background: linear-gradient(90deg, #5a3118, #96603a 25% 75%, #5a3118); border-radius: 0 0 0.6rem 0.6rem; box-shadow: 0 0.35rem 0.6rem #000b; border-inline: 2px dashed #d9b07a66; }
+.rucksack-strap + .rucksack-strap { left: auto; right: 32%; }
+.rucksack-buckle { position: absolute; inset: auto -0.35rem 1.1rem; height: 1.7rem; border: 0.28rem solid; border-color: #f4dc91 #b98a35 #8a6120 #e2bf62; border-radius: 0.35rem; }
+.rucksack-buckle::after { content: ''; position: absolute; left: 50%; top: -0.1rem; bottom: -0.1rem; width: 0.24rem; background: #f0d27c; translate: -50% 0; }
+.rucksack-tab { border-radius: 0.6rem 0.6rem 0 0; color: #e9dfb8; background: #0004; }
+.rucksack-tab:hover { background: #0007; }
+.rucksack-tab[aria-selected='true'] { color: #f5dfb4; background: linear-gradient(180deg, #96603a, #67391c); box-shadow: 0 0.15rem 0.5rem #0009; }
+.wardrobe-place { border-radius: 0.8rem; }
+.wardrobe-place img { filter: drop-shadow(0 0.5rem 0.4rem #000a) brightness(0.72); transition: filter 0.2s, scale 0.2s; transform-origin: 50% 100%; }
+.wardrobe-place:hover img { filter: drop-shadow(0 0.5rem 0.4rem #000a) brightness(0.9); }
+.wardrobe-place[aria-pressed='true'] { background: radial-gradient(ellipse 62% 46% at 50% 46%, #ffe3a04d, #ffe3a000); color: #ffd98a; }
+.wardrobe-place[aria-pressed='true'] img { filter: drop-shadow(0 0.6rem 0.5rem #000b); scale: 1.04; }
+.rucksack-pocket { padding: 0.75rem 0.9rem 0.9rem; border-radius: 0.5rem 0.5rem 1.2rem 1.2rem; background: linear-gradient(180deg, #0006, #0002 1.4rem, #0000 60%); outline: 2px dashed #c9c49a4d; outline-offset: -0.35rem; }
+.rucksack-pocket + .rucksack-pocket { margin-top: 0.6rem; }
+.rucksack-pocket > h3 { padding-left: 0.35rem; color: #e9dfb8; }
+.rucksack-thing:hover svg { scale: 1.07; }
+.rucksack-thing[aria-pressed='true'] { background: radial-gradient(closest-side, #ffe3a066, #ffe3a000); }
+.rucksack-thing[aria-pressed='true'] > span:first-of-type { color: #ffd98a; font-weight: 600; }
+.rucksack-tag { border-radius: 0.3rem; box-shadow: 0 0.6rem 1.2rem #0009; }
+@media (width >= 48rem) {
+  .rucksack-tag { clip-path: polygon(18% 0, 82% 0, 100% 9%, 100% 100%, 0 100%, 0 9%); rotate: 1.2deg; }
+  .rucksack-tag::before { content: ''; position: absolute; left: 50%; top: 0.9rem; width: 1.3rem; height: 1.3rem; translate: -50% 0; border-radius: 50%; background: #2b2f25; box-shadow: 0 0 0 0.3rem #b98a35; }
+}
+@media (width < 40rem) {
+  .rucksack-body { border-radius: 0; }
+  .rucksack-flap { height: 4.25rem; }
+  .rucksack-strap { display: none; }
 }
