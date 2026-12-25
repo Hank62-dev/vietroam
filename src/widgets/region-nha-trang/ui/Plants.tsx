@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Object3D, Vector2, type BufferGeometry, type InstancedMesh, type Material } from 'three'
+import { Fragment, useLayoutEffect, useMemo, useRef } from 'react'
+import { Object3D, Vector2, type InstancedMesh } from 'three'
 import { useQuality } from '@/entities/settings'
 import { LAYER } from '@/shared/config/scene'
 import { noise2 } from '@/shared/lib/noise'
@@ -10,31 +10,29 @@ import { groundHeight } from '../lib/terrain'
 import { coconutPalm, creeper, frangipani, hedge, shadeTree, tuft, type Plant } from '../models/foliage'
 import { foliageMaterial, grassMaterial, GRASS_REACH } from '../shaders/foliage'
 import { surfaceMaterial } from '../shaders/surface'
+import { Copies } from './Copies'
 
 const place = new Object3D()
 
-function Copies({ geometry, material, spots, shadow = true }: { geometry: BufferGeometry; material: Material; spots: readonly PlantSpot[]; shadow?: boolean }) {
-  const mesh = useRef<InstancedMesh>(null)
-  useLayoutEffect(() => {
-    for (const [i, { at, turn, scale }] of spots.entries()) {
-      place.position.set(...at)
-      place.rotation.set(0, turn, 0)
-      place.scale.setScalar(scale)
-      place.updateMatrix()
-      mesh.current!.setMatrixAt(i, place.matrix)
-    }
-    mesh.current!.instanceMatrix.needsUpdate = true
-    mesh.current!.computeBoundingSphere()
-  }, [spots])
-  return <instancedMesh ref={mesh} args={[geometry, material, spots.length]} castShadow={shadow} receiveShadow />
+/** Neighbours together, so that those out of sight are not drawn. */
+function byPlace(spots: readonly PlantSpot[]) {
+  const groups = new Map<number, PlantSpot[]>()
+  for (const spot of spots) { const key = Math.floor(spot.at[0] / 75); groups.set(key, [...(groups.get(key) ?? []), spot]) }
+  return [...groups.values()]
 }
 
+const LONG = [...HEDGES.long, ...HEDGES.borders], SHORT = [...HEDGES.short, ...HEDGES.beds]
+
 function Plants({ make, spots }: { make: () => Plant; spots: readonly PlantSpot[] }) {
-  const { wood, leaves } = useMemo(() => make(), [make])
+  const { wood, leaves } = useMemo(() => make(), [make]), groups = useMemo(() => byPlace(spots), [spots])
   return (
     <>
-      {wood && <Copies geometry={wood} material={surfaceMaterial} spots={spots} />}
-      <Copies geometry={leaves} material={foliageMaterial} spots={spots} />
+      {groups.map((group, i) => (
+        <Fragment key={i}>
+          {wood && <Copies geometry={wood} material={surfaceMaterial} spots={group} />}
+          <Copies geometry={leaves} material={foliageMaterial} spots={group} />
+        </Fragment>
+      ))}
     </>
   )
 }
@@ -80,8 +78,8 @@ export function Greenery() {
       <Plants make={oneFrangipani} spots={FRANGIPANIS} />
       <Copies geometry={vine} material={foliageMaterial} spots={CREEPERS} shadow={false} />
       <group name={LAYER.modern}>
-        <Plants make={longHedge} spots={HEDGES.long} />
-        <Plants make={shortHedge} spots={HEDGES.short} />
+        <Plants make={longHedge} spots={LONG} />
+        <Plants make={shortHedge} spots={SHORT} />
       </group>
       {!low && <Grass />}
     </>
