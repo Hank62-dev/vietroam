@@ -34,6 +34,7 @@ test('opens on a live 3D bay, lets the player in and back out', async ({ page })
 
   await start.click()
   await expect(page.getByLabel('Đi nhanh')).toBeVisible({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Tạm dừng' }).click()
   await page.getByRole('button', { name: 'Về màn đầu' }).click()
   // Having set foot on the beach is already something to go on with.
   await expect(page.getByRole('button', { name: 'Tiếp tục hành trình' })).toBeVisible()

@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
-/** CI has no graphics card, so it draws fewer pixels there. */
-export const DEBUG_URL = process.env.CI ? '/?debug&dpr=0.4' : '/?debug'
+/** Machines without a graphics card, such as those of CI, draw fewer pixels and no shadows. */
+export const DEBUG_URL = process.env.CI || process.env.SOFTWARE ? '/?debug&dpr=0.35&quality=low' : '/?debug'
 
 /** The player's place as the debug panel shows it: x / height / z. */
 export async function place(page: Page) {

@@ -46,6 +46,7 @@ test('takes the cable car, and sees the bay from above', async ({ page }, { proj
   await expect(page.getByText(/Đang tới ga Hòn Tre/)).toBeVisible()
 
   // Whoever leaves on the way starts again from the platform.
+  await page.getByRole('button', { name: 'Tạm dừng' }).click()
   await page.getByRole('button', { name: 'Về màn đầu' }).click()
   await page.getByRole('button', { name: 'Tiếp tục hành trình' }).click()
   await expect.poll(async () => (await place(page)).x, { timeout: 20_000 }).toBeCloseTo(230, 0)
