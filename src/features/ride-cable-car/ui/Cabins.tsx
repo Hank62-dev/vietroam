@@ -10,7 +10,7 @@ import type { Spot } from '@/shared/lib/world'
 import { createGlassGeometry, createGondolaGeometry } from '../lib/gondola'
 import { endRide, useRide } from '../model'
 
-const PAINT = ['#c0392b', '#e0a93a', '#2e7d6b', '#2c6e91']
+const PAINT = ['#c8402f', '#e6b13c', '#2f8a74', '#2b76a6', '#e9ebe8']
 /** Too late to jump in with less time than this. */
 const HURRY = 1.5
 /** Someone who walks off does not want to ride any more. */
@@ -65,8 +65,8 @@ export function Cabins({ loop, platforms }: Props) {
 
   return (
     <group name={LAYER.modern}>
-      <instancedMesh ref={body} args={[geometry.body, undefined, CABINS]} castShadow frustumCulled={false}><meshLambertMaterial vertexColors /></instancedMesh>
-      <instancedMesh ref={glass} args={[geometry.glass, undefined, CABINS]} frustumCulled={false}><meshLambertMaterial color="#cfeaf2" transparent opacity={0.16} depthWrite={false} /></instancedMesh>
+      <instancedMesh ref={body} args={[geometry.body, undefined, CABINS]} castShadow receiveShadow frustumCulled={false}><meshStandardMaterial vertexColors roughness={0.34} metalness={0.12} /></instancedMesh>
+      <instancedMesh ref={glass} args={[geometry.glass, undefined, CABINS]} frustumCulled={false}><meshStandardMaterial color="#8fb7c4" roughness={0.04} transparent opacity={0.2} depthWrite={false} /></instancedMesh>
     </group>
   )
 }
