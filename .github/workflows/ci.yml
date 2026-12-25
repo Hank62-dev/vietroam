@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: story, browser: chromium, args: quest --project=desktop }
+          - { name: story, browser: chromium, args: quest ha-long --project=desktop }
           - { name: journal, browser: chromium, args: journal story --project=desktop }
           - { name: walk, browser: chromium, args: walk --project=desktop }
           - { name: settings, browser: chromium, args: title settings --project=desktop }
