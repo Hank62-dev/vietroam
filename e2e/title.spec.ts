@@ -41,6 +41,17 @@ test('opens on a live 3D bay, lets the player in and back out', async ({ page })
   expect(errors).toEqual([])
 })
 
+test('says so when the browser takes the graphics card away, and goes on when it comes back', async ({ page }) => {
+  await page.goto(DEBUG_URL)
+  await expect(page.getByRole('button', { name: 'Bắt đầu hành trình' })).toBeEnabled({ timeout: 40_000 })
+  const card = await page.evaluateHandle(() => document.querySelector('canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!)
+  await card.evaluate((extension) => extension.loseContext())
+  await expect(page.getByRole('alertdialog', { name: 'Hình 3D vừa bị dừng' })).toBeVisible()
+  await card.evaluate((extension) => extension.restoreContext())
+  await expect(page.getByRole('alertdialog')).toBeHidden()
+  await expect.poll(() => coloursOnCanvas(page), { timeout: 20_000 }).toBeGreaterThan(12)
+})
+
 test('explains itself when the browser has no WebGL 2', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown

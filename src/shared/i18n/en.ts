@@ -28,6 +28,9 @@ const en: Dictionary = {
   'Vịnh Nha Trang buổi sớm': 'Nha Trang bay in the early morning',
   'Trình duyệt này chưa chạy được VietRoam': 'This browser cannot run VietRoam yet',
   'Game cần WebGL 2 để vẽ cảnh 3D. Hãy cập nhật trình duyệt, hoặc bật tăng tốc phần cứng trong phần cài đặt rồi tải lại trang.': 'The game needs WebGL 2 to draw its 3D world. Please update your browser, or turn on hardware acceleration in its settings, and reload the page.',
+  'Hình 3D vừa bị dừng': 'The 3D picture has stopped',
+  'Trình duyệt đã lấy lại card đồ họa. Hành trình của bạn vẫn còn, tải lại trang là chơi tiếp được.': 'The browser has taken back the graphics card. Your journey is safe; reload the page to go on.',
+  'Tải lại trang': 'Reload the page',
 
   // Settings
   'Tạm dừng': 'Pause',

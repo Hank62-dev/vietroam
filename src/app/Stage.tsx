@@ -11,6 +11,7 @@ import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
 import { NhaTrangBay } from '@/widgets/region-nha-trang'
+import { ContextWatch, LostPicture } from './LostPicture'
 import { TitleCamera } from './TitleCamera'
 
 interface Props { playing: boolean; onReady: () => void; onLeave: () => void }
@@ -32,7 +33,7 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
 }
 
 export default function Stage({ playing, onReady, onLeave }: Props) {
-  const [settled, setSettled] = useState(false), reading = useSession((state) => state.mode === 'journal'), full = useQuality() === 'low' ? Math.min(FULL_DPR, 1.25) : FULL_DPR
+  const [settled, setSettled] = useState(false), [lost, setLost] = useState(false), reading = useSession((state) => state.mode === 'journal'), full = useQuality() === 'low' ? Math.min(FULL_DPR, 1.25) : FULL_DPR
   return (
     <>
       <Canvas
@@ -45,6 +46,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         role="img"
       >
         <ClockDriver />
+        <ContextWatch onChange={setLost} />
         <NhaTrangBay />
         {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera />}
         {settled && <Suspense><Studio /></Suspense>}
@@ -54,6 +56,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
       </Canvas>
       {playing && <Suspense><PlayInterface debug={DEBUG} onLeave={onLeave} /></Suspense>}
       {DEBUG && <DebugPanel />}
+      {lost && <LostPicture />}
     </>
   )
 }
