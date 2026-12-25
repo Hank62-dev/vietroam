@@ -158,7 +158,8 @@ Cột di động là mục tiêu, chưa đo trên máy thật.
 | Draw call | ≤ 200 | ≤ 100 |
 | Triangle nhìn thấy | ≤ 500 nghìn | ≤ 200 nghìn |
 | Tải để thấy menu | ≤ 2 MB | ≤ 2 MB |
-| Tải để bắt đầu chơi | ≤ 10 MB | ≤ 10 MB |
+| Tải để bắt đầu chơi | ≤ 4 MB | ≤ 4 MB |
+| Tất cả của Nha Trang, tải dần trong lúc chơi | ≤ 20 MB | ≤ 20 MB |
 
 Hiện màn đầu tải 0,7 MB, vào chơi 2,3 MB (`pnpm check:size`). Đồ vật lặp lại dùng instancing.
 

@@ -5,9 +5,13 @@ import { gzipSync } from 'node:zlib'
 
 const MB = 1024 * 1024
 const COMPRESSED = new Set(['.js', '.css', '.html', '.svg'])
+/** What the page waits for. Models and pictures of the scene come in afterwards, while one already looks at it or plays. */
+const AWAITED = new Set([...COMPRESSED, '.woff2'])
+const TITLE = ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx'], PLAY = [...TITLE, 'src/pages/play/ui/PlayScene.tsx', 'src/pages/play/ui/PlayInterface.tsx', 'src/pages/play/ui/Studio.tsx']
 const STAGES = [
-  { name: 'Title screen', budget: 2 * MB, entries: ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx'] },
-  { name: 'Start playing', budget: 10 * MB, entries: ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx', 'src/pages/play/ui/PlayScene.tsx', 'src/pages/play/ui/PlayInterface.tsx', 'src/pages/play/ui/Studio.tsx'] },
+  { name: 'Title screen', budget: 2 * MB, entries: TITLE, awaited: true },
+  { name: 'Start playing', budget: 4 * MB, entries: PLAY, awaited: true },
+  { name: 'All of Nha Trang', budget: 20 * MB, entries: PLAY, awaited: false },
 ]
 
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
@@ -28,8 +32,8 @@ const size = (file) => {
 }
 
 let failed = false
-for (const { name, budget, entries } of STAGES) {
-  const files = new Set(entries.flatMap((entry) => [...collect(entry)]))
+for (const { name, budget, entries, awaited } of STAGES) {
+  const files = new Set(entries.flatMap((entry) => [...collect(entry)]).filter((file) => !awaited || AWAITED.has(extname(file))))
   const total = [...files].reduce((sum, file) => sum + size(file), 0)
   console.log(`${total > budget ? 'OVER' : 'ok  '} ${name}: ${(total / 1024).toFixed(0)} KB of ${budget / 1024} KB`)
   failed ||= total > budget

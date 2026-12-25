@@ -139,6 +139,19 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [ ] Playtest, sửa lỗi
 - [ ] Đưa lên mạng, mở công khai (chờ bạn quyết)
 
+### M6. Thật từng chi tiết
+- [x] Biển từ phổ sóng thật, sóng vỡ trên bãi; trời tính từ khí quyển, mây, nắng, trăng
+- [x] Vẽ dải sáng rộng (HDR), góc khuất tối dần, vùng sáng tỏa nhẹ
+- [x] Bề mặt chụp từ vật thật; dừa, cây bóng mát, hoa giấy, hoa sứ, cỏ ghép từ từng cành lá
+- [x] Người thật thay hình khối: nhân vật chính, người đi bộ, chạy bộ, ngồi ăn, trò chuyện
+- [x] Ngồi hẳn xuống ghế đá để nghỉ, ngồi vào bàn để ăn
+- [x] Xe máy có người lái đội mũ bảo hiểm, ô tô, xe buýt
+- [x] Đèn đường soi lên mọi vật, cửa sổ và cửa tiệm có đồ bên trong, lồng đèn giấy
+- [ ] Mặt tiền nhà, trạm xe buýt, quầy chợ, thuyền
+- [ ] Cử chỉ tay khi nói chuyện
+- [ ] Soát lại giao diện của bản Nha Trang, chế độ chụp ảnh, tranh trong sổ và mức "Nhẹ máy"
+- [ ] Đo lại hiệu năng ở 1080p và trên điện thoại
+
 **Nghiệm thu:** người lạ mở link, chơi hết slice, không gặp lỗi chặn.
 
 ## 5. Rủi ro chính
