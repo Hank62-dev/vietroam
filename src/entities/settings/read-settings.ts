@@ -24,7 +24,10 @@ const within = (value: unknown, min: number, max: number, otherwise: number) => 
 /** Settings from storage, where anything can be missing or wrong. */
 export function readSettings(stored: unknown, calm = false): Settings {
   const found = (typeof stored === 'object' && stored !== null ? stored : {}) as Record<string, unknown>
-  const keys = { ...DEFAULT_KEYS, ...(typeof found.keys === 'object' ? found.keys : {}) } as Bindings, codes = ACTIONS.map((action) => keys[action])
+  const stored_ = { ...(typeof found.keys === 'object' ? found.keys : {}) } as Partial<Bindings>
+  // Photos used to be on P and diving on C. Whoever never chose otherwise gets the keys of today.
+  if (stored_.photo === 'KeyP' && stored_.dive === 'KeyC') { delete stored_.photo; delete stored_.dive }
+  const keys = { ...DEFAULT_KEYS, ...stored_ } as Bindings, codes = ACTIONS.map((action) => keys[action])
   const usable = codes.every((code) => typeof code === 'string' && canBind(code)) && new Set(codes).size === codes.length
   return {
     language: found.language === 'en' ? 'en' : 'vi',

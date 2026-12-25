@@ -15,6 +15,11 @@ describe('reading settings', () => {
     expect(readSettings(structuredClone(settings))).toEqual(settings)
   })
 
+  it('brings the keys of older versions up to date, but not those that were chosen', () => {
+    expect(readSettings({ keys: { ...DEFAULT_KEYS, photo: 'KeyP', dive: 'KeyC' } }).keys).toEqual(DEFAULT_KEYS)
+    expect(readSettings({ keys: { ...DEFAULT_KEYS, photo: 'KeyP' } }).keys.photo).toBe('KeyP')
+  })
+
   it('replaces what makes no sense', () => {
     expect(readSettings({ quality: 'ultra', sound: 7, music: 'loud', textSize: 9, lookSpeed: 0, keys: { act: 'KeyW' } })).toEqual(DEFAULTS)
   })

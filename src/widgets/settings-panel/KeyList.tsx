@@ -3,7 +3,7 @@ import { changeSettings, DEFAULTS, useSettings } from '@/entities/settings'
 import { t } from '@/shared/i18n'
 import { ACTIONS, canBind, keyName, rebind, type Action } from '@/shared/lib/bindings'
 
-const NAMES: Record<Action, string> = { forward: t('Đi tới'), back: t('Đi lùi'), left: t('Sang trái'), right: t('Sang phải'), run: t('Chạy'), jump: t('Nhảy, chụp ảnh, ngoi lên'), dive: t('Lặn xuống'), act: t('Nói chuyện, mở, ngồi'), bag: t('Giỏ đồ'), photo: t('Máy ảnh'), journal: t('Sổ tay') }
+const NAMES: Record<Action, string> = { forward: t('Đi tới'), back: t('Đi lùi'), left: t('Sang trái'), right: t('Sang phải'), run: t('Chạy'), jump: t('Nhảy, chụp ảnh, ngoi lên'), dive: t('Lặn xuống'), map: t('Bản đồ'), act: t('Nói chuyện, mở, ngồi'), bag: t('Giỏ đồ'), photo: t('Máy ảnh'), journal: t('Sổ tay') }
 
 /** One button per action. After a press on it, the next key becomes the new one. */
 export function KeyList() {

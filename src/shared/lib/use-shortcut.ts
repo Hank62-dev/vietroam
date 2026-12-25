@@ -8,7 +8,9 @@ export function useShortcut(key: Action | 'Escape', onPress: () => void, enabled
   useEffect(() => {
     if (!enabled) return
     const listen = (event: KeyboardEvent) => {
-      if (event.code !== (key === 'Escape' ? key : bindings[key]) || event.repeat || event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return
+      // Tab opens the journal too, unless somebody is on the way through the buttons with it.
+      const tab = key === 'journal' && event.code === 'Tab' && !event.shiftKey && (event.target === document.body || event.target instanceof HTMLCanvasElement)
+      if ((!tab && event.code !== (key === 'Escape' ? key : bindings[key])) || event.repeat || event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return
       event.preventDefault()
       press()
     }
