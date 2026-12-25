@@ -1,1 +1,1 @@
-export { playerView, requestTravel, takeTravel, usePlayerStore } from './model'
+export { playerView, requestTravel, takeTravel, usePlayerStore, type Travel } from './model'

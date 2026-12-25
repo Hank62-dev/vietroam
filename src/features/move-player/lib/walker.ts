@@ -1,7 +1,7 @@
 import { PLAYER } from '@/shared/config/player'
 import { easeShare } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
-import type { CharacterWorld } from './character-world'
+import type { CharacterWorld } from '@/entities/physics'
 
 export interface WalkInput {
   /** Wanted direction on the ground in world axes. Length 0 to 1. */

@@ -1,4 +1,4 @@
-import { clamp } from '@/shared/lib/math'
+import { clamp } from './math'
 
 /** What the player's hands are doing. Written by events, read once per frame. */
 export const controls = {
@@ -7,7 +7,12 @@ export const controls = {
   jump: false,
   yaw: 0,
   pitch: 0.18,
-  distance: 5,
+  /** Turning is slower when zoomed in. */
+  sensitivity: 1,
+  /** Wheel movement since it was last read. Whoever holds the camera decides what it does. */
+  scroll: 0,
+  /** Whether a click on the picture hides the mouse. Photo mode needs it for its buttons. */
+  lockable: true,
 }
 
 const JUMP = 'Space'
@@ -31,8 +36,8 @@ export function readMove() {
 }
 
 export function look(dx: number, dy: number, speed: number) {
-  controls.yaw -= dx * speed
-  controls.pitch = clamp(controls.pitch + dy * speed, -0.6, 1.25)
+  controls.yaw -= dx * speed * controls.sensitivity
+  controls.pitch = clamp(controls.pitch + dy * speed * controls.sensitivity, -1.1, 1.25)
 }
 
 export function releaseAll() {
@@ -41,14 +46,26 @@ export function releaseAll() {
   controls.jump = false
 }
 
+/** A key that belongs to the form field under the cursor. A slider only needs the arrows. */
+export function isTyping({ target, code }: KeyboardEvent) {
+  if (!(target instanceof HTMLElement)) return false
+  if (target instanceof HTMLInputElement && target.type === 'range') return code.startsWith('Arrow')
+  return target.matches('select, input, textarea')
+}
+
+export function takeScroll() {
+  const { scroll } = controls
+  controls.scroll = 0
+  return scroll
+}
+
 /** Keyboard anywhere on the page, mouse on the canvas. Returns a function that stops listening. */
 export function listen(canvas: HTMLCanvasElement) {
   const stop = new AbortController(), on = { signal: stop.signal }
-  const typing = (event: Event) => event.target instanceof HTMLElement && event.target.matches('select, input, textarea')
   let dragging = false
 
   addEventListener('keydown', (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey || typing(event)) return
+    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return
     if (event.code !== JUMP && !MOVES[event.code] && !event.code.startsWith('Shift')) return
     if (event.code === JUMP && event.target instanceof HTMLButtonElement) return
     if (!event.code.startsWith('Shift')) event.preventDefault()     // arrows and Space would scroll
@@ -62,7 +79,7 @@ export function listen(canvas: HTMLCanvasElement) {
     if (event.pointerType !== 'mouse') return
     dragging = true
     // Some browsers refuse the lock, for example right after Esc. Dragging still works then.
-    if (event.button === 0) void Promise.resolve(canvas.requestPointerLock()).catch(() => {})
+    if (event.button === 0 && controls.lockable) void Promise.resolve(canvas.requestPointerLock()).catch(() => {})
   }, on)
   addEventListener('pointerup', () => { dragging = false }, on)
   addEventListener('pointermove', (event) => {
@@ -70,7 +87,7 @@ export function listen(canvas: HTMLCanvasElement) {
   }, on)
   canvas.addEventListener('wheel', (event) => {
     event.preventDefault()
-    controls.distance = clamp(controls.distance * Math.exp(event.deltaY * 0.001), 2.2, 10)
+    controls.scroll += event.deltaY
   }, { ...on, passive: false })
 
   return () => {

@@ -1,16 +1,17 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
-import { controls, look, releaseAll } from '../lib/controls'
+import { controls, look, releaseAll } from '@/shared/lib/controls'
 
 const REACH = 52
 
 /** Left half of the screen is a stick that appears under the thumb, right half looks around. */
-export function TouchControls() {
+export function TouchControls({ jump = true }: { jump?: boolean }) {
   const ring = useRef<HTMLDivElement>(null), knob = useRef<HTMLDivElement>(null)
   const stick = useRef<{ id: number; x: number; y: number }>(null), eye = useRef<{ id: number; x: number; y: number }>(null)
   useEffect(() => releaseAll, [])
 
   const down = (event: PointerEvent<HTMLDivElement>) => {
-    const { pointerId: id, clientX: x, clientY: y } = event
+    const { pointerId: id, pointerType, clientX: x, clientY: y } = event
+    if (pointerType === 'mouse') return                             // a laptop with a touch screen has both
     event.currentTarget.setPointerCapture(id)
     if (x < innerWidth / 2 && !stick.current) {
       stick.current = { id, x, y }
@@ -44,13 +45,13 @@ export function TouchControls() {
       <div ref={ring} className="pointer-events-none absolute -top-14 -left-14 size-28 rounded-full border-2 border-paper/70 bg-ink/25 opacity-0">
         <div ref={knob} className="absolute inset-0 m-auto size-12 rounded-full bg-paper/80" />
       </div>
-      <button
+      {jump && <button
         type="button"
         onPointerDown={() => { controls.jump = true }}
         className="absolute right-6 bottom-[max(2rem,env(safe-area-inset-bottom))] size-18 rounded-full border-2 border-paper bg-seal/90 font-semibold active:scale-95"
       >
         Nhảy
-      </button>
+      </button>}
     </div>
   )
 }

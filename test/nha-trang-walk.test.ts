@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/features/move-player/lib/character-world'
+import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/entities/physics'
 import { createWalker, type Walker } from '@/features/move-player/lib/walker'
 import type { Vec3 } from '@/shared/lib/world'
 import { SPOTS } from '@/widgets/region-nha-trang/lib/layout'

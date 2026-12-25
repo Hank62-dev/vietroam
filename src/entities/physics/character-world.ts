@@ -10,6 +10,8 @@ export interface CharacterWorld {
   move(feet: Vec3, wish: Vec3): MoveResult
   /** How far a camera can go from `from` along the unit vector `direction` before it touches something. */
   clearDistance(from: Vec3, direction: Vec3, distance: number): number
+  /** How far a thin line of sight reaches along the unit vector `direction`. */
+  sightDistance(from: Vec3, direction: Vec3, distance: number): number
   free(): void
 }
 
@@ -38,6 +40,7 @@ export function createCharacterWorld({ grounds, blocks }: WorldShape): Character
   controller.setMinSlopeSlideAngle((PLAYER.maxSlopeDegrees * Math.PI) / 180)
   world.step()                                                     // makes the colliders visible to queries
 
+  const ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 })
   const eye = new RAPIER.Ball(CAMERA_RADIUS), upright = { x: 0, y: 0, z: 0, w: 1 }, notSelf = (other: RAPIER.Collider) => other.handle !== body.handle
   return {
     move(feet, [dx, dy, dz]) {
@@ -55,6 +58,20 @@ export function createCharacterWorld({ grounds, blocks }: WorldShape): Character
       const hit = world.castShape({ x, y, z }, upright, { x: dx, y: dy, z: dz }, eye, 0, distance, true, undefined, undefined, body)
       return hit ? hit.time_of_impact : distance
     },
+    sightDistance([x, y, z], [dx, dy, dz], distance) {
+      ray.origin = { x, y, z }
+      ray.dir = { x: dx, y: dy, z: dz }
+      return world.castRay(ray, distance, true, undefined, undefined, body)?.timeOfImpact ?? distance
+    },
     free() { world.free() },
   }
+}
+
+// Building a world takes a moment, and going back to the title and in again must not repeat it.
+const worlds = new WeakMap<WorldShape, CharacterWorld>()
+
+export function worldOf(shape: WorldShape): CharacterWorld {
+  let world = worlds.get(shape)
+  if (!world) worlds.set(shape, (world = createCharacterWorld(shape)))
+  return world
 }
