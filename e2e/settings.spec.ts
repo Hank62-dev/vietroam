@@ -43,3 +43,15 @@ test('takes the journey along in a file', async ({ page }, { project }) => {
   await page.getByRole('button', { name: 'Bản đồ' }).click()
   await expect(page.getByTestId('stamp-nha-trang')).toBeVisible()
 })
+
+test('speaks English, and Vietnamese again', async ({ page }) => {
+  await page.goto(DEBUG_URL)
+  await page.getByRole('button', { name: 'English' }).click()
+  await page.getByRole('button', { name: 'Start the journey' }).click({ timeout: 40_000 })
+  await expect(page.getByText('There is an old book on a wooden crate')).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await page.getByRole('button', { name: 'Title screen' }).click()
+  await page.getByRole('button', { name: 'Tiếng Việt' }).click()
+  await expect(page.getByRole('button', { name: 'Tiếp tục hành trình' })).toBeVisible({ timeout: 40_000 })
+})

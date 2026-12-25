@@ -35,10 +35,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: story, args: quest --project=desktop }
-          - { name: journal, args: journal --project=desktop }
-          - { name: walk, args: walk title settings --project=desktop }
-          - { name: mobile, args: --project=mobile }
+          - { name: story, browser: chromium, args: quest --project=desktop }
+          - { name: journal, browser: chromium, args: journal --project=desktop }
+          - { name: walk, browser: chromium, args: walk --project=desktop }
+          - { name: settings, browser: chromium, args: title settings --project=desktop }
+          - { name: mobile, browser: chromium, args: --project=mobile }
+          - { name: firefox, browser: firefox, args: --project=firefox }
+          - { name: webkit, browser: webkit, args: --project=webkit }
     name: e2e ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +51,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check:size
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec playwright install --with-deps --only-shell ${{ matrix.browser }}
       - run: pnpm test:e2e ${{ matrix.args }}
       - uses: actions/upload-artifact@v4
         if: failure()
