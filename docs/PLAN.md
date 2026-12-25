@@ -1,6 +1,6 @@
-# Kế hoạch triển khai: Dấu Chân Chữ S
+# Kế hoạch triển khai: VietRoam: Sổ Tay Di Sản
 
-> v3.0, 25/12/2026. Thay thế phần kỹ thuật và lộ trình của [bản v2.0](archive/master-plan-v2-unity.md). Cốt truyện và ý tưởng gameplay ở mục 2–4 của bản cũ vẫn dùng, trừ những điểm được sửa bên dưới.
+> v3.0, 25/12/2026. Tên cũ trong bản v2.0: Dấu Chân Chữ S. Thay thế phần kỹ thuật và lộ trình của [bản v2.0](archive/master-plan-v2-unity.md). Cốt truyện và ý tưởng gameplay ở mục 2–4 của bản cũ vẫn dùng, trừ những điểm được sửa bên dưới.
 
 ## 1. Quyết định công nghệ
 
