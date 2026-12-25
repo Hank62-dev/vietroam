@@ -1,30 +1,19 @@
-type Point = [east: number, north: number]
-
-/** The mainland, simplified by hand: down the coast from Móng Cái to Hà Tiên, and back along the land border. Not for navigation. */
-const MAINLAND: Point[] = [
-  [108, 21.55], [107.4, 21], [106.95, 20.75], [106.6, 20.25], [106.2, 19.98], [105.95, 19.7], [105.8, 19.3], [105.65, 18.9], [105.78, 18.6], [106.12, 18.25], [106.5, 17.95], [106.65, 17.5], [107.1, 17], [107.65, 16.55], [108, 16.25], [108.32, 16.12], [108.45, 15.75], [108.9, 15.3], [109.02, 14.8], [109.1, 14.3], [109.25, 13.8], [109.3, 13.2], [109.45, 12.87], [109.27, 12.4], [109.2, 12], [109.18, 11.65], [109, 11.35], [108.5, 11.05], [108.1, 10.8], [107.6, 10.45], [107.08, 10.35], [106.75, 10.3], [106.7, 9.95], [106.55, 9.6], [106.2, 9.35], [105.8, 9.2], [105.3, 8.8], [104.75, 8.6], [104.85, 9.2], [104.85, 9.75], [105.08, 9.98], [104.65, 10.18], [104.45, 10.4],
-  [104.9, 10.53], [105.1, 10.93], [105.75, 11], [106.18, 10.98], [105.9, 11.3], [105.86, 11.65], [106.42, 11.7], [106.75, 12.05], [107.45, 12.3], [107.55, 12.9], [107.62, 13.5], [107.38, 14.1], [107.55, 14.7], [107.65, 15.3], [107.25, 15.88], [106.95, 16.3], [106.6, 16.6], [106.52, 16.95], [106.2, 17.25], [105.75, 17.7], [105.6, 18.1], [105.18, 18.35], [105.1, 18.65], [104.5, 18.98], [103.92, 19.3], [104.1, 19.65], [104.65, 19.63], [104.95, 20.05], [104.42, 20.42], [104.6, 20.65], [104.1, 20.95], [103.65, 20.7], [103.1, 20.9], [102.95, 21.25], [102.9, 21.7], [102.65, 21.7], [102.15, 22.4],
-  [102.5, 22.75], [103, 22.46], [103.35, 22.8], [103.65, 22.6], [103.98, 22.5], [104.35, 22.7], [104.8, 22.95], [105.35, 23.37], [105.9, 22.95], [106.5, 22.92], [106.75, 22.75], [106.62, 22.3], [106.7, 21.98], [107.05, 21.9], [107.4, 21.62],
-]
-
-/** Islands as [east, north, size]. */
-export const ISLANDS: [number, number, number][] = [
-  [103.98, 10.22, 5.5], [106.6, 8.7, 2.6], [109.12, 15.38, 1.8], [108.93, 10.53, 1.8], [107.05, 20.75, 3], [107.42, 20.95, 2], [107.77, 21.1, 2], [107.72, 20.13, 1.4],
-]
-/** Quần đảo Hoàng Sa, thành phố Đà Nẵng. */
-export const HOANG_SA: Point[] = [[112.34, 16.83], [112.32, 16.95], [111.61, 16.53], [111.74, 16.45], [111.59, 16.45], [111.51, 16.44], [111.2, 15.78], [112.73, 16.67], [112.04, 16.33], [112.52, 16.33]]
-/** Quần đảo Trường Sa, tỉnh Khánh Hòa. */
-export const TRUONG_SA: Point[] = [[111.92, 8.64], [114.33, 11.43], [114.36, 11.05], [114.28, 10.72], [114.37, 10.18], [114.33, 9.88], [113.84, 9.55], [112.92, 8.97], [113.15, 8.86], [114.48, 10.38], [115.02, 9.72], [112.6, 8.15], [113.98, 7.98], [115.8, 10.73]]
-
-export const WIDTH = 540, HEIGHT = 628
-const WEST = 101.3, NORTH = 23.75, SCALE = 36.5
-/** Degrees to the drawing's units, with longitudes narrowed as they are in the middle of the country. */
+/** Size of the chart in its own units. scripts/assets/map.mjs paints the relief with the same numbers. */
+export const WIDTH = 540, HEIGHT = 628, WEST = 101.3, NORTH = 23.75, SCALE = 36.5
+/** Degrees to units, with longitudes narrowed as they are in the middle of the country. */
 export const project = ([east, north]: readonly [number, number]): [number, number] => [(east - WEST) * SCALE * 0.96, (NORTH - north) * SCALE]
 
-/** A soft closed line through all points. */
-function smooth(points: [number, number][]) {
-  const at = (i: number) => points[(i + points.length) % points.length]!, middle = (i: number) => [(at(i)[0] + at(i + 1)[0]) / 2, (at(i)[1] + at(i + 1)[1]) / 2]
-  const n = (value: number) => value.toFixed(1)
-  return `M${middle(-1).map((v) => n(v!)).join(' ')}` + points.map((point, i) => `Q${n(point[0])} ${n(point[1])} ${middle(i).map((v) => n(v!)).join(' ')}`).join('') + 'Z'
+/** Where the picture of a place hangs: beside the country, with a line to its dot. */
+export const BADGES: Record<string, [x: number, y: number]> = {
+  'ha-giang': [200, 34], 'sa-pa': [40, 34], 'ha-noi': [66, 112], 'ha-long': [270, 82], 'trang-an': [214, 158], hue: [158, 250], 'da-nang': [300, 246], 'hoi-an': [322, 306],
+  'buon-ma-thuot': [172, 386], 'nha-trang': [346, 392], 'da-lat': [318, 466], 'ho-chi-minh': [122, 436], 'cai-rang': [238, 548], 'phu-quoc': [60, 526],
 }
-export const MAINLAND_PATH = smooth(MAINLAND.map(project))
+
+/** A soft line through all points. */
+export function through(points: [number, number][]) {
+  const n = (value: number) => value.toFixed(1), at = (i: number) => points[Math.min(Math.max(i, 0), points.length - 1)]!
+  return `M${n(at(0)[0])} ${n(at(0)[1])}` + points.slice(1).map((to, i) => {
+    const [a, b, c] = [at(i - 1), at(i), at(i + 2)]
+    return `C${n(b[0] + (to[0] - a[0]) / 6)} ${n(b[1] + (to[1] - a[1]) / 6)} ${n(to[0] - (c[0] - b[0]) / 6)} ${n(to[1] - (c[1] - b[1]) / 6)} ${n(to[0])} ${n(to[1])}`
+  }).join('')
+}

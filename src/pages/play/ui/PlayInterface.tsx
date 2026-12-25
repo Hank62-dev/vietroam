@@ -70,9 +70,9 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
         </>
       )}
       {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
-      {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} />} onClose={resumeWalk} />}
+      {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} here={nhaTrang.id} />} onClose={resumeWalk} />}
       {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} hasJournal={save.hasJournal} onUse={takeOut} onClose={resumeWalk} />}
-      {mode === 'map' && <MapSheet stampIds={save.stampIds} onClose={resumeWalk} />}
+      {mode === 'map' && <MapSheet stampIds={save.stampIds} here={nhaTrang.id} onClose={resumeWalk} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
       {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}
       {board && <LandmarkCard landmark={board} onClose={resumeWalk} />}
