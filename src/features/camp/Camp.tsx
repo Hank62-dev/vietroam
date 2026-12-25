@@ -1,16 +1,15 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, DoubleSide, PlaneGeometry, ShaderMaterial, type BufferGeometry, type Group, type Mesh } from 'three'
-import { FIRE_SECONDS, useCamp, type Hammock } from '@/entities/item'
+import { FIRE_POOL, FIRE_SECONDS, useCamp, type Hammock } from '@/entities/item'
 import { coracle as boat, playerView } from '@/entities/player'
 import { LAYER } from '@/shared/config/scene'
 import { gameClock } from '@/shared/lib/game-clock'
 import { ball, blob, loft, merge, rod, turned } from '@/shared/lib/mesh-kit'
 import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
-import { FIRE_POOL } from '../lib/lanterns'
 import { swellAt } from '@/shared/nature/lib/swell'
-import { coracle } from '../models/boats'
+import { coracle } from '@/shared/nature/models/boats'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
 /** Tongues of fire on a plane that always faces the eye. */

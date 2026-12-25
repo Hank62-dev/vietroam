@@ -2,9 +2,8 @@ import { use, useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D, type InstancedMesh } from 'three'
 import type { Model } from '@/shared/lib/model'
 import type { Vec3 } from '@/shared/lib/world'
-import { chairAt } from '../lib/seats'
-import { TABLES } from '../lib/tables'
-import { loadThing } from '../lib/things'
+import { loadThing } from '@/shared/nature/lib/things'
+import { chairAt, type Table } from './tables'
 
 interface Spot { at: Vec3; turn?: number; scale?: number; color?: string }
 
@@ -31,8 +30,8 @@ function Thing({ name, spots }: { name: string; spots: Spot[] }) {
   return models.map((model, i) => <Copies key={i} model={model} spots={spots} />)
 }
 
-/** Plastic chairs around the tables of the street kitchens. */
-export function Chairs() {
-  const near = useMemo(() => [50, 100].map((far, i) => TABLES.filter(({ at }) => at[2] < far && at[2] > i * 50).flatMap(({ at, chairs }, k) => ([-1, 1] as const).map((side): Spot => ({ at: chairAt(at, side), turn: side * (Math.PI / 2) + Math.PI + Math.sin(k * 5 + side) * 0.06, color: chairs })))), [])
-  return near.map((spots, i) => <Thing key={i} name="chair" spots={spots} />)
+/** Plastic chairs around tables that are near each other. */
+export function Chairs({ tables }: { tables: readonly Table[] }) {
+  const spots = useMemo(() => tables.flatMap(({ at, chairs }, k) => ([-1, 1] as const).map((side): Spot => ({ at: chairAt(at, side), turn: side * (Math.PI / 2) + Math.PI + Math.sin(k * 5 + side) * 0.06, color: chairs }))), [tables])
+  return <Thing name="chair" spots={spots} />
 }

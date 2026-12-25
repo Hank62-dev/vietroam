@@ -1,14 +1,15 @@
 import type { BufferGeometry } from 'three'
 import { GONDOLA } from '@/entities/cable-car'
-import { box, cone, merge, move, rod } from '@/shared/lib/mesh-kit'
+import { box, cone, move, rod } from '@/shared/lib/mesh-kit'
 import type { Block, Vec3 } from '@/shared/lib/world'
 import { aquariumShell } from '../models/aquarium'
-import { basketBoat, bench, boat, crate, lampPosts, parasols, stall } from '../models/beach'
+import { basketBoat, bench, boat, crate, lampPosts, parasols, stall } from '@/shared/nature/models/beach'
 import { pylon, station, stationFar } from '../models/cableway'
 import { chamTower, mandapa, yard } from '../models/cham'
 import { colonnade, domes, fountain, hotelWings, lookout, pool, wheelLegs } from '../models/island'
 import { lotusTower, lotusTowerFar } from '../models/lotus'
-import { table } from '../models/meal'
+import { part, type Part } from '@/shared/nature/lib/parts'
+import { table } from '@/shared/nature/models/meal'
 import { collection, museumHall, whale } from '../models/museum'
 import { carouselYard, castle, castleFar, gate, promenade, rainbowSlide, squareFar, stoneArch, townhouses } from '../models/park'
 import { house, planter } from '../models/town'
@@ -30,17 +31,6 @@ const plain = (modern: boolean, from: number, to: number, far = false) => BLOCKS
 
 const AWNINGS = ['#c0392b', '#2e7d6b', '#d98e2b', '#2c6e91'], GOODS = ['clay', 'shells', 'grill', 'fruit', 'pot'] as const
 export const LAMPS = range(LAMP_ROW.count * 2, (i) => (i < LAMP_ROW.count ? onTown(LAMP_ROW.from + i * LAMP_ROW.step, LAMP_ROW.z) : onTown(LAMP_ROW.from + LAMP_ROW.shift + (i - LAMP_ROW.count) * LAMP_ROW.step, LAMP_ROW.across))).filter(([x, , z]) => z < 50 || hasPost(x)), { x: DX, y: DY, z: DZ } = ISLAND_PLAZA
-
-export interface Part {
-  id: string
-  modern: boolean
-  build: () => BufferGeometry
-  /** Metres at which it can no longer be told apart. */
-  reach: number
-  /** What is left of it from there on. */
-  buildFar?: () => BufferGeometry
-}
-const part = (id: string, modern: boolean, reach: number, build: () => BufferGeometry[], far?: () => BufferGeometry[]): Part => ({ id, modern, reach, build: () => merge(build()), buildFar: far && (() => merge(far())) })
 
 /** From the axes of the park to those of the world. */
 const inPlace = (pieces: BufferGeometry[]) => move(pieces, { at: [DX, DY, DZ] })

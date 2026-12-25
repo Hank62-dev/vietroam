@@ -6,7 +6,7 @@ import { dedup, flatten, join, meshopt, prune, simplify, textureCompress, weld }
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 
-const RAW = 'assets-src/raw/polyhaven/things', TO = 'src/widgets/region-nha-trang/assets/things'
+const RAW = 'assets-src/raw/polyhaven/things', TO = 'src/shared/nature/assets/things'
 const THINGS = [
   { from: 'plastic_monobloc_chair_01', to: 'chair', triangles: 1500, picture: 512 },
 ]

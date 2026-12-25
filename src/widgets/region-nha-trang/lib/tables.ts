@@ -1,15 +1,5 @@
-import type { Vec3 } from '@/shared/lib/world'
+import type { Table } from '@/features/locals'
 import { TOWN } from './terrain'
-
-export interface Table {
-  at: Vec3
-  /** The stall that serves the player here. */
-  foodId?: string
-  /** Where the camera stands when the player eats here. */
-  view?: number
-  /** Colour of the plastic chairs. */
-  chairs: string
-}
 
 const RED = '#c23a2c', BLUE = '#2d63a8', WHITE = '#e9e6dc', GREEN = '#2f7d55'
 

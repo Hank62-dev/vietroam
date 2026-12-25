@@ -16,3 +16,6 @@ export const useCamp = create<Camp>(() => EMPTY)
 export const clearCamp = () => useCamp.setState(EMPTY)
 /** A fire goes out after this long. */
 export const FIRE_SECONDS = 300
+
+/** The light of the player's fire. Far below as long as there is none. Every destination has it among its lights. */
+export const FIRE_POOL = { at: [0, -60, 0] as Vec3, power: 0, reach: 20, color: '#ff8f3f', indoors: true }

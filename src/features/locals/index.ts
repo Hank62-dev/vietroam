@@ -1,0 +1,6 @@
+export { Chairs } from './Chairs'
+export { someone, type Stander } from './folk'
+export { Meals } from './Meals'
+export { Standing } from './Standing'
+export { chairAt, mealSeats, type Table } from './tables'
+export { Talkers } from './Talkers'

@@ -6,11 +6,11 @@ import { obstacles, playerView } from '@/entities/player'
 import { LAYER } from '@/shared/config/scene'
 import { gameClock } from '@/shared/lib/game-clock'
 import { merge } from '@/shared/lib/mesh-kit'
-import { someone } from '../lib/crowd'
+import { someone } from '@/features/locals'
 import { courseOf, FLEET, type Glint } from '../lib/fleet'
 import { VENUE_GLINTS } from '../lib/venues'
-import { swellAt } from '@/shared/nature/lib/swell'
-import { coracle, ghe, trawler } from '../models/boats'
+import { afloat } from '@/shared/nature/lib/afloat'
+import { coracle, ghe, trawler } from '@/shared/nature/models/boats'
 import { bayUniforms, GLINTS } from '@/shared/nature/shaders/common'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 
@@ -40,14 +40,8 @@ export function Boats() {
     let lamp = 0
     for (const [i, vessel] of FLEET.entries()) {
       const on = fleet.current!.children[i]!, { x, z, yaw } = courseOf(vessel, time), [long, wide] = vessel.half, cos = Math.cos(yaw), sin = Math.sin(yaw)
-      on.position.set(x, 0, z)
-      on.rotation.set(0, yaw, 0, 'YXZ')
-      if (Math.hypot(x - camera.position.x, z - camera.position.z) < 700) {
-        const at = (ahead: number, aside: number) => swellAt(x + cos * ahead + sin * aside, z - sin * ahead + cos * aside, time), a = long * 0.7, b = wide * 0.8, bow = at(a, 0), stern = at(-a, 0), left = at(0, -b), right = at(0, b)
-        on.position.y = (bow + stern + left + right) / 4
-        on.rotation.z = Math.atan2(bow - stern, 2 * a) * 0.9
-        on.rotation.x = Math.atan2(left - right, 2 * b) * (vessel.kind === 'trawler' ? 0.6 : 0.85) + 0.02 * Math.sin(time * 0.9 + i)
-      }
+      if (Math.hypot(x - camera.position.x, z - camera.position.z) < 700) afloat(on, x, z, yaw, vessel.half, time, { roll: vessel.kind === 'trawler' ? 0.6 : 0.85, seed: i })
+      else { on.position.set(x, 0, z); on.rotation.set(0, yaw, 0, 'YXZ') }
       if (vessel.lamps) { const { at } = atSea[lamp++]!; at[0] = x; at[1] = 3.1 + on.position.y; at[2] = z }
       if (Math.abs(x - px) < 20 && Math.abs(z - pz) < 20) obstacles.push({ x, z, halfX: Math.abs(cos) * long + Math.abs(sin) * wide, halfZ: Math.abs(sin) * long + Math.abs(cos) * wide })
     }

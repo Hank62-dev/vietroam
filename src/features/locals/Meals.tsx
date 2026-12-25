@@ -3,14 +3,13 @@ import { useMemo, useRef } from 'react'
 import type { Group } from 'three'
 import { playerView } from '@/entities/player'
 import { merge } from '@/shared/lib/mesh-kit'
-import { MEAL_SEATS } from '../lib/seats'
-import { TABLES } from '../lib/tables'
-import { meal } from '../models/meal'
+import { meal } from '@/shared/nature/models/meal'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
+import type { Table } from './tables'
 
 /** What the player has ordered. It stays on the table for as long as the player does. */
-export function Meals() {
-  const plates = useRef<Group>(null), meals = useMemo(() => MEAL_SEATS.map(({ mealId }) => ({ id: mealId!, geometry: merge(meal(mealId!)), at: TABLES.find(({ foodId }) => foodId === mealId)!.at })), [])
+export function Meals({ tables }: { tables: readonly Table[] }) {
+  const plates = useRef<Group>(null), meals = useMemo(() => tables.flatMap(({ at, foodId }) => (foodId ? [{ id: foodId, geometry: merge(meal(foodId)), at }] : [])), [tables])
   useFrame(() => { for (const plate of plates.current!.children) plate.visible = playerView.seat?.mealId === plate.name })
   return (
     <group ref={plates}>

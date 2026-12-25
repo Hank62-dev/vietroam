@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D, type BufferGeometry, type InstancedMesh } from 'three'
-import { useQuality } from '@/entities/settings'
-import { WOODS, type Tree } from '../lib/forest'
-import { crown as createCrown } from '@/shared/nature/models/foliage'
-import { foliageMaterial } from '@/shared/nature/shaders/foliage'
+import type { Tree } from './lib/scatter'
+import { crown as createCrown } from './models/foliage'
+import { foliageMaterial } from './shaders/foliage'
 
 function Wood({ trees, crown, share }: { trees: Tree[]; crown: BufferGeometry; share: number }) {
   const mesh = useRef<InstancedMesh>(null)
@@ -22,8 +21,8 @@ function Wood({ trees, crown, share }: { trees: Tree[]; crown: BufferGeometry; s
   return <instancedMesh ref={mesh} args={[crown, foliageMaterial, trees.length]} count={Math.round(trees.length * share)} />
 }
 
-/** Tree crowns that give the hills a rough, green edge. Too far away for trunks. */
-export function Forest() {
-  const share = useQuality() === 'high' ? 1 : 0.35, crown = useMemo(() => createCrown(2), [])
-  return WOODS.map((trees, i) => <Wood key={i} trees={trees} crown={crown} share={share} />)
+/** Tree crowns that give the hills a rough, green edge. Too far away for trunks. `share` is the part of them that is drawn. */
+export function Woods({ woods, share }: { woods: readonly Tree[][]; share: number }) {
+  const crown = useMemo(() => createCrown(2), [])
+  return woods.map((trees, i) => <Wood key={i} trees={trees} crown={crown} share={share} />)
 }

@@ -1,72 +1,20 @@
-import { useFrame } from '@react-three/fiber'
-import { Fragment, useLayoutEffect, useMemo, useRef } from 'react'
-import { Object3D, Vector2, type InstancedMesh } from 'three'
+import { useMemo } from 'react'
 import { useQuality } from '@/entities/settings'
 import { LAYER } from '@/shared/config/scene'
-import { noise2 } from '@/shared/lib/noise'
+import { Copies, type PlantSpot } from '@/shared/nature/Copies'
+import { Grass } from '@/shared/nature/Grass'
+import { coconutPalm, creeper, frangipani, hedge, shadeTree } from '@/shared/nature/models/foliage'
+import { Plants } from '@/shared/nature/Plants'
+import { foliageMaterial } from '@/shared/nature/shaders/foliage'
 import { PALMS } from '../lib/palms'
 import { CREEPERS, FRANGIPANIS, HEDGES, isLawn, SHADE_TREES } from '../lib/plants'
 import { groundHeight } from '../lib/terrain'
-import { coconutPalm, creeper, frangipani, hedge, shadeTree, tuft, type Plant } from '@/shared/nature/models/foliage'
-import { foliageMaterial, grassMaterial, GRASS_REACH } from '@/shared/nature/shaders/foliage'
-import { surfaceMaterial } from '@/shared/nature/shaders/surface'
-import { Copies, type PlantSpot } from '@/shared/nature/Copies'
-
-const place = new Object3D()
-
-/** Neighbours together, so that those out of sight are not drawn. */
-function byPlace(spots: readonly PlantSpot[]) {
-  const groups = new Map<number, PlantSpot[]>()
-  for (const spot of spots) { const key = Math.floor(spot.at[0] / 75); groups.set(key, [...(groups.get(key) ?? []), spot]) }
-  return [...groups.values()]
-}
 
 const LONG = [...HEDGES.long, ...HEDGES.borders], SHORT = [...HEDGES.short, ...HEDGES.beds]
-
-function Plants({ make, spots }: { make: () => Plant; spots: readonly PlantSpot[] }) {
-  const { wood, leaves } = useMemo(() => make(), [make]), groups = useMemo(() => byPlace(spots), [spots])
-  return (
-    <>
-      {groups.map((group, i) => (
-        <Fragment key={i}>
-          {wood && <Copies geometry={wood} material={surfaceMaterial} spots={group} />}
-          <Copies geometry={leaves} material={foliageMaterial} spots={group} />
-        </Fragment>
-      ))}
-    </>
-  )
-}
 
 const palms = PALMS.map(({ position, turn, scale }): PlantSpot => ({ at: position, turn, scale }))
 const TREES = [0, 1].map((k) => ({ make: () => shadeTree(3 + k * 8), spots: SHADE_TREES.filter((_, i) => i % 2 === k) }))
 const oneFrangipani = () => frangipani(9), longHedge = () => hedge(14, 1, 4), shortHedge = () => hedge(7, 2, 6)
-
-const CELL = 0.46, seen = new Vector2(Infinity, Infinity)
-/** Blades of grass around the eye. They come up as one gets near, and are put down anew when it has moved on. */
-function Grass() {
-  const mesh = useRef<InstancedMesh>(null), geometry = useMemo(() => tuft(), []), room = Math.ceil(Math.PI * (GRASS_REACH / CELL) ** 2)
-  useLayoutEffect(() => { seen.set(Infinity, Infinity) }, [])
-  useFrame(({ camera }) => {
-    const { x, z } = camera.position
-    if (Math.hypot(seen.x - x, seen.y - z) < 1.6) return
-    seen.set(x, z)
-    let count = 0
-    const steps = Math.ceil(GRASS_REACH / CELL), cx = Math.round(x / CELL), cz = Math.round(z / CELL)
-    for (let i = -steps; i <= steps; i++) for (let k = -steps; k <= steps; k++) {
-      if (i * i + k * k > steps * steps) continue
-      const a = cx + i, b = cz + k, r = noise2(a * 1.71, b * 2.33), s = noise2(a * 3.1 + 40, b * 1.9), px = (a + r - 0.5) * CELL, pz = (b + s - 0.5) * CELL
-      if (!isLawn(px, pz)) continue
-      place.position.set(px, groundHeight(px, pz) - 0.01, pz)
-      place.rotation.set(0, r * 40, 0)
-      place.scale.set(0.5 + s * 0.35, (0.10 + 0.16 * r * r) * (0.6 + noise2(px * 0.3, pz * 0.3)), 0.5 + s * 0.35)
-      place.updateMatrix()
-      mesh.current!.setMatrixAt(count++, place.matrix)
-    }
-    mesh.current!.count = count
-    mesh.current!.instanceMatrix.needsUpdate = true
-  })
-  return <instancedMesh ref={mesh} args={[geometry, grassMaterial, room]} receiveShadow frustumCulled={false} />
-}
 
 /** Everything that grows, apart from the woods on the hills. */
 export function Greenery() {
@@ -81,7 +29,7 @@ export function Greenery() {
         <Plants make={longHedge} spots={LONG} />
         <Plants make={shortHedge} spots={SHORT} />
       </group>
-      {!low && <Grass />}
+      {!low && <Grass grows={isLawn} height={groundHeight} />}
     </>
   )
 }

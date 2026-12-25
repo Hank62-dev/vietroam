@@ -1,20 +1,11 @@
+import { FIRE_POOL } from '@/entities/item'
 import type { Pool } from '@/features/daylight'
-import type { Vec3 } from '@/shared/lib/world'
+import { lanternString } from '@/shared/nature/lib/strings'
 import { GARDENS } from './gardens'
 import { CAROUSEL, inPark, WHEEL_AT } from './park'
 import { MANDAPA } from '../models/cham'
 import { BAR, CAFE } from './venues'
 import { ISLAND_PLAZA, TEMPLE_HILL, TOWN } from './terrain'
-
-const PAPER = ['#ff8a3c', '#ff5a4a', '#ffc24d', '#f2744e']
-
-const strings: [from: Vec3, to: Vec3, count: number][] = [
-  [[15, TOWN + 3.2, 38.6], [30, TOWN + 3.2, 38.6], 8],
-  [[78, TOWN + 3.7, 63], [124, TOWN + 3.7, 63], 20],
-]
-
-/** The player's fire. Far below as long as there is none. */
-export const FIRE_POOL: Pool = { at: [0, -60, 0], power: 0, reach: 20, color: '#ff8f3f', indoors: true }
 
 /** Places with real light, of which the nearest few shine. `indoors` also by day. */
 export const POOLS: Pool[] = [
@@ -30,8 +21,4 @@ export const POOLS: Pool[] = [
   { at: [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 7, ISLAND_PLAZA.z - 6], power: 60, reach: 38, color: '#ffd9a0' }, { at: [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 8, ISLAND_PLAZA.z - 31], power: 80, reach: 36, color: '#ffc98a' }, { at: [ISLAND_PLAZA.x + 92, ISLAND_PLAZA.y + 8, ISLAND_PLAZA.z - 7], power: 90, reach: 40, color: '#ffc0d0' }, { at: inPark(CAROUSEL.x, CAROUSEL.z + 9.5, 4.6), power: 90, reach: 34, color: '#ffc063' }, { at: inPark(CAROUSEL.x, CAROUSEL.z, 3.6), power: 60, reach: 22, color: '#ffc063' }, { at: inPark(WHEEL_AT.x, WHEEL_AT.z + 8, 7), power: 90, reach: 40, color: '#ff9fc4' }, { at: [ISLAND_PLAZA.x + 150, ISLAND_PLAZA.y + 6, ISLAND_PLAZA.z + 2], power: 70, reach: 38, color: '#7fd4ff' }, { at: [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 9, ISLAND_PLAZA.z + 12], power: 50, reach: 30, color: '#ffe0b0' },
 ]
 
-/** Rows of paper lanterns on strings that sag in the middle. */
-export const LANTERNS = strings.flatMap(([from, to, count]) => Array.from({ length: count }, (_, i) => {
-  const share = i / (count - 1), sag = Math.sin(((share * count) / 5 % 1) * Math.PI) * 0.45
-  return { position: [from[0] + (to[0] - from[0]) * share, from[1] - sag, from[2] + (to[2] - from[2]) * share] as Vec3, color: PAPER[i % PAPER.length]! }
-}))
+export const LANTERNS = [...lanternString([15, TOWN + 3.2, 38.6], [30, TOWN + 3.2, 38.6], 8), ...lanternString([78, TOWN + 3.7, 63], [124, TOWN + 3.7, 63], 20)]
