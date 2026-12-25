@@ -4,7 +4,8 @@ import { Matrix4, PerspectiveCamera } from 'three'
 import { shareInView, type Landmark } from '@/entities/landmark'
 import type { CharacterWorld } from '@/entities/physics'
 import { playerView } from '@/entities/player'
-import { judgeShot, nearestSketch, type Sketch, type View } from '@/entities/sketch'
+import { judgeSketch, nearestSketch, type Sketch, type View } from '@/entities/sketch'
+import { dayClock } from '@/entities/time-of-day'
 import { LAYER, PICTURE_ASPECT } from '@/shared/config/scene'
 import { controls, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
@@ -97,7 +98,7 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
 
     if (sketch && (state.sinceJudged += delta) > JUDGE_EVERY) {
       state.sinceJudged = 0
-      const { match, hint } = judgeShot(view, sketch.shot), shown = useLens.getState()
+      const { match, hint } = judgeSketch(view, sketch, dayClock.hour), shown = useLens.getState()
       if (shown.match !== match || shown.hint !== hint) useLens.setState({ match, hint })
     }
 
@@ -108,7 +109,7 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
       useLens.setState({ busy: true })
       lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       const landmarkIds = landmarks.filter(({ bounds }) => shareInView(bounds, lens, position, world.sightDistance) >= RECOGNISED).map(({ id }) => id)
-      const sketchId = sketch && judgeShot(view, sketch.shot).match ? sketch.id : null
+      const sketchId = sketch && judgeSketch(view, sketch, dayClock.hour).match ? sketch.id : null
       studio.take(gl, scene, camera, { blur, filter }, PICTURE_WIDTH)
         .then((picture) => report.current({ ...picture, landmarkIds, sketchId }))
         .catch((error: unknown) => console.warn('The photo could not be saved', error))

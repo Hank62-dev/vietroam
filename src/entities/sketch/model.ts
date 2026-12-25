@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Hours } from '@/shared/lib/hours'
 import type { Vec3 } from '@/shared/lib/world'
 import type { View } from './judge'
 
@@ -15,6 +16,10 @@ export interface Sketch {
   /** Where he sat: the player's feet. */
   stand: Vec3
   shot: Omit<View, 'roll'>
+  /** When the light is right. */
+  hours: Hours
+  /** The hour it is drawn at. */
+  drawnAt: number
 }
 
 export interface SketchArt { pencil: string; colour: string }

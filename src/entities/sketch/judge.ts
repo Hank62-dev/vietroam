@@ -1,3 +1,4 @@
+import { isWithin, partOfDay, type Hours } from '@/shared/lib/hours'
 import type { Vec3 } from '@/shared/lib/world'
 
 /** A camera pose. Yaw 0 looks out to sea; a positive pitch looks down; all angles but `fov` are in radians. */
@@ -33,4 +34,11 @@ export function judgeShot(view: View, shot: Omit<View, 'roll'>): Verdict {
   if (Math.abs(zoom) > TOLERANCE.zoom) return miss(zoom > 0 ? 'Zoom vào gần hơn' : 'Zoom ra rộng hơn')
   if (Math.abs(view.roll) > TOLERANCE.roll) return miss('Giữ máy cho thẳng')
   return { match: true, hint: 'Khớp rồi, bấm máy thôi!' }
+}
+
+/** As judgeShot, and the light has to be right too. */
+export function judgeSketch(view: View, { shot, hours, drawnAt }: { shot: Omit<View, 'roll'>; hours: Hours; drawnAt: number }, hour: number): Verdict {
+  const verdict = judgeShot(view, shot)
+  if (!verdict.match || isWithin(hour, hours)) return verdict
+  return { match: false, hint: `Đúng chỗ rồi, nhưng ông vẽ lúc ${partOfDay(drawnAt).toLowerCase()}. Ngồi ghế đá để đợi` }
 }

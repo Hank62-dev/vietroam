@@ -5,6 +5,8 @@ export const LAYER = {
   /** Lights that lead the way. Not part of the world, so never in a picture. */
   guides: 'guides',
   avatar: 'avatar',
+  /** People come and go, and grandfather left them out on purpose. */
+  people: 'people',
 }
 
 /** Shape of every photo and drawing. */

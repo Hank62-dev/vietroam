@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { judgeShot, nearestSketch, type Sketch, type View } from '@/entities/sketch'
+import { judgeShot, judgeSketch, nearestSketch, type Sketch, type View } from '@/entities/sketch'
 
 const shot = { position: [10, 2, 20] as [number, number, number], yaw: 0, pitch: 0, fov: 50 }
 const from = (change: Partial<View>): View => ({ ...shot, roll: 0, ...change })
@@ -48,4 +48,11 @@ it('finds the closest unfinished sketch within reach', () => {
   expect(nearestSketch(all, [], [2, 0, 0], 20)?.id).toBe('a')
   expect(nearestSketch(all, ['a'], [2, 0, 0], 20)?.id).toBe('b')
   expect(nearestSketch(all, [], [50, 0, 0], 20)).toBeNull()
+})
+
+it('asks to wait when only the light is wrong', () => {
+  const sketch = { shot, hours: [5, 9] as [number, number], drawnAt: 6 }
+  expect(judgeSketch(from({}), sketch, 7).match).toBe(true)
+  expect(judgeSketch(from({}), sketch, 13)).toMatchObject({ match: false, hint: expect.stringContaining('bình minh') })
+  expect(judgeSketch(from({ yaw: 0.3 }), sketch, 13).hint).toBe('Quay máy sang phải')
 })
