@@ -16,25 +16,20 @@ export const createSkyMaterial = () => new ShaderMaterial({
   fragmentShader: /* glsl */ `
     ${commonGlsl}
     varying vec3 vDir;
+    uniform vec3 uTrueSun;
     void main() {
       vec3 dir = normalize(vDir), color = skyColor(dir);
-      if (dir.y > 0.015) {
-        vec2 p = dir.xz / (dir.y + 0.12) * 1.1 + uTime * 0.004;
-        float density = smoothstep(0.47, 0.78, fbm(p)), lit = fbm(p + uSun.xz * 0.22);
-        float cover = density * 0.85 * smoothstep(0.015, 0.16, dir.y);
-        if (uNight > 0.0) {
-          vec3 cell = dir * 150.0, id = floor(cell);
-          float luck = hash(id.xy + id.z * 7.3), away = length(fract(cell) - 0.5);
-          float star = step(0.985, luck) * smoothstep(0.32, 0.0, away) * (0.6 + 0.4 * sin(uTime * 2.0 + luck * 900.0));
-          color += vec3(0.85, 0.92, 1.0) * star * uNight * uNight * smoothstep(0.02, 0.3, dir.y) * (1.0 - cover);
-        }
-        color = mix(color, mix(uCloud, uShade, smoothstep(0.35, 0.75, lit)), cover);
+      float clear = mix(textureLod(uSkyBefore, skyUv(dir), 0.0).a, textureLod(uSky, skyUv(dir), 0.0).a, uSkyBlend);
+      if (uNight > 0.0 && dir.y > 0.0) {
+        vec3 cell = dir * 190.0, id = floor(cell);
+        float luck = hash(id.xy + id.z * 7.3), away = length(fract(cell) - 0.5);
+        color += vec3(0.8, 0.9, 1.0) * step(0.988, luck) * smoothstep(0.3, 0.0, away) * (0.7 + 0.3 * sin(uTime * 2.0 + luck * 900.0)) * uNight * uNight * clear * fract(luck * 1731.0);
       }
-      // The moon is a pale disc, and larger than life.
-      float toLight = dot(dir, uSun);
-      color += mix(uSunColor * 6.0 * smoothstep(0.9994, 0.9998, toLight), vec3(0.95, 0.96, 0.9) * smoothstep(0.99925, 0.9994, toLight), step(0.5, uNight));
+      // The disc of the sun is half a degree wide and darker at its edge.
+      float off = acos(clamp(dot(dir, uTrueSun), -1.0, 1.0)) / 0.0062;
+      if (off < 1.0 && dir.y > -0.004) color += uSunColor * 60.0 * sqrt(1.0 - off * off * 0.7) * clear;
+      float moon = acos(clamp(dot(dir, uSun), -1.0, 1.0)) / 0.0085;
+      if (uNight > 0.4) color += vec3(0.8, 0.82, 0.78) * smoothstep(1.0, 0.9, moon) * (0.75 + 0.35 * noise(dir.xy * 420.0)) * uNight * clear;
       gl_FragColor = vec4(color, 1.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
     }`,
 })
