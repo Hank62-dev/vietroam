@@ -19,3 +19,5 @@ export async function enter(page: Page, button = 'Bắt đầu hành trình') {
   // Standing on the sand means physics has loaded.
   await expect.poll(async () => (await place(page)).y, { timeout: 30_000 }).toBeGreaterThan(1.5)
 }
+
+export const travel = (page: Page, label: string) => page.getByLabel('Đi nhanh').selectOption({ label })
