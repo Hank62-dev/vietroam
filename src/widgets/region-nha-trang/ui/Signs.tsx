@@ -12,8 +12,14 @@ function paint(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d')!
   context.textAlign = 'center'
   context.textBaseline = 'middle'
-  for (const [i, { text, size: [w, h], ink, paper }] of SIGNS.entries()) {
+  for (const [i, { text, size: [w, h], ink, paper, free }] of SIGNS.entries()) {
     const y = i * ROW, wide = Math.min((w / h) * ROW, WIDTH)
+    if (free) {
+      context.fillStyle = ink
+      context.font = `800 ${ROW * 0.78}px ${FONT}`
+      context.fillText(text, wide / 2, y + ROW * 0.58, wide - 8)
+      continue
+    }
     context.fillStyle = paper
     context.fillRect(0, y, wide, ROW)
     context.strokeStyle = context.fillStyle = ink
@@ -43,7 +49,7 @@ export function Signs() {
     const map = new CanvasTexture(canvas)
     map.colorSpace = SRGBColorSpace
     map.anisotropy = 4
-    return { material: new MeshBasicMaterial({ map }), canvas }
+    return { material: new MeshBasicMaterial({ map, alphaTest: 0.4 }), canvas }
   }, [])
   useEffect(() => {
     let gone = false

@@ -10,6 +10,10 @@ export const TEMPLE_HILL = { x: -330, z: 68, top: 18, foot: 45, height: 10 }
 export const ISLAND = { x: 270, z: -960, width: 640, depth: 300, height: 150, seed: 3.1 }
 /** Flat land on Hòn Tre where the cable car arrives. */
 export const ISLAND_PLAZA = { x: 270, z: -862, radius: 55, y: 4 }
+/** The flat strip along the shore on both sides of the plaza, with the amusement park. */
+export const ISLAND_PARK = { from: 165, to: 425 }
+/** Metres from the middle line of that strip. */
+export const fromPark = (x: number, z: number) => Math.hypot(x - clamp(x, ISLAND_PARK.from, ISLAND_PARK.to), z - ISLAND_PLAZA.z)
 
 // The next two formulas are repeated in shaders/water.ts.
 
@@ -41,9 +45,13 @@ export function moundHeight(x: number, z: number, width: number, depth: number, 
 /** Hòn Tre in world coordinates. */
 export function islandHeight(x: number, z: number): number {
   const wild = moundHeight(x - ISLAND.x, z - ISLAND.z, ISLAND.width, ISLAND.depth, ISLAND.height, ISLAND.seed)
-  const away = Math.hypot(x - ISLAND_PLAZA.x, z - ISLAND_PLAZA.z)
-  return lerp(ISLAND_PLAZA.y, wild, smoothstep(ISLAND_PLAZA.radius, ISLAND_PLAZA.radius + 30, away))
+  const away = fromPark(x, z), slope = z < ISLAND_PLAZA.z ? 62 : 34
+  return lerp(ISLAND_PLAZA.y, wild, smoothstep(ISLAND_PLAZA.radius, ISLAND_PLAZA.radius + slope, away))
 }
 
-/** Street lamps on the promenade. One row, so that a shader finds the nearest of them without a list. */
-export const LAMP_ROW = { from: -150, step: 20, count: 27, z: 42.6, high: 4.6 }
+/** Street lamps: one row on the promenade, another across the road and `shift` metres further. In rows, so that a shader finds the nearest of them without a list. */
+export const LAMP_ROW = { from: -290, step: 20, count: 34, z: 42.6, across: 54.9, shift: 5, high: 4.6 }
+/** Whether the second row has a post here; there is no bank beside the bridge. */
+export const hasPost = (x: number) => Math.abs(x + 210) > 43
+/** The shops across the road, whose light falls on the pavement. */
+export const SHOP_LIGHT = { from: -175.5, to: 118, z: 75 }

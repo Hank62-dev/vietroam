@@ -59,24 +59,6 @@ const parasol = () => [
 ]
 export const parasols = (spots: Vec3[]) => copies(parasol(), spots.map((at, i) => ({ at, turn: [0, Math.sin(i * 5) * 0.25, 0] as Vec3 })))
 
-/** Trầm Hương tower: a lotus in three rings of petals on a glass hall, 17 m high. */
-export function lotusTower([x, y, z]: Vec3): BufferGeometry[] {
-  const parts = [
-    rod(5.5, 5.7, 0.3, WHITE, { at: [0, 0.15, 0], surface: 'paving' }, 32), rod(4.1, 4.3, 0.3, '#dcd3c2', { at: [0, 0.45, 0] }, 32),
-    rod(2.35, 2.35, 2.9, '#9cc3c7', { at: [0, 2, 0], surface: 'glass' }, 24), rod(2.9, 2.6, 0.35, WHITE, { at: [0, 3.55, 0] }, 24),
-    rod(1.7, 2.1, 9.5, '#f4e3dd', { at: [0, 8.2, 0], fade: '#f7cdd2' }, 20), ...[5.6, 8, 10.4].map((up) => ring(1.95 - (up - 5.6) * 0.03, 0.08, '#ffd9a0', { at: [0, up, 0], turn: [Math.PI / 2, 0, 0], surface: 'lamp' }, 24)),
-  ]
-  const petals = (count: number, up: number, out: number, lean: number, size: Vec3, shift: number, from: string, to: string) => {
-    for (let i = 0; i < count; i++) parts.push(...move([ball(1, from, { at: [0, size[1] * 0.92, -out], scale: size, turn: [-lean, 0, 0], fade: to }, 12)], { at: [0, up, 0], turn: [0, ((i + shift) / count) * Math.PI * 2, 0] }))
-  }
-  petals(10, 3.4, 1.9, 0.42, [0.92, 2.1, 0.24], 0, '#e39aa8', '#fbe3df')
-  petals(8, 6.2, 1.55, 0.3, [0.95, 2.5, 0.24], 0.5, '#e08c9f', '#f9d8d8')
-  petals(8, 9.6, 1.15, 0.2, [0.92, 2.7, 0.26], 0, '#dc7f95', '#f8d0d3')
-  petals(6, 11.4, 0.7, 0.08, [0.82, 2.5, 0.28], 0.5, '#d77289', '#f6c6cc')
-  parts.push(ball(0.75, '#f3c56b', { at: [0, 15.4, 0], scale: [1, 1.7, 1], surface: 'lamp' }, 14), rod(0.02, 0.05, 1.1, '#d9a441', { at: [0, 16.9, 0] }, 6))
-  return move(parts, { at: [x, y, z] })
-}
-
 /** Food stall with a striped awning. The cook stands on the +z side, guests come from -z. */
 export function stall([x, y, z]: Vec3, awning: string, goods: 'pot' | 'grill' | 'clay' | 'shells' | 'fruit'): BufferGeometry[] {
   const parts = [

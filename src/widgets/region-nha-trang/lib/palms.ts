@@ -1,4 +1,7 @@
 import { noise2 } from '@/shared/lib/noise'
+import { onLotusSquare } from './lotus'
+import { PARK_PALMS } from './park'
+import { onVenue } from './venues'
 import { groundHeight, shoreZ } from './terrain'
 
 export interface PalmSpot { position: [number, number, number]; turn: number; scale: number }
@@ -14,7 +17,7 @@ export function palmSpots(count: number): PalmSpot[] {
     const z = shoreZ(x) + 14 + row * 7 + r(2) * 3
     return { position: [x, groundHeight(x, z) - 0.15, z], turn: r(3) * Math.PI * 2, scale: 0.8 + r(4) * 0.45 }
   })
-  return [FRAMING, ...rows]
+  return [FRAMING, ...rows.filter(({ position: [x, , z] }) => !onLotusSquare(x, z) && !onVenue(x, z))]
 }
 
-export const PALMS = palmSpots(44)
+export const PALMS: PalmSpot[] = [...palmSpots(44), ...PARK_PALMS]

@@ -48,7 +48,7 @@ export function createTraffic(bikes: number, cars: number, buses: number): Vehic
   return all
 }
 
-export interface Walker { x: number; z: number }
+export interface Walker { x: number; z: number; /** Metres per second towards +x, for someone who drives. */ along?: number }
 
 /** Everyone keeps a distance to whoever is in front, and stops for people on the road. */
 export function stepTraffic(all: Vehicle[], people: readonly Walker[], centre: number, delta: number) {
@@ -61,9 +61,9 @@ export function stepTraffic(all: Vehicle[], people: readonly Walker[], centre: n
       const ahead = (other.x - vehicle.x) * way
       if (ahead > 0 && ahead - nose - LENGTH[other.kind] / 2 < room) { room = ahead - nose - LENGTH[other.kind] / 2; slow = other.speed }
     }
-    for (const { x, z } of people) {
+    for (const { x, z, along = 0 } of people) {
       const ahead = (x - vehicle.x) * way
-      if (Math.abs(z - vehicle.z) < WIDTH[kind] / 2 + 0.75 && ahead > -0.5 && ahead - nose < room + 1) { room = ahead - nose - 1; slow = 0 }
+      if (Math.abs(z - vehicle.z) < WIDTH[kind] / 2 + 0.75 && ahead > -0.5 && ahead - nose < room + 1) { room = ahead - nose - 1; slow = Math.max(along * way, 0) }
     }
     if (kind === 'bus' && way < 0) {
       const left = (BUS_STOP.x - vehicle.x) * way

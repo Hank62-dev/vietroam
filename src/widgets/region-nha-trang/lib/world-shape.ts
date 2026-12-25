@@ -1,6 +1,6 @@
 import type { BufferGeometry } from 'three'
 import type { Ground, WorldShape } from '@/shared/lib/world'
-import { createHonTreGeometry, createMainlandGeometry } from './land-geometry'
+import { createHonTreGeometry, createMainlandGeometry, createSeaBedGeometry } from './land-geometry'
 import { BLOCKS } from './layout'
 
 const ground = (geometry: BufferGeometry): Ground => ({
@@ -10,9 +10,9 @@ const ground = (geometry: BufferGeometry): Ground => ({
 
 /** Physics uses the same meshes that are drawn, so feet always meet the picture. */
 export function createLand() {
-  const mainland = createMainlandGeometry(), honTre = createHonTreGeometry()
-  const shape: WorldShape = { grounds: [ground(mainland), ground(honTre)], blocks: BLOCKS }
-  return { mainland, honTre, shape }
+  const mainland = createMainlandGeometry(), honTre = createHonTreGeometry(), seaBed = createSeaBedGeometry()
+  const shape: WorldShape = { grounds: [ground(mainland), ground(honTre), ground(seaBed)], blocks: BLOCKS }
+  return { mainland, honTre, seaBed, shape }
 }
 
 export const nhaTrangLand = createLand()

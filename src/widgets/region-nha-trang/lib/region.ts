@@ -1,12 +1,18 @@
+import type { Vec3 } from '@/shared/lib/world'
 import type { Interactable } from '@/entities/interactable'
 import { language, t } from '@/shared/i18n'
 import { TAKEN_BENCHES } from './crowd'
+import { hammockAt, onSand } from './camping'
 import { COUNTERS, FOODS } from './foods'
 import { BOARDS, JOURNAL, LANDMARKS } from './landmarks'
 import { CABLE, PLATFORMS, SPOTS } from './layout'
+import { CAROUSEL, inPark, WHEEL_AT } from './park'
 import { GUIDE_ID, PEOPLE } from './people'
 import { BENCH_SEATS, MEAL_SEATS } from './seats'
 import { SKETCHES, sketchSpot } from './sketches'
+import { ISLAND, islandHeight, TOWN } from './terrain'
+import { swellAt } from './swell'
+import { BAR_COUNTER, CAFE_COUNTER } from './venues'
 import { soundMap } from './sound-map'
 
 const seats = BENCH_SEATS.map(({ position }, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: t('Ngồi nghỉ'), action: { type: 'rest', seat: i } })).filter((_, i) => !TAKEN_BENCHES.includes(i))
@@ -15,6 +21,18 @@ const gates = PLATFORMS.map(({ id, position }, i): Interactable => ({ id, positi
 const inSentence = (name: string) => (language() === 'vi' ? name[0]!.toLowerCase() + name.slice(1) : name)
 const talks = PEOPLE.filter(({ lines }) => lines).map(({ id, name, position }): Interactable => ({ id: `talk-${id}`, position, radius: 3, prompt: t('Nói chuyện với {0}', inSentence(name)), action: { type: 'talk', npcId: id } }))
 
+/** Food and drinks for the bag. */
+const shops: Interactable[] = [
+  { id: 'cafe', position: CAFE_COUNTER, radius: 2.6, prompt: t('Mua bánh mì, cà phê, nước suối'), action: { type: 'take', itemIds: ['banh-mi', 'ca-phe', 'nuoc-suoi'] } },
+  { id: 'bar', position: BAR_COUNTER, radius: 2.6, prompt: t('Mua dừa và nước ép'), action: { type: 'take', itemIds: ['dua', 'nuoc-ep'] } },
+]
+
+/** Rides of the park on the island. */
+const rides: Interactable[] = [
+  { id: 'horse', position: inPark(CAROUSEL.x, CAROUSEL.z + CAROUSEL.fence + 0.4), radius: 3.4, prompt: t('Cưỡi ngựa gỗ'), action: { type: 'fair', ride: 'horse' } },
+  { id: 'wheel', position: inPark(WHEEL_AT.x, WHEEL_AT.z + 3, 1.2), radius: 4.5, prompt: t('Đi đu quay'), action: { type: 'fair', ride: 'wheel' } },
+]
+
 /** Everything the game needs to know about this destination, apart from how it looks. */
 export const nhaTrang = {
   id: 'nha-trang', name: 'Nha Trang',
@@ -22,9 +40,16 @@ export const nhaTrang = {
   cable: { loop: CABLE, platforms: PLATFORMS },
   quest: { destinationId: 'nha-trang', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
   /** Things that can be used from the start. */
-  targets: [...BOARDS, ...COUNTERS, ...seats, ...gates, ...talks],
+  targets: [...BOARDS, ...COUNTERS, ...shops, ...rides, ...seats, ...gates, ...talks],
   benches: BENCH_SEATS,
   /** The chair where a dish is eaten. */
   mealSeat: (foodId: string) => MEAL_SEATS.find(({ mealId }) => mealId === foodId)!,
+  /** Where the player's motorbike waits at the start. */
+  bike: { position: [6, TOWN, 40.6] as Vec3, yaw: -1.9 },
+  /** In the middle of the bay, too far from both shores to swim on. And nobody belongs under the island, however they got there. */
+  lost: (x: number, y: number, z: number) => (z < -330 && z > -690) || (Math.abs(x - ISLAND.x) < ISLAND.width / 2 - 1 && Math.abs(z - ISLAND.z) < ISLAND.depth / 2 - 1 && y < islandHeight(x, z) - 3),
+  /** The nearest place to bring somebody to who has no dry land to go back to. */
+  refuge: (x: number, _: number, z: number) => SPOTS.reduce((best, spot) => (Math.hypot(spot.position[0] - x, spot.position[2] - z) < Math.hypot(best.position[0] - x, best.position[2] - z) ? spot : best)),
+  swell: swellAt, onSand, hammockAt,
   journal: JOURNAL, sketchSpot, sounds: soundMap,
 }

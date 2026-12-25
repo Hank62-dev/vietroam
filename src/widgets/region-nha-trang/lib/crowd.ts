@@ -7,6 +7,7 @@ import { BASKETS, BENCHES, BOATS, JOURNAL_SPOT, LOTUS, MARKET } from './layout'
 import { PALMS } from './palms'
 import { chairAt } from './seats'
 import { TABLES } from './tables'
+import { BAR, CAFE, CAFE_TABLES, SOFAS } from './venues'
 import { groundHeight, ISLAND_PLAZA, shoreZ, TEMPLE_HILL, TOWN } from './terrain'
 
 const chance = (i: number) => { const s = Math.sin(i * 53.9 + 8.3) * 43758.5453; return s - Math.floor(s) }
@@ -22,7 +23,7 @@ export function someone(i: number, kind: 'any' | 'man' | 'woman' | 'runner' | 'c
 
 /** Someone who stays in one place. */
 export interface Stander { at: Vec3; yaw: number; look: Look; act: Act; hours?: Hours; meal?: string }
-const DAY: Hours = [5.2, 22.5], EVENING: Hours = [17, 23]
+const DAY: Hours = [5.2, 22.5], EVENING: Hours = [17, 23], OPEN: Hours = [16, 24]
 const facing = (from: Vec3, to: Vec3) => Math.atan2(from[0] - to[0], from[2] - to[2])
 
 /** People in a circle who talk to each other. */
@@ -46,7 +47,7 @@ export const STANDERS: Stander[] = [
   onBench(2, -0.42, 3, 'look', 'man'), onBench(2, 0.42, 14, 'sit', 'woman'), onBench(5, 0.1, 21, 'sit', 'man'), onBench(7, -0.4, 33, 'look'), onBench(7, 0.42, 38, 'look'),
   atTable(1, -1, 41, 'eat', 'bun-cha-ca', DAY), atTable(1, 1, 46, 'table', 'bun-cha-ca', DAY), atTable(3, 1, 52, 'eat', 'nem-nuong', DAY), atTable(3, -1, 57, 'table', 'nem-nuong', DAY),
   ...[5, 6, 7, 8, 9].flatMap((table, i) => [atTable(table, 1, 60 + i * 5, i % 2 ? 'table' : 'eat', i % 2 ? 'nem-nuong' : 'banh-can', EVENING), ...(i % 3 ? [atTable(table, -1, 63 + i * 5, i % 2 ? 'eat' : 'table', 'banh-can', EVENING)] : [])]),
-  ...group(6, 40.6, 3, 2), ...group(-31, 40.5, 2, 5), ...group(68, 40.4, 2, 7), ...group(52, 17, 3, 9), ...group(-52, 20, 2, 12), ...group(214, 52, 3, 15), ...group(106, 61.6, 2, 18, EVENING), ...group(379, 57, 3, 22),
+  ...group(6, 40.6, 3, 2), ...group(-31, 40.5, 2, 5), ...group(68, 40.4, 2, 7), ...group(52, 17, 3, 9), ...group(-46.6, 29.5, 2, 12), ...group(-70.5, 30.6, 3, 27), ...group(214, 52, 3, 15), ...group(106, 61.6, 2, 18, EVENING), ...group(379, 57, 3, 22),
   // Holiday pictures, and a child digging in the sand
   { at: posing, yaw: facing(posing, taking), look: someone(71, 'woman'), act: 'breathe', hours: [6, 18.5] }, { at: taking, yaw: facing(taking, posing), look: someone(73, 'man'), act: 'picture', hours: [6, 18.5] },
   { at: child, yaw: facing(child, other), look: someone(75, 'child'), act: 'crouch', hours: [6, 18.5] }, { at: other, yaw: facing(other, child), look: { ...someone(77, 'child'), shirt: '#d9a53a' }, act: 'crouch', hours: [6, 18.5] }, { at: parent, yaw: facing(parent, child), look: someone(79, 'woman'), act: 'phone', hours: [6, 18.5] },
@@ -55,9 +56,18 @@ export const STANDERS: Stander[] = [
   // Sellers of the night market, and people in front of their goods
   ...MARKET.slice(1).map(([x, y, z], i): Stander => ({ at: [x + 0.3, y, z + 1.25], yaw: 0, look: { ...someone(90 + i * 3), hat: i % 4 === 0 }, act: i % 3 ? 'work' : 'talk', hours: EVENING })),
   ...MARKET.filter((_, i) => i % 3 === 2).map(([x, y, z], i): Stander => ({ at: [x - 0.4, y, z - 1.35], yaw: Math.PI, look: someone(130 + i * 3), act: i % 2 ? 'phone' : 'breathe', hours: EVENING })),
+  // The café on the beach, by day and in the evening
+  { at: [CAFE.at[0] + 5.6, CAFE.at[1], CAFE.at[2] + 2.2], yaw: 0, look: { ...someone(501, 'woman'), shirt: '#3a4a44', hat: false }, act: 'work', hours: [6, 23.5] }, { at: [CAFE.at[0] + 4.1, CAFE.at[1], CAFE.at[2] + 2.3], yaw: 0.2, look: { ...someone(507, 'man'), shirt: '#3a4a44', hat: false }, act: 'work', hours: [6, 23.5] },
+  { at: [CAFE.at[0] + 4.9, CAFE.at[1], CAFE.at[2] + 0.1], yaw: Math.PI, look: { ...someone(512), hat: false }, act: 'phone', hours: [7, 22.5] },
+  ...CAFE_TABLES.flatMap(({ x, z, turn }, i) => ([-1, 1] as const).filter((side) => (i + side) % 3 !== 0).map((side): Stander => ({ at: [CAFE.at[0] + x + side * 0.62 * Math.cos(turn), CAFE.at[1], CAFE.at[2] + z - side * 0.62 * Math.sin(turn)], yaw: turn + side * (Math.PI / 2), look: { ...someone(520 + i * 7 + side), hat: false }, act: (i + (side > 0 ? 1 : 0)) % 2 ? 'table' : 'sit', hours: [6.5, 23] }))),
+  // The bar at the end of the pier
+  { at: [BAR.at[0] + 1.2, BAR.at[1], BAR.at[2] + 0.95], yaw: Math.PI, look: { ...someone(561, 'man'), shirt: '#24282c', hat: false }, act: 'work', hours: OPEN }, { at: [BAR.at[0] - 1, BAR.at[1], BAR.at[2] - 0.95], yaw: 0, look: { ...someone(566, 'woman'), shirt: '#24282c', hat: false }, act: 'work', hours: OPEN }, { at: [BAR.at[0] + 6.6, BAR.at[1], BAR.at[2] + 5.75], yaw: 0, look: { ...someone(571, 'man'), hat: false }, act: 'work', hours: OPEN },
+  ...[[-1.8, -2.55, Math.PI], [-0.6, -2.6, Math.PI + 0.4], [1.7, -2.55, Math.PI - 0.3], [-3.75, 1.2, -1.57], [3.8, -0.6, 1.4], [1.9, 2.75, 0]].map(([x, z, yaw], i): Stander => ({ at: [BAR.at[0] + x!, BAR.at[1], BAR.at[2] + z!], yaw: yaw!, look: { ...someone(580 + i * 5), hat: false }, act: (['breathe', 'talk', 'phone'] as const)[i % 3]!, hours: OPEN })),
+  ...SOFAS.filter((_, i) => i !== 1 && i !== 2).flatMap(({ x, z, yaw }, i) => ([-0.5, 0.5] as const).filter((side) => i < 3 || side > 0).map((side): Stander => ({ at: [BAR.at[0] + x + side * Math.cos(yaw), BAR.at[1], BAR.at[2] + z - side * Math.sin(yaw)], yaw, look: { ...someone(620 + i * 9 + side * 4), hat: false }, act: side > 0 ? 'look' : 'sit', hours: OPEN }))),
+  ...[[4.2, 5.2], [5.4, 3.6], [3.1, 4.4]].map(([x, z], i): Stander => ({ at: [BAR.at[0] + x!, BAR.at[1], BAR.at[2] + z!], yaw: 2.4 + i * 1.8, look: { ...someone(660 + i * 6), hat: false }, act: i % 2 ? 'breathe' : 'talk', hours: [18.5, 24] })),
   // Visitors: quiet ones at the towers, others at the station and on the island
   ...[[-6, -12], [-4.9, -12.3], [6, -9]].map(([x, z], i): Stander => { const at: Vec3 = [TEMPLE_HILL.x + x!, groundHeight(TEMPLE_HILL.x + x!, TEMPLE_HILL.z + z!), TEMPLE_HILL.z + z!]; return { at, yaw: Math.PI + 0.3 - i * 0.2, look: { ...someone(150 + i * 4), hat: i === 2 }, act: 'breathe', hours: [6, 18] } }),
-  ...[[-9, 6], [-8, 6.5], [13, -4]].map(([x, z], i): Stander => ({ at: [ISLAND_PLAZA.x + x!, ISLAND_PLAZA.y, ISLAND_PLAZA.z + z!], yaw: i * 1.9 + 0.6, look: someone(170 + i * 4), act: (['talk', 'breathe', 'picture'] as const)[i]!, hours: DAY })),
+  ...[[-9, -3], [-8, -2.4], [13, -4]].map(([x, z], i): Stander => ({ at: [ISLAND_PLAZA.x + x!, ISLAND_PLAZA.y, ISLAND_PLAZA.z + z!], yaw: i * 1.9 + 0.6, look: someone(170 + i * 4), act: (['talk', 'breathe', 'picture'] as const)[i]!, hours: DAY })),
 ]
 
 /** Someone on the way. All of them stay near the player, like the traffic. */

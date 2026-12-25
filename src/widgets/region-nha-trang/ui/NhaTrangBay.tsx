@@ -14,9 +14,12 @@ import { bayUniforms } from '../shaders/common'
 import { createSkyMaterial } from '../shaders/sky'
 import { landMaterial } from '../shaders/surface'
 import { createWaterMaterial } from '../shaders/water'
+import { Aquarium } from './Aquarium'
+import { Boats } from './Boats'
+import { Camp } from './Camp'
 import { Daylight } from './Daylight'
-import { Fish } from './Fish'
 import { Forest } from './Forest'
+import { Gardens } from './Gardens'
 import { Lanterns } from './Lanterns'
 import { Meals } from './Meals'
 import { OldJournal } from './OldJournal'
@@ -51,16 +54,21 @@ export function NhaTrangBay() {
   return (
     <>
       <Daylight />
-      <mesh material={skyMaterial} frustumCulled={false} renderOrder={-1}>
+      {/* After everything solid: most of the sky is hidden behind it. */}
+      <mesh material={skyMaterial} frustumCulled={false} renderOrder={1}>
         <sphereGeometry args={[1, 32, 16]} />
       </mesh>
       {land.map((piece) => <primitive key={piece.name} object={piece} />)}
+      <mesh geometry={nhaTrangLand.seaBed} material={landMaterial} receiveShadow />
       {FAR_ISLANDS.map(({ position }, i) => (
         <mesh key={i} geometry={islands[i]} position={position} material={landMaterial} />
       ))}
       <Scenery />
       <Forest />
-      <Fish />
+      <Boats />
+      <Camp />
+      <Aquarium />
+      <Gardens />
       <Greenery />
       <OldJournal />
       <Suspense><Chairs /></Suspense>
