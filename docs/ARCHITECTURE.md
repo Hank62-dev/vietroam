@@ -11,7 +11,7 @@
 | State | Zustand | Chỉ cho state thay đổi chậm |
 | UI | React + Tailwind CSS 4 | HTML phủ lên canvas |
 | Lưu trữ | Dexie (IndexedDB) | Save và ảnh chụp (Blob) |
-| Asset | Blender → glTF Transform → `.glb` | Meshopt cho lưới, KTX2 cho texture |
+| Model, âm thanh | Sinh từ code | `shared/lib/mesh-kit.ts` và WebAudio; không có file nào phải tải |
 | Test | Vitest, Playwright | |
 | Deploy | Vercel | |
 
@@ -25,15 +25,12 @@ Feature-Sliced Design: lớp trên chỉ import lớp dưới.
 src/
 ├── app/            # khởi động, provider, vòng lặp game
 ├── pages/          # play: nối các feature thành luồng chơi
-├── widgets/        # play-hud, journal, info-card, vietnam-map, title-screen, region-nha-trang
+├── widgets/        # play-hud, journal, info-card, vietnam-map, title-screen, settings-panel, region-nha-trang
 ├── features/       # move-player, interact, photo-mode, draw-sketches,
-│                   # adapt-resolution, ride-cable-car, converse, rest
+│                   # adapt-resolution, ride-cable-car, converse, rest, soundscape
 ├── entities/       # player, physics, session, interactable, landmark,
-│                   # sketch, photo, progress, npc, character, quest, food, cable-car, time-of-day
-└── shared/         # ui, lib (toán, spline), config, assets
-content/            # dữ liệu tĩnh: landmarks, dialogues, quests (vi, en)
-assets-src/         # .blend và file gốc (Git LFS)
-public/assets/      # .glb, .ktx2, âm thanh đã tối ưu
+│                   # sketch, photo, progress, npc, character, quest, food, cable-car, time-of-day, settings
+└── shared/         # ui, lib (toán, lưới, âm thanh, phím), i18n, config
 ```
 
 Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()` động. Thêm điểm đến không phải sửa hệ thống lõi.
@@ -55,12 +52,20 @@ Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()`
 - `SaveData` (`entities/progress`): `version`, đã có sổ chưa, địa danh và trang ký họa đã xong, chỗ đứng khô ráo gần nhất, người đã gặp, món đã ăn, con dấu, khu đã tới và giờ trong game. `readSave` nhận dữ liệu bất kỳ và giữ lại mọi phần đọc được, nên save cũ hoặc hỏng không làm sập game. Thêm trường thì tăng `version` và nâng cấp ở đây.
 - Ảnh nằm ở bảng IndexedDB riêng. Trình duyệt không cho lưu thì game vẫn chạy và sổ tay hiện cảnh báo. Save không đọc được thì không bao giờ bị ghi đè.
 
-Dữ liệu của một điểm đến gom trong `widgets/region-*/lib/region.ts`. Chữ hiện mới có tiếng Việt; tách sang `content/` khi làm bản tiếng Anh.
+Dữ liệu của một điểm đến gom trong `widgets/region-*/lib/region.ts`.
+
+### Hai ngôn ngữ
+
+Câu tiếng Việt trong code cũng là khóa: `t('Còn {0} địa danh chưa có trong sổ.', n)`. `shared/i18n/en.ts` ghi câu đó thành gì trong tiếng Anh và chỉ được tải khi người chơi chọn English. `main.tsx` nạp ngôn ngữ trước rồi mới nạp phần còn lại, nên hằng số ở đầu file cũng dùng `t()` được; đổi ngôn ngữ thì trang tải lại. `test/i18n.test.ts` đọc toàn bộ mã nguồn và báo câu nào quên bọc `t()`, thiếu bản dịch hoặc thừa trong từ điển. Biển hiệu ngoài phố và địa danh trên bản đồ giữ nguyên tiếng Việt.
+
+### Cài đặt
+
+`entities/settings` lưu trong `localStorage`, tách khỏi save: ngôn ngữ, đồ họa, âm lượng, cỡ chữ, giảm chuyển động, độ nhạy, phím. Phím đi qua tên hành động (`shared/lib/bindings.ts`), không so mã phím trực tiếp. Tệp lưu xuất ra chỉ có tiến trình, không có ảnh.
 
 ### Bản đồ và di chuyển
 
 - `lib/terrain.ts` của mỗi vùng là một hàm độ cao. Lưới vẽ và lưới va chạm dùng chung một geometry nên chân luôn chạm đúng mặt đất. Công thức bờ biển và sông được lặp lại trong shader nước, sửa một nơi phải sửa cả hai.
-- `lib/layout.ts` liệt kê khối greybox (`Block`). Danh sách này sinh ra cả hình (bốn draw call: hộp và trụ, cũ và `modern`) lẫn collider.
+- `lib/layout.ts` liệt kê các khối va chạm (`Block`), kèm loại mặt nền để chọn tiếng bước chân. Hình nhìn thấy nằm ở `models/*` và được ghép trong `lib/scenery.ts`.
 - `move-player/lib/walker.ts` là logic đi, chạy, nhảy thuần TypeScript, chia bước 1/60 giây để cao độ nhảy không phụ thuộc FPS.
 - `test/nha-trang-walk.test.ts` cho một người chơi máy chạy hết các tuyến đường trên map thật. Sửa bố cục mà chặn lối đi thì test này báo.
 
@@ -113,9 +118,21 @@ Dựng bằng `ShaderMaterial` và hình học sinh từ code, không tải mode
 - **Trời và mây:** một shader cho cả bầu trời, có sao, mặt trăng và mây đổi màu theo giờ.
 - **Đồi xa, rừng dừa:** heightmap và instancing.
 
+### Model và mức chi tiết
+
+Mỗi file trong `models/` trả về một lưới gộp có màu theo đỉnh; `surfaceMaterial` thêm vân gạch, gỗ, đá bằng shader. `withDetail` tạo `THREE.LOD` nên máy ảnh nào cũng tự chọn bản gần hay bản xa. Địa hình và công trình dài được cắt thành dải để phần ngoài khung hình không phải vẽ. Mức "Nhẹ máy" dùng lưới biển, địa hình và rừng thưa hơn.
+
+### Âm thanh
+
+`shared/lib/sound` là bàn trộn WebAudio có bộ chặn đỉnh; `features/soundscape` lo tiếng sóng, gió, chợ đêm, bước chân và nhạc nền. Mỗi vùng khai báo `sounds` để cho biết chỗ nào gần nước, chỗ nào đông người.
+
+### Lúc không cần vẽ
+
+Mở sổ tay thì cảnh phía sau đứng yên và không vẽ lại (`StillWorld`), đỡ tốn pin và giúp máy yếu lật trang mượt.
+
 ### Tự điều chỉnh chất lượng
 
-Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại và những khung hình trễ đơn lẻ (lúc lưu ảnh chẳng hạn). Khi đã chạm đáy mới tắt hậu kỳ, giảm bóng.
+Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại và những khung hình trễ đơn lẻ (lúc lưu ảnh chẳng hạn). Đã chạm đáy mà vẫn trễ, và đồ họa đang để "Tự chọn", thì chuyển sang mức "Nhẹ máy".
 
 ### Ngày đêm
 
@@ -127,29 +144,28 @@ Boids chạy CPU với `InstancedMesh`, khoảng 100–200 con, chỉ cập nh�
 
 ## Ngân sách hiệu năng
 
-Đây là mục tiêu ban đầu, đo và chốt lại ở M1.
+Cột di động là mục tiêu, chưa đo trên máy thật.
 
 | Chỉ số | Laptop (Iris Xe) | Di động |
 | :-- | :-- | :-- |
 | FPS | 60 ở 1080p, DPR 1 | 30 |
 | Draw call | ≤ 200 | ≤ 100 |
 | Triangle nhìn thấy | ≤ 500 nghìn | ≤ 200 nghìn |
-| Texture GPU | ≤ 256 MB | ≤ 128 MB |
 | Tải để thấy menu | ≤ 2 MB | ≤ 2 MB |
-| Tải để bắt đầu chơi | ≤ 15 MB | ≤ 10 MB |
+| Tải để bắt đầu chơi | ≤ 10 MB | ≤ 10 MB |
 
-Mỗi model: đồ vật nhỏ 200–1.000 tri, nhà 2.000–8.000, công trình biểu tượng 15.000–40.000 kèm LOD. Texture 1024, chỉ công trình biểu tượng dùng 2048. Đồ vật lặp lại dùng instancing.
+Hiện màn đầu tải 0,7 MB, vào chơi 2,3 MB (`pnpm check:size`). Đồ vật lặp lại dùng instancing.
 
 ## Đặc thù trình duyệt
 
 - Âm thanh chỉ phát sau thao tác đầu tiên, nên có nút "Bắt đầu hành trình".
 - Khóa chuột cần thao tác của người chơi, và `Esc` luôn thoát khóa. Game không có nguy hiểm nên không cần tạm dừng; trình duyệt từ chối khóa thì vẫn kéo chuột để xoay được.
-- Mất WebGL context thì hiện thông báo và khôi phục từ save.
+- Mất WebGL context thì hiện thông báo kèm nút tải lại; trình duyệt trả lại card thì tự chơi tiếp.
 - Không có WebGL 2 thì hiện trang giải thích thay vì màn hình đen.
 - Tạm dừng khi tab bị ẩn.
 
 ## Quy ước
 
 - Commit tiếng Anh theo Conventional Commits, tách nhỏ theo từng phần.
-- Thông số điều chỉnh được nằm trong `config` hoặc `content/`, không rải trong component.
+- Thông số điều chỉnh được nằm trong `config` hoặc `lib/` của slice, không rải trong component.
 - Mỗi task giao cho AI agent ghi rõ: mục tiêu, file được đụng tới, tiêu chí nghiệm thu, test cần có.

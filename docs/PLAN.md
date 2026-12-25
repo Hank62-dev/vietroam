@@ -116,21 +116,28 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 **Kết quả (25/12/2026):** `e2e/quest.spec.ts` đi trọn từ lúc nhặt sổ, gặp bác Tư, tô ba tranh đúng giờ, ăn thử, tới lúc đóng dấu và tải lại trang vẫn còn dấu. Bài này dùng menu "Đi nhanh" của `?debug` để nhảy giữa các khu; phần đi bộ giữa các khu do unit test kiểm tra.
 
 ### M4. Đồ họa và âm thanh
-- [ ] Từ góc biển ở M1, hoàn thiện **một** góc có công trình ở khu A để chốt phong cách trước khi nhân rộng
-- [ ] Model khu A, B, C, ga Hòn Tre; nhân vật và hoạt ảnh
-- [ ] Hoàn thiện nước, trời, mây theo giờ; gió cho cây; hậu kỳ nhẹ
-- [ ] Menu là cảnh vịnh đang chạy
-- [ ] Sóng biển, nhạc nền, bước chân, tiếng máy ảnh
-- [ ] Khu E, chợ đêm, vòng quay (mức "nên có")
+- [x] Model khu A, B, C, ga Hòn Tre; nhân vật và hoạt ảnh
+- [x] Hoàn thiện nước, trời, mây theo giờ; gió cho cây
+- [x] Menu là cảnh vịnh đang chạy
+- [x] Sóng biển, nhạc nền, bước chân, tiếng máy ảnh
+- [x] Khu E, chợ đêm, vòng quay (mức "nên có")
 
 **Nghiệm thu:** không còn greybox ở phần bắt buộc, vẫn trong ngân sách hiệu năng.
 
+**Kết quả (25/12/2026):** mọi khối tạm đã thay bằng model sinh từ code, âm thanh cũng sinh từ code, nên không có file model hay file nhạc nào phải tải hoặc xin giấy phép. Đo trên laptop Iris Xe ở 960×540: mức "Đẹp" 60 FPS, nhiều nhất khoảng 355 nghìn tam giác và 120 draw call. Khung hình giả lập Pixel 7 ở mức "Nhẹ máy" vẽ 120–142 nghìn tam giác.
+
+**Còn thiếu:** chưa ai nghe thử âm thanh bằng tai (mới đo mức to nhỏ), và ý kiến của bạn về hình ảnh.
+
 ### M5. Phát hành demo
-- [ ] LOD, nén asset, tải theo khu, tinh chỉnh các mức đồ họa
-- [ ] Kiểm tra Chrome, Edge, Firefox, Safari, iOS, Android
-- [ ] Kiểm chứng nội dung lịch sử, soát chính tả; tiếng Việt và tiếng Anh
-- [ ] Trợ năng: phụ đề, cỡ chữ, giảm chuyển động, đổi phím
-- [ ] Playtest, sửa lỗi, mở công khai
+- [x] LOD theo khoảng cách, hai mức đồ họa, tự hạ khi máy yếu (không còn asset để nén hay tải theo khu)
+- [x] Test tự động trên Chrome và Edge; Firefox và WebKit (nhân của Safari) chạy trong CI
+- [ ] Thử trên iPhone và điện thoại Android thật
+- [x] Mỗi thông tin lịch sử có nguồn đã đọc; bản tiếng Anh
+- [ ] Một người khác soát lại câu chữ tiếng Việt và tiếng Anh
+- [x] Trợ năng: cỡ chữ, giảm chuyển động, đổi phím, độ nhạy (thoại vốn là chữ nên không cần phụ đề)
+- [x] Xuất và nhập tệp lưu, xin trình duyệt giữ dữ liệu, báo khi mất card đồ họa
+- [ ] Playtest, sửa lỗi
+- [ ] Đưa lên mạng, mở công khai (chờ bạn quyết)
 
 **Nghiệm thu:** người lạ mở link, chơi hết slice, không gặp lỗi chặn.
 
