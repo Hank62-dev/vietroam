@@ -1,0 +1,26 @@
+import { CatmullRomCurve3, Vector3 } from 'three'
+
+export interface Stop { name: string; /** Where the boat lies. */ berth: [x: number, z: number]; /** Where one gets off. */ ashore: { position: [number, number, number]; yaw: number } }
+export interface Voyage { length: number; /** Metres along the way to each stop. */ stops: number[]; pose: (along: number, out: { x: number; z: number; yaw: number }) => void }
+
+const STEP = 2
+/** A round trip on the water through all points. Every berth has to be one of them. */
+export function createVoyage(points: readonly (readonly [x: number, z: number])[], berths: readonly (readonly [number, number])[]): Voyage {
+  const curve = new CatmullRomCurve3(points.map(([x, z]) => new Vector3(x, 0, z)), true, 'centripetal')
+  curve.arcLengthDivisions = 1200
+  const length = curve.getLength(), count = Math.round(length / STEP), places = Array.from({ length: count }, (_, i) => curve.getPointAt(i / count)), ways = Array.from({ length: count }, (_, i) => curve.getTangentAt(i / count))
+  const nearest = ([x, z]: readonly [number, number]) => { let best = 0, away = Infinity; for (const [i, at] of places.entries()) { const d = Math.hypot(at.x - x, at.z - z); if (d < away) { away = d; best = i } } return (best / count) * length }
+  return {
+    length, stops: berths.map(nearest),
+    pose(along, out) {
+      const u = ((((along / length) % 1) + 1) % 1) * count, i = Math.floor(u) % count, k = (i + 1) % count, t = u - Math.floor(u), a = places[i]!, b = places[k]!, from = ways[i]!, to = ways[k]!
+      out.x = a.x + (b.x - a.x) * t
+      out.z = a.z + (b.z - a.z) * t
+      out.yaw = Math.atan2(-(from.z + (to.z - from.z) * t), from.x + (to.x - from.x) * t)
+    },
+  }
+}
+
+export const TOP_SPEED = 7.2
+/** Metres per second: off gently, and slower in time before the berth. */
+export const paceAt = (speed: number, left: number, delta: number) => Math.min(speed + 0.9 * delta, TOP_SPEED, 0.25 + Math.sqrt(Math.max(left, 0) * 1.1))

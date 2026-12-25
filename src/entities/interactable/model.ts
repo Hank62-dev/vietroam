@@ -11,6 +11,8 @@ export type Action =
   | { type: 'ride' }
   | { type: 'hammock' }
   | { type: 'fair'; ride: 'horse' | 'wheel' }
+  /** Boards the sailing boat at one of its stops. */
+  | { type: 'sail'; stop: number }
   /** Takes some of each into the bag. */
   | { type: 'take'; itemIds: string[] }
 
