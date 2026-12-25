@@ -44,3 +44,6 @@ export function islandHeight(x: number, z: number): number {
   const away = Math.hypot(x - ISLAND_PLAZA.x, z - ISLAND_PLAZA.z)
   return lerp(ISLAND_PLAZA.y, wild, smoothstep(ISLAND_PLAZA.radius, ISLAND_PLAZA.radius + 30, away))
 }
+
+/** Street lamps on the promenade. One row, so that a shader finds the nearest of them without a list. */
+export const LAMP_ROW = { from: -150, step: 20, count: 27, z: 42.6, high: 4.6 }

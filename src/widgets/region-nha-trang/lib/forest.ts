@@ -17,9 +17,9 @@ function scatter(count: number, seed: number, [x0, x1]: [number, number], [z0, z
 const { x, z, width, depth } = ISLAND
 /** Two woods that are never seen from close by at the same time. */
 export const WOODS: Tree[][] = [[
-  ...scatter(760, 1, [x - width * 0.47, x + width * 0.47], [z - depth * 0.45, z + depth * 0.45], islandHeight, (y, px, pz) => y > 5 && Math.hypot(px - ISLAND_PLAZA.x, pz - ISLAND_PLAZA.z) > ISLAND_PLAZA.radius + 9),
+  ...scatter(1100, 1, [x - width * 0.47, x + width * 0.47], [z - depth * 0.45, z + depth * 0.45], islandHeight, (y, px, pz) => y > 5 && Math.hypot(px - ISLAND_PLAZA.x, pz - ISLAND_PLAZA.z) > ISLAND_PLAZA.radius + 9),
   // The slope right behind the plaza
   ...scatter(130, 5, [ISLAND_PLAZA.x - 95, ISLAND_PLAZA.x + 95], [ISLAND_PLAZA.z - 80, ISLAND_PLAZA.z - 20], islandHeight, (y, px, pz) => y > ISLAND_PLAZA.y + 2.5 && Math.hypot(px - ISLAND_PLAZA.x, pz - ISLAND_PLAZA.z) > ISLAND_PLAZA.radius + 2),
 ], [
-  ...scatter(320, 2, [-420, 440], [165, 285], groundHeight, (y) => y > TOWN + 5),
+  ...scatter(900, 2, [-420, 440], [165, 285], groundHeight, (y) => y > TOWN + 5),
 ]]

@@ -1,7 +1,7 @@
-import { DoubleSide, FrontSide, MeshStandardMaterial } from 'three'
+import { MeshStandardMaterial } from 'three'
 import { SURFACE } from '@/shared/lib/mesh-kit'
 import { surfacesGlsl } from '../lib/surfaces'
-import { bayUniforms, commonGlsl } from './common'
+import { bayUniforms, commonGlsl, outdoorsGlsl } from './common'
 import { shoreGlsl } from './shore'
 
 const is = (name: keyof typeof SURFACE) => `(kind == ${SURFACE[name]})`
@@ -48,10 +48,16 @@ const patternGlsl = /* glsl */ `
         // Shops on the ground floor
         vec2 cell = vec2(at.x / 5.2, at.y / 4.0), inside = fract(cell);
         float shop = pane(inside, vec2(0.5, 0.42), vec2(0.4, 0.36), pixel / vec2(5.2, 4.0)), r = hash(vec2(floor(cell.x), seed));
-        vec3 inner = mix(vec3(0.10, 0.13, 0.15), vec3(0.36, 0.33, 0.28), r * noise(at * 2.0));
+        // Goods on shelves behind the glass, a lit ceiling above, and people's things on the floor
+        vec2 shelf = vec2(at.x * 3.6 + floor(at.y / 0.52) * 0.37, at.y / 0.52), item = floor(shelf), on = fract(shelf);
+        float fine = 1.0 - smoothstep(0.15, 0.6, pixel.x * 3.6), high = 0.35 + 0.55 * hash(item + seed), thing = step(on.y, high) * smoothstep(0.02, 0.1, min(on.x, 1.0 - on.x)) * step(0.16, hash(item * 1.7 + 3.0));
+        vec3 goods = mix(vec3(0.07, 0.05, 0.035), vec3(0.42, 0.36, 0.28), hash(item + 1.0)) * (0.7 + 0.6 * vec3(hash(item + 2.3), hash(item + 5.1), hash(item + 7.7)));
+        vec3 room = mix(vec3(0.30, 0.27, 0.23), goods, thing * 0.85) * mix(0.55, 1.0, step(0.08, on.y)) * (0.55 + 0.45 * smoothstep(0.4, 3.0, at.y));
+        room = mix(vec3(0.27, 0.23, 0.19), room, fine);
+        vec3 inner = room * 0.3;
         color = mix(color * 0.92, inner, shop);
         bump = mix(bump, vec3(0.0, 0.0, 0.12), shop);
-        glow = shop * uNight * mix(vec3(1.0, 0.72, 0.38), vec3(0.75, 0.88, 1.0), step(0.75, r)) * (0.35 + 0.65 * r) * 0.9;
+        glow = shop * uNight * room * mix(vec3(1.0, 0.74, 0.44), vec3(0.86, 0.95, 1.0), step(0.6, r)) * step(0.22, r) * (0.9 + 1.1 * r);
         float awning = step(3.35, at.y) * step(at.y, 3.75);
         color = mix(color, mix(vec3(0.72, 0.18, 0.14), vec3(0.12, 0.42, 0.4), step(0.5, r)) * (0.85 + 0.3 * step(0.5, fract(at.x * 1.4))), awning);
       } else {
@@ -66,9 +72,13 @@ const patternGlsl = /* glsl */ `
         color = mix(near, mix(color, vec3(0.3, 0.36, 0.4), 0.33), far);
         bump = mix(bump, vec3(0.0, 0.0, 0.06), glass * (1.0 - far) * (1.0 - rail));
         bump.z = mix(bump.z, 0.45, far);
-        float lit = step(0.56, fract(r * 13.7));
-        vec3 warm = mix(vec3(1.0, 0.68, 0.34), vec3(1.0, 0.88, 0.66), fract(r * 3.1));
-        glow = uNight * mix(glass * lit * (0.45 + 0.55 * fract(r * 5.3)) * warm, vec3(0.15, 0.11, 0.07), far);
+        float lit = step(0.6, fract(r * 13.7));
+        vec3 warm = mix(vec3(1.0, 0.60, 0.26), vec3(1.0, 0.84, 0.60), fract(r * 3.1));
+        // Curtains with folds in some rooms; in the others a lamp under the ceiling and something dark standing at the wall
+        float drawn = step(0.45, fract(r * 23.1)), folds = 0.72 + 0.28 * sin(at.x * 34.0 + 2.0 * sin(at.y * 1.3)), spot = length((inside - vec2(0.3 + 0.4 * fract(r * 9.7), 0.80)) * vec2(1.0, 1.3));
+        float cupboard = step(inside.y, 0.36 + 0.2 * fract(r * 41.0)) * step(abs(inside.x - 0.25 - 0.5 * fract(r * 17.0)), 0.1);
+        float bright = mix((0.16 + 0.95 * exp(-spot * spot * 14.0)) * (1.0 - 0.75 * cupboard), 0.36 * folds, drawn) * (1.0 - 0.8 * smoothstep(0.02, 0.0, abs(inside.x - 0.5) - pixel.x / ROOM.x * 0.5));
+        glow = uNight * mix(glass * lit * (0.4 + 0.6 * fract(r * 5.3)) * (1.0 - 0.7 * rail) * warm * bright, vec3(0.075, 0.052, 0.03), far);
       }
     } else if ${is('plaster')} {
       color = like(color, at / 2.6, STUCCO, STUCCO_MEAN, 0.55) * (0.8 + 0.38 * fbm(at * 0.45));
@@ -92,9 +102,18 @@ const patternGlsl = /* glsl */ `
       vec2 inside = fract(at / vec2(1.6, 2.2));
       float bar = max(line(min(inside.x, 1.0 - inside.x), 0.03, pixel.x / 1.6), line(min(inside.y, 1.0 - inside.y), 0.025, pixel.y / 2.2));
       color = mix(color * 0.3, vec3(0.7), bar); bump.z = mix(0.05, 0.5, bar);
-      glow = (1.0 - bar) * uNight * vec3(0.55, 0.42, 0.26);
+      glow = (1.0 - bar) * uNight * vec3(0.34, 0.235, 0.13) * (0.45 + 0.55 * smoothstep(0.0, 1.0, inside.y));
     } else if ${is('steel')} {
       color *= 0.85 + 0.2 * noise(at * vec2(3.0, 90.0)); bump.z = 0.3 + 0.12 * noise(at * 9.0);
+    } else if ${is('bark')} {
+      color = like(color, at / vec2(0.9, 1.1), BARK, BARK_MEAN, 0.9); bump = relief(at / vec2(0.9, 1.1), BARK) * vec3(1.5, 1.5, 1.0);
+    } else if ${is('trunk')} {
+      // Rings, where the feathers of earlier years have been
+      float ring_ = fract(at.y / 0.13 + 0.25 * sin(at.x * 7.0)), groove = smoothstep(0.0, 0.16, ring_) * smoothstep(1.0, 0.8, ring_), near = 1.0 - smoothstep(0.02, 0.07, pixel.y);
+      color = like(color, at / vec2(0.95, 1.0), PALM, PALM_MEAN, 0.7) * mix(0.86, 0.6 + 0.4 * groove, near) * (0.75 + 0.45 * fbm(at * vec2(2.0, 0.8)));
+      bump = relief(at / vec2(0.95, 1.0), PALM); bump.y += near * 0.5 * (smoothstep(0.0, 0.1, ring_) - smoothstep(0.1, 0.3, ring_));
+    } else if ${is('concrete')} {
+      color = like(color, at / 1.6, CONCRETE, CONCRETE_MEAN, 0.9) * (0.8 + 0.4 * fbm(at * 1.4)); bump = relief(at / 1.6, CONCRETE);
     } else if ${is('broth')} {
       vec2 drop = fract(at * 60.0) - 0.5; float oil = smoothstep(0.3, 0.24, length(drop)) * step(0.55, hash(floor(at * 60.0)));
       color = mix(color, color * vec3(1.25, 0.9, 0.45), oil); bump.z = 0.08;
@@ -110,12 +129,9 @@ const patternGlsl = /* glsl */ `
   }
 `
 
-/** Air between the eye and everything solid. */
-const AIR = 'outgoingLight = throughAir(outgoingLight, vAir - cameraPosition, distance(vAir, cameraPosition));\n#include <opaque_fragment>'
-
 /** Coloured things with the relief and the shine of real ones, lights that come on at dusk, and leaves that move in the wind. */
-export function createSurfaceMaterial(doubleSided = false) {
-  const material = new MeshStandardMaterial({ vertexColors: true, side: doubleSided ? DoubleSide : FrontSide, fog: false })
+export function createSurfaceMaterial() {
+  const material = new MeshStandardMaterial({ vertexColors: true, fog: false })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, bayUniforms)
     shader.vertexShader = shader.vertexShader
@@ -143,7 +159,7 @@ export function createSurfaceMaterial(doubleSided = false) {
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = int(vSurface.x + 0.5) == ${SURFACE.steel} ? 0.9 : 0.0;`)
       .replace('#include <normal_fragment_maps>', 'normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampGlow;')
-      .replace('#include <opaque_fragment>', AIR)
+      .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
   return material
 }
@@ -228,11 +244,10 @@ export function createLandMaterial() {
         diffuseColor.rgb = max(color, 0.0);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = shine;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);')
-      .replace('#include <opaque_fragment>', AIR)
+      .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
   return material
 }
 
 export const landMaterial = createLandMaterial()
 export const surfaceMaterial = createSurfaceMaterial()
-export const leafMaterial = createSurfaceMaterial(true)

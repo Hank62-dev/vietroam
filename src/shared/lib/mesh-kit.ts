@@ -6,7 +6,7 @@ import type { Vec3 } from './world'
 // Small building set: coloured pieces that melt into one mesh, so that a whole object costs a single draw call.
 
 /** What a piece is made of. A shader that knows these numbers draws the pattern; any other one ignores them. */
-export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11, steel: 12, broth: 13 } as const
+export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11, steel: 12, broth: 13, bark: 14, trunk: 15, concrete: 16 } as const
 export type Surface = keyof typeof SURFACE
 
 interface Place {

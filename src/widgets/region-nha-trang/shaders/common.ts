@@ -1,4 +1,5 @@
 import { Color, Vector3, type Texture } from 'three'
+import { LAMP_ROW, TOWN } from '../lib/terrain'
 
 /** Shared by every shader of the bay, so that sky, water and haze always agree. */
 export const bayUniforms = {
@@ -63,10 +64,28 @@ export const commonGlsl = /* glsl */ `
     vec2 uv = skyUv(dir);
     return mix(textureLod(uSkyBefore, uv, 0.0).rgb, textureLod(uSky, uv, 0.0).rgb, uSkyBlend) * uEye;
   }
+  /** Light of the two nearest street lamps on a surface. Real lights for all of them would be far too slow. */
+  vec3 lampLight(vec3 at, vec3 normal) {
+    if (uNight <= 0.0 || abs(at.z - ${LAMP_ROW.z.toFixed(1)}) > 18.0) return vec3(0.0);
+    float sum = 0.0, first = floor((at.x - ${LAMP_ROW.from.toFixed(1)}) / ${LAMP_ROW.step.toFixed(1)});
+    for (float i = 0.0; i < 2.0; i++) {
+      vec3 to = vec3(${LAMP_ROW.from.toFixed(1)} + ${LAMP_ROW.step.toFixed(1)} * clamp(first + i, 0.0, ${LAMP_ROW.count - 1}.0), ${(TOWN + LAMP_ROW.high).toFixed(2)}, ${LAMP_ROW.z.toFixed(1)}) - at;
+      float d2 = dot(to, to);
+      sum += max(dot(normal, to) * inversesqrt(d2) * 0.85 + 0.15, 0.0) * smoothstep(320.0, 90.0, d2) / (d2 + 1.5);
+    }
+    return vec3(1.0, 0.68, 0.36) * sum * 19.0 * smoothstep(0.15, 0.75, uNight);
+  }
   /** Air between the eye and a thing: the colour of the sky low down in that direction. */
   vec3 throughAir(vec3 color, vec3 toThing, float away) {
     vec3 dir = normalize(vec3(toThing.x, max(toThing.y, 0.0) + 0.035 * length(toThing.xz), toThing.z));
     vec3 clear = exp(-away * vec3(0.00026, 0.00031, 0.00042));
     return color * clear + skyColor(dir) * (1.0 - clear);
   }
+`
+
+/** For three's own materials: street lamps, and the air between the eye and the thing. Needs `vAir`, its place in the world. */
+export const outdoorsGlsl = /* glsl */ `
+  outgoingLight += diffuseColor.rgb * lampLight(vAir, normalize((vec4(normal, 0.0) * viewMatrix).xyz));
+  outgoingLight = throughAir(outgoingLight, vAir - cameraPosition, distance(vAir, cameraPosition));
+  #include <opaque_fragment>
 `

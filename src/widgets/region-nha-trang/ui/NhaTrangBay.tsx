@@ -20,8 +20,8 @@ import { Forest } from './Forest'
 import { Lanterns } from './Lanterns'
 import { Meals } from './Meals'
 import { OldJournal } from './OldJournal'
-import { Palms } from './Palms'
 import { People } from './People'
+import { Greenery } from './Plants'
 import { Scenery } from './Scenery'
 import { Chairs } from './Things'
 
@@ -61,7 +61,7 @@ export function NhaTrangBay() {
       <Scenery />
       <Forest />
       <Fish />
-      <Palms />
+      <Greenery />
       <OldJournal />
       <Suspense><Chairs /></Suspense>
       <Meals />

@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, ShaderMaterial, AdditiveBlending } from 'three'
-import { bayUniforms, commonGlsl } from './common'
+import { bayUniforms, commonGlsl, outdoorsGlsl } from './common'
 
 /** Lacquer, rubber, chrome, glass and lamps in one material: vehicles.py wrote into each point what it is. The colour of an instance is its coat. */
 export function createVehicleMaterial() {
@@ -30,7 +30,7 @@ export function createVehicleMaterial() {
         else if (role == 3) totalEmissiveRadiance += vec3(1.0, 0.03, 0.02) * mix(0.03, 1.1, dim);
         else if (role == 4) totalEmissiveRadiance += vec3(1.0, 0.86, 0.62) * 0.16 * dim;
         else if (role == 5) totalEmissiveRadiance += vec3(1.0, 0.36, 0.04) * mix(0.7, 1.3, dim);`)
-      .replace('#include <opaque_fragment>', 'outgoingLight = throughAir(outgoingLight, vAir - cameraPosition, distance(vAir, cameraPosition));\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
   material.customProgramCacheKey = () => 'vehicle'
   return material
@@ -42,7 +42,7 @@ export const createBeamMaterial = () => new ShaderMaterial({
   vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
   fragmentShader: /* glsl */ `varying vec2 vAt; uniform float uNight;
     void main() {
-      float wide = 0.12 + 0.3 * vAt.y, across = (vAt.x - 0.5) / wide, glow = exp(-across * across * 2.2) * smoothstep(0.0, 0.12, vAt.y) * pow(1.0 - vAt.y, 1.6);
+      float wide = 0.12 + 0.3 * vAt.y, across = (vAt.x - 0.5) / wide, glow = exp(-across * across * 2.2) * smoothstep(0.0, 0.12, vAt.y) * pow(max(1.0 - vAt.y, 0.0), 1.6);
       gl_FragColor = vec4(vec3(1.0, 0.88, 0.68) * glow * 0.42 * clamp(uNight, 0.0, 1.0), 1.0);
     }`,
 })

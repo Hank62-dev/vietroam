@@ -55,6 +55,7 @@ const street = [
   box(-275, TOWN - 0.16, PROMENADE_Z, 50, 0.2, 8, TILE, { surface: 'paving' }),
   box(105, TOWN - 0.18, ROAD_Z, 550, 0.2, 10, ROAD, { surface: 'asphalt' }),
   box(-275, TOWN - 0.18, ROAD_Z, 50, 0.2, 10, ROAD, { surface: 'asphalt' }),
+  box(100, TOWN - 0.17, 63, 48, 0.2, 13, '#c9b8a0', { surface: 'paving' }),
   box(-210, TOWN - 0.6, 43, 82, 0.66, 20, '#8d9296', { surface: 'plaster' }),
   ...[33.2, 52.8].map((z) => box(-210, TOWN + 0.06, z, 82, 1, 0.3, WHITE)),
 ]

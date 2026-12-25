@@ -1,5 +1,5 @@
 import type { MeshStandardMaterial } from 'three'
-import { bayUniforms, commonGlsl } from './common'
+import { bayUniforms, commonGlsl, outdoorsGlsl } from './common'
 
 /** Puts the air of the bay between the eye and a material that comes with its own picture. Instances may bring a colour each. */
 export function inAir(material: MeshStandardMaterial, { sway = 0 } = {}) {
@@ -25,7 +25,7 @@ export function inAir(material: MeshStandardMaterial, { sway = 0 } = {}) {
         vAir = (modelMatrix * inWorld).xyz;`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vAir;\n${commonGlsl}`)
-      .replace('#include <opaque_fragment>', 'outgoingLight = throughAir(outgoingLight, vAir - cameraPosition, distance(vAir, cameraPosition));\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
   material.customProgramCacheKey = () => `air ${sway}`
   return material
