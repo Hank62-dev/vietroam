@@ -21,7 +21,6 @@ const createHalo = () => new ShaderMaterial({
     void main() {
       float edge = 1.0 - min(length(vUv - 0.5) * 2.0, 1.0);
       gl_FragColor = vec4(vec3(1.0, 0.74, 0.42) * edge * edge * uNight * 0.5, 1.0);
-      #include <colorspace_fragment>
     }`,
 })
 

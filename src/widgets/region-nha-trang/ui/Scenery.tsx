@@ -58,7 +58,7 @@ export function Scenery() {
         <Parts modern />
         <SkyWheel />
         <Signs />
-        <mesh geometry={rope}><meshLambertMaterial color="#39434a" /></mesh>
+        <mesh geometry={rope}><meshStandardMaterial color="#39434a" /></mesh>
       </group>
     </>
   )

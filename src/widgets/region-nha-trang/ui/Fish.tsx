@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Color, MeshLambertMaterial, Object3D, type InstancedMesh } from 'three'
+import { Color, MeshStandardMaterial, Object3D, type InstancedMesh } from 'three'
 import { playerView } from '@/entities/player'
 import { gameClock } from '@/shared/lib/game-clock'
 import { ball, merge, slab } from '@/shared/lib/mesh-kit'
@@ -11,8 +11,8 @@ const PER_TANK = 16, COUNT = TANKS.length * PER_TANK, NEAR = 45
 const fish = new Object3D()
 const PAINT = ['#ff8a3c', '#ffd23c', '#4ab0ff', '#f4f4f4', '#e0508c', '#8ee0c0']
 
-const water = new MeshLambertMaterial({ color: '#7fd4e6', transparent: true, opacity: 0.2, depthWrite: false, emissive: '#1d6f8a', emissiveIntensity: 0.5 })
-const scales = new MeshLambertMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.06 })
+const water = new MeshStandardMaterial({ color: '#7fd4e6', transparent: true, opacity: 0.2, depthWrite: false, emissive: '#1d6f8a', emissiveIntensity: 0.5 })
+const scales = new MeshStandardMaterial({ vertexColors: true, emissive: '#ffffff', emissiveIntensity: 0.06 })
 const createFish = () => merge([
   ball(0.1, '#ffffff', { scale: [1.5, 0.85, 0.42] }, 10), slab([[-0.13, 0], [-0.26, 0.1], [-0.22, 0], [-0.26, -0.1]], 0.012, '#ffffff'), slab([[-0.06, 0.07], [0.04, 0.08], [-0.05, 0.15]], 0.012, '#ffffff'),
   ...[-1, 1].map((side) => ball(0.014, '#111111', { at: [0.1, 0.02, side * 0.03] }, 6)),

@@ -1,64 +1,93 @@
-import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
-import { Color, Vector3, type DirectionalLight, type Fog, type HemisphereLight } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect } from 'react'
+import { Color, Vector3, type DirectionalLight, type FogExp2, type Scene, type WebGLRenderer } from 'three'
 import { playerView } from '@/entities/player'
 import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
-import { createDaylight, daylightAt, lightDirection } from '../lib/daylight'
+import { gameClock } from '@/shared/lib/game-clock'
+import { sunDirection, sunlight } from '../lib/atmosphere'
+import { createDaylight, daylightAt, moonDirection, moonlight } from '../lib/daylight'
+import { createOcean } from '../lib/ocean'
+import { createSkyMap, type SkyMap } from '../lib/sky-map'
+import { loadSurfaces } from '../lib/surfaces'
 import { bayUniforms } from '../shaders/common'
 
-const RANGE = 32, TEXEL = (RANGE * 2) / 1024, AWAY = 90
+const AWAY = 140
+/** Light of the sun above the air. The sky in shaders/sky-map.ts is painted for the same number. */
+const SUN = 20
+const SHADOWS = { high: { range: 46, pixels: 2048 }, low: { range: 32, pixels: 1024 } }
 
-const lamps: { sun: DirectionalLight | null; sky: HemisphereLight | null; fog: Fog | null } = { sun: null, sky: null, fog: null }
-const now = createDaylight(), glow = new Color()
-
-// Moving in whole shadow pixels keeps the edges from crawling.
-const snap = (value: number) => Math.round(value / TEXEL / 8) * TEXEL * 8
+const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null } = { sun: null, fog: null, sky: null, gl: null, scene: null }
+const now = createDaylight(), moon = new Color()
 
 /** Lights the whole bay for an hour of the day, with sharp shadows around `centre`. */
-export function lightBay(hour: number, centre: Readonly<Vector3>) {
-  const { uSun, uSunColor, uZenith, uHorizon, uCloud, uShade, uDay, uNight } = bayUniforms, { sun, sky, fog } = lamps
+function lightBay(hour: number, centre: Readonly<Vector3>) {
+  const { uSun, uTrueSun, uSunColor, uAmbient, uDay, uNight, uEye } = bayUniforms, { sun, fog } = bay
   daylightAt(hour, now)
-  lightDirection(hour, uSun.value)
-  uSunColor.value.copy(glow.copy(now.sun).multiplyScalar(Math.min(now.power / 2.4, 1)))
-  uZenith.value.copy(now.zenith)
-  uHorizon.value.copy(now.horizon)
-  uCloud.value.copy(now.cloud)
-  uShade.value.copy(now.shade)
+  sunDirection(hour, uTrueSun.value)
+  sunlight(uTrueSun.value, uSunColor.value).multiplyScalar((SUN * now.eye) / Math.PI)
+  if (now.moon > 0) {
+    moonDirection(hour, uSun.value)
+    uSunColor.value.add(moonlight((now.moon * 0.62) / Math.PI, moon))
+  } else uSun.value.copy(uTrueSun.value)
+  uAmbient.value.setRGB(now.red, now.green, now.blue)
   uDay.value = now.day
   uNight.value = now.night
+  uEye.value = now.eye
   if (sun) {
-    sun.color.copy(now.sun)
-    sun.intensity = now.power
+    // Moving in whole shadow pixels keeps the edges from crawling.
+    const texel = (sun.shadow.camera.right * 2) / sun.shadow.mapSize.width * 8, snap = (value: number) => Math.round(value / texel) * texel
+    sun.color.copy(uSunColor.value)
+    sun.intensity = Math.PI
     sun.target.position.set(snap(centre.x), snap(centre.y), snap(centre.z))
     sun.target.updateMatrixWorld()
     sun.position.copy(uSun.value).multiplyScalar(AWAY).add(sun.target.position)
     sun.updateMatrixWorld()
   }
-  if (sky) {
-    sky.color.copy(now.sky)
-    sky.groundColor.copy(now.ground)
-    sky.intensity = now.fill
-  }
-  fog?.color.copy(now.haze)
+  // Only for small things without the air of shaders/common.ts.
+  fog?.color.copy(uAmbient.value).multiplyScalar(1.15)
 }
 
 /** Lights the bay for a drawing made at another hour and place. Returns a function that brings the present back. */
 export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
+  const { gl, scene, sky } = bay
   lightBay(hour, centre)
-  return () => lightBay(dayClock.hour, playerView.position)
+  const back = gl && scene && sky?.visit(gl, scene, hour)
+  return () => {
+    lightBay(dayClock.hour, playerView.position)
+    if (back) back()
+  }
 }
 
 export function Daylight() {
-  const sun = useRef<DirectionalLight>(null), shadows = useQuality() === 'high'
-  useFrame(() => lightBay(dayClock.hour, playerView.position), -20)
+  const quality = useQuality(), { range, pixels } = SHADOWS[quality], gl = useThree((state) => state.gl), scene = useThree((state) => state.scene)
+  useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)) }, [quality])
+  useEffect(() => {
+    const sky = quality === 'low' ? createSkyMap(1024, 320, 2) : createSkyMap(2048, 640, 2), ocean = createOcean(quality === 'low' ? 128 : 256)
+    Object.assign(bay, { sky, gl, scene })
+    lightBay(dayClock.hour, playerView.position)
+    sky.update(gl, scene, dayClock.hour, gameClock.elapsed)
+    ocean.update(gl)
+    bay.sky = sky
+    running.ocean = ocean
+    return () => {
+      bay.sky = running.ocean = null
+      sky.dispose()
+      ocean.dispose()
+    }
+  }, [quality, gl, scene])
+  useFrame(() => {
+    lightBay(dayClock.hour, playerView.position)
+    bay.sky?.update(gl, scene, dayClock.hour, gameClock.elapsed)
+    running.ocean?.update(gl)
+  }, -20)
   return (
     <>
-      <fog ref={(fog) => { lamps.fog = fog }} attach="fog" args={['#c6dbe2', 250, 2600]} />
-      <hemisphereLight ref={(light) => { lamps.sky = light }} />
-      <directionalLight ref={(light) => { sun.current = lamps.sun = light }} castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-normalBias={0.06} shadow-bias={-0.0006}>
-        <orthographicCamera attach="shadow-camera" args={[-RANGE, RANGE, RANGE, -RANGE, 1, 200]} />
+      <fogExp2 ref={(fog) => { bay.fog = fog }} attach="fog" args={['#c6dbe2', 0.00032]} />
+      <directionalLight key={quality} ref={(light) => { bay.sun = light }} castShadow shadow-mapSize={[pixels, pixels]} shadow-normalBias={0.05} shadow-bias={-0.0005} shadow-radius={2}>
+        <orthographicCamera attach="shadow-camera" args={[-range, range, range, -range, 1, 320]} />
       </directionalLight>
     </>
   )
 }
+const running: { ocean: ReturnType<typeof createOcean> | null } = { ocean: null }

@@ -34,13 +34,13 @@ function centreOnCamera(this: Mesh, _: WebGLRenderer, __: Scene, camera: Camera)
   this.matrixWorld.makeTranslation(elements[12]!, 0, elements[14]!)
 }
 
-/** Nha Trang bay. Everything is made by code; no model is downloaded. */
+/** Nha Trang bay. The world is built by code and covered with photographed surfaces. */
 export function NhaTrangBay() {
   const land = useMemo(() => {
     const rough = strips(createMainlandGeometry(3), 150)
     return [...strips(nhaTrangLand.mainland, 150).map((near, i) => withDetail(`mainland ${i}`, near, rough[i]!, landMaterial, 330)), withDetail('hon tre', nhaTrangLand.honTre, createHonTreGeometry(2), landMaterial, 500)]
   }, [])
-  const low = useQuality() === 'low', seaGeometry = useMemo(() => createSeaGeometry(low ? 80 : 140), [low])
+  const low = useQuality() === 'low', seaGeometry = useMemo(() => createSeaGeometry(low ? 130 : 240), [low])
   const skyMaterial = useMemo(() => createSkyMaterial(), []), waterMaterial = useMemo(() => createWaterMaterial(), [])
   const islands = useMemo(() => FAR_ISLANDS.map(({ size: [width, depth, height], seed }) => createFarIslandGeometry(width, depth, height, seed)), [])
 

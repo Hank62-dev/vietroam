@@ -1,12 +1,20 @@
-import { DoubleSide, FrontSide, MeshLambertMaterial } from 'three'
+import { DoubleSide, FrontSide, MeshStandardMaterial } from 'three'
 import { SURFACE } from '@/shared/lib/mesh-kit'
+import { surfacesGlsl } from '../lib/surfaces'
 import { bayUniforms, commonGlsl } from './common'
+import { shoreGlsl } from './shore'
 
 const is = (name: keyof typeof SURFACE) => `(kind == ${SURFACE[name]})`
 
-/** Patterns in metres, faded out before they get finer than the pixels. */
+/** Photographed surfaces in the colours of the bay, and patterns in metres that fade out before they get finer than the pixels. */
 const patternGlsl = /* glsl */ `
   varying vec3 vSurface;
+  ${surfacesGlsl}
+
+  /** Slope in x and y, roughness in z. */
+  vec3 relief(vec2 uv, float layer) { vec3 r = texture(uReliefs, vec3(uv, layer)).xyz; return vec3(r.xy * 2.0 - 1.0, r.z); }
+  /** Keeps the colour of a thing and takes grain, dirt and joints from the photograph. */
+  vec3 like(vec3 color, vec2 uv, float layer, vec3 mean, float strength) { return color * mix(vec3(1.0), texture(uColours, vec3(uv, layer)).rgb / mean, strength); }
 
   float line(float distance, float width, float pixel) { return 1.0 - smoothstep(width - pixel, width + pixel, abs(distance)); }
   /** 1 inside a rectangle around the middle of a cell. */
@@ -15,36 +23,34 @@ const patternGlsl = /* glsl */ `
     return edge.x * edge.y;
   }
 
-  vec3 surfaceColor(vec3 color, out vec3 glow) {
+  vec3 surfaceColor(vec3 color, out vec3 glow, out vec3 bump) {
     int kind = int(vSurface.x + 0.5);
     vec2 at = vSurface.yz, pixel = max(fwidth(at), vec2(1e-4));
-    glow = vec3(0.0);
+    glow = vec3(0.0); bump = vec3(0.0, 0.0, 0.72);
     if ${is('brick')} {
-      float row = floor(at.y / 0.24), fade = 1.0 - smoothstep(0.08, 0.3, max(pixel.x, pixel.y));
-      vec2 cell = vec2(at.x / 0.52 + mod(row, 2.0) * 0.5, at.y / 0.24);
-      vec2 inside = fract(cell);
-      float joint = max(line(min(inside.x, 1.0 - inside.x), 0.025, pixel.x / 0.52), line(min(inside.y, 1.0 - inside.y), 0.06, pixel.y / 0.24));
-      color *= 1.0 + fade * ((hash(floor(cell)) - 0.5) * 0.34 - joint * 0.28);
-      color *= 0.82 + 0.36 * fbm(at * 0.55 + 3.0);                                  // a thousand years of weather
+      color = like(color, at / 1.25, BRICK, BRICK_MEAN, 0.85);
+      bump = relief(at / 1.25, BRICK) * vec3(1.3, 1.3, 1.0);
+      color *= 0.7 + 0.62 * fbm(at * 0.45 + 3.0);                                    // a thousand years of weather
+      color = mix(color, vec3(0.055, 0.06, 0.035), 0.55 * smoothstep(0.52, 0.72, fbm(at * vec2(0.5, 0.16) + 9.0)));
     } else if ${is('planks')} {
-      float cell = at.y / 0.2, fade = 1.0 - smoothstep(0.05, 0.25, pixel.y);
-      color *= 1.0 + fade * ((hash(vec2(floor(cell), 4.0)) - 0.5) * 0.25 - 0.4 * line(min(fract(cell), 1.0 - fract(cell)), 0.05, pixel.y / 0.2));
-      color *= 0.9 + 0.2 * noise(vec2(at.x * 1.2, at.y * 22.0));
+      color = like(color, at.yx / vec2(1.5, 1.8), PLANKS, PLANKS_MEAN, 0.9);
+      bump = relief(at.yx / vec2(1.5, 1.8), PLANKS); bump.xy = bump.yx;
     } else if ${is('paving')} {
-      vec2 cell = at / 0.9, inside = fract(cell);
-      float fade = 1.0 - smoothstep(0.12, 0.6, max(pixel.x, pixel.y));
-      float joint = max(line(min(inside.x, 1.0 - inside.x), 0.018, pixel.x / 0.9), line(min(inside.y, 1.0 - inside.y), 0.018, pixel.y / 0.9));
       float wave = step(0.5, fract((at.y + sin(at.x * 0.7) * 0.9) / 3.6));           // two tones in waves, as on the sea front
-      color *= 1.0 + (wave - 0.5) * 0.14 + fade * ((hash(floor(cell)) - 0.5) * 0.12 - joint * 0.3);
+      color = like(color * (1.0 + (wave - 0.5) * 0.22), at / 1.9, CONCRETE, CONCRETE_MEAN, 0.95) * (0.82 + 0.36 * fbm(at * 0.3));
+      bump = relief(at / 1.9, CONCRETE);
     } else if ${is('facade')} {
       const vec2 ROOM = vec2(3.1, 3.3);
       float seed = dot(color, vec3(31.7, 17.3, 53.1));
+      color = like(color, at / 3.4, STUCCO, STUCCO_MEAN, 0.5) * (0.86 + 0.28 * fbm(at * vec2(0.35, 0.12)));
+      bump = relief(at / 3.4, STUCCO) * vec3(0.7, 0.7, 1.0);
       if (at.y < 4.0) {
         // Shops on the ground floor
         vec2 cell = vec2(at.x / 5.2, at.y / 4.0), inside = fract(cell);
         float shop = pane(inside, vec2(0.5, 0.42), vec2(0.4, 0.36), pixel / vec2(5.2, 4.0)), r = hash(vec2(floor(cell.x), seed));
         vec3 inner = mix(vec3(0.10, 0.13, 0.15), vec3(0.36, 0.33, 0.28), r * noise(at * 2.0));
         color = mix(color * 0.92, inner, shop);
+        bump = mix(bump, vec3(0.0, 0.0, 0.12), shop);
         glow = shop * uNight * mix(vec3(1.0, 0.72, 0.38), vec3(0.75, 0.88, 1.0), step(0.75, r)) * (0.35 + 0.65 * r) * 0.9;
         float awning = step(3.35, at.y) * step(at.y, 3.75);
         color = mix(color, mix(vec3(0.72, 0.18, 0.14), vec3(0.12, 0.42, 0.4), step(0.5, r)) * (0.85 + 0.3 * step(0.5, fract(at.x * 1.4))), awning);
@@ -54,49 +60,67 @@ const patternGlsl = /* glsl */ `
         float glass = pane(inside, vec2(0.5, 0.52), vec2(0.3, 0.3), soft), frame = pane(inside, vec2(0.5, 0.52), vec2(0.345, 0.345), soft);
         float rail = pane(inside, vec2(0.5, 0.2), vec2(0.4, 0.13), soft) * (0.55 + 0.45 * step(0.5, fract(at.x * 5.0)));
         float shade = smoothstep(0.62, 0.82, inside.y) * glass;                      // the balcony above
-        vec3 pane_ = mix(mix(vec3(0.16, 0.24, 0.29), uHorizon * 0.55, 0.35 + 0.3 * inside.y), vec3(0.78, 0.74, 0.66), step(0.66, r) * step(inside.x, 0.36 + 0.4 * fract(r * 7.0)));
+        vec3 pane_ = mix(mix(vec3(0.03, 0.045, 0.055), vec3(0.05, 0.075, 0.09), 0.35 + 0.3 * inside.y), vec3(0.78, 0.74, 0.66), step(0.66, r) * step(inside.x, 0.36 + 0.4 * fract(r * 7.0)));
         vec3 near = mix(mix(color, color * 1.12 + 0.03, frame), pane_ * (1.0 - 0.45 * shade), glass);
         near = mix(near, color * 0.7, rail * 0.75);
         color = mix(near, mix(color, vec3(0.3, 0.36, 0.4), 0.33), far);
+        bump = mix(bump, vec3(0.0, 0.0, 0.06), glass * (1.0 - far) * (1.0 - rail));
+        bump.z = mix(bump.z, 0.45, far);
         float lit = step(0.56, fract(r * 13.7));
         vec3 warm = mix(vec3(1.0, 0.68, 0.34), vec3(1.0, 0.88, 0.66), fract(r * 3.1));
         glow = uNight * mix(glass * lit * (0.45 + 0.55 * fract(r * 5.3)) * warm, vec3(0.15, 0.11, 0.07), far);
       }
     } else if ${is('plaster')} {
-      color *= 0.86 + 0.24 * fbm(at * 0.45) + 0.05 * noise(at * 5.0);
+      color = like(color, at / 2.6, STUCCO, STUCCO_MEAN, 0.55) * (0.8 + 0.38 * fbm(at * 0.45));
+      bump = relief(at / 2.6, STUCCO);
       color *= 1.0 - 0.16 * smoothstep(1.2, 0.0, at.y) * noise(vec2(at.x * 1.7, 2.0));   // damp near the ground
     } else if ${is('roof')} {
-      float row = at.y / 0.34, shift = mod(floor(row), 2.0) * 0.5, fade = 1.0 - smoothstep(0.06, 0.34, max(pixel.x, pixel.y));
-      vec2 inside = vec2(fract(at.x / 0.3 + shift), fract(row));
-      float r = hash(vec2(floor(at.x / 0.3 + shift), floor(row)));
-      color *= 1.0 + fade * ((r - 0.5) * 0.3 - 0.35 * smoothstep(0.35, 0.0, inside.y) - 0.18 * abs(inside.x - 0.5));
+      color = like(color, at / 3.2, ROOF, ROOF_MEAN, 0.8);
+      bump = relief(at / 3.2, ROOF) * vec3(1.4, 1.4, 1.0);
     } else if ${is('lamp')} {
       glow = color * uNight * 1.7;
     } else if ${is('asphalt')} {
-      color *= 0.88 + 0.2 * noise(at * 9.0) + 0.1 * fbm(at * 0.4);
+      color = like(color, at / 2.7, ASPHALT, ASPHALT_MEAN, 0.95) * (0.72 + 0.5 * fbm(at * vec2(0.12, 0.5)));
+      bump = relief(at / 2.7, ASPHALT);
       float dash = line(at.y - 5.0, 0.07, pixel.y) * step(fract(at.x / 6.0), 0.5), side = line(abs(at.y - 5.0) - 4.6, 0.06, pixel.y);
-      color = mix(color, vec3(0.82, 0.8, 0.72), max(dash, side) * 0.8);
+      color = mix(color, vec3(0.82, 0.8, 0.72), max(dash, side) * (0.35 + 0.5 * noise(at * 7.0)));
     } else if ${is('leaves')} {
-      color *= 0.8 + 0.4 * noise(at * 3.0 + vSurface.zy);
+      color *= 0.7 + 0.6 * noise(at * 3.0 + vSurface.zy); bump.z = 0.5;
     } else if ${is('stripes')} {
       color = mix(color, vec3(0.93, 0.9, 0.83), smoothstep(-pixel.x, pixel.x, abs(fract(at.x / 0.8) - 0.5) - 0.25));
     } else if ${is('glass')} {
       vec2 inside = fract(at / vec2(1.6, 2.2));
       float bar = max(line(min(inside.x, 1.0 - inside.x), 0.03, pixel.x / 1.6), line(min(inside.y, 1.0 - inside.y), 0.025, pixel.y / 2.2));
-      color = mix(mix(color, uHorizon * 0.8, 0.25 + 0.03 * at.y), vec3(0.85), bar);
+      color = mix(color * 0.3, vec3(0.7), bar); bump.z = mix(0.05, 0.5, bar);
       glow = (1.0 - bar) * uNight * vec3(0.55, 0.42, 0.26);
     }
     return color;
   }
+  /** Tilts a surface by the slopes of its relief, along the directions in which its own u and v grow on the screen. */
+  vec3 tilt(vec3 normal, vec3 position, vec2 uv, vec2 slope) {
+    vec3 px = dFdx(position), py = dFdy(position); vec2 ux = dFdx(uv), uy = dFdy(uv);
+    vec3 a = cross(py, normal), b = cross(normal, px), t = a * ux.x + b * uy.x, s = a * ux.y + b * uy.y;
+    float size = max(dot(t, t), dot(s, s));
+    return size <= 0.0 ? normal : normalize(normal + (t * slope.x + s * slope.y) * inversesqrt(size));
+  }
 `
 
-/** Lambert light on vertex colours, with patterns, lights that come on at dusk, and leaves that move in the wind. */
+/** Air between the eye and everything solid. */
+const AIR = 'outgoingLight = throughAir(outgoingLight, vAir - cameraPosition, distance(vAir, cameraPosition));\n#include <opaque_fragment>'
+
+/** Coloured things with the relief and the shine of real ones, lights that come on at dusk, and leaves that move in the wind. */
 export function createSurfaceMaterial(doubleSided = false) {
-  const material = new MeshLambertMaterial({ vertexColors: true, side: doubleSided ? DoubleSide : FrontSide })
+  const material = new MeshStandardMaterial({ vertexColors: true, side: doubleSided ? DoubleSide : FrontSide, fog: false })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, bayUniforms)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\nattribute vec3 surface; varying vec3 vSurface; uniform float uTime;`)
+      .replace('#include <common>', `#include <common>\nattribute vec3 surface; varying vec3 vSurface, vAir; uniform float uTime;`)
+      .replace('#include <project_vertex>', /* glsl */ `#include <project_vertex>
+        vec4 inWorld = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          inWorld = instanceMatrix * inWorld;
+        #endif
+        vAir = (modelMatrix * inWorld).xyz;`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
         vSurface = surface;
         if (surface.x > ${SURFACE.leaves}.0 - 0.5 && surface.x < ${SURFACE.leaves}.0 + 0.5) {
@@ -108,28 +132,97 @@ export function createSurfaceMaterial(doubleSided = false) {
           transformed += surface.z * gust * vec3(0.16 * sin(uTime * 1.6 + root.x * 0.7 + root.y), 0.1 * sin(uTime * 2.3 + root.z * 0.9 + root.x), 0.16 * cos(uTime * 1.4 + root.z * 0.6));
         }`)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${commonGlsl}\n${patternGlsl}`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lampGlow; diffuseColor.rgb = surfaceColor(diffuseColor.rgb, lampGlow);')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vAir;\n${commonGlsl}\n${patternGlsl}`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lampGlow, bump; diffuseColor.rgb = surfaceColor(diffuseColor.rgb, lampGlow, bump);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(bump.z, 0.04, 1.0);')
+      .replace('#include <normal_fragment_maps>', 'normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampGlow;')
+      .replace('#include <opaque_fragment>', AIR)
   }
   return material
 }
 
-/** Sand and grass: grain and tufts up close, large soft patches from afar, and wet sand by the water. */
+/** Beach, grass and hills: photographed ground, sand that waves have wetted, and a sea bed under moving light. */
 export function createLandMaterial() {
-  const material = new MeshLambertMaterial({ vertexColors: true })
+  const material = new MeshStandardMaterial({ vertexColors: true, fog: false })
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, bayUniforms)
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPlace;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlace = (modelMatrix * vec4(position, 1.0)).xyz;')
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAir;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAir = (modelMatrix * vec4(position, 1.0)).xyz;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vPlace;\n${commonGlsl}`)
+      .replace('#include <common>', /* glsl */ `#include <common>
+        varying vec3 vAir;
+        ${commonGlsl}
+        ${surfacesGlsl}
+        ${shoreGlsl}
+        vec2 px, py;                                                 // how far the ground runs on from pixel to pixel
+        /** The same ground twice, turned and in another size, so that its tiles cannot be seen. */
+        vec3 ground(vec2 p, float size, float layer) {
+          vec2 q = mat2(0.8, 0.6, -0.6, 0.8) * p;
+          vec2 q1 = mat2(0.8, 0.6, -0.6, 0.8) * px, q2 = mat2(0.8, 0.6, -0.6, 0.8) * py;
+          return mix(textureGrad(uColours, vec3(p / size, layer), px / size, py / size).rgb, textureGrad(uColours, vec3(q / (size * 3.7), layer), q1 / (size * 3.7), q2 / (size * 3.7)).rgb, 0.42);
+        }
+        vec3 bumps(vec2 p, float size, float layer) { vec3 r = textureGrad(uReliefs, vec3(p / size, layer), px / size, py / size).xyz; return vec3(r.xy * 2.0 - 1.0, r.z); }`)
       .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
-        vec2 at = vPlace.xz;
-        float pixel = max(fwidth(at.x), fwidth(at.y)), close = 1.0 - smoothstep(0.02, 0.16, pixel), middle = 1.0 - smoothstep(0.2, 1.2, pixel);
-        float grass = smoothstep(-0.02, 0.12, diffuseColor.g - diffuseColor.r);
-        float grain = noise(at * 34.0) - 0.5, tufts = noise(at * vec2(9.0, 7.0)) - 0.5, ripples = sin(at.y * 7.0 + 5.0 * noise(at * 0.7)) * 0.5;
-        diffuseColor.rgb *= 1.0 + close * mix(grain * 0.16 + ripples * 0.045, grain * 0.3, grass) + middle * grass * tufts * 0.34 + (fbm(at * 0.07) - 0.47) * mix(0.16, 0.6, grass);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.6, 0.6), (1.0 - grass) * smoothstep(0.75, 0.25, vPlace.y + 0.25 * noise(at * 0.35)));`)
+        vec2 at = vAir.xz; px = dFdx(at); py = dFdy(at);
+        float off = shoreZ(at.x) - at.y, up = -off, pixel = max(fwidth(at.x), fwidth(at.y));
+        float green = smoothstep(-0.02, 0.10, diffuseColor.g - diffuseColor.r), soft_ = patches(at * 0.07), fine = patches(at * 0.6 + 7.0);
+        bool beach = vAir.z > -260.0;
+
+        // Lawn on the flat land, scrub and rock where it is steep or far from people
+        float edge = smoothstep(0.25, 0.75, green + (specks(at * 1.9) - 0.5) * 2.8 * green * (1.0 - green)), wild = clamp(smoothstep(130.0, 175.0, vAir.z) + (beach ? 0.0 : 0.75), 0.0, 1.0);
+        vec3 color = vec3(0.0), bump = vec3(0.0, 0.0, 1.0);
+        if (edge < 0.99) {
+          // Dry sand, pale and warm, with the soft hollows of many feet
+          color = ground(at, 2.1, SAND) / SAND_MEAN * vec3(0.60, 0.485, 0.335) * (0.82 + 0.4 * soft_);
+          bump = bumps(at, 2.1, SAND) * vec3(0.9, 0.9, 1.0);
+          bump.xy += (1.0 - smoothstep(0.05, 0.25, pixel)) * 0.3 * vec2(specks(at * 2.6 + 3.0) - 0.5, specks(at * 2.6 + 31.0) - 0.5);
+        }
+        if (edge > 0.01) {
+          vec3 plants = vec3(0.0), tufts = vec3(0.0, 0.0, 1.0);
+          if (wild < 0.99) {
+            float worn = smoothstep(0.55, 0.75, fine + 0.25 * soft_);
+            plants = mix(ground(at, 1.7, GRASS) / GRASS_MEAN * vec3(0.105, 0.145, 0.035), ground(at, 2.2, SCRUB) / SCRUB_MEAN * vec3(0.10, 0.105, 0.04), worn * 0.7) * (0.7 + 0.65 * soft_);
+            tufts = bumps(at, 1.7, GRASS);
+          }
+          if (wild > 0.01) { plants = mix(plants, ground(at, 9.0, HILL) / HILL_MEAN * diffuseColor.rgb * 0.62, wild); tufts = mix(tufts, bumps(at, 9.0, HILL), wild); }
+          color = mix(color, plants, edge); bump = mix(bump, tufts, edge);
+        }
+        float shine = mix(0.93, 0.88, edge);
+
+        vec3 swept = vec3(-9.0, 0.0, 0.0); float film = 0.0, lather = 0.0;
+        if (beach && up > -4.0 && up < 6.5 && riverInside(at) < 0.0) {
+          swept = swash(at.x);
+          float bend = 0.3 * specks(at * 0.8), soaked = smoothstep(0.9, -0.3, up - swept.z - bend);
+          vec3 dark = ground(at, 2.6, DAMP) / DAMP_MEAN * vec3(0.235, 0.18, 0.115);
+          color = mix(color, dark, soaked * 0.92);
+          bump = mix(bump, bumps(at, 2.6, DAMP) * vec3(0.35, 0.35, 0.0) + vec3(0.0, 0.0, 0.34), soaked);
+          shine = mix(shine, 0.30, soaked);
+          // Where the last wave has just been, the sand is a mirror for a moment.
+          float fresh = smoothstep(0.25, -0.1, up - swept.z) * exp(-max(swept.y - 1.6, 0.0) * 0.55);
+          shine = mix(shine, 0.10, fresh); bump.xy *= 1.0 - 0.85 * fresh;
+          film = smoothstep(-0.03, 0.10, swept.x - up);
+          shine = mix(shine, 0.05, film); bump.xy = mix(bump.xy, vec2(specks(at * 5.0 + uTime) - 0.5, specks(at * 5.0 - uTime + 9.0) - 0.5) * 0.10, film);
+          color *= 1.0 - 0.18 * film;
+          lather = swashFoam(at, up, swept) * smoothstep(-3.6, -0.6, up);
+          color = mix(color, vec3(0.86), lather); shine = mix(shine, 0.7, lather);
+        }
+
+        float under = max(-vAir.y, 0.0) * smoothstep(0.0, 0.6, max(off, riverInside(at)) + (beach ? 0.0 : 9.0));
+        if (under > 0.0) {
+          vec2 sway = at * 0.17 + 0.06 * vec2(sin(uTime * 0.7 + at.y * 0.4), cos(uTime * 0.6 + at.x * 0.4));
+          float nets = min(texture2D(uFoam, sway + uTime * vec2(0.013, 0.009)).g, texture2D(uFoam, sway.yx * 1.21 - uTime * vec2(0.011, -0.012)).g);
+          float reef = smoothstep(0.46, 0.66, patches(at * 0.05 + 3.0)) * smoothstep(1.6, 3.4, under);
+          color = mix(color, ground(at, 5.0, HILL) / HILL_MEAN * vec3(0.05, 0.075, 0.05), reef);
+          color *= 1.0 + 2.6 * nets * smoothstep(0.05, 0.5, under) * exp(-under * 0.22) * uDay;
+          // Water swallows red first. The light goes down and comes up again on a slant.
+          float back = distance(vAir, cameraPosition) / max(cameraPosition.y - vAir.y, 0.3);
+          color *= exp(-vec3(0.42, 0.075, 0.062) * under * (1.1 + min(1.0 / max(sqrt(1.0 - 0.565 * (1.0 - 1.0 / (back * back))), 0.4), 2.2)));
+          shine = 0.95;
+        }
+        diffuseColor.rgb = max(color, 0.0);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = shine;')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);')
+      .replace('#include <opaque_fragment>', AIR)
   }
   return material
 }
