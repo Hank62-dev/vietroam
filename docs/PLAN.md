@@ -78,15 +78,19 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 **Nghiệm thu:** mở link preview thấy một cảnh 3D; CI xanh.
 
 ### M1. Đi lại trong greybox
-- [ ] Nhân vật tạm (capsule), camera góc nhìn thứ ba không xuyên tường
-- [ ] Đi 2,2 m/s, chạy 5,5 m/s, nhảy 1,1 m, tự bước qua bậc 0,35 m
-- [ ] Bàn phím + chuột, và joystick cảm ứng
-- [ ] Greybox cả 5 khu, đúng tỷ lệ, khoảng cách 150–400 m
-- [ ] Tự điều chỉnh độ phân giải theo tốc độ khung hình
-- [ ] Thử nghiệm hình ảnh: nước, trời và bãi cát bằng shader ở một góc biển, nhìn được cả từ bờ và từ độ cao cáp treo
-- [ ] Rơi xuống biển thì mờ màn hình và quay về chỗ an toàn gần nhất
+- [x] Nhân vật tạm (capsule), camera góc nhìn thứ ba không xuyên tường
+- [x] Đi 2,2 m/s, chạy 5,5 m/s, nhảy 1,1 m, tự bước qua bậc 0,35 m
+- [x] Bàn phím + chuột, và joystick cảm ứng
+- [x] Greybox cả 5 khu, đúng tỷ lệ, khoảng cách 150–400 m
+- [x] Tự điều chỉnh độ phân giải theo tốc độ khung hình
+- [x] Thử nghiệm hình ảnh: nước, trời và bãi cát bằng shader ở một góc biển, nhìn được cả từ bờ và từ độ cao cáp treo
+- [x] Rơi xuống biển thì mờ màn hình và quay về chỗ an toàn gần nhất
 
 **Nghiệm thu:** đi bộ hết map không kẹt, không rơi vô tận; đo hiệu năng trên laptop Iris Xe và một điện thoại để chốt lại ngân sách. Góc biển thử nghiệm phải đẹp ở cả hai góc nhìn mà vẫn giữ ngân sách. Nếu đi bộ thấy chán thì sửa bố cục ngay ở đây, trước khi làm model.
+
+**Đã đo (25/12/2026, Iris Xe, cửa sổ 1536×730):** 58–60 FPS ở cả 6 điểm, 12–19 draw call, tối đa 189 nghìn tam giác. Màn mở đầu tải khoảng 0,5 MB, vào chơi khoảng 2,1 MB.
+
+**Còn thiếu để đóng M1:** đo trên điện thoại thật, và ý kiến của bạn về cảm giác đi bộ, khoảng cách giữa các khu.
 
 ### M2. Vòng lặp chính (cổng quyết định)
 - [ ] Hệ thống tương tác `E` và nút chạm

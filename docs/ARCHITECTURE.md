@@ -6,7 +6,7 @@
 | :-- | :-- | :-- |
 | Build | Vite, pnpm, TypeScript strict | SPA, không cần server |
 | 3D | three, @react-three/fiber 9, drei 10 | Bắt đầu với `WebGLRenderer`; chưa dùng WebGPU |
-| Vật lý | @react-three/rapier | Chỉ cần nhân vật kinematic và collider tĩnh |
+| Vật lý | @dimforge/rapier3d-compat | Dùng trực tiếp, không qua @react-three/rapier: thế giới đứng yên nên chỉ cần hỏi "đi được tới đâu" và "camera có bị che không", và test chạy được không cần trình duyệt |
 | Hậu kỳ | @react-three/postprocessing | Tắt được theo mức đồ họa |
 | State | Zustand | Chỉ cho state thay đổi chậm |
 | UI | React + Tailwind CSS 4 | HTML phủ lên canvas |
@@ -84,6 +84,13 @@ interface SaveData {
 
 Save có `version` và hàm nâng cấp từng phiên bản. Ảnh nằm ở bảng riêng, không nhét vào save.
 
+### Bản đồ và di chuyển
+
+- `lib/terrain.ts` của mỗi vùng là một hàm độ cao. Lưới vẽ và lưới va chạm dùng chung một geometry nên chân luôn chạm đúng mặt đất. Công thức bờ biển và sông được lặp lại trong shader nước, sửa một nơi phải sửa cả hai.
+- `lib/layout.ts` liệt kê khối greybox (`Block`). Danh sách này sinh ra cả hình (hai draw call) lẫn collider.
+- `move-player/lib/walker.ts` là logic đi, chạy, nhảy thuần TypeScript, chia bước 1/60 giây để cao độ nhảy không phụ thuộc FPS.
+- `test/nha-trang-walk.test.ts` cho một người chơi máy chạy hết các tuyến đường trên map thật. Sửa bố cục mà chặn lối đi thì test này báo.
+
 ### Tương tác
 
 Vật thể đăng ký `{ id, position, radius, prompt, onInteract }`. Mỗi lần chỉ chọn một mục tiêu: trong bán kính, gần hướng nhìn nhất. UI chỉ cập nhật khi mục tiêu đổi.
@@ -149,7 +156,7 @@ Mỗi model: đồ vật nhỏ 200–1.000 tri, nhà 2.000–8.000, công trình
 ## Đặc thù trình duyệt
 
 - Âm thanh chỉ phát sau thao tác đầu tiên, nên có nút "Bắt đầu hành trình".
-- Khóa chuột cần thao tác của người chơi, và `Esc` luôn thoát khóa: coi đó là tạm dừng.
+- Khóa chuột cần thao tác của người chơi, và `Esc` luôn thoát khóa. Game không có nguy hiểm nên không cần tạm dừng; trình duyệt từ chối khóa thì vẫn kéo chuột để xoay được.
 - Mất WebGL context thì hiện thông báo và khôi phục từ save.
 - Không có WebGL 2 thì hiện trang giải thích thay vì màn hình đen.
 - Tạm dừng khi tab bị ẩn.
