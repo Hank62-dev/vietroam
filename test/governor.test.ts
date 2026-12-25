@@ -45,4 +45,19 @@ describe('resolution governor', () => {
     for (let i = 0; i < 5; i++) governor.frame(40)
     expect(governor.scale).toBe(1)
   })
+
+  it('reports a machine that cannot keep up at any resolution', () => {
+    const fine = createGovernor(), slow = createGovernor(), helpless = createGovernor(), stalled = createGovernor()
+    play(fine, 15, (scale) => Math.max(1 / 60, 0.034 * scale * scale))
+    play(slow, 30, () => 0.05)
+    play(helpless, 30, (scale) => 0.03 + 0.05 * scale)
+    play(stalled, 6, () => 0.6)
+    expect([fine, slow, helpless, stalled].map(({ struggling }) => struggling)).toEqual([false, true, true, true])
+  })
+
+  it('does not mistake a hidden tab for a slow machine', () => {
+    const governor = createGovernor()
+    for (let i = 0; i < 20; i++) { governor.frame(30); play(governor, 1, () => 1 / 60) }
+    expect(governor.struggling).toBe(false)
+  })
 })

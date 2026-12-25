@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type Ref, type RefObject } from 'react'
-import { MeshLambertMaterial, type Group, type Object3D } from 'three'
+import { CircleGeometry, MeshBasicMaterial, MeshLambertMaterial, type Group, type Object3D } from 'three'
 import { gameClock } from '@/shared/lib/game-clock'
 import { clamp, easeShare, lerp } from '@/shared/lib/math'
 import { bodyOf, JOINT, type Outfit } from './body'
@@ -9,6 +9,7 @@ import { travellerBody } from './traveller'
 export interface Motion { speed: number; grounded: boolean }
 
 const skin = new MeshLambertMaterial({ vertexColors: true })
+const disc = new CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), shade = new MeshBasicMaterial({ color: '#10222a', transparent: true, opacity: 0.3, depthWrite: false })
 const IDLE: Motion = { speed: 0, grounded: true }
 
 interface Props {
@@ -19,10 +20,12 @@ interface Props {
   motion?: RefObject<Motion>
   /** Keeps a crowd from breathing in step. */
   offset?: number
+  /** A soft spot on the ground, for when the sun throws no real shadows. */
+  spot?: boolean
 }
 
 /** A small jointed figure whose limbs swing with its speed. No files, no skeleton. */
-export function Person({ ref, name, outfit, motion, offset = 0 }: Props) {
+export function Person({ ref, name, outfit, motion, offset = 0, spot = false }: Props) {
   const body = outfit === 'traveller' ? travellerBody() : bodyOf(outfit)
   const trunk = useRef<Group>(null), state = useRef({ phase: 0, effort: 0, air: 0 })
   const arms = useRef<(Object3D | null)[]>([]), elbows = useRef<(Object3D | null)[]>([]), legs = useRef<(Object3D | null)[]>([]), knees = useRef<(Object3D | null)[]>([])
@@ -48,6 +51,7 @@ export function Person({ ref, name, outfit, motion, offset = 0 }: Props) {
 
   return (
     <group ref={ref} name={name}>
+      {spot && <mesh geometry={disc} material={shade} position-y={0.04} renderOrder={1} />}
       <group ref={trunk}>
         <mesh geometry={body.trunk} material={skin} castShadow />
         {[0, 1].map((side) => (

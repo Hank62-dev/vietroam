@@ -1,6 +1,8 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useRef, useState } from 'react'
 import { NeutralToneMapping } from 'three'
+import { useSession } from '@/entities/session'
+import { useQuality } from '@/entities/settings'
 import { advanceDay } from '@/entities/time-of-day'
 import { AdaptResolution } from '@/features/adapt-resolution'
 import { PlayInterface, PlayScene, preloadPlay, Studio } from '@/pages/play'
@@ -29,13 +31,13 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
 }
 
 export default function Stage({ playing, onReady, onLeave }: Props) {
-  const [settled, setSettled] = useState(false)
+  const [settled, setSettled] = useState(false), reading = useSession((state) => state.mode === 'journal'), full = useQuality() === 'low' ? Math.min(FULL_DPR, 1.25) : FULL_DPR
   return (
     <>
       <Canvas
         className="touch-none"
         shadows="percentage"
-        dpr={FULL_DPR}
+        dpr={full}
         camera={{ fov: 50, near: 0.15, far: 4000, position: [-9, 4.2, 17] }}
         gl={{ toneMapping: NeutralToneMapping }}
         aria-label="Vịnh Nha Trang buổi sớm"
@@ -45,7 +47,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         <NhaTrangBay />
         {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera />}
         {settled && <Suspense><Studio /></Suspense>}
-        <AdaptResolution full={FULL_DPR} />
+        <AdaptResolution key={full} full={full} paused={reading} />
         <ReadySignal onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
         {DEBUG && <DebugProbe />}
       </Canvas>

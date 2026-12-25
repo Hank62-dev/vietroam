@@ -5,10 +5,12 @@ import { Person, type Motion } from '@/entities/character'
 import type { CharacterWorld } from '@/entities/physics'
 import { playerView, takeTravel, usePlayerStore, type Travel } from '@/entities/player'
 import { useSession } from '@/entities/session'
+import { useQuality } from '@/entities/settings'
 import { LAYER } from '@/shared/config/scene'
 import { controls, listen, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
 import { clamp, easeShare } from '@/shared/lib/math'
+import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
 import { createWalker } from '../lib/walker'
 
@@ -40,7 +42,7 @@ interface Props {
 
 export function Player({ world, spawn, partner }: Props) {
   const canvas = useThree((state) => state.gl.domElement), short = useThree((state) => state.size.height < 500)
-  const game = useRef<State>(null), avatar = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true })
+  const spot = useQuality() === 'low', game = useRef<State>(null), avatar = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true })
 
   useEffect(() => {
     controls.yaw = spawn.yaw
@@ -68,6 +70,7 @@ export function Player({ world, spawn, partner }: Props) {
     const rescued = usePlayerStore.getState().rescued
     if (walker.drowning && !rescued) {
       usePlayerStore.setState({ rescued: true })
+      playEffect('step-water')
       setTimeout(() => {
         walker.placeAt(walker.safe)
         state.smoothY = walker.safe[1]
@@ -85,7 +88,7 @@ export function Player({ world, spawn, partner }: Props) {
     playerView.position.set(px, py, pz)
     playerView.safe = walker.safe
     motion.current.speed = carrier ? 0 : walker.speed
-    motion.current.grounded = carrier !== null || walker.grounded
+    playerView.grounded = motion.current.grounded = carrier !== null || walker.grounded
     // Steps lift the feet at once; the eye follows a little later so that stairs do not shake the picture.
     state.smoothY = carrier ? py : state.smoothY + (py - state.smoothY) * easeShare(walker.grounded ? 14 : 40, delta)
 
@@ -131,5 +134,5 @@ export function Player({ world, spawn, partner }: Props) {
     camera.lookAt(target)
   }, -50)
 
-  return <Person ref={avatar} name={LAYER.avatar} outfit="traveller" motion={motion} />
+  return <Person ref={avatar} name={LAYER.avatar} outfit="traveller" motion={motion} spot={spot} />
 }
