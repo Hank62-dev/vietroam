@@ -126,6 +126,12 @@ Mỗi file trong `models/` trả về một lưới gộp có màu theo đỉnh;
 
 `shared/lib/sound` là bàn trộn WebAudio có bộ chặn đỉnh; `features/soundscape` lo tiếng sóng, gió, chợ đêm, bước chân và nhạc nền. Mỗi vùng khai báo `sounds` để cho biết chỗ nào gần nước, chỗ nào đông người.
 
+### Màn hình chờ
+
+La bàn nằm thẳng trong `index.html`, hiện ra trước khi code game tải về; `shared/ui/loader.ts` đổi chữ và phần trăm. Nó chỉ chuyển động bằng CSS để không khựng trong lúc máy bận dựng cảnh. Phần trăm là các bước thật (tải code, dựng cảnh, đọc sổ), không phải đồng hồ giả. Vào chơi mà nhân vật chưa có mặt thì la bàn hiện lại, trong suốt.
+
+`playerView.safe` là `null` cho tới khi nhân vật thật sự đứng trong map; không được lưu chỗ đứng trước lúc đó.
+
 ### Lúc không cần vẽ
 
 Mở sổ tay thì cảnh phía sau đứng yên và không vẽ lại (`StillWorld`), đỡ tốn pin và giúp máy yếu lật trang mượt.
