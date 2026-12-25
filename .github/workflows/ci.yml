@@ -48,4 +48,4 @@ jobs:
       - run: pnpm test:e2e --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: playwright-report-${{ matrix.project }}, path: playwright-report, retention-days: 7 }
+        with: { name: "playwright-report-${{ matrix.project }}", path: playwright-report, retention-days: 7 }
