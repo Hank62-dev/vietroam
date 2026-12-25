@@ -1,18 +1,21 @@
+import type { Surface } from './mesh-kit'
+
 export type Vec3 = [number, number, number]
 
-/** A simple solid of the greybox. Its position is the middle of its bottom face. */
+/** A simple solid: something to stand on or bump into, and unless `hidden` also something to see. Its position is the middle of its bottom face. */
 export interface Block {
   shape: 'box' | 'cylinder'
   position: Vec3
   /** Width, height, depth. A cylinder uses its width as the diameter. */
   size: Vec3
   color: string
+  surface?: Surface
   rotation?: Vec3
   /** False for things the player passes through or never reaches. */
   solid?: boolean
   /** Built after the 1980s, so it is missing from grandfather's drawings. */
   modern?: boolean
-  /** An invisible wall. */
+  /** Not drawn: an invisible wall, or the solid part of a detailed model. */
   hidden?: boolean
 }
 
@@ -22,3 +25,13 @@ export interface Ground { positions: Float32Array; indices: Uint32Array }
 export interface WorldShape { grounds: Ground[]; blocks: Block[] }
 
 export interface Spot { id: string; name: string; position: Vec3; yaw: number }
+
+/** What a destination sounds like at a place. */
+export interface SoundMap {
+  /** What is underfoot. */
+  ground(x: number, y: number, z: number): 'sand' | 'grass' | 'hard' | 'water'
+  /** How loud the waves are, 0 to 1. */
+  sea(x: number, y: number, z: number): number
+  /** Behind walls. */
+  inside(x: number, y: number, z: number): boolean
+}
