@@ -1,23 +1,24 @@
 import { create } from 'zustand'
 
-export type JournalTab = 'sketches' | 'places' | 'album'
+export type JournalTab = 'sketches' | 'places' | 'food' | 'album' | 'map'
 
 interface Session {
   /** What the player is busy with. Walking and looking around only work in 'walk'. */
-  mode: 'walk' | 'photo' | 'journal' | 'reading'
+  mode: 'walk' | 'photo' | 'journal' | 'reading' | 'talking' | 'tasting' | 'resting'
+  /** Id of the landmark being read about, the person being talked to, or the dish being eaten. */
+  subject: string | null
   tab: JournalTab
-  /** Sketch whose colours are about to appear in the journal. */
+  /** What is about to appear in the journal: the colours of a sketch, or the stamp of a destination. */
   revealing: string | null
-  /** Landmark whose board is being read. */
-  reading: string | null
 }
 
-const WALKING: Session = { mode: 'walk', tab: 'sketches', revealing: null, reading: null }
+const WALKING: Session = { mode: 'walk', subject: null, tab: 'sketches', revealing: null }
 
 export const useSession = create<Session>(() => WALKING)
 
-export const resumeWalk = () => useSession.setState({ mode: 'walk', revealing: null, reading: null })
+export const resumeWalk = () => useSession.setState({ mode: 'walk', subject: null, revealing: null })
 export const openPhotoMode = () => useSession.setState({ mode: 'photo' })
 export const openJournal = (tab: JournalTab = 'sketches', revealing: string | null = null) => useSession.setState({ mode: 'journal', tab, revealing })
-export const readBoard = (landmarkId: string) => useSession.setState({ mode: 'reading', reading: landmarkId })
+export const openSubject = (mode: 'reading' | 'talking' | 'tasting', subject: string) => useSession.setState({ mode, subject })
+export const openRest = () => useSession.setState({ mode: 'resting' })
 export const resetSession = () => useSession.setState(WALKING)

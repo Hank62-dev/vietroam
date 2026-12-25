@@ -1,20 +1,24 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { loadPhotos } from '@/entities/photo'
-import { loadProgress, resetProgress, useProgress } from '@/entities/progress'
+import { emptySave, loadProgress, resetProgress, useProgress } from '@/entities/progress'
+import { setHour } from '@/entities/time-of-day'
 import { hasWebGL2 } from '@/shared/lib/webgl'
+import { Dialog } from '@/shared/ui/dialog'
 import { TitleScreen } from '@/widgets/title-screen'
+import { VietnamMap } from '@/widgets/vietnam-map'
 import { Unsupported } from './Unsupported'
 
 const Stage = lazy(() => import('./Stage'))
 const SUPPORTED = hasWebGL2()
 
-void loadProgress()
+void loadProgress().then(() => setHour(useProgress.getState().save.hour))
 void loadPhotos()
 
 export function App() {
-  const [ready, setReady] = useState(false), [playing, setPlaying] = useState(false)
+  const [ready, setReady] = useState(false), [playing, setPlaying] = useState(false), [map, setMap] = useState(false)
   const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => setPlaying(false), [])
-  const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null)
+  const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds)
+  const start = () => { setMap(false); setPlaying(true) }
 
   if (!SUPPORTED) return <Unsupported />
   return (
@@ -22,7 +26,16 @@ export function App() {
       <Suspense>
         <Stage playing={playing} onReady={onReady} onLeave={onLeave} />
       </Suspense>
-      {!playing && <TitleScreen ready={ready && loaded} started={started} onStart={() => setPlaying(true)} onRestart={() => { resetProgress(); setPlaying(true) }} />}
+      {!playing && <TitleScreen ready={ready && loaded} started={started} onStart={start} onMap={() => setMap(true)} onRestart={() => { resetProgress(); setHour(emptySave().hour); start() }} />}
+      {map && (
+        <Dialog label="Bản đồ Việt Nam" onClose={() => setMap(false)} className="h-dvh max-h-none w-[min(44rem,100vw)] max-w-none overflow-y-auto p-4 sm:h-auto sm:max-h-[94dvh] sm:rounded-md sm:p-8">
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="font-hand text-xl/[1.8] sm:text-2xl/[1.8]">Ông đã đi những đâu</h2>
+            <button type="button" onClick={() => setMap(false)} className="min-h-11 cursor-pointer rounded-md px-3 font-semibold hover:bg-ink/8">Đóng</button>
+          </div>
+          <VietnamMap stampIds={stampIds} onPick={start} />
+        </Dialog>
+      )}
     </div>
   )
 }

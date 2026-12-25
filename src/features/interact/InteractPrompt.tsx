@@ -9,7 +9,7 @@ export function InteractPrompt({ onAct }: { onAct: (action: Action) => void }) {
     <button
       type="button"
       onClick={() => onAct(target.action)}
-      className="absolute bottom-[22%] left-1/2 flex min-h-12 -translate-x-1/2 animate-rise cursor-pointer items-center gap-3 rounded-md bg-paper px-5 font-semibold text-ink shadow-lg hover:bg-white"
+      className="absolute inset-x-4 bottom-[22%] mx-auto flex min-h-12 w-fit animate-rise cursor-pointer items-center gap-3 rounded-md bg-paper px-5 font-semibold text-ink shadow-lg hover:bg-white"
     >
       <kbd className="rounded border border-ink/40 px-2 py-0.5 text-sm pointer-coarse:hidden">E</kbd>
       {target.prompt}

@@ -1,53 +1,71 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useProgress } from '@/entities/progress'
 import { openJournal, openPhotoMode, resumeWalk, useSession } from '@/entities/session'
+import { Conversation } from '@/features/converse'
 import { InteractPrompt } from '@/features/interact'
 import { TouchControls } from '@/features/move-player'
 import { PhotoPanel } from '@/features/photo-mode'
+import { RestMenu } from '@/features/rest'
+import { RidePanel, useRide } from '@/features/ride-cable-car'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import type { Spot } from '@/shared/lib/world'
+import { InfoCard } from '@/widgets/info-card'
 import { Journal } from '@/widgets/journal'
-import { PlaceCard } from '@/widgets/place-card'
 import { PlayHud } from '@/widgets/play-hud'
 import { nhaTrang } from '@/widgets/region-nha-trang'
-import { act, endVisit, keepPlace, usePhotoNews } from '../model'
+import { VietnamMap } from '@/widgets/vietnam-map'
+import { act, endTalk, endVisit, goal, keepPlace, useNews, visit } from '../model'
 
-function PhotoNews() {
-  const news = usePhotoNews((state) => state.news)
+function News() {
+  const news = useNews((state) => state.news)
   if (!news) return null
-  const { id, match, found } = news
-  return (
-    <p key={id} role="status" className={`absolute inset-x-4 bottom-4 mx-auto w-fit max-w-full animate-news rounded px-4 py-2 text-center font-semibold text-pretty ${match ? 'bg-seal' : 'bg-ink/85'}`}>
-      {match ? 'Trùng khớp với góc vẽ của ông!' : found.length > 0 ? `Ghi vào sổ: ${found.join(', ')}` : 'Đã cất vào album'}
-    </p>
-  )
+  return <p key={news.id} role="status" className={`pointer-events-none absolute inset-x-4 bottom-4 mx-auto w-fit max-w-full animate-news rounded px-4 py-2 text-center font-semibold text-pretty ${news.good ? 'bg-seal' : 'bg-ink/85'}`}>{news.text}</p>
+}
+
+/** More places to jump to with ?debug. */
+function testSpots(): Spot[] {
+  const { journal, sketches, people, targets } = nhaTrang
+  const beside = (id: string, name: string, [x, y, z]: Spot['position']): Spot => ({ id, name, position: [x, y + 0.3, z + 2], yaw: 0 })
+  return [
+    beside('journal', 'Cuốn sổ', journal.position),
+    ...people.filter(({ lines }) => lines).map(({ id, name, position }) => beside(id, name, position)),
+    ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
+    beside('bench', 'Ghế đá', targets.find(({ action }) => action.type === 'rest')!.position),
+    ...sketches.map(({ id, title, stand, shot }) => ({ id, name: `Góc vẽ: ${title}`, position: stand, yaw: shot.yaw })),
+    ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: `Sân ga: ${id}`, position, yaw: 0 })),
+  ]
 }
 
 /** The part of the game that is ordinary web page, laid over the canvas. */
 export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLeave: () => void }) {
-  const { mode, reading } = useSession(), hasJournal = useProgress((state) => state.save.hasJournal), done = useProgress((state) => state.save.completedSketchIds.length)
-  const board = nhaTrang.landmarks.find(({ id }) => id === reading), walking = mode === 'walk'
+  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), aboard = useRide((state) => state.cabin !== null)
+  const { spots, landmarks, foods, people, sketches, cable } = nhaTrang, walking = mode === 'walk', aiming = mode === 'photo'
+  const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
 
   useEffect(keepPlace, [])
   useEffect(() => endVisit, [])
-  useEffect(() => { if (mode === 'photo') usePhotoNews.setState({ news: null }) }, [mode])
-  useShortcut('KeyP', () => (mode === 'photo' ? resumeWalk() : openPhotoMode()), walking || mode === 'photo')
-  useShortcut('KeyJ', () => openJournal(), walking && hasJournal)
+  useEffect(() => { if (aiming) useNews.setState({ news: null }) }, [aiming])
+  useShortcut('KeyP', () => (aiming ? resumeWalk() : openPhotoMode()), walking || aiming)
+  useShortcut('KeyJ', () => openJournal(), walking && save.hasJournal)
 
-  const { position: [x, y, z] } = nhaTrang.journal
-  const extra: Spot[] = debug ? [{ id: 'journal', name: 'Cuốn sổ', position: [x, y + 0.3, z + 2], yaw: 0 }, ...nhaTrang.sketches.map(({ id, title, stand, shot }) => ({ id, name: `Góc vẽ: ${title}`, position: stand, yaw: shot.yaw }))] : []
+  const extra = useMemo(() => (debug ? testSpots() : []), [debug])
   return (
     <>
-      {(walking || mode === 'photo') && <TouchControls jump={walking} />}
+      {(walking || aiming) && <TouchControls jump={walking && !aboard} />}
       {walking && (
         <>
-          <PlayHud spots={nhaTrang.spots} extraSpots={extra} hasJournal={hasJournal} done={done} total={nhaTrang.sketches.length} onJournal={() => openJournal()} onPhoto={openPhotoMode} onLeave={onLeave} />
-          <InteractPrompt onAct={act} />
+          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} hasJournal={save.hasJournal} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onPhoto={openPhotoMode} onLeave={onLeave} />
+          {!aboard && <InteractPrompt onAct={act} />}
+          <RidePanel platforms={cable.platforms} />
+          <News />
         </>
       )}
-      {mode === 'photo' && <PhotoPanel sketches={nhaTrang.sketches} message={<PhotoNews />} onClose={resumeWalk} />}
-      {mode === 'journal' && <Journal place={nhaTrang.name} sketches={nhaTrang.sketches} landmarks={nhaTrang.landmarks} onClose={resumeWalk} />}
-      {mode === 'reading' && board && <PlaceCard landmark={board} onClose={resumeWalk} />}
+      {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
+      {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} />} onClose={resumeWalk} />}
+      {mode === 'resting' && <RestMenu onClose={resumeWalk} />}
+      {board && <InfoCard title={board.name} text={board.description} sources={board.sources} action="Đi tiếp" onClose={resumeWalk} />}
+      {dish && <InfoCard title={dish.name} text={dish.description} sources={dish.sources} quote={`“${dish.serving}”`} action="Ngon quá, đi tiếp" onClose={resumeWalk} />}
+      {person && person.lines && <Conversation key={person.id} name={person.name} lines={person.lines(save)} onEnd={() => endTalk(person.id)} />}
     </>
   )
 }

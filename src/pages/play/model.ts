@@ -3,36 +3,81 @@ import type { Action, Interactable } from '@/entities/interactable'
 import { addPhoto } from '@/entities/photo'
 import { playerView, type Travel } from '@/entities/player'
 import { updateProgress, useProgress, type SaveData } from '@/entities/progress'
-import { openJournal, openPhotoMode, readBoard, resetSession, useSession } from '@/entities/session'
+import { questStep } from '@/entities/quest'
+import { openJournal, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
+import { dayClock } from '@/entities/time-of-day'
 import type { Shot } from '@/features/photo-mode'
+import { endRide, waitForCabin } from '@/features/ride-cable-car'
 import { controls } from '@/shared/lib/controls'
+import { isWithin } from '@/shared/lib/hours'
 import { nhaTrang as region } from '@/widgets/region-nha-trang'
 
 /** Time to enjoy the match before the journal opens. */
 const REVEAL_AFTER_MS = 1500
 
-/** What the last photo brought. */
-export const usePhotoNews = create<{ news: { id: number; match: boolean; found: string[] } | null }>(() => ({ news: null }))
+/** Short news at the bottom of the screen: what the last photo brought, or why something is not possible now. */
+export const useNews = create<{ news: { id: number; text: string; good: boolean } | null }>(() => ({ news: null }))
+const tell = (text: string, good = false) => useNews.setState({ news: { id: performance.now(), text, good } })
+
+const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
 
 export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId === region.id ? place : region.spots[0]!)
 
+const openSketches = ({ completedSketchIds }: SaveData) => region.sketches.filter(({ id }) => !completedSketchIds.includes(id)).map(region.sketchSpot)
+const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
+
 /** Things the player can use right now. */
-export function openTargets({ hasJournal, completedSketchIds }: SaveData): Interactable[] {
-  return [...region.boards, ...(hasJournal ? openSketches(completedSketchIds) : [region.journal])]
+export const openTargets = (save: SaveData): Interactable[] => [...region.targets, ...(save.hasJournal ? openSketches(save) : [region.journal])]
+
+/** Those worth a pillar of light: the next steps of the story. */
+export function guides(save: SaveData): Interactable[] {
+  switch (questStep(region.quest, save)) {
+    case 'find-journal': return [region.journal]
+    case 'meet-guide': case 'return': return [guide]
+    case 'sketches': return openSketches(save)
+    case 'done': return []
+  }
 }
-/** Those among them that are worth a pillar of light. */
-export function guides({ hasJournal, completedSketchIds }: SaveData): Interactable[] {
-  return hasJournal ? openSketches(completedSketchIds) : [region.journal]
+
+/** What to do next, in one sentence. */
+export function goal(save: SaveData): string {
+  const { sketches } = region
+  switch (questStep(region.quest, save)) {
+    case 'find-journal': return 'Có một cuốn sổ cũ trên thùng gỗ gần mép nước.'
+    case 'meet-guide': return 'Hỏi bác ngư dân bên mấy chiếc thuyền xem cuốn sổ này của ai.'
+    case 'sketches': return `Đã tô màu ${save.completedSketchIds.length}/${sketches.length} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.`
+    case 'return': return 'Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.'
+    case 'done': return 'Đã nhận con dấu Nha Trang. Cứ thong thả dạo chơi.'
+  }
 }
-const openSketches = (done: string[]) => region.sketches.filter(({ id }) => !done.includes(id)).map(region.sketchSpot)
 
 export function act(action: Action) {
-  if (action.type === 'read') readBoard(action.landmarkId)
-  else if (action.type === 'photo') openPhotoMode()
-  else {
-    updateProgress(() => ({ hasJournal: true }))
-    openJournal('sketches')
+  switch (action.type) {
+    case 'take-journal':
+      updateProgress(() => ({ hasJournal: true }))
+      return openJournal('sketches')
+    case 'photo': return openPhotoMode()
+    case 'read': return openSubject('reading', action.landmarkId)
+    case 'talk': return openSubject('talking', action.npcId)
+    case 'rest': return openRest()
+    case 'board': return waitForCabin(action.station)
+    case 'taste': {
+      const { hours } = region.foods.find(({ id }) => id === action.foodId)!
+      if (hours && !isWithin(dayClock.hour, hours)) return tell(`Quầy này mở từ ${hours[0]} giờ. Chợ đêm lên đèn rồi hãy quay lại.`)
+      updateProgress(({ tastedFoodIds }) => ({ tastedFoodIds: add(tastedFoodIds, action.foodId) }))
+      return openSubject('tasting', action.foodId)
+    }
   }
+}
+
+/** Someone has said all there was to say. */
+export function endTalk(npcId: string) {
+  resumeWalk()
+  const { save } = useProgress.getState()
+  if (npcId !== region.quest.guideId || !save.hasJournal) return
+  const finished = questStep(region.quest, save) === 'return'
+  updateProgress(({ metNpcIds, stampIds }) => ({ metNpcIds: add(metNpcIds, npcId), stampIds: finished ? add(stampIds, region.id) : stampIds }))
+  if (finished) openJournal('map', region.id)
 }
 
 export function recordShot({ image, thumbnail, landmarkIds, sketchId }: Shot) {
@@ -40,29 +85,36 @@ export function recordShot({ image, thumbnail, landmarkIds, sketchId }: Shot) {
   // randomUUID() only exists on https, and the game is also tried out over plain http on a phone.
   void addPhoto({ id: `${takenAt}-${Math.random().toString(36).slice(2, 8)}`, takenAt, destinationId: region.id, landmarkIds, sketchId, image, thumbnail })
   updateProgress(({ discoveredLandmarkIds, completedSketchIds }) => ({
-    discoveredLandmarkIds: [...new Set([...discoveredLandmarkIds, ...landmarkIds])],
-    completedSketchIds: sketchId ? [...new Set([...completedSketchIds, sketchId])] : completedSketchIds,
+    discoveredLandmarkIds: add(discoveredLandmarkIds, ...landmarkIds),
+    completedSketchIds: sketchId ? add(completedSketchIds, sketchId) : completedSketchIds,
   }))
-  usePhotoNews.setState({ news: { id: takenAt, match: sketchId !== null, found: region.landmarks.filter(({ id }) => landmarkIds.includes(id) && !known.includes(id)).map(({ name }) => name) } })
+  const found = region.landmarks.filter(({ id }) => landmarkIds.includes(id) && !known.includes(id)).map(({ name }) => name)
+  if (sketchId) tell('Trùng khớp với góc vẽ của ông!', true)
+  else tell(found.length > 0 ? `Ghi vào sổ: ${found.join(', ')}` : 'Đã cất vào album')
   if (sketchId) reveal = setTimeout(() => { if (['photo', 'walk'].includes(useSession.getState().mode)) openJournal('sketches', sketchId) }, REVEAL_AFTER_MS)
+}
+
+export function visit(spotId: string) {
+  if (!useProgress.getState().save.visitedSpotIds.includes(spotId)) updateProgress(({ visitedSpotIds }) => ({ visitedSpotIds: add(visitedSpotIds, spotId) }))
 }
 
 let reveal: ReturnType<typeof setTimeout> | undefined
 /** Forgets what was about to happen, when the player leaves the game. */
 export function endVisit() {
   clearTimeout(reveal)
+  endRide()
   resetSession()
-  usePhotoNews.setState({ news: null })
+  useNews.setState({ news: null })
 }
 
-/** Remembers where the player is. Returns a function that stops. */
+/** Remembers where the player is and what time it is. Returns a function that stops. */
 export function keepPlace() {
   let last = ''
   const save = () => {
-    const position = playerView.safe.map((value) => Math.round(value * 100) / 100) as [number, number, number], key = position.join()
+    const position = playerView.safe.map((value) => Math.round(value * 100) / 100) as [number, number, number], hour = Math.round(dayClock.hour * 100) / 100, key = `${position.join()} ${hour}`
     if (key === last) return
     last = key
-    updateProgress(() => ({ place: { destinationId: region.id, position, yaw: controls.yaw } }))
+    updateProgress(() => ({ place: { destinationId: region.id, position, yaw: controls.yaw }, hour }))
   }
   const onHide = () => { if (document.hidden) save() }
   const timer = setInterval(save, 4000)

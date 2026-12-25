@@ -5,6 +5,7 @@ import { useSession } from '@/entities/session'
 import { TargetFinder } from '@/features/interact'
 import { Player } from '@/features/move-player'
 import { PhotoCamera } from '@/features/photo-mode'
+import { useRide } from '@/features/ride-cable-car'
 import { Guides, nhaTrang, nhaTrangShape } from '@/widgets/region-nha-trang'
 import { guides, openTargets, recordShot, startPlace } from '../model'
 
@@ -13,16 +14,16 @@ export { loadPhysics }
 /** The part of the game that lives inside the canvas. */
 export default function PlayScene() {
   use(loadPhysics())
-  const world = worldOf(nhaTrangShape), save = useProgress((state) => state.save), mode = useSession((state) => state.mode)
+  const world = worldOf(nhaTrangShape), save = useProgress((state) => state.save), { mode, subject } = useSession(), aboard = useRide((state) => state.cabin !== null)
   const [spawn] = useState(() => startPlace(save))
-  const { hasJournal, completedSketchIds } = save
-  const lists = useMemo(() => ({ targets: openTargets({ ...save, hasJournal, completedSketchIds }), guides: guides({ ...save, hasJournal, completedSketchIds }) }), [save, hasJournal, completedSketchIds])
+  const targets = useMemo(() => openTargets(save), [save]), lights = useMemo(() => guides(save), [save])
+  const partner = (mode === 'talking' && nhaTrang.people.find(({ id }) => id === subject)?.position) || null
   return (
     <>
-      <Player world={world} spawn={spawn} />
-      <Guides targets={lists.guides} />
-      {mode === 'walk' && <TargetFinder targets={lists.targets} />}
-      {mode === 'photo' && <PhotoCamera world={world} landmarks={nhaTrang.landmarks} sketches={nhaTrang.sketches} completedSketchIds={completedSketchIds} onShot={recordShot} />}
+      <Player world={world} spawn={spawn} partner={partner} />
+      {!partner && <Guides targets={lights} />}
+      {mode === 'walk' && !aboard && <TargetFinder targets={targets} />}
+      {mode === 'photo' && <PhotoCamera world={world} landmarks={nhaTrang.landmarks} sketches={nhaTrang.sketches} completedSketchIds={save.completedSketchIds} onShot={recordShot} />}
     </>
   )
 }

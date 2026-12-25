@@ -5,6 +5,10 @@ export type Action =
   | { type: 'take-journal' }
   | { type: 'photo' }
   | { type: 'read'; landmarkId: string }
+  | { type: 'talk'; npcId: string }
+  | { type: 'taste'; foodId: string }
+  | { type: 'rest' }
+  | { type: 'board'; station: 0 | 1 }
 
 export interface Interactable {
   id: string

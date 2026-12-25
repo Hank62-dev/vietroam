@@ -1,6 +1,7 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useRef, useState } from 'react'
 import { NeutralToneMapping } from 'three'
+import { advanceDay } from '@/entities/time-of-day'
 import { AdaptResolution } from '@/features/adapt-resolution'
 import { PlayInterface, PlayScene, preloadPlay, Studio } from '@/pages/play'
 import { DEBUG, FULL_DPR } from '@/shared/config/debug'
@@ -13,7 +14,10 @@ interface Props { playing: boolean; onReady: () => void; onLeave: () => void }
 
 /** Moves the game clock before anything else in the frame reads it. */
 function ClockDriver() {
-  useFrame((_, delta) => gameClock.advance(delta), -100)
+  useFrame((_, delta) => {
+    gameClock.advance(delta)
+    advanceDay(gameClock.delta)
+  }, -100)
   return null
 }
 

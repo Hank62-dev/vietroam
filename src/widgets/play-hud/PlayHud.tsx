@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { playerView, requestTravel, usePlayerStore } from '@/entities/player'
+import { dayClock } from '@/entities/time-of-day'
+import { formatHour, partOfDay } from '@/shared/lib/hours'
 import type { Spot } from '@/shared/lib/world'
 
 const ZONE_RADIUS = 95, HINT_SECONDS = 12
@@ -22,57 +24,72 @@ function useZone(spots: readonly Spot[]) {
   return zone
 }
 
+/** The time of day, in steps large enough not to redraw all the time. */
+function useHour() {
+  const [hour, setHour] = useState(() => dayClock.hour)
+  useEffect(() => {
+    const timer = setInterval(() => setHour(Math.floor(dayClock.hour * 6) / 6), 400)
+    return () => clearInterval(timer)
+  }, [])
+  return hour
+}
+
 interface Props {
   spots: readonly Spot[]
+  /** Ids of the places the player may travel back to. */
+  reachable: readonly string[]
   /** More places to jump to, for testing. */
   extraSpots: readonly Spot[]
+  /** What to do next. */
+  goal: string
   hasJournal: boolean
-  /** Coloured pages, out of `total`. */
-  done: number
-  total: number
+  /** In a vehicle: no travelling, and nothing to walk to. */
+  aboard: boolean
+  onVisit: (spotId: string) => void
   onJournal: () => void
   onPhoto: () => void
   onLeave: () => void
 }
 
-export function PlayHud({ spots, extraSpots, hasJournal, done, total, onJournal, onPhoto, onLeave }: Props) {
+export function PlayHud({ spots, reachable, extraSpots, goal, hasJournal, aboard, onVisit, onJournal, onPhoto, onLeave }: Props) {
   const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), [hint, setHint] = useState(!hinted)
   useEffect(() => {
     const timer = setTimeout(() => { hinted = true; setHint(false) }, HINT_SECONDS * 1000)
     return () => clearTimeout(timer)
   }, [])
 
-  const goal = !hasJournal ? 'Có một cuốn sổ cũ trên thùng gỗ gần mép nước.'
-    : done < total ? `Đã tô màu ${done}/${total} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.`
-      : `Cả ${total} trang ký họa ở đây đã có màu.`
+  const here = zone?.id
+  useEffect(() => { if (here && !aboard) onVisit(here) }, [here, aboard, onVisit])
+
+  const places = [...spots.filter(({ id }) => id === here || reachable.includes(id)), ...extraSpots], hour = useHour()
   const button = 'pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-ink/75 px-3 font-semibold whitespace-nowrap sm:px-4 hover:bg-ink'
   const key = 'rounded border border-paper/40 px-1.5 text-xs pointer-coarse:hidden'
   return (
     <div className="pointer-events-none absolute inset-0">
-      <div className={`absolute inset-0 bg-sea transition-opacity duration-300 ${rescued ? 'opacity-100' : 'opacity-0'}`} />
+      <div data-testid="rescue" className={`absolute inset-0 bg-sea transition-opacity duration-300 ${rescued ? 'opacity-100' : 'opacity-0'}`} />
       {/* Phones get two short rows: buttons, then places. Wider screens fit everything on one. */}
       <div className="absolute inset-x-3 top-3 grid grid-cols-[auto_auto_1fr_auto] items-start gap-2 sm:inset-x-4 sm:top-4 sm:grid-cols-[auto_auto_1fr_auto_auto]">
         <button type="button" onClick={onPhoto} className={button}>Máy ảnh <kbd className={key}>P</kbd></button>
         {hasJournal ? <button type="button" onClick={onJournal} className={button}>Sổ tay <kbd className={key}>J</kbd></button> : <span />}
         <button type="button" onClick={onLeave} className={`${button} col-start-4 row-start-1 sm:col-start-5`}>Về màn đầu</button>
-        <label className={`${button} text-sm max-sm:col-span-4 max-sm:w-fit sm:col-start-4 sm:row-start-1`}>
+        {!aboard && places.length > 1 && <label className={`${button} text-sm max-sm:col-span-4 max-sm:w-fit sm:col-start-4 sm:row-start-1`}>
           <span>Đi nhanh</span>
           <select
             value={zone?.id}
             onChange={(event) => {
-              const spot = [...spots, ...extraSpots].find(({ id }) => id === event.target.value)
+              const spot = places.find(({ id }) => id === event.target.value)
               if (spot) requestTravel(spot)
               event.target.blur()                                  // so that the arrow keys walk again
             }}
             className="min-h-11 max-w-48 cursor-pointer bg-transparent font-semibold *:text-ink"
           >
-            {[...spots, ...extraSpots].map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+            {places.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
-        </label>
-        <p className="col-span-full w-fit max-w-sm rounded-md bg-ink/75 px-4 py-2 text-sm text-pretty">{goal}</p>
-        <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] text-shadow-lg sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>
+        </label>}
+        <p className="col-span-full w-fit max-w-sm rounded-md bg-ink/75 px-4 py-2 text-sm text-pretty"><span className="block text-xs tabular-nums opacity-80">{partOfDay(hour)}, {formatHour(hour)}</span>{goal}</p>
+        {!aboard && <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] text-shadow-lg sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>}
       </div>
-      <p className={`absolute inset-x-6 bottom-8 text-center text-shadow-lg pointer-coarse:right-28 pointer-coarse:text-left transition-opacity duration-700 ${hint ? '' : 'opacity-0'}`}>
+      <p className={`absolute inset-x-6 bottom-8 text-center text-shadow-lg pointer-coarse:right-28 pointer-coarse:text-left transition-opacity duration-700 ${hint && !aboard ? '' : 'opacity-0'}`}>
         <span className="pointer-coarse:hidden"><b>W A S D</b> đi · <b>Shift</b> chạy · <b>Space</b> nhảy · bấm vào cảnh rồi rê chuột để nhìn quanh, <b>Esc</b> để thả chuột</span>
         <span className="hidden pointer-coarse:inline">Kéo bên trái để đi, đẩy hết cỡ để chạy. Kéo bên phải để nhìn quanh.</span>
       </p>
