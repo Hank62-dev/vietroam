@@ -1,2 +1,2 @@
 export { shareInView, type Sight } from './in-view'
-export type { Landmark } from './model'
+export type { Figure, Landmark } from './model'

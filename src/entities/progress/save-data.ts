@@ -1,11 +1,11 @@
 import { PLAYER } from '@/shared/config/player'
-import type { SaveData } from '@/shared/config/save'
+import { START_BAG, type SaveData } from '@/shared/config/save'
 
 /** Just before sunrise, when a new journey starts. */
 const FIRST_HOUR = 5.6
 
 export const emptySave = (): SaveData => ({
-  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], visitedSpotIds: [], hour: FIRST_HOUR, place: null,
+  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
 })
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
@@ -36,6 +36,8 @@ export function readSave(stored: unknown): SaveData {
     tastedFoodIds: strings(stored.tastedFoodIds),
     stampIds: strings(stored.stampIds),
     visitedSpotIds: strings(stored.visitedSpotIds),
+    bag: isRecord(stored.bag) ? Object.fromEntries(Object.entries(stored.bag).filter((entry): entry is [string, number] => isNumber(entry[1]) && entry[1] >= 0).map(([id, count]) => [id, Math.min(Math.floor(count), 99)])) : fresh.bag,
+    outfit: typeof stored.outfit === 'string' ? stored.outfit : fresh.outfit,
     hour: isNumber(stored.hour) && stored.hour >= 0 && stored.hour < 24 ? stored.hour : fresh.hour,
     place: readPlace(stored.place),
   }

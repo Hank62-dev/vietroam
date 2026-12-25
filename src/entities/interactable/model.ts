@@ -9,6 +9,11 @@ export type Action =
   | { type: 'taste'; foodId: string }
   | { type: 'rest'; seat: number }
   | { type: 'board'; station: 0 | 1 }
+  | { type: 'ride' }
+  | { type: 'hammock' }
+  | { type: 'fair'; ride: 'horse' | 'wheel' }
+  /** Takes some of each into the bag. */
+  | { type: 'take'; itemIds: string[] }
 
 export interface Interactable {
   id: string

@@ -5,7 +5,7 @@ import type { Vec3 } from '@/shared/lib/world'
 // Every cabin runs on the same timetable, shifted by an equal share of the period. Nothing is added up
 // from frame to frame, so cabins can never drift into each other.
 
-export const CABINS = 8
+export const CABINS = 10
 const RIDE = 68, DWELL = 12
 export const PERIOD = 2 * (RIDE + DWELL)
 /** Seconds spent speeding up, and again slowing down. */

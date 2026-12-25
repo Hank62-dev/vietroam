@@ -4,7 +4,7 @@ export type JournalTab = 'sketches' | 'places' | 'food' | 'album' | 'map'
 
 interface Session {
   /** What the player is busy with. Walking and looking around only work in 'walk'. */
-  mode: 'walk' | 'photo' | 'journal' | 'reading' | 'talking' | 'tasting' | 'resting' | 'paused'
+  mode: 'walk' | 'photo' | 'journal' | 'reading' | 'talking' | 'tasting' | 'resting' | 'bag' | 'map' | 'paused'
   /** Id of the landmark being read about, the person being talked to, or the dish being eaten. */
   subject: string | null
   tab: JournalTab
@@ -21,5 +21,7 @@ export const openPhotoMode = () => useSession.setState({ mode: 'photo' })
 export const openJournal = (tab: JournalTab = 'sketches', revealing: string | null = null) => useSession.setState({ mode: 'journal', tab, revealing })
 export const openSubject = (mode: 'reading' | 'talking' | 'tasting', subject: string) => useSession.setState({ mode, subject })
 export const openRest = () => useSession.setState({ mode: 'resting' })
+export const openBag = () => useSession.setState({ mode: 'bag' })
+export const openMap = () => useSession.setState({ mode: 'map' })
 export const pause = () => useSession.setState({ mode: 'paused' })
 export const resetSession = () => useSession.setState(WALKING)
