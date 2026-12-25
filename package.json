@@ -18,6 +18,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
     "@fontsource-variable/playwrite-vn": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@react-three/drei": "^10.7.9",
