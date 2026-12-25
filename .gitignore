@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+*.log
+*.tsbuildinfo
+.DS_Store
+desktop.ini
+*.blend1
+*.blend2
+# Animation/model gốc có giấy phép cấm phát tán lại file thô (vd. Mixamo)
+assets-src/restricted/

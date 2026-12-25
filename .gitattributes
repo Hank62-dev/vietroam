@@ -1,0 +1,14 @@
+* text=auto eol=lf
+# Chỉ file nguồn nặng đi qua LFS. File .glb đã tối ưu trong public/ commit thường.
+assets-src/**/*.blend filter=lfs diff=lfs merge=lfs -text
+assets-src/**/*.fbx filter=lfs diff=lfs merge=lfs -text
+assets-src/**/*.psd filter=lfs diff=lfs merge=lfs -text
+assets-src/**/*.wav filter=lfs diff=lfs merge=lfs -text
+*.glb binary
+*.ktx2 binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp3 binary
+*.ogg binary
+*.woff2 binary
