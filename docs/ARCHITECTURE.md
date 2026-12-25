@@ -132,7 +132,7 @@ Mở sổ tay thì cảnh phía sau đứng yên và không vẽ lại (`StillWo
 
 ### Tự điều chỉnh chất lượng
 
-Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại và những khung hình trễ đơn lẻ (lúc lưu ảnh chẳng hạn). Đã chạm đáy mà vẫn trễ, và đồ họa đang để "Tự chọn", thì chuyển sang mức "Nhẹ máy".
+Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại và những khung hình trễ đơn lẻ (lúc lưu ảnh chẳng hạn). Chạm đáy mà vẫn trễ, hoặc hạ hai nấc mà không nhanh hơn, thì đồ họa đang để "Tự chọn" chuyển sang mức "Nhẹ máy". Điện thoại dùng "Nhẹ máy" ngay từ đầu.
 
 ### Ngày đêm
 
