@@ -1,26 +1,46 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { Vector3, type Group } from 'three'
+import { PerspectiveCamera, Vector3, type Group } from 'three'
+import { Person, type Motion } from '@/entities/character'
 import type { CharacterWorld } from '@/entities/physics'
 import { playerView, takeTravel, usePlayerStore, type Travel } from '@/entities/player'
 import { useSession } from '@/entities/session'
+import { LAYER } from '@/shared/config/scene'
 import { controls, listen, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
 import { clamp, easeShare } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
 import { createWalker } from '../lib/walker'
-import { Avatar } from './Avatar'
 
 const EYE = 1.5, FADE_MS = 350, PITCH = 0.18
 const STILL = { x: 0, y: 0, run: false }
 
 // Reused every frame. There is only ever one player.
-const eye: Vec3 = [0, 0, 0], back: Vec3 = [0, 0, 0], target = new Vector3()
+const eye: Vec3 = [0, 0, 0], back: Vec3 = [0, 0, 0], target = new Vector3(), place = new Vector3(), pair = new Vector3(), aside = new Vector3()
 
-export function Player({ world, spawn }: { world: CharacterWorld; spawn: Travel }) {
-  const canvas = useThree((state) => state.gl.domElement)
-  const game = useRef<{ walker: ReturnType<typeof createWalker>; reach: number; distance: number; facing: number; smoothY: number }>(null)
-  const avatar = useRef<Group>(null)
+interface State {
+  walker: ReturnType<typeof createWalker>
+  /** Wanted distance of the camera: on foot, and in a vehicle, where 0 looks out through one's own eyes. */
+  reach: number
+  cabinReach: number
+  distance: number
+  facing: number
+  smoothY: number
+  /** 0 behind the player, 1 beside the two people who talk. */
+  company: number
+  aboard: boolean
+}
+
+interface Props {
+  world: CharacterWorld
+  spawn: Travel
+  /** Feet of the person the player is talking to. */
+  partner: Vec3 | null
+}
+
+export function Player({ world, spawn, partner }: Props) {
+  const canvas = useThree((state) => state.gl.domElement), short = useThree((state) => state.size.height < 500)
+  const game = useRef<State>(null), avatar = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true })
 
   useEffect(() => {
     controls.yaw = spawn.yaw
@@ -29,16 +49,21 @@ export function Player({ world, spawn }: { world: CharacterWorld; spawn: Travel 
   }, [canvas, spawn])
 
   useFrame(({ camera }, delta) => {
-    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1] }
+    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false }
     const state = game.current, { walker } = state, { mode } = useSession.getState()
 
     const travel = takeTravel()
     if (travel) {
+      playerView.carrier = null
       walker.placeAt(travel.position)
       controls.yaw = state.facing = travel.yaw
       controls.pitch = travel.pitch ?? PITCH
       state.smoothY = travel.position[1]
+      state.cabinReach = 0
     }
+    const { carrier } = playerView
+    if (carrier && !state.aboard) controls.pitch = 0.04             // out of the window, not at the floor
+    state.aboard = carrier !== null
 
     const rescued = usePlayerStore.getState().rescued
     if (walker.drowning && !rescued) {
@@ -50,21 +75,24 @@ export function Player({ world, spawn }: { world: CharacterWorld; spawn: Travel 
       }, FADE_MS)
     }
 
-    // In photo mode the clock stands still, and so does the player; reading only takes the hands off the controls.
-    const walking = mode === 'walk', move = walking ? readMove() : STILL, sin = Math.sin(controls.yaw), cos = Math.cos(controls.yaw)
+    // In photo mode the clock stands still, and so does the player; talking or reading only takes the hands off the controls.
+    const walking = mode === 'walk' && !carrier, move = walking ? readMove() : STILL, sin = Math.sin(controls.yaw), cos = Math.cos(controls.yaw)
     const x = move.x * cos - move.y * sin, z = -move.x * sin - move.y * cos
-    if (!rescued) walker.step({ x, z, run: move.run, jump: walking && controls.jump }, gameClock.delta)
+    if (!rescued && !carrier) walker.step({ x, z, run: move.run, jump: walking && controls.jump }, gameClock.delta)
     if (mode !== 'photo') controls.jump = false
 
-    const [px, py, pz] = walker.feet
+    const [px, py, pz] = carrier ? carrier.toArray() : walker.feet
     playerView.position.set(px, py, pz)
     playerView.safe = walker.safe
+    motion.current.speed = carrier ? 0 : walker.speed
+    motion.current.grounded = carrier !== null || walker.grounded
     // Steps lift the feet at once; the eye follows a little later so that stairs do not shake the picture.
-    state.smoothY += (py - state.smoothY) * easeShare(walker.grounded ? 14 : 40, delta)
+    state.smoothY = carrier ? py : state.smoothY + (py - state.smoothY) * easeShare(walker.grounded ? 14 : 40, delta)
 
     if (avatar.current) {
-      if (Math.hypot(x, z) > 0.1) {
-        const turn = Math.atan2(-x, -z) - state.facing
+      const towards = partner ? [partner[0] - px, partner[2] - pz] : [x, z]
+      if (Math.hypot(towards[0]!, towards[1]!) > 0.1) {
+        const turn = Math.atan2(-towards[0]!, -towards[1]!) - state.facing
         state.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(12, delta)
       }
       avatar.current.position.set(px, state.smoothY, pz)
@@ -72,17 +100,36 @@ export function Player({ world, spawn }: { world: CharacterWorld; spawn: Travel 
     }
     if (mode === 'photo') return                                    // the photo camera has taken over
 
-    state.reach = clamp(state.reach * Math.exp(takeScroll() * 0.001), 2.2, 10)
+    const zoom = takeScroll()
+    if (carrier) state.cabinReach = zoom > 0 && state.cabinReach < 2.5 ? 6 : state.cabinReach < 5 && zoom < 0 ? 0 : clamp(state.cabinReach * Math.exp(zoom * 0.001), 0, 14)
+    else state.reach = clamp(state.reach * Math.exp(zoom * 0.001), 2.2, 10)
     const flat = Math.cos(controls.pitch)
     eye[0] = px; eye[1] = state.smoothY + EYE; eye[2] = pz
     back[0] = sin * flat; back[1] = Math.sin(controls.pitch); back[2] = cos * flat
-    const clear = world.clearDistance(eye, back, state.reach)
+    const clear = world.clearDistance(eye, back, carrier ? state.cabinReach : state.reach)
     // In at once when something is in the way, out again gently.
     state.distance = clear < state.distance ? clear : state.distance + (clear - state.distance) * easeShare(5, delta)
     if (avatar.current) avatar.current.visible = state.distance > 1
-    camera.position.set(eye[0] + back[0] * state.distance, Math.max(eye[1] + back[1] * state.distance, 0.5), eye[2] + back[2] * state.distance)
-    camera.lookAt(target.set(eye[0] - back[0], eye[1] - back[1], eye[2] - back[2]))
+    place.set(eye[0] + back[0] * state.distance, Math.max(eye[1] + back[1] * state.distance, 0.5), eye[2] + back[2] * state.distance)
+    target.set(eye[0] - back[0], eye[1] - back[1], eye[2] - back[2])
+
+    state.company += ((partner ? 1 : 0) - state.company) * easeShare(5, delta)
+    if (partner) {
+      // Both people from the side, a little behind the player, and high enough in the picture to clear the words below.
+      const dx = partner[0] - px, dz = partner[2] - pz, apart = Math.hypot(dx, dz) || 1, far = camera instanceof PerspectiveCamera && camera.aspect < 1 ? 5.4 : 3.3
+      const side = back[0] * dz - back[2] * dx > 0 ? 1 : -1
+      pair.set((px + partner[0]) / 2, state.smoothY + (short ? 0.45 : 0.95), (pz + partner[2]) / 2)
+      aside.set((-dx * 0.62 + side * dz * 0.78) / apart, 0.2, (-dz * 0.62 - side * dx * 0.78) / apart).normalize()
+      aside.multiplyScalar(world.clearDistance([pair.x, state.smoothY + EYE, pair.z], aside.toArray(), far)).add(pair)
+      aside.y += state.smoothY + EYE - pair.y
+    }
+    if (state.company > 0.002) {
+      place.lerp(aside, state.company)
+      target.lerp(pair, state.company)
+    }
+    camera.position.copy(place)
+    camera.lookAt(target)
   }, -50)
 
-  return <Avatar ref={avatar} />
+  return <Person ref={avatar} name={LAYER.avatar} outfit="traveller" motion={motion} />
 }
