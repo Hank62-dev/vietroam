@@ -6,7 +6,7 @@ import type { Vec3 } from './world'
 // Small building set: coloured pieces that melt into one mesh, so that a whole object costs a single draw call.
 
 /** What a piece is made of. A shader that knows these numbers draws the pattern; any other one ignores them. */
-export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11, steel: 12, broth: 13, bark: 14, trunk: 15, concrete: 16 } as const
+export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11, steel: 12, broth: 13, bark: 14, trunk: 15, concrete: 16, floodlit: 17, pane: 18, tiles: 19, stone: 20, pool: 21, dome: 22 } as const
 export type Surface = keyof typeof SURFACE
 
 interface Place {
@@ -90,7 +90,8 @@ export const rod = (top: number, bottom: number, height: number, color: string, 
 export const ring = (radius: number, tube: number, color: string, place?: Place, sides = 24, arc = Math.PI * 2) => piece(new TorusGeometry(radius, tube, 6, sides, arc), color, place)
 
 /** An outline of radius and height, turned around the y axis like on a potter's wheel. */
-export const turned = (outline: [radius: number, height: number][], color: string, place?: Place, sides = 24) => piece(new LatheGeometry(outline.map(([x, y]) => new Vector2(x, y)), sides), color, place)
+export const turned = (outline: [radius: number, height: number][], color: string, place?: Place, sides = 24) =>
+  piece(measure(new LatheGeometry(outline.map(([x, y]) => new Vector2(x, y)), sides), () => 2 * Math.PI * Math.max(...outline.map(([x]) => x)), () => Math.abs(outline.at(-1)![1] - outline[0]![1])), color, place)
 
 /** A flat outline in x and y with a thickness in z, centred on z. */
 export function slab(outline: [x: number, y: number][], depth: number, color: string, place?: Place) {
@@ -98,10 +99,33 @@ export function slab(outline: [x: number, y: number][], depth: number, color: st
   return piece(geometry.translate(0, 0, -depth / 2), color, place)
 }
 
+/** A square column whose width follows an outline of half widths and heights, like the brick roofs of Chăm towers. Flat sides, sharp corners. */
+export const squared = (outline: [half: number, height: number][], color: string, place?: Place) =>
+  merge([0, 1, 2, 3].map((k) => {
+    const c = Math.cos((k * Math.PI) / 2), s = Math.sin((k * Math.PI) / 2), at = (x: number, y: number, z: number): Vec3 => [x * c + z * s, y, z * c - x * s]
+    const face = loft(outline.map(([half, y]) => [at(-half, y, half), at(half, y, half)]), color, { surface: place?.surface })
+    // The courses of brick keep their edges, unless there are so many of them that they make a curve.
+    if (outline.length < 20) face.computeVertexNormals()
+    return face
+  })).applyMatrix4(compose(place ?? {}))
+
+/** A block whose top is smaller than its foot, like a steep roof. Stands on y = 0, with flat sides and sharp corners. */
+export function frustum(w: number, d: number, topW: number, topD: number, h: number, color: string, place?: Place) {
+  const corners = (a: number, b: number, y: number): Vec3[] => [[-a / 2, y, b / 2], [a / 2, y, b / 2], [a / 2, y, -b / 2], [-a / 2, y, -b / 2]], low = corners(w, d, 0), high = corners(topW, topD, h)
+  const sides = [0, 1, 2, 3].map((k) => loft([[low[k]!, low[(k + 1) % 4]!], [high[k]!, high[(k + 1) % 4]!]], color, { surface: place?.surface }))
+  return merge([...sides, loft([[high[0]!, high[1]!], [high[3]!, high[2]!]], color, { surface: place?.surface })]).applyMatrix4(compose(place ?? {}))
+}
+
 /** A skin over a row of cross-sections that all have the same number of points. Turning the order of the points shows its other side. */
 export function loft(sections: Vec3[][], color: string, place?: Place) {
-  const across = sections[0]!.length, positions = sections.flat(2), uv: number[] = [], index: number[] = []
-  for (const [i, section] of sections.entries()) for (let j = 0; j < section.length; j++) uv.push(j / across, i / sections.length)
+  const across = sections[0]!.length, positions = sections.flat(2), uv: number[] = [], index: number[] = [], half = across >> 1
+  const apart = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
+  let up = 0
+  for (const [i, section] of sections.entries()) {
+    if (i) up += apart(section[half]!, sections[i - 1]![half]!)
+    let along = 0
+    for (let j = 0; j < across; j++) { if (j) along += apart(section[j]!, section[j - 1]!); uv.push(along, up) }
+  }
   for (let i = 0; i + 1 < sections.length; i++) {
     for (let j = 0; j + 1 < across; j++) {
       const a = i * across + j, b = a + 1

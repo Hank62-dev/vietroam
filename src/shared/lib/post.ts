@@ -93,9 +93,18 @@ export const postGlsl = /* glsl */ `
 /** The last step to the screen. A trace of noise hides the steps between very similar tones of the sky. */
 export const SCREEN = /* glsl */ `
   ${postGlsl}
+  uniform float uSharp;
   void main() {
     vec2 off = vUv - 0.5;
-    vec3 color = finish(at(tColor, vUv).rgb * (1.0 - dot(off, off) * 0.28));
+    vec3 here = at(tColor, vUv).rgb;
+    if (uSharp > 0.0) {
+      // Brings back the edges that get soft when a weak machine draws fewer pixels. Never past the neighbours, so no bright rims.
+      vec2 step_ = 1.0 / uSize;
+      vec3 a = at(tColor, vUv + vec2(step_.x, 0.0)).rgb, b = at(tColor, vUv - vec2(step_.x, 0.0)).rgb, c = at(tColor, vUv + vec2(0.0, step_.y)).rgb, d = at(tColor, vUv - vec2(0.0, step_.y)).rgb;
+      vec3 low = min(min(min(a, b), min(c, d)), here), high = max(max(max(a, b), max(c, d)), here);
+      here = clamp(here + (here - (a + b + c + d) * 0.25) * uSharp, low, high);
+    }
+    vec3 color = finish(here * (1.0 - dot(off, off) * 0.28));
     gl_FragColor = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
   }
 `

@@ -1,10 +1,10 @@
 /** What a key can be asked to do. */
-export const ACTIONS = ['forward', 'back', 'left', 'right', 'run', 'jump', 'act', 'photo', 'journal'] as const
+export const ACTIONS = ['forward', 'back', 'left', 'right', 'run', 'jump', 'dive', 'act', 'bag', 'photo', 'journal'] as const
 export type Action = (typeof ACTIONS)[number]
 export type Bindings = Record<Action, string>
 
 /** Keys by their place on the keyboard, so that Vietnamese typing modes do not matter. */
-export const DEFAULT_KEYS: Readonly<Bindings> = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', run: 'ShiftLeft', jump: 'Space', act: 'KeyE', photo: 'KeyP', journal: 'KeyJ' }
+export const DEFAULT_KEYS: Readonly<Bindings> = { forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', run: 'ShiftLeft', jump: 'Space', dive: 'KeyC', act: 'KeyE', bag: 'KeyB', photo: 'KeyP', journal: 'KeyJ' }
 
 /** The keys in use now. Changed only by the settings. */
 export const bindings: Bindings = { ...DEFAULT_KEYS }

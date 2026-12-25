@@ -32,6 +32,8 @@ export interface SoundMap {
   ground(x: number, y: number, z: number): 'sand' | 'grass' | 'hard' | 'water'
   /** How loud the waves are, 0 to 1. */
   sea(x: number, y: number, z: number): number
+  /** How loud the music of a bar is, 0 to 1, by day and in the evening. */
+  music?(x: number, y: number, z: number, night: boolean): number
   /** Behind walls. */
   inside(x: number, y: number, z: number): boolean
 }

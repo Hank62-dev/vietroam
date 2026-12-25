@@ -12,7 +12,14 @@ export interface SaveData {
   stampIds: string[]
   /** Zones the player has set foot in, and may travel back to. */
   visitedSpotIds: string[]
+  /** How many there are of the things that run out or are collected. */
+  bag: Record<string, number>
+  /** What the player wears. */
+  outfit: string
   hour: number
   /** Last dry place the player stood on. */
   place: { destinationId: string; position: Vec3; yaw: number } | null
 }
+
+/** What a journey starts with. Everything else is always in the bag, or is found on the way. */
+export const START_BAG: Readonly<Record<string, number>> = { 'banh-mi': 2, 'nuoc-suoi': 2, 'dua': 1 }

@@ -73,7 +73,7 @@ export function listen(canvas: HTMLCanvasElement) {
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return
     const typed = event.code === '' && TELEX_W.test(event.key), code = typed ? 'KeyW' : event.code, action = actionOf(code)
-    if (action !== 'jump' && action !== 'run' && !(action && MOVES[action])) return
+    if (action !== 'jump' && action !== 'run' && action !== 'dive' && !(action && MOVES[action])) return
     if (event.code === 'Space' && event.target instanceof HTMLButtonElement) return
     if (!event.code.startsWith('Shift')) event.preventDefault()     // arrows and Space would scroll
     if (action === 'jump' && !event.repeat) controls.jump = true

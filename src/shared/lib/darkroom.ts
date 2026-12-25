@@ -88,6 +88,14 @@ export function createDarkroom({ corners = true, samples = 4 } = {}) {
   return {
     texture: out.texture,
     depth: target.depthTexture!,
+    /** Has every shader of the scene made beside the page, which would stand still for seconds otherwise. */
+    async prepare(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+      const before = gl.getRenderTarget()
+      gl.setRenderTarget(target)
+      const made = gl.compileAsync(scene, camera)
+      gl.setRenderTarget(before)
+      await made
+    },
     /** Draws the scene in linear light, ready for a last pass that ends with `finish`. */
     expose(gl: WebGLRenderer, scene: Scene, camera: Camera, width: number, height: number) {
       const before = gl.getRenderTarget(), { near, far, fov, aspect } = camera as PerspectiveCamera, half = Math.tan((fov * Math.PI) / 360)
