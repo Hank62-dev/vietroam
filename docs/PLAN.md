@@ -168,6 +168,13 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [ ] Tràng An (Ninh Bình)
 - [ ] Hà Nội
 
+Tư liệu cho Tràng An, kiểm lại nguồn trước khi viết thành lời trong game:
+
+- UNESCO ghi danh năm 2014, di sản hỗn hợp, vùng lõi 6.226 ha, dấu vết con người hơn 30.000 năm: [UNESCO](https://whc.unesco.org/en/list/1438). Có báo ghi diện tích khác, lấy theo UNESCO.
+- Tuyến 1: bến thuyền, Đền Trình, hang Địa Linh, hang Tối, hang Sáng, hang Nấu Rượu, Đền Trần... Phủ Khống rồi về bến: [Mia](https://mia.vn/cam-nang-du-lich/trang-an-tuyen-1-kham-pha-cac-diem-du-lich-tam-linh-tai-ninh-binh-3233). Chiều dài từng hang mỗi nơi ghi một khác, không đưa vào game.
+- Hang Múa: 486 bậc đá lên núi Ngọa Long, nhìn xuống Tam Cốc: [Vietnam Tourism](https://vietnamtourism.vn/en/index.php/news/items/17968).
+- Món ăn: cơm cháy, thịt dê núi: [VietNamNet](https://vietnamnet.vn/dac-san-ninh-binh-khong-chi-co-com-chay-va-de-khach-say-me-thuong-thuc-2094242.html). Nguồn gốc cơm cháy chưa có nguồn chắc.
+
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
 
