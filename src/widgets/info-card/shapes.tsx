@@ -70,3 +70,36 @@ export const Jar = () => (
     <path d="M2.7 6.2Q4.6 4.4 6.3 6.2L7.4 5.3V7.1L6.3 6.2Q4.6 8 2.7 6.2Z" className="fill-sea/70" stroke="none" />
   </g>
 )
+
+/** Hòn Trống Mái, one unit high: the cock on the left looks down on the hen. */
+export const Roosters = () => (
+  <g>
+    <path d="M-.62 0Q-.66 .06 -.6 .11 -.74 .2 -.78 .36 -.8 .52 -.66 .6 -.56 .68 -.53 .8 -.5 .93 -.42 .98 -.36 1.02 -.32 .95L-.2 .9 -.31 .84Q-.3 .7 -.27 .58 -.2 .4 -.3 .22L-.4 .11Q-.37 .05 -.4 0Z" className="fill-[#b9b19c]" />
+    <path d="M.32 0Q.28 .05 .33 .1 .2 .2 .18 .36 .1 .5 .16 .64 .08 .7 .02 .72L.13 .77Q.18 .86 .28 .82 .34 .7 .44 .6 .62 .58 .76 .66 .82 .5 .74 .34 .68 .18 .56 .1 .6 .05 .56 0Z" className="fill-[#b9b19c]" />
+    <path d="M-.7 .3Q-.6 .36 -.5 .28M-.66 .48Q-.52 .54 -.4 .46M-.46 .76Q-.42 .7 -.36 .72M.28 .3Q.42 .38 .6 .3M.24 .48Q.36 .52 .48 .46" fill="none" />
+    <path d="M-.75 .4Q-.7 .5 -.62 .5M.66 .56Q.72 .5 .7 .4" fill="none" className="stroke-[#5d7d4f]" />
+  </g>
+)
+
+// All in a box of 10 by 10, y downwards.
+/** A limestone island with its reflection. */
+export const Islet = () => (
+  <g>
+    <path d="M1.6 7.6Q1.2 6.9 1.9 6.4 2 4 3.1 2.4 4 .9 5.1 1.3 6.2 1.9 6.7 3.4 8.3 4.2 8.2 6.4 8.8 7 8.3 7.6Z" className="fill-[#9db58a]" /><path d="M3.3 6.8Q3.1 5.2 3.7 4M5.6 6.6Q5.2 4.6 5.6 3M7.1 6.7Q6.8 5.8 7 5" fill="none" />
+    <path d="M.8 7.7H9.2M2.4 8.5H7.2M4 9.2H6.4" fill="none" className="stroke-sea" />
+  </g>
+)
+/** A chamber of the cave, with stone from above and from below. */
+export const Chamber = () => (
+  <g>
+    <path d="M.4 9.4Q-.2 3.4 3 1.5 5.4 .1 7.6 1.8 10.2 4 9.6 9.4Z" className="fill-ink/75" />
+    <path d="M2.6 1.8L3.1 4.6 3.7 1.4M4.8 .9L5.3 3.4 5.9 1M7 1.4L7.4 4.4 8 2.2M2 9.4L2.7 6.8 3.4 9.4M6.4 9.4L7.1 6 7.9 9.4" className="fill-[#dcc79c]" />
+  </g>
+)
+/** A house on a raft. */
+export const Raft = () => (
+  <g>
+    <path d="M2 7.2V4.4H8V7.2Z" className="fill-[#7fb5ae]" /><path d="M1.1 4.5L2.6 2.3H7.4L8.9 4.5Z" className="fill-[#c98263]" /><path d="M4.4 7.2V5.2H5.7V7.2" className="fill-ink/70" />
+    <path d="M.7 7.2H9.3V7.9H.7Z" className="fill-[#c9a877]" /><path d="M1.2 8.3H2.8M4.2 8.3H5.8M7.2 8.3H8.8" fill="none" className="stroke-sea" />
+  </g>
+)

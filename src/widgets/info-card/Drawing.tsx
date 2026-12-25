@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
 import type { Figure } from '@/entities/landmark'
 import { t } from '@/shared/i18n'
-import { Bridge, ChamTower, Island, Jar, Person, Petal, Pylon, Whale } from './shapes'
+import { Bridge, Chamber, ChamTower, Island, Islet, Jar, Person, Petal, Pylon, Raft, Roosters, Whale } from './shapes'
 
 type Scale = Extract<Figure, { kind: 'scale' }>
-const SHAPES: Record<Scale['shape'], () => ReactNode> = { 'cham-tower': ChamTower, whale: Whale, island: Island, bridge: Bridge, pylon: Pylon }
+const SHAPES: Record<Scale['shape'], () => ReactNode> = { 'cham-tower': ChamTower, whale: Whale, island: Island, bridge: Bridge, pylon: Pylon, roosters: Roosters }
+const COUNTED = { petal: Petal, jar: Jar, islet: Islet, chamber: Chamber, raft: Raft }
 /** Drawn along the paper instead of up. */
 const LYING = new Set<Scale['shape']>(['whale', 'bridge'])
 const NEIGHBOUR = { person: { shape: Person, metres: 1.7 }, 'cham-tower': { shape: ChamTower, metres: 23 } }
@@ -46,15 +47,15 @@ function ToScale({ shape, metres, beside, square }: Scale) {
 }
 
 function Counted({ shape, count }: Extract<Figure, { kind: 'count' }>) {
-  const tower = shape === 'petal', columns = 11, height = tower ? count * 1.7 + 2.6 : Math.ceil(count / columns) * 2.6 + 1.6
+  const One = COUNTED[shape], tower = shape === 'petal', few = count <= 4, columns = few ? count : 11, height = tower ? count * 1.7 + 2.6 : few ? 7.4 : Math.ceil(count / columns) * 2.6 + 1.6
   return (
     <Paper height={height}>
       <g className="stroke-ink" strokeLinejoin="round">
         {/* Storeys from the top down, so that each lower one opens in front of the next. */}
         {Array.from({ length: count }, (_, i) => {
-          const size = tower ? 2.5 + (count - i) * 0.34 : 1.75, wide = tower ? 1.5 : 1
-          const x = tower ? WIDE / 2 - (size * wide) / 2 : 1 + (i % columns) * 2.02, y = tower ? 0.5 + (count - 1 - i) * 1.7 + (3.2 - size) * 0.5 : 0.8 + Math.floor(i / columns) * 2.6
-          return <g key={i} transform={`translate(${x} ${y}) scale(${(size * wide) / 10} ${size / 10})`} strokeWidth={0.7 / size}>{tower ? <Petal /> : <Jar />}</g>
+          const size = tower ? 2.5 + (count - i) * 0.34 : few ? 4 + i * 0.9 : 1.75, wide = tower ? 1.5 : 1
+          const x = tower ? WIDE / 2 - (size * wide) / 2 : few ? 2.6 + i * 6.2 : 1 + (i % columns) * 2.02, y = tower ? 0.5 + (count - 1 - i) * 1.7 + (3.2 - size) * 0.5 : few ? height - 0.6 - size : 0.8 + Math.floor(i / columns) * 2.6
+          return <g key={i} transform={`translate(${x} ${y}) scale(${(size * wide) / 10} ${size / 10})`} strokeWidth={0.7 / size}><One /></g>
         }).reverse()}
       </g>
       {tower && Array.from({ length: count }, (_, i) => <text key={i} x="16.2" y={height - 1.55 - i * 1.7} className="fill-seal font-hand" fontSize="0.95">{i + 1}</text>)}
