@@ -3,6 +3,8 @@ const LATE = 1 / 50, FINE = 1 / 57                                  // average s
 const LEAST = 0.5, STEP = 0.1
 const WARM_UP = 2, SETTLE = 0.8, CALM = 4                           // seconds
 const HOPELESS = 0.95, GIVE_UP = 30
+/** A single frame this many times longer than usual is a hiccup, such as saving a photo, and says nothing about the graphics card. */
+const HICCUP = 2.5
 
 export interface Governor {
   readonly scale: number
@@ -12,7 +14,7 @@ export interface Governor {
 
 export function createGovernor(): Governor {
   let scale = 1, average = 1 / 60, rest = WARM_UP, calm = 0, patience = CALM
-  let sinceRaise = Infinity, slowBefore = 0, uselessDrops = 0, beforeDrops = 1
+  let sinceRaise = Infinity, slowBefore = 0, uselessDrops = 0, beforeDrops = 1, longBefore = false
 
   const change = (to: number) => {
     scale = Math.round(to * 10) / 10
@@ -25,6 +27,9 @@ export function createGovernor(): Governor {
     get scale() { return scale },
     frame(delta) {
       if (delta > 0.25) return null                                 // the tab was hidden
+      const long = delta > average * HICCUP, alone = long && !longBefore
+      longBefore = long
+      if (alone) return null
       average += (delta - average) * 0.08
       sinceRaise += delta
       if ((rest -= delta) > 0) return null

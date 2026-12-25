@@ -33,6 +33,12 @@ describe('resolution governor', () => {
     expect(governor.scale).toBe(1)
   })
 
+  it('keeps the picture sharp through single long frames', () => {
+    const governor = createGovernor()
+    for (let i = 0; i < 1800; i++) governor.frame(i % 30 === 0 ? 0.15 : 1 / 60)
+    expect(governor.scale).toBe(1)
+  })
+
   it('ignores the gap after the tab was hidden', () => {
     const governor = createGovernor()
     play(governor, 3, () => 1 / 60)
