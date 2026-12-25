@@ -50,6 +50,11 @@ export function Player({ world, spawn, partner }: Props) {
     return listen(canvas)
   }, [canvas, spawn])
 
+  useEffect(() => {
+    usePlayerStore.setState({ present: true })
+    return () => usePlayerStore.setState({ present: false })
+  }, [])
+
   useFrame(({ camera }, delta) => {
     game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false }
     const state = game.current, { walker } = state, { mode } = useSession.getState()

@@ -1,3 +1,4 @@
+import { PLAYER } from '@/shared/config/player'
 import type { SaveData } from '@/shared/config/save'
 
 /** Just before sunrise, when a new journey starts. */
@@ -14,7 +15,8 @@ const strings = (value: unknown) => (Array.isArray(value) ? [...new Set(value.fi
 function readPlace(value: unknown): SaveData['place'] {
   if (!isRecord(value) || typeof value.destinationId !== 'string' || !Array.isArray(value.position)) return null
   const [x, y, z] = value.position as unknown[]
-  if (!isNumber(x) || !isNumber(y) || !isNumber(z)) return null
+  // An early version could store a place below the sand, where nobody can move.
+  if (!isNumber(x) || !isNumber(y) || !isNumber(z) || y <= PLAYER.dryHeight) return null
   return { destinationId: value.destinationId, position: [x, y, z], yaw: isNumber(value.yaw) ? value.yaw : 0 }
 }
 

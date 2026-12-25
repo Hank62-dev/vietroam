@@ -115,7 +115,9 @@ export function endVisit() {
 /** Remembers where the player is and what time it is. Returns a function that stops. */
 export function keepPlace() {
   let last = ''
+  playerView.safe = null                                            // the scene may take longer to load than this
   const save = () => {
+    if (!playerView.safe) return
     const position = playerView.safe.map((value) => Math.round(value * 100) / 100) as [number, number, number], hour = Math.round(dayClock.hour * 100) / 100, key = `${position.join()} ${hour}`
     if (key === last) return
     last = key

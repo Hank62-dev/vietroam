@@ -18,4 +18,10 @@ describe('reading a save', () => {
     const save = readSave({ hasJournal: true, completedSketchIds: ['a', 5, 'a'], discoveredLandmarkIds: 'oops', place: { destinationId: 'nha-trang', position: [1, null, 3] } })
     expect(save).toEqual({ ...emptySave(), hasJournal: true, completedSketchIds: ['a'] })
   })
+
+  it('forgets a place below the sand, where nobody can move', () => {
+    const at = (y: number) => readSave({ ...emptySave(), place: { destinationId: 'nha-trang', position: [0, y, 10], yaw: 0 } }).place
+    expect(at(0)).toBeNull()
+    expect(at(2.5)).not.toBeNull()
+  })
 })

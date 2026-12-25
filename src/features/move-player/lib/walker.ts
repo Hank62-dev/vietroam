@@ -53,7 +53,7 @@ export function createWalker(world: CharacterWorld, start: Vec3): Walker {
     sinceGround = grounded ? 0 : sinceGround + dt
     sinceJump += dt
 
-    if (grounded && feet[1] > 0.4 && (sinceSafe += dt) > 0.4) {
+    if (grounded && feet[1] > PLAYER.dryHeight && (sinceSafe += dt) > 0.4) {
       sinceSafe = 0
       safe[0] = feet[0]; safe[1] = feet[1]; safe[2] = feet[2]
     }
