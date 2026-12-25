@@ -18,6 +18,8 @@ export interface BodyModel {
   shirt: number
   trousers: number
   hip: number
+  /** Whether the points have colours of their own. */
+  painted: boolean
 }
 export interface Gear { pack: BufferGeometry; hat: BufferGeometry; helmet: BufferGeometry }
 
@@ -62,7 +64,7 @@ export function loadBody(name: BodyName): Promise<BodyModel> {
       const { map, normalMap } = first.material as MeshStandardMaterial, rest = new Matrix4().multiplyMatrices(first.skeleton.bones[0]!.matrixWorld, first.skeleton.boneInverses[0]!).multiply(first.bindMatrix)
       const hip = pelvis.getWorldPosition(new Vector3()).y
       map!.anisotropy = 4
-      return { scene, colour: map!, relief: normalMap!, rest, hip, ...brightness(first, rest, map!, hip) }
+      return { scene, colour: map!, relief: normalMap!, rest, hip, painted: first.geometry.hasAttribute('color'), ...brightness(first, rest, map!, hip) }
     })
     bodies.set(name, body)
   }
