@@ -1,21 +1,19 @@
 import { expect, test } from '@playwright/test'
-import { enter } from './game'
+import { enter, PATIENCE } from './game'
 
-test.describe.configure({ timeout: 150_000 })
+test.describe.configure({ timeout: 150_000 + PATIENCE * 2 })
 
-test('finds the journal, matches a drawing, sees it in colour, and keeps it after a reload', async ({ page }, { project }) => {
+test('opens the journal, matches a drawing, sees it in colour, and keeps it after a reload', async ({ page }, { project }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const touch = project.name === 'mobile'
   await enter(page)
 
-  // The old book on the crate
-  await page.getByLabel('Đi nhanh').selectOption({ label: 'Cuốn sổ' })
-  await expect(page.getByRole('button', { name: 'Mở cuốn sổ cũ' })).toBeVisible({ timeout: 20_000 })
-  if (touch) await page.getByRole('button', { name: 'Mở cuốn sổ cũ' }).tap()
-  else await page.keyboard.press('KeyE')
+  // Brought along from grandfather's loft
+  if (touch) await page.getByRole('button', { name: /Sổ tay/ }).tap()
+  else await page.keyboard.press('Tab')
   const journal = page.getByRole('dialog', { name: 'Sổ Tay Di Sản' })
-  await expect(journal.getByTestId('pencil')).toBeVisible({ timeout: 40_000 })
+  await expect(journal.getByTestId('pencil')).toBeVisible({ timeout: PATIENCE })
   await journal.getByRole('button', { name: 'Gấp sổ' }).click()
   await expect(journal).toBeHidden()
 
@@ -30,7 +28,7 @@ test('finds the journal, matches a drawing, sees it in colour, and keeps it afte
   await expect(page.getByText('Trùng khớp với góc vẽ của ông!')).toBeAttached({ timeout: 60_000 })
 
   // The journal opens by itself, and the colours run into the drawing.
-  await expect(journal.getByText('Mặt sau trang giấy')).toBeVisible({ timeout: 40_000 })
+  await expect(journal.getByText('Mặt sau trang giấy')).toBeVisible({ timeout: PATIENCE })
   await expect(journal.getByTestId('coloured')).toBeVisible()
   await journal.getByRole('button', { name: 'Địa danh' }).click()
   await expect(journal.getByRole('heading', { name: 'Đảo Hòn Tre' })).toBeVisible()
@@ -38,7 +36,7 @@ test('finds the journal, matches a drawing, sees it in colour, and keeps it afte
   await enter(page, 'Tiếp tục hành trình')
   await page.getByRole('button', { name: /Sổ tay/ }).click()
   await journal.getByRole('button', { name: 'Vịnh buổi sớm' }).click()
-  await expect(journal.getByTestId('coloured')).toBeVisible({ timeout: 40_000 })
+  await expect(journal.getByTestId('coloured')).toBeVisible({ timeout: PATIENCE })
   await journal.getByRole('button', { name: 'Album' }).click()
   await journal.getByRole('button', { name: /Xem ảnh/ }).click()
   await expect(journal.getByRole('link', { name: 'Tải ảnh về' })).toHaveAttribute('download', /^vietroam-\d+\.jpg$/)

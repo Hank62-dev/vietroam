@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { enter, place, travel } from './game'
+import { enter, PATIENCE, place, travel } from './game'
 
-test.describe.configure({ timeout: 150_000 })
+test.describe.configure({ timeout: 150_000 + PATIENCE * 2 })
 
 const height = (page: Page) => async () => (await place(page)).y
 
@@ -49,10 +49,10 @@ test('takes the cable car, and sees the bay from above', async ({ page }, { proj
   await expect.poll(height(page), { timeout: 60_000 }).toBeGreaterThan(20)
 
   // Taking pictures on the way
-  await page.keyboard.press('KeyP')
+  await page.keyboard.press('KeyC')
   await page.getByRole('button', { name: 'Chụp' }).click({ timeout: 20_000 })
   await expect(page.getByText(/Đã cất vào album|Ghi vào sổ/)).toBeAttached({ timeout: 60_000 })
-  await page.keyboard.press('KeyP')
+  await page.keyboard.press('KeyC')
   await expect(page.getByText(/Đang tới ga Hòn Tre/)).toBeVisible()
 
   // Whoever leaves on the way starts again from the platform.

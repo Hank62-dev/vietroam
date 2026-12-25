@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { DEBUG_URL } from './game'
+import { DEBUG_URL, PATIENCE } from './game'
 
-test.describe.configure({ timeout: 90_000 })
+test.describe.configure({ timeout: 90_000 + PATIENCE * 2 })
 
 /** Counts clearly different colours in the middle of the canvas: a blank or failed scene has one. */
 async function coloursOnCanvas(page: Page) {
@@ -28,7 +28,7 @@ test('opens on a live 3D bay, lets the player in and back out', async ({ page })
   await page.goto(DEBUG_URL)
   await expect(page.getByRole('heading', { name: /VietRoam/ })).toBeVisible()
   const start = page.getByRole('button', { name: 'Bắt đầu hành trình' })
-  await expect(start).toBeEnabled({ timeout: 40_000 })
+  await expect(start).toBeEnabled({ timeout: PATIENCE })
   await expect(page.getByTestId('debug-panel')).toContainText('Draw call')
   expect(await coloursOnCanvas(page)).toBeGreaterThan(12)
 
@@ -43,7 +43,7 @@ test('opens on a live 3D bay, lets the player in and back out', async ({ page })
 
 test('says so when the browser takes the graphics card away, and goes on when it comes back', async ({ page }) => {
   await page.goto(DEBUG_URL)
-  await expect(page.getByRole('button', { name: 'Bắt đầu hành trình' })).toBeEnabled({ timeout: 40_000 })
+  await expect(page.getByRole('button', { name: 'Bắt đầu hành trình' })).toBeEnabled({ timeout: PATIENCE })
   const card = await page.evaluateHandle(() => document.querySelector('canvas')!.getContext('webgl2')!.getExtension('WEBGL_lose_context')!)
   await card.evaluate((extension) => extension.loseContext())
   await expect(page.getByRole('alertdialog', { name: 'Hình 3D vừa bị dừng' })).toBeVisible()

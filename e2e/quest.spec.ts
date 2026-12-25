@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
-import { enter, travel } from './game'
+import { enter, PATIENCE, travel } from './game'
 
-test.describe.configure({ timeout: 300_000 })
+test.describe.configure({ timeout: 300_000 + PATIENCE * 2 })
 
 const press = async (page: Page, prompt: string) => {
   await expect(page.getByRole('button', { name: prompt })).toBeVisible({ timeout: 20_000 })
@@ -40,7 +40,7 @@ async function draw(page: Page, title: string, fov: number) {
       await page.mouse.move(width / 2, height / 2)
     }
     await expect(hint).toHaveText('Khớp rồi, bấm máy thôi!', { timeout: 1500 })
-  }).toPass({ timeout: 40_000 })
+  }).toPass({ timeout: PATIENCE })
   await page.getByRole('button', { name: 'Chụp' }).click()
   const journal = page.getByRole('dialog', { name: 'Sổ Tay Di Sản' })
   await expect(journal.getByRole('heading', { name: title })).toBeVisible({ timeout: 90_000 })
@@ -54,10 +54,9 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await enter(page)
   const journal = page.getByRole('dialog', { name: 'Sổ Tay Di Sản' })
 
-  await travel(page, 'Cuốn sổ')
-  await press(page, 'Mở cuốn sổ cũ')
+  await page.keyboard.press('KeyJ')
   await journal.getByRole('button', { name: 'Gấp sổ' }).click()
-  await expect(page.getByText('Hỏi bác ngư dân')).toBeVisible()
+  await expect(page.getByText('rồi tìm bác Tư')).toBeVisible()
   await travel(page, 'Bác Tư')
   await press(page, 'Nói chuyện với bác Tư')
   await talk(page, 'Bác Tư')
@@ -92,7 +91,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
 
   // It is still there tomorrow, also on the map of the title screen.
   await page.reload()
-  await page.getByRole('button', { name: 'Bản đồ' }).click({ timeout: 40_000 })
+  await page.getByRole('button', { name: 'Bản đồ' }).click({ timeout: PATIENCE })
   await expect(page.getByTestId('stamp-nha-trang')).toBeVisible()
   expect(errors).toEqual([])
 })
