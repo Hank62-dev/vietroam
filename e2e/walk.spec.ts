@@ -1,23 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
+import { enter, place } from './game'
 
-test.describe.configure({ timeout: 60_000 })
+test.describe.configure({ timeout: 90_000 })
 
-/** The player's place as the debug panel shows it: x / height / z. */
-async function place(page: Page) {
-  const text = await page.getByTestId('debug-panel').innerText()
-  const [x, y, z] = text.match(/(-?[\d.]+) \/ (-?[\d.]+) \/ (-?[\d.]+)/)!.slice(1).map(Number)
-  return { x: x!, y: y!, z: z! }
-}
 const height = (page: Page) => async () => (await place(page)).y
-
-async function enter(page: Page) {
-  await page.goto('/?debug')
-  const start = page.getByRole('button', { name: 'Bắt đầu hành trình' })
-  await expect(start).toBeEnabled({ timeout: 25_000 })
-  await start.click()
-  // Standing on the sand means physics has loaded.
-  await expect.poll(async () => (await place(page)).z, { timeout: 20_000 }).toBeCloseTo(20, 0)
-}
 
 test('walks with the keyboard, and travels to another zone', async ({ page }, { project }) => {
   test.skip(project.name === 'mobile', 'needs a keyboard')

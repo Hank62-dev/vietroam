@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { DEBUG_URL } from './game'
+
+test.describe.configure({ timeout: 90_000 })
 
 /** Counts clearly different colours in the middle of the canvas: a blank or failed scene has one. */
 async function coloursOnCanvas(page: Page) {
@@ -22,17 +25,18 @@ test('opens on a live 3D bay, lets the player in and back out', async ({ page })
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
 
-  await page.goto('/?debug')
+  await page.goto(DEBUG_URL)
   await expect(page.getByRole('heading', { name: /VietRoam/ })).toBeVisible()
   const start = page.getByRole('button', { name: 'Bắt đầu hành trình' })
-  await expect(start).toBeEnabled({ timeout: 20_000 })
+  await expect(start).toBeEnabled({ timeout: 40_000 })
   await expect(page.getByTestId('debug-panel')).toContainText('Draw call')
   expect(await coloursOnCanvas(page)).toBeGreaterThan(12)
 
   await start.click()
-  await expect(page.getByLabel('Đi nhanh')).toBeVisible()
+  await expect(page.getByLabel('Đi nhanh')).toBeVisible({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Về màn đầu' }).click()
-  await expect(start).toBeVisible()
+  // Having set foot on the beach is already something to go on with.
+  await expect(page.getByRole('button', { name: 'Tiếp tục hành trình' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

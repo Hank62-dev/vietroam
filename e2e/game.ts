@@ -1,0 +1,21 @@
+import { expect, type Page } from '@playwright/test'
+
+/** CI has no graphics card, so it draws fewer pixels there. */
+export const DEBUG_URL = process.env.CI ? '/?debug&dpr=0.4' : '/?debug'
+
+/** The player's place as the debug panel shows it: x / height / z. */
+export async function place(page: Page) {
+  const text = await page.getByTestId('debug-panel').innerText()
+  const [x, y, z] = text.match(/(-?[\d.]+) \/ (-?[\d.]+) \/ (-?[\d.]+)/)!.slice(1).map(Number)
+  return { x: x!, y: y!, z: z! }
+}
+
+/** From the title screen to standing on the beach. */
+export async function enter(page: Page, button = 'Bắt đầu hành trình') {
+  await page.goto(DEBUG_URL)
+  const start = page.getByRole('button', { name: button })
+  await expect(start).toBeEnabled({ timeout: 40_000 })
+  await start.click()
+  // Standing on the sand means physics has loaded.
+  await expect.poll(async () => (await place(page)).y, { timeout: 30_000 }).toBeGreaterThan(1.5)
+}
