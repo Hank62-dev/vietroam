@@ -9,6 +9,7 @@ import { questStep } from '@/entities/quest'
 import { openJournal, openMap, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
 import { dayClock } from '@/entities/time-of-day'
 import type { Shot } from '@/features/photo-mode'
+import { aboardBoat, boardBoat, endBoat } from '@/features/ride-boat'
 import { endFair, startFair, useFair } from '@/features/ride-fair'
 import { endRide, useRide, waitForCabin } from '@/features/ride-cable-car'
 import { t } from '@/shared/i18n'
@@ -81,6 +82,7 @@ export function act(action: Action) {
       return
     case 'hammock': return lieDown()
     case 'fair': return startFair(action.ride)
+    case 'sail': return boardBoat(action.stop, region.boat!.stops.length)
     case 'take': {
       const { bag } = useProgress.getState().save, wanted = action.itemIds as ItemId[]
       if (wanted.every((id) => change(bag, id, 1)[id] === bag[id])) return tell(t('Giỏ đồ đầy rồi, ăn uống bớt đã.'))
@@ -135,7 +137,7 @@ export function takeOut(id: ItemId) {
     case 'may-anh': return openPhotoMode()
     case 'so-tay': return openJournal()
   }
-  if (useRide.getState().cabin !== null || useFair.getState().ride) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
+  if (useRide.getState().cabin !== null || useFair.getState().ride || aboardBoat()) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
   if (id === 'thung-chai') {
     if (playerView.rowing) return
     if (!playerView.swim) return tell(t('Bơi ra chỗ nước sâu đã, rồi thả thúng xuống.'))
@@ -236,6 +238,7 @@ export function endVisit() {
   clearTimeout(reveal)
   endRide()
   endFair()
+  endBoat()
   playerView.seat = playerView.swim = null
   playerView.riding = playerView.rowing = false
   playerView.deed = null

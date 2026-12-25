@@ -8,6 +8,7 @@ import { useSession } from '@/entities/session'
 import { Guides, TargetFinder } from '@/features/interact'
 import { Player } from '@/features/move-player'
 import { PhotoCamera } from '@/features/photo-mode'
+import { useBoat } from '@/features/ride-boat'
 import { useFair } from '@/features/ride-fair'
 import { useRide } from '@/features/ride-cable-car'
 import { Soundscape } from '@/features/soundscape'
@@ -25,7 +26,7 @@ export const loadTraveller = () => loadPerson(outfitOf(useProgress.getState().sa
 /** The part of the game that lives inside the canvas. */
 export default function PlayScene() {
   use(loadPhysics())
-  const world = worldOf(here.shape), save = useProgress((state) => state.save), { mode, subject } = useSession(), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), aboard = inCabin || atFair
+  const world = worldOf(here.shape), save = useProgress((state) => state.save), { mode, subject } = useSession(), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing
   const [spawn] = useState(() => { parkBike(here.bike?.position ?? [0, -60, 0], here.bike?.yaw ?? 0); return startPlace(save) }), riding = usePlayerStore((state) => state.riding || state.swimming || state.rowing), hammock = useCamp((state) => state.hammock)
   const targets = useMemo(() => openTargets(save, hammock), [save, hammock]), lights = useMemo(() => guides(save), [save])
   const still = ['journal', 'bag', 'map', 'paused'].includes(mode)

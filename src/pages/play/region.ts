@@ -38,6 +38,8 @@ export interface Region {
   benches: Seat[]
   /** The chair where a dish is eaten. */
   mealSeat: (foodId: string) => Seat
+  /** Where the sailing boat calls. */
+  boat?: { stops: { name: string }[] }
   cable?: { platforms: Parameters<typeof RidePanel>[0]['platforms'] }
   /** Where the player's motorbike waits at the start, if there are roads. */
   bike?: { position: Vec3; yaw: number }
@@ -52,9 +54,12 @@ export interface Region {
 }
 
 const REGIONS: Record<string, () => Promise<Region>> = {
+  'ha-long': async () => (await import('@/widgets/region-ha-long')).haLong,
   'nha-trang': async () => (await import('@/widgets/region-nha-trang')).nhaTrang,
 }
-const HOME = 'nha-trang', CHOICE = 'vietroam.region', ARRIVING = 'vietroam.arriving'
+/** Where the story begins. */
+export const HOME = 'nha-trang'
+const CHOICE = 'vietroam.region', ARRIVING = 'vietroam.arriving'
 
 let current: Region | undefined
 

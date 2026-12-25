@@ -5,7 +5,7 @@ import { emptySave, loadProgress, resetProgress, useProgress } from '@/entities/
 import { arrive } from '@/entities/session'
 import { setHour } from '@/entities/time-of-day'
 import { t } from '@/shared/i18n'
-import { chosenRegion, justArrived, loadRegion, travelTo } from '@/pages/play'
+import { chosenRegion, HOME, justArrived, loadRegion, travelTo } from '@/pages/play'
 import { TELL } from '@/shared/config/debug'
 import { hasWebGL2 } from '@/shared/lib/webgl'
 import { hideLoader, showLoader } from '@/shared/ui/loader'
@@ -30,8 +30,8 @@ void loadPhotos()
 
 export function App() {
   const [ready, setReady] = useState(false), [scene, setScene] = useState<'title' | 'loft' | 'play'>(() => (justArrived() ? 'play' : 'title')), playing = scene === 'play', [panel, setPanel] = useState<'map' | 'settings' | null>(null)
-  /** The flight along the shore follows the story in the loft, whose last picture is pure light. */
-  const [arriving, setArriving] = useState(false), [light, setLight] = useState(false)
+  /** The flight along the shore follows the story in the loft, whose last picture is pure light. Whoever comes from another destination flies in as well. */
+  const [arriving, setArriving] = useState(() => justArrived() && TELL), [light, setLight] = useState(false)
   const close = () => setPanel(null)
   const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => { setArriving(false); setScene('title') }, [])
   const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds)
@@ -55,7 +55,7 @@ export function App() {
         <Stage playing={playing && ready && loaded} asleep={scene === 'loft'} arriving={arriving} onReady={onReady} onLeave={onLeave} />
       </Suspense>
       {scene === 'title' && <TitleScreen ready={ready && loaded} started={started} onStart={started || !TELL ? start : tell} onStory={tell} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); (TELL ? tell : start)() }} />}
-      {scene === 'loft' && <Loft onEnd={() => { arrive(); setArriving(true); setLight(true); start() }} onSkip={() => { setArriving(false); start() }} />}
+      {scene === 'loft' && <Loft onEnd={() => { if (PLACE.id !== HOME) return travelTo(HOME); arrive(); setArriving(true); setLight(true); start() }} onSkip={() => { setArriving(false); start() }} />}
       <div aria-hidden className={`intro-light pointer-events-none fixed inset-0 z-10 ${light ? '' : 'opacity-0'}`} />
       {panel === 'settings' && <SettingsPanel onClose={close} onLoaded={() => { setHour(useProgress.getState().save.hour); close() }} />}
       {panel === 'map' && <MapSheet stampIds={stampIds} here={PLACE.id} onPick={(id) => (id === PLACE.id ? start() : travelTo(id))} onClose={close} />}

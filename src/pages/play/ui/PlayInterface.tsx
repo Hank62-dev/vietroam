@@ -7,6 +7,7 @@ import { InteractPrompt } from '@/features/interact'
 import { MovePanel, TouchControls } from '@/features/move-player'
 import { PhotoPanel } from '@/features/photo-mode'
 import { RestMenu } from '@/features/rest'
+import { BoatPanel, useBoat } from '@/features/ride-boat'
 import { FairPanel, useFair } from '@/features/ride-fair'
 import { RidePanel, useRide } from '@/features/ride-cable-car'
 import { t } from '@/shared/i18n'
@@ -19,7 +20,7 @@ import { Journal } from '@/widgets/journal'
 import { PlayHud } from '@/widgets/play-hud'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { MapSheet, VietnamMap } from '@/widgets/vietnam-map'
-import { region, travelTo } from '../region'
+import { HOME, region, travelTo } from '../region'
 import { startArrival, useArrival } from '../arrival'
 import { act, bringJournal, endTalk, endVisit, goal, keepPlace, standUp, tellRescue, takeOut, useNews, visit, wear } from '../model'
 
@@ -38,14 +39,15 @@ function testSpots(): Spot[] {
     ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
     ...targets.filter(({ action }) => action.type === 'rest').slice(0, 1).map(({ position }) => beside('bench', t('Ghế đá'), position)),
     ...sketches.map(({ id, title, stand, shot }) => ({ id, name: t('Góc vẽ: {0}', title), position: stand, yaw: shot.yaw })),
+    ...targets.flatMap(({ id, action, position }) => (action.type === 'sail' ? [{ id, name: t('Bến: {0}', region().boat!.stops[action.stop]!.name), position, yaw: 0 }] : [])),
     ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: t('Sân ga: {0}', id), position, yaw: 0 })),
   ]
 }
 
 /** The part of the game that is ordinary web page, laid over the canvas. */
 export default function PlayInterface({ debug, arriving, onLeave }: { debug: boolean; arriving: boolean; onLeave: () => void }) {
-  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), aboard = inCabin || atFair, { riding, swimming, rowing, rescued } = usePlayerStore()
-  const { spots, landmarks, foods, people, sketches, cable, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
+  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing, { riding, swimming, rowing, rescued } = usePlayerStore()
+  const { spots, landmarks, foods, people, sketches, cable, boat, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
   const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
 
   useEffect(keepPlace, [])
@@ -65,7 +67,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
   const extra = useMemo(() => (debug ? testSpots() : []), [debug])
   return (
     <>
-      {flying && <Arrival titled={titled} onSkip={land} />}
+      {flying && <Arrival titled={titled} place={here === HOME ? undefined : hereName} onSkip={land} />}
       {(walking || aiming) && <TouchControls jump={walking && !aboard && !riding && !rowing} water={walking && swimming} />}
       {walking && (
         <>
@@ -73,6 +75,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
           {!aboard && !riding && !swimming && !rowing && <InteractPrompt onAct={act} />}
           <MovePanel />
           <FairPanel />
+          {boat && <BoatPanel stops={boat.stops} />}
           {cable && <RidePanel platforms={cable.platforms} />}
           <News high />
         </>
