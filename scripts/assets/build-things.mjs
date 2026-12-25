@@ -9,8 +9,6 @@ import sharp from 'sharp'
 const RAW = 'assets-src/raw/polyhaven/things', TO = 'src/widgets/region-nha-trang/assets/things'
 const THINGS = [
   { from: 'plastic_monobloc_chair_01', to: 'chair', triangles: 1500, picture: 512 },
-  { from: 'wooden_stool_01', to: 'stool', triangles: 1200, picture: 512 },
-  { from: 'coast_rocks_01', to: 'rocks', triangles: 14000, picture: 1024 },
 ]
 
 await Promise.all([MeshoptEncoder.ready, MeshoptSimplifier.ready])
