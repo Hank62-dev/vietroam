@@ -1,5 +1,6 @@
 import { Vector2, type PerspectiveCamera, type Scene, type WebGLRenderer } from 'three'
-import { createPass, createSceneTarget, passToCanvas, toJpeg } from '@/shared/lib/post'
+import { createDarkroom } from '@/shared/lib/darkroom'
+import { createPass, passToCanvas, toJpeg } from '@/shared/lib/post'
 import { PICTURE_ASPECT } from '@/shared/config/scene'
 import { PHOTO } from './photo-shader'
 
@@ -8,24 +9,21 @@ export interface Look { blur: number; filter: number }
 const THUMBNAIL = 420
 
 /** Draws through the lens: to the viewfinder while aiming, or into a picture file. */
-export function createStudio() {
-  const target = createSceneTarget(16, 16)
+export function createStudio(corners: boolean) {
+  const room = createDarkroom({ corners })
   const uniforms = {
-    tColor: { value: target.texture }, tDepth: { value: target.depthTexture },
+    tColor: { value: room.texture }, tDepth: { value: room.depth },
     uSize: { value: new Vector2() }, uRange: { value: new Vector2() }, uBlur: { value: 0 }, uTime: { value: 0 }, uFilter: { value: 0 },
   }
   const pass = createPass(uniforms, PHOTO)
 
   function drawScene(gl: WebGLRenderer, scene: Scene, camera: PerspectiveCamera, look: Look, width: number, height: number) {
-    if (target.width !== width || target.height !== height) target.setSize(width, height)
     uniforms.uSize.value.set(width, height)
     uniforms.uRange.value.set(camera.near, camera.far)
     uniforms.uBlur.value = look.blur
     uniforms.uFilter.value = look.filter
     uniforms.uTime.value = performance.now() / 1000
-    gl.setRenderTarget(target)
-    gl.render(scene, camera)
-    gl.setRenderTarget(null)
+    room.expose(gl, scene, camera, width, height)
   }
 
   return {
@@ -47,7 +45,7 @@ export function createStudio() {
       return { image, thumbnail }
     },
     dispose() {
-      target.dispose()
+      room.dispose()
       pass.dispose()
     },
   }

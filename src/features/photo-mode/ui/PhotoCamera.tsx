@@ -5,6 +5,7 @@ import { shareInView, type Landmark } from '@/entities/landmark'
 import type { CharacterWorld } from '@/entities/physics'
 import { playerView } from '@/entities/player'
 import { judgeSketch, nearestSketch, type Sketch, type View } from '@/entities/sketch'
+import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { LAYER, PICTURE_ASPECT } from '@/shared/config/scene'
 import { controls, readMove, takeScroll } from '@/shared/lib/controls'
@@ -38,7 +39,7 @@ interface Props {
 
 /** Takes over the drawing of each frame while the player looks through the camera. */
 export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, onShot }: Props) {
-  const gl = useThree((state) => state.gl), size = useThree((state) => state.size)
+  const gl = useThree((state) => state.gl), size = useThree((state) => state.size), quality = useQuality()
   const live = useRef<{ camera: PerspectiveCamera; studio: ReturnType<typeof createStudio>; position: Vec3; eye: Vec3; presses: number; sinceJudged: number; sketch: Sketch | null }>(null)
   const report = useRef(onShot)
   useEffect(() => { report.current = onShot })
@@ -66,7 +67,7 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
     if (!live.current) {
       const eye: Vec3 = [playerView.position.x, playerView.position.y + EYE, playerView.position.z]
       const sketch = nearestSketch(sketches, completedSketchIds, eye, SKETCH_REACH)
-      live.current = { camera: new PerspectiveCamera(ZOOM.start, PICTURE_ASPECT, 0.15, 4000), studio: createStudio(), position: [...eye], eye, presses: 0, sinceJudged: 1, sketch }
+      live.current = { camera: new PerspectiveCamera(ZOOM.start, PICTURE_ASPECT, 0.15, 4000), studio: createStudio(quality === 'high'), position: [...eye], eye, presses: 0, sinceJudged: 1, sketch }
       useLens.setState({ sketchId: sketch?.id ?? null })
     }
     const state = live.current, { camera, studio, position, eye, sketch } = state, { roll, blur, filter, frame, presses, busy } = useLens.getState()

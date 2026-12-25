@@ -10,7 +10,6 @@ import { Soundscape } from '@/features/soundscape'
 import { gameClock } from '@/shared/lib/game-clock'
 import { Guides, nhaTrang, nhaTrangShape } from '@/widgets/region-nha-trang'
 import { guides, openTargets, recordShot, startPlace } from '../model'
-import { StillWorld } from './StillWorld'
 
 export { loadPhysics }
 
@@ -33,7 +32,6 @@ export default function PlayScene() {
       {!partner && <Guides targets={lights} />}
       {mode === 'walk' && !aboard && <TargetFinder targets={targets} />}
       <Soundscape map={nhaTrang.sounds} />
-      {mode === 'journal' && <StillWorld />}
       {mode === 'photo' && <PhotoCamera world={world} landmarks={nhaTrang.landmarks} sketches={nhaTrang.sketches} completedSketchIds={save.completedSketchIds} onShot={recordShot} />}
     </>
   )

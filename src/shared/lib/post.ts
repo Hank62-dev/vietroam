@@ -3,8 +3,8 @@ import { DepthTexture, HalfFloatType, Mesh, NoBlending, OrthographicCamera, Plan
 // Tools for drawing the scene into a picture first and then changing that picture as a whole.
 
 /** Holds the scene in linear light together with its depth. */
-export function createSceneTarget(width: number, height: number) {
-  return new WebGLRenderTarget(width, height, { type: HalfFloatType, samples: 4, depthTexture: new DepthTexture(width, height) })
+export function createSceneTarget(width: number, height: number, samples = 4) {
+  return new WebGLRenderTarget(width, height, { type: HalfFloatType, samples, depthTexture: new DepthTexture(width, height) })
 }
 
 const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1), plane = new PlaneGeometry(2, 2)
@@ -78,17 +78,24 @@ export const postGlsl = /* glsl */ `
     float d = at(tDepth, uv).x;
     return uRange.x * uRange.y / (uRange.y - (uRange.y - uRange.x) * d);
   }
-  vec3 finish(vec3 color) {                                        // neutral tone mapping, then sRGB
-    float low = min(color.r, min(color.g, color.b)), offset = low < 0.08 ? low - 6.25 * low * low : 0.04;
-    color -= offset;
-    float peak = max(color.r, max(color.g, color.b));
-    if (peak >= 0.76) {
-      float after = 1.0 - 0.0576 / (peak + 0.24 - 0.76);
-      color *= after / peak;
-      color = mix(color, vec3(after), 1.0 - 1.0 / (0.15 * (peak - after) + 1.0));
-    }
-    color = clamp(color, 0.0, 1.0);
+  /** From light to a picture the way film does it: contrast in the middle, highlights that fade to white. Then sRGB. */
+  vec3 finish(vec3 color) {
+    const mat3 into = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777);
+    const mat3 back = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602);
+    color = into * color * 1.5;
+    color = (color * (color + 0.0245786) - 0.000090537) / (color * (0.983729 * color + 0.4329510) + 0.238081);
+    color = clamp(back * color, 0.0, 1.0);
     return mix(1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055, color * 12.92, lessThanEqual(color, vec3(0.0031308)));
   }
   vec3 shown(vec2 uv) { return finish(at(tColor, uv).rgb); }
+`
+
+/** The last step to the screen. A trace of noise hides the steps between very similar tones of the sky. */
+export const SCREEN = /* glsl */ `
+  ${postGlsl}
+  void main() {
+    vec2 off = vUv - 0.5;
+    vec3 color = finish(at(tColor, vUv).rgb * (1.0 - dot(off, off) * 0.28));
+    gl_FragColor = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 1.0);
+  }
 `

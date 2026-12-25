@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Suspense, useRef, useState } from 'react'
-import { NeutralToneMapping } from 'three'
+import { NoToneMapping } from 'three'
 import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
 import { advanceDay } from '@/entities/time-of-day'
@@ -12,6 +12,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
 import { NhaTrangBay } from '@/widgets/region-nha-trang'
 import { ContextWatch, LostPicture } from './LostPicture'
+import { Picture } from './Picture'
 import { TitleCamera } from './TitleCamera'
 
 interface Props { playing: boolean; onReady: () => void; onLeave: () => void }
@@ -41,7 +42,9 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         shadows="percentage"
         dpr={full}
         camera={{ fov: 50, near: 0.15, far: 4000, position: [-9, 4.2, 17] }}
-        gl={{ toneMapping: NeutralToneMapping }}
+        gl={{ toneMapping: NoToneMapping, antialias: false }}
+        // One frame is drawn in several steps, and the measurements are about all of them.
+        onCreated={({ gl }) => { gl.info.autoReset = false }}
         aria-label={t('Vịnh Nha Trang buổi sớm')}
         role="img"
       >
@@ -50,6 +53,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         <NhaTrangBay />
         {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera />}
         {settled && <Suspense><Studio /></Suspense>}
+        <Picture />
         <AdaptResolution key={full} full={full} paused={reading} />
         <ReadySignal onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
         {DEBUG && <DebugProbe />}
