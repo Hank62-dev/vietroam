@@ -17,20 +17,20 @@ async function coloursOnCanvas(page: Page) {
   }, shot)
 }
 
-test('opens on a live 3D bay, lets the player look around and come back', async ({ page }) => {
+test('opens on a live 3D bay, lets the player in and back out', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
 
   await page.goto('/?debug')
   await expect(page.getByRole('heading', { name: /VietRoam/ })).toBeVisible()
-  const start = page.getByRole('button', { name: 'Ngắm vịnh Nha Trang' })
+  const start = page.getByRole('button', { name: 'Bắt đầu hành trình' })
   await expect(start).toBeEnabled({ timeout: 20_000 })
   await expect(page.getByTestId('debug-panel')).toContainText('Draw call')
   expect(await coloursOnCanvas(page)).toBeGreaterThan(12)
 
   await start.click()
-  await expect(page.getByText('Kéo để nhìn quanh')).toBeVisible()
+  await expect(page.getByLabel('Đi nhanh')).toBeVisible()
   await page.getByRole('button', { name: 'Về màn đầu' }).click()
   await expect(start).toBeVisible()
   expect(errors).toEqual([])
