@@ -19,7 +19,6 @@ const Buckle = () => <span aria-hidden className="rucksack-strap"><span classNam
 interface Props {
   /** How many there are of the things that are counted. */
   bag: Readonly<Record<string, number>>
-  hasJournal: boolean
   outfit: string
   onWear: (id: OutfitId) => Promise<void>
   onUse: (id: ItemId) => void
@@ -48,9 +47,9 @@ export function Bag({ onClose, outfit, onWear, ...things }: Props) {
   )
 }
 
-function Things({ bag, hasJournal, onUse }: Pick<Props, 'bag' | 'hasJournal' | 'onUse'>) {
+function Things({ bag, onUse }: Pick<Props, 'bag' | 'onUse'>) {
   const [chosen, setChosen] = useState<ItemId>('banh-mi'), item = ITEMS.find(({ id }) => id === chosen)!, count = countOf(bag, chosen), counted = COUNTED.includes(chosen)
-  const things = ITEMS.filter(({ id, pocket }) => (id !== 'so-tay' || hasJournal) && (pocket !== 'found' || countOf(bag, id) > 0))
+  const things = ITEMS.filter(({ id, pocket }) => (pocket !== 'found' || countOf(bag, id) > 0))
   return (
     <>
       <div className="overflow-y-auto p-3 sm:p-6">
