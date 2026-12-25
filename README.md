@@ -4,7 +4,7 @@
 
 Game khám phá Việt Nam 3D, chơi ngay trên trình duyệt, không cần tải về. Người chơi đi theo cuốn sổ tay của ông nội, chụp lại các góc ảnh ông từng phác thảo và biến nét chì thành tranh màu nước.
 
-**Trạng thái:** bản demo Nha Trang, chưa đưa lên mạng. Chơi được trọn câu chuyện đầu tiên: nhặt cuốn sổ, gặp bác Tư, đi cáp treo ra đảo, tô màu ba bức tranh đúng giờ ông từng vẽ, ăn thử món địa phương và nhận con dấu Nha Trang. Tiến trình và ảnh lưu ngay trong trình duyệt. Có tiếng Việt và tiếng Anh, chỉnh được âm lượng, đồ họa, cỡ chữ và phím. Bố cục có bản cho điện thoại nhưng chưa thử trên máy thật.
+**Trạng thái:** bản demo Nha Trang, chưa đưa lên mạng. Mở đầu bằng đoạn phim ngắn: An dọn gác, tìm thấy cuốn sổ của ông nội, rồi máy quay bay dọc bờ biển Nha Trang. Chơi được trọn câu chuyện đầu tiên: gặp bác Tư, đi cáp treo ra đảo, tô màu ba bức tranh đúng giờ ông từng vẽ, ăn thử món địa phương và nhận con dấu Nha Trang. Tiến trình và ảnh lưu ngay trong trình duyệt. Có tiếng Việt và tiếng Anh, chỉnh được âm lượng, đồ họa, cỡ chữ và phím. Bố cục có bản cho điện thoại nhưng chưa thử trên máy thật.
 
 **Công nghệ:** TypeScript, Vite, React, Three.js (React Three Fiber), Rapier, Zustand, Tailwind CSS.
 

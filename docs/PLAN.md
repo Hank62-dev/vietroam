@@ -44,7 +44,7 @@
 | 1 ngày = 24 phút | Hoàng hôn chỉ còn 1,5 phút thật, dễ lỡ góc chụp | Giữ nhịp này, nhưng ghế đá tua thẳng tới khung giờ, và đồng hồ dừng trong Photo Mode |
 | Cáp treo dừng đón khách nhưng 8 cabin chạy đều | Cabin sau sẽ đâm cabin đang dừng | Tất cả cabin dùng chung một hàm thời gian (xem ARCHITECTURE) |
 | `isDiscovered` nằm trong dữ liệu địa danh | Trộn nội dung tĩnh với tiến trình người chơi | Nội dung bất biến; tiến trình nằm trong save |
-| Photo Mode mở bằng `P` / `Tab` | `Tab` là phím chuyển focus của trình duyệt | Chỉ dùng `P`, có nút trên màn hình |
+| Photo Mode mở bằng `P` / `Tab` | `Tab` là phím chuyển focus của trình duyệt | Chụp ảnh ở `C`, bản đồ ở `M`, có nút trên màn hình. `Tab` chỉ mở sổ khi không có nút nào đang được chọn, nên vẫn chuyển focus được trong bảng |
 | Stamina "tốn nhẹ hoặc không giới hạn" | Chưa chốt | Bỏ stamina, đúng tinh thần cozy |
 | Đờn ca tài tử là ví dụ tương tác chung | Đây là nghệ thuật Nam Bộ | Để dành cho Pack miền Nam |
 | Mốc 12 tuần gồm toàn bộ nội dung | Mọi thứ đều bắt buộc, trễ một khâu là trễ hết | Các mốc có cổng nghiệm thu và mức ưu tiên |
@@ -153,6 +153,12 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [ ] Đo lại hiệu năng ở 1080p và trên điện thoại
 
 **Nghiệm thu:** người lạ mở link, chơi hết slice, không gặp lỗi chặn.
+
+### M7. Câu chuyện mở đầu
+- [x] An dọn gác, thấy cuốn sổ của ông nội, tự tay phủi bụi, mở ra trang bản đồ có vòng đỏ ở Nha Trang
+- [x] Máy quay bay dọc bờ biển rồi hạ xuống sau lưng An, logo hiện trên trời, không cắt cảnh
+- [x] Gợi ý phím hiện lúc mới vào rồi tự ẩn; có nút bỏ qua và xem lại
+- [x] Mỗi điểm đến trên bản đồ có hai câu ông viết, làm gợi ý cho chặng sau
 
 ## 5. Rủi ro chính
 

@@ -25,7 +25,7 @@ Feature-Sliced Design: lớp trên chỉ import lớp dưới.
 src/
 ├── app/            # khởi động, provider, vòng lặp game
 ├── pages/          # play: nối các feature thành luồng chơi
-├── widgets/        # play-hud, journal, info-card, vietnam-map, title-screen, settings-panel, region-nha-trang
+├── widgets/        # play-hud, journal, info-card, vietnam-map, title-screen, settings-panel, intro, bag, region-*
 ├── features/       # move-player, interact, photo-mode, draw-sketches,
 │                   # adapt-resolution, ride-cable-car, converse, rest, soundscape
 ├── entities/       # player, physics, session, interactable, landmark,
@@ -33,7 +33,13 @@ src/
 └── shared/         # ui, lib (toán, lưới, âm thanh, phím), i18n, config
 ```
 
-Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()` động. Thêm điểm đến không phải sửa hệ thống lõi.
+Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()` động. `pages/play/region.ts` khai báo mỗi điểm đến phải có gì (`Region`) và nơi nào đã mở (`REGIONS`). Mỗi lần mở trang chỉ có một điểm đến: đi nơi khác là nạp lại trang, để điện thoại không phải giữ cảnh cũ trong bộ nhớ.
+
+`shared/nature` là phần thiên nhiên dùng chung: trời, biển, ánh sáng, cây, đá, bề mặt. Trước khi vẽ, mỗi vùng gọi `setPlace()` (`lib/place.ts`) để cho biết bờ biển ở đâu, nước màu gì, sương dày cỡ nào; các shader chèn những đoạn đó lúc biên dịch.
+
+### Đoạn mở đầu
+
+`widgets/intro` có ba phần. `Loft` chiếu bốn bức tranh vẽ sẵn bằng Blender, có kèm bản đồ độ sâu nên nhìn như máy quay đang di chuyển; người chơi tự phủi bụi bìa sổ. `pages/play/ui/ArrivalCamera` bay qua cảnh thật theo `arrival` của vùng, trong lúc An đọc rồi gấp bản đồ. `Arrival` là logo trên trời và nút bỏ qua. Người đã chơi rồi xem lại được từ màn đầu. Thêm `?debug` vào địa chỉ thì bỏ qua đoạn này, `?debug&intro` thì chiếu.
 
 ## Quy tắc vòng lặp
 
