@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logo from './logo.webp'
 
 interface Props {
   ready: boolean
@@ -6,20 +7,20 @@ interface Props {
   started: boolean
   onStart: () => void
   onRestart: () => void
+  onMap: () => void
 }
 
-export function TitleScreen({ ready, started, onStart, onRestart }: Props) {
+export function TitleScreen({ ready, started, onStart, onRestart, onMap }: Props) {
   const [asking, setAsking] = useState(false), quiet = 'min-h-12 cursor-pointer rounded-md px-4 font-semibold text-shadow-md hover:bg-paper/15'
   return (
-    <main className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-ink/70 via-ink/10 via-45% to-transparent p-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:p-12">
-      <h1 className="font-hand text-shadow-lg">
-        <span className="block text-5xl/[1.6] sm:text-7xl/[1.6]">VietRoam</span>
-        <span className="block text-xl/[1.8] sm:text-3xl/[1.8]">Sổ Tay Di Sản</span>
+    <main className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-linear-to-t from-ink/75 via-ink/15 via-55% to-transparent p-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-12">
+      <h1 className="max-sm:mx-auto">
+        <img src={logo} alt="VietRoam: Dấu Chân Việt" width={860} height={881} className="h-auto w-[min(78vw,54svh,27rem)] drop-shadow-lg" />
       </h1>
       <p className="mt-4 max-w-md text-pretty text-shadow-md">
-        {asking ? 'Các trang đã tô màu và địa danh trong sổ sẽ trở lại như lúc đầu. Ảnh trong album vẫn còn.' : 'Ông nội để lại một cuốn sổ ký họa còn dang dở. Đi dọc đất nước và tô màu lại từng trang.'}
+        {asking ? 'Các trang đã tô màu, địa danh, món ăn và con dấu trong sổ sẽ trở lại như lúc đầu. Ảnh trong album vẫn còn.' : 'Ông nội để lại một cuốn sổ ký họa còn dang dở. Đi dọc đất nước và tô màu lại từng trang.'}
       </p>
-      <div className="pointer-events-auto mt-6 flex w-fit flex-wrap items-center gap-2">
+      <div className="pointer-events-auto mt-5 flex w-fit flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={!ready}
@@ -28,6 +29,7 @@ export function TitleScreen({ ready, started, onStart, onRestart }: Props) {
         >
           {!ready ? 'Đang dựng vịnh…' : asking ? 'Bắt đầu lại' : started ? 'Tiếp tục hành trình' : 'Bắt đầu hành trình'}
         </button>
+        {ready && !asking && <button type="button" onClick={onMap} className={quiet}>Bản đồ</button>}
         {ready && started && <button type="button" onClick={() => setAsking(!asking)} className={quiet}>{asking ? 'Thôi, giữ nguyên' : 'Bắt đầu lại từ đầu'}</button>}
       </div>
     </main>
