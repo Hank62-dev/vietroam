@@ -5,6 +5,9 @@
 @import '@fontsource/cormorant-garamond/500.css';
 @import '@fontsource/cormorant-garamond/600.css';
 
+/* A phone held sideways: wide, but with little height. */
+@custom-variant sideways (@media (orientation: landscape) and (max-height: 32rem));
+
 @theme {
   --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
   --font-hand: 'Playwrite VN Variable', cursive;

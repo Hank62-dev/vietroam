@@ -24,7 +24,7 @@ export function Dialog({ label, className, beside = false, onClose, children }: 
       aria-label={label}
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onPointerDown={(event) => { if (event.target === dialog.current) onClose() }}
-      className={`animate-rise bg-paper text-ink shadow-2xl ${beside ? 'mx-auto mt-auto mb-4 max-h-[55dvh] overflow-y-auto backdrop:bg-transparent lg:my-auto lg:mr-8 lg:max-h-[90dvh]' : 'm-auto backdrop:bg-ink/65'} ${className}`}
+      className={`animate-rise bg-paper text-ink shadow-2xl ${beside ? 'mx-auto mt-auto mb-4 max-h-[55dvh] overflow-y-auto backdrop:bg-transparent lg:my-auto lg:mr-8 lg:max-h-[90dvh] sideways:my-auto sideways:mr-3 sideways:max-h-[94dvh] sideways:max-w-[52vw]' : 'm-auto backdrop:bg-ink/65'} ${className}`}
     >
       {children}
     </dialog>
