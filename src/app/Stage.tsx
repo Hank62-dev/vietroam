@@ -8,6 +8,7 @@ import { AdaptResolution } from '@/features/adapt-resolution'
 import { PlayInterface, PlayScene, preloadPlay, region, Studio } from '@/pages/play'
 import { DEBUG, FULL_DPR } from '@/shared/config/debug'
 import { gameClock } from '@/shared/lib/game-clock'
+import { beginFrame } from '@/shared/lib/pace'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
 import { ContextWatch, LostPicture } from './LostPicture'
 import { Picture } from './Picture'
@@ -20,6 +21,7 @@ interface Props { playing: boolean; /** Something else covers the picture. */ as
 /** Moves the game clock before anything else in the frame reads it. */
 function ClockDriver() {
   useFrame((_, delta) => {
+    beginFrame()
     gameClock.advance(delta)
     advanceDay(gameClock.delta)
   }, -100)

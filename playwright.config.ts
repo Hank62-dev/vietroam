@@ -15,6 +15,8 @@ export default defineConfig({
   // Two pictures at a time are too many for a processor that has to paint them itself.
   workers: process.env.CI ? 1 : 2,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // A machine without a graphics card needs a while for what is otherwise there at once.
+  expect: { timeout: process.env.CI || process.env.SOFTWARE ? 30_000 : 5_000 },
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   // Locally the installed Chrome is used, so that no extra browser has to be downloaded.
   projects: [

@@ -9,6 +9,7 @@ import { sunDirection, sunlight } from '@/shared/nature/lib/atmosphere'
 import { createDaylight, daylightAt, moonDirection, moonlight } from '@/shared/nature/lib/daylight'
 import { poolLights } from './PoolLights'
 import { createOcean } from '@/shared/nature/lib/ocean'
+import { drawsNow } from '@/shared/lib/pace'
 import { createSkyMap, type SkyMap } from '@/shared/nature/lib/sky-map'
 import { loadSurfaces } from '@/shared/nature/lib/surfaces'
 import { bayUniforms } from '@/shared/nature/shaders/common'
@@ -59,6 +60,7 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   for (const light of poolLights) if (light) light.intensity = 0
   const back = gl && scene && sky?.visit(gl, scene, hour)
   return () => {
+    if (!drawsNow()) return
     lightBay(dayClock.hour, playerView.position)
     poolLights.forEach((light, i) => { if (light) light.intensity = lamps[i]! })
     if (back) back()

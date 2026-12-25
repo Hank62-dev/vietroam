@@ -33,7 +33,7 @@ test('opens on a live 3D bay, lets the player in and back out', async ({ page })
   expect(await coloursOnCanvas(page)).toBeGreaterThan(12)
 
   await start.click()
-  await expect(page.getByLabel('Đi nhanh')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByLabel('Đi nhanh')).toBeVisible({ timeout: PATIENCE })
   await page.getByRole('button', { name: 'Tạm dừng' }).click()
   await page.getByRole('button', { name: 'Về màn đầu' }).click()
   // Having set foot on the beach is already something to go on with.
@@ -49,7 +49,7 @@ test('says so when the browser takes the graphics card away, and goes on when it
   await expect(page.getByRole('alertdialog', { name: 'Hình 3D vừa bị dừng' })).toBeVisible()
   await card.evaluate((extension) => extension.restoreContext())
   await expect(page.getByRole('alertdialog')).toBeHidden()
-  await expect.poll(() => coloursOnCanvas(page), { timeout: 20_000 }).toBeGreaterThan(12)
+  await expect.poll(() => coloursOnCanvas(page), { timeout: PATIENCE }).toBeGreaterThan(12)
 })
 
 test('explains itself when the browser has no WebGL 2', async ({ page }) => {

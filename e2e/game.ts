@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 
-/** Machines without a graphics card, such as those of CI, draw fewer pixels and no shadows. */
-export const DEBUG_URL = process.env.CI || process.env.SOFTWARE ? '/?debug&dpr=0.35&quality=low' : '/?debug'
+/** Machines without a graphics card, such as those of CI, draw fewer pixels, no shadows, and only the first pictures and photos: one of the beach takes them ten seconds. */
+export const DEBUG_URL = process.env.CI || process.env.SOFTWARE ? '/?debug&dpr=0.35&quality=low&rest=600' : '/?debug'
 
 /** How long the first picture may take. Without a graphics card the shaders alone need most of a minute. */
 export const PATIENCE = process.env.CI || process.env.SOFTWARE ? 120_000 : 40_000
@@ -21,6 +21,16 @@ export async function enter(page: Page, button = 'Bắt đầu hành trình') {
   await start.click()
   // Standing on the sand means physics has loaded.
   await expect.poll(async () => (await place(page)).y, { timeout: PATIENCE }).toBeGreaterThan(1.5)
+}
+
+/** Listens to someone to the end, and always picks the first answer. */
+export async function listen(page: Page, name: string) {
+  const box = page.getByRole('region', { name: `Trò chuyện với ${name}` })
+  await expect(box).toBeVisible({ timeout: PATIENCE })
+  await expect(async () => {
+    if (await box.isVisible()) await page.keyboard.press('Enter')
+    await expect(box).toBeHidden({ timeout: 150 })
+  }).toPass({ timeout: PATIENCE, intervals: [50] })
 }
 
 export const travel = (page: Page, label: string) => page.getByLabel('Đi nhanh').selectOption({ label })

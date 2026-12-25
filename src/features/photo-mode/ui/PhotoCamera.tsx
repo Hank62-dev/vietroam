@@ -8,6 +8,7 @@ import { judgeSketch, nearestSketch, type Sketch, type View } from '@/entities/s
 import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { LAYER, PICTURE_ASPECT } from '@/shared/config/scene'
+import { drawn, drawsNow } from '@/shared/lib/pace'
 import { controls, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
 import { clamp } from '@/shared/lib/math'
@@ -119,7 +120,9 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
         .finally(() => useLens.setState({ busy: false }))
     }
 
-    if (frame) studio.preview(gl, scene, camera, { blur, filter, ev, point }, { ...frame, y: size.height - frame.y - frame.height })
+    if (!frame || !drawsNow()) return
+    studio.preview(gl, scene, camera, { blur, filter, ev, point }, { ...frame, y: size.height - frame.y - frame.height })
+    drawn()
   }, 1)
   return null
 }

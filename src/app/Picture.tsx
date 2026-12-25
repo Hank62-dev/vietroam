@@ -5,6 +5,7 @@ import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
 import { FULL_DPR } from '@/shared/config/debug'
 import { createDarkroom, type Darkroom } from '@/shared/lib/darkroom'
+import { drawAgain, drawn as rest, drawsNow } from '@/shared/lib/pace'
 import { createPass, SCREEN, type Pass } from '@/shared/lib/post'
 
 const pixels = new Vector2()
@@ -26,13 +27,14 @@ export function Picture({ onReady }: { onReady: () => void }) {
     room.current = made
     screen.current = pass
     drawn.current = ''
+    drawAgain()
     return () => { room.current = screen.current = null; made.dispose(); pass.dispose() }
   }, [quality, gl])
 
   // A positive priority makes this the one place that draws.
   useFrame(({ scene, camera }) => {
     const { mode } = useSession.getState(), { x, y } = gl.getDrawingBufferSize(pixels), now = mode === 'journal' ? `${x} ${y}` : ''
-    if (mode === 'photo' || !room.current || !screen.current || (now && drawn.current === now)) return
+    if (mode === 'photo' || !room.current || !screen.current || (now && drawn.current === now) || !drawsNow()) return
     if (stage.current !== 'ready') {
       if (stage.current === 'new') {
         const done = () => { stage.current = 'ready' }
@@ -47,6 +49,7 @@ export function Picture({ onReady }: { onReady: () => void }) {
     sharpen(screen.current, pixels, gl.getPixelRatio() / FULL_DPR)
     screen.current.draw(gl)
     if (++frames.current === 2) onReady()
+    if (frames.current >= 2) rest()
   }, 1)
   return null
 }

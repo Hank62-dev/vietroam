@@ -1,6 +1,7 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { t } from '@/shared/i18n'
+import { drawAgain } from '@/shared/lib/pace'
 
 /** Tells when the browser takes the graphics card away, for example after a phone was asleep, and when it gives it back. */
 export function ContextWatch({ onChange }: { onChange: (lost: boolean) => void }) {
@@ -8,7 +9,7 @@ export function ContextWatch({ onChange }: { onChange: (lost: boolean) => void }
   useEffect(() => {
     const stop = new AbortController(), on = { signal: stop.signal }
     canvas.addEventListener('webglcontextlost', () => onChange(true), on)
-    canvas.addEventListener('webglcontextrestored', () => onChange(false), on)
+    canvas.addEventListener('webglcontextrestored', () => { drawAgain(); onChange(false) }, on)
     return () => stop.abort()
   }, [canvas, onChange])
   return null

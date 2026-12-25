@@ -19,11 +19,11 @@ test('opens the journal, matches a drawing, sees it in colour, and keeps it afte
 
   // Too wide at first: the hint says so, and zooming in makes it match.
   await page.getByLabel('Đi nhanh').selectOption({ label: 'Góc vẽ: Vịnh buổi sớm' })
-  await page.getByRole('button', { name: 'Giơ máy ảnh lên' }).click({ timeout: 20_000 })
+  await page.getByRole('button', { name: 'Giơ máy ảnh lên' }).click({ timeout: PATIENCE })
   const hint = page.getByTestId('sketch-hint')
-  await expect(hint).toHaveText('Zoom vào gần hơn', { timeout: 20_000 })
+  await expect(hint).toHaveText('Zoom vào gần hơn', { timeout: PATIENCE })
   await page.getByLabel('Góc nhìn').fill('46')
-  await expect(hint).toHaveText('Khớp rồi, bấm máy thôi!', { timeout: 20_000 })
+  await expect(hint).toHaveText('Khớp rồi, bấm máy thôi!', { timeout: PATIENCE })
   await page.getByRole('button', { name: 'Chụp' }).click()
   await expect(page.getByText('Trùng khớp với góc vẽ của ông!')).toBeAttached({ timeout: 60_000 })
 

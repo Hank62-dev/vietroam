@@ -1,19 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { enter, PATIENCE, travel } from './game'
+import { enter, listen, PATIENCE, travel } from './game'
 
 test.describe.configure({ timeout: 300_000 + PATIENCE * 2 })
 
 const press = async (page: Page, prompt: string) => {
-  await expect(page.getByRole('button', { name: prompt })).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('button', { name: prompt })).toBeVisible({ timeout: PATIENCE })
   await page.keyboard.press('KeyE')
-}
-
-/** Listens to the end, and always picks the first answer. */
-async function talk(page: Page, name: string) {
-  const box = page.getByRole('region', { name: `Trò chuyện với ${name}` })
-  await expect(box).toBeVisible({ timeout: 10_000 })
-  for (let i = 0; i < 30 && (await box.isVisible()); i++) await page.keyboard.press('Enter')
-  await expect(box).toBeHidden()
 }
 
 /** Sits on a bench until the hour changes to `name`. */
@@ -29,7 +21,7 @@ async function draw(page: Page, title: string, fov: number) {
   await travel(page, `Góc vẽ: ${title}`)
   await press(page, 'Giơ máy ảnh lên')
   const hint = page.getByTestId('sketch-hint'), { width, height } = page.viewportSize()!
-  await expect(hint).toBeVisible({ timeout: 20_000 })
+  await expect(hint).toBeVisible({ timeout: PATIENCE })
   await page.getByLabel('Góc nhìn').fill(String(fov))
   await page.mouse.move(width / 2, height / 2)
   await expect(async () => {
@@ -59,7 +51,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await expect(page.getByText('rồi tìm bác Tư')).toBeVisible()
   await travel(page, 'Bác Tư')
   await press(page, 'Nói chuyện với bác Tư')
-  await talk(page, 'Bác Tư')
+  await listen(page, 'Bác Tư')
   await expect(page.getByText('Đã tô màu 0/3 trang')).toBeVisible()
 
   await draw(page, 'Vịnh buổi sớm', 46)
@@ -79,10 +71,10 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await expect(page.getByText('Quay lại bãi biển gặp bác Tư')).toBeVisible()
   await travel(page, 'Bác Tư')
   await press(page, 'Nói chuyện với bác Tư')
-  await talk(page, 'Bác Tư')
+  await listen(page, 'Bác Tư')
 
   // The journal opens on the map, and the seal comes down on Nha Trang.
-  await expect(journal.getByRole('group', { name: /Hoàng Sa.*Trường Sa/ })).toBeVisible({ timeout: 20_000 })
+  await expect(journal.getByRole('group', { name: /Hoàng Sa.*Trường Sa/ })).toBeVisible({ timeout: PATIENCE })
   await expect(journal.getByTestId('stamp-nha-trang')).toBeVisible()
   await journal.getByRole('button', { name: 'Món ngon' }).click()
   await expect(journal.getByRole('heading', { name: 'Nem nướng Ninh Hòa' })).toBeVisible()
