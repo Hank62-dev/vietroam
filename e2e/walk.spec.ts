@@ -27,17 +27,15 @@ test('stands on the beach even when the scene arrives late', async ({ page }, { 
   await expect.poll(async () => (await place(page)).z, { timeout: 20_000 }).toBeLessThan(before.z - 0.4)
 })
 
-test('takes the player back after falling into the sea', async ({ page }, { project }) => {
+test('swims where the sea gets deep', async ({ page }, { project }) => {
   test.skip(project.name === 'mobile', 'needs a keyboard')
   await enter(page)
   await page.keyboard.down('ShiftLeft')
   await page.keyboard.down('KeyW')
-  // Wading is fine; only deep water brings the player back to the last dry spot.
-  await expect(page.getByTestId('rescue')).toHaveClass(/opacity-100/, { timeout: 60_000 })
+  await expect(page.getByText(/để lặn/)).toBeVisible({ timeout: 60_000 })
   await page.keyboard.up('KeyW')
-  // On a slow machine the key is let go a little after coming back, so the feet may be wet again.
-  await expect(page.getByTestId('rescue')).not.toHaveClass(/opacity-100/, { timeout: 20_000 })
-  await expect.poll(height(page), { timeout: 20_000 }).toBeGreaterThan(-0.3)
+  await page.keyboard.up('ShiftLeft')
+  await expect(page.getByTestId('rescue')).not.toHaveClass(/opacity-100/)
 })
 
 test('takes the cable car, and sees the bay from above', async ({ page }, { project }) => {

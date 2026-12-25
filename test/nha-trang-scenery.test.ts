@@ -1,5 +1,7 @@
+import { Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { strips } from '@/shared/lib/mesh-kit'
+import { SPOTS } from '@/widgets/region-nha-trang/lib/layout'
 import { nhaTrang } from '@/widgets/region-nha-trang/lib/region'
 import { SCENERY } from '@/widgets/region-nha-trang/lib/scenery'
 import { groundHeight, TOWN } from '@/widgets/region-nha-trang/lib/terrain'
@@ -14,7 +16,15 @@ describe('scenery', () => {
     if (far) expect(far.getAttribute('position').count).toBeLessThan(geometry.getAttribute('position').count / 2)
   })
 
-  it('stays within what the plan allows for everything together', () => expect(parts.reduce((sum, part) => sum + triangles(part), 0)).toBeLessThan(230_000))
+  // Parts that are far away are replaced by their stand-ins, so what counts is what is near one place.
+  it.each(SPOTS)('stays within what the plan allows, seen from $id', ({ position }) => {
+    const drawn = parts.reduce((sum, { geometry, far, reach }) => {
+      geometry.computeBoundingSphere()
+      const { center, radius } = geometry.boundingSphere!, near = center.distanceTo(new Vector3(...position)) < reach + radius
+      return sum + (near ? triangles({ geometry }) : far ? triangles({ geometry: far }) : 0)
+    }, 0)
+    expect(drawn).toBeLessThan(230_000)
+  })
 
   it('loses no triangle when it is cut into strips', () => {
     const whole = parts.find(({ id }) => id === 'sea front')!.geometry, cut = strips(whole, 110)

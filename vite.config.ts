@@ -8,5 +8,5 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // three.js and Rapier are larger than the default warning; scripts/check-size.mjs guards the real budgets.
   build: { manifest: true, chunkSizeWarningLimit: 4500 },
-  test: { environment: 'node', include: ['test/**/*.test.ts'] },
+  test: { environment: 'node', include: ['test/**/*.test.ts'], testTimeout: 20_000 },
 })

@@ -19,6 +19,13 @@ describe('reading a save', () => {
     expect(save).toEqual({ ...emptySave(), hasJournal: true, completedSketchIds: ['a'] })
   })
 
+  it('keeps the bag and the clothes, also of a save that did not have them yet', () => {
+    const worn = { ...emptySave(), bag: { ...emptySave().bag, wood: 2 }, outfit: 'hue' }
+    expect(readSave(structuredClone(worn))).toEqual(worn)
+    expect(readSave({ ...worn, bag: undefined, outfit: undefined })).toMatchObject({ bag: emptySave().bag, outfit: 'traveller' })
+    expect(readSave({ ...worn, bag: 'oops', outfit: 7 })).toMatchObject({ bag: emptySave().bag, outfit: 'traveller' })
+  })
+
   it('forgets a place below the sand, where nobody can move', () => {
     const at = (y: number) => readSave({ ...emptySave(), place: { destinationId: 'nha-trang', position: [0, y, 10], yaw: 0 } }).place
     expect(at(0)).toBeNull()

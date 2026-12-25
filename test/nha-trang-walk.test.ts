@@ -22,7 +22,7 @@ function follow(walker: Walker, route: [string, number, number][]) {
       const dx = x - walker.feet[0], dz = z - walker.feet[2], left = Math.hypot(dx, dz)
       if (left < 0.6) break
       walker.step({ x: dx / left, z: dz / left, run: true, jump: false }, 1 / 60)
-      if (walker.drowning) throw new Error(`Fell into the water on the way to ${name}, at ${walker.feet.map((v) => v.toFixed(1))}`)
+      if (walker.swimming) throw new Error(`Fell into the water on the way to ${name}, at ${walker.feet.map((v) => v.toFixed(1))}`)
     }
     if (time >= limit) throw new Error(`Stuck on the way to ${name}, at ${walker.feet.map((v) => v.toFixed(1))}`)
   }
@@ -46,12 +46,12 @@ describe('Nha Trang on foot', () => {
     const walker = createWalker(world, at('beach'))
     follow(walker, [['promenade', 0, 38], ['station', 230, 46], ['platform', 230, 70]])
     expect(walker.feet[1]).toBeCloseTo(2.7 + 1.2, 0)
-    follow(walker, [['road', 230, 48], ['museum gate', 390, 50], ['hall', 390, 80]])
+    follow(walker, [['road', 230, 48], ['museum gate', 390, 50], ['hall', 390, 71], ['round the whale', 377, 78], ['behind it', 384, 87], ['aquarium door', 390, 87], ['dark room', 390, 93.5], ['round tank', 383, 96], ['mouth of the tunnel', 378, 101], ['tunnel', 378.6, 108], ['bend', 384, 113], ['far end', 390, 114.2], ['bend back', 396, 113], ['way out', 401.4, 108], ['dark room again', 402, 100]])
   })
 
   it('leads around the plaza and up to the station on Hòn Tre', () => {
     const walker = createWalker(world, at('island'))
-    follow(walker, [['fountain', 258, -874], ['lookout', 304, -836], ['stairs', 270, -858], ['platform', 270, -844]])
+    follow(walker, [['fountain', 258, -874], ['lookout', 304, -836], ['foot of the stairs', 270, -861], ['door', 270, -855], ['platform', 270, -844]])
   })
 
   it('keeps zones 150 to 400 m apart, 1 to 3 minutes on foot', () => {
@@ -65,9 +65,9 @@ describe('Nha Trang on foot', () => {
   it('never lets anyone fall out of the map, whichever way they run', () => {
     for (let i = 0; i < 24; i++) {
       const walker = createWalker(world, SPOTS[i % SPOTS.length]!.position), angle = i * 2.4
-      for (let step = 0; step < 60 * 25 && !walker.drowning; step++) walker.step({ x: Math.cos(angle), z: Math.sin(angle), run: true, jump: step % 90 === 0 }, 1 / 60)
+      for (let step = 0; step < 60 * 25 && !walker.swimming; step++) walker.step({ x: Math.cos(angle), z: Math.sin(angle), run: true, jump: step % 90 === 0 }, 1 / 60)
       expect(walker.safe[1]).toBeGreaterThan(0.3)
-      if (walker.drowning) expect(walker.feet[1]).toBeGreaterThan(-3)
+      if (walker.swimming) expect(walker.feet[1]).toBeGreaterThan(-3)
     }
   })
 })

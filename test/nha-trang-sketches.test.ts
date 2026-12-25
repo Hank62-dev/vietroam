@@ -22,7 +22,7 @@ const spot = (id: string) => SPOTS.find((other) => other.id === id)!.position
 function walk(from: Vec3, [x, , z]: Vec3) {
   const walker = createWalker(world, from)
   let left = Infinity
-  for (let step = 0; step < 60 * 40 && left > 0.4 && !walker.drowning; step++) {
+  for (let step = 0; step < 60 * 40 && left > 0.4 && !walker.swimming; step++) {
     const dx = x - walker.feet[0], dz = z - walker.feet[2]
     left = Math.hypot(dx, dz)
     walker.step({ x: dx / left, z: dz / left, run: left > 3, jump: false }, 1 / 60)
@@ -41,8 +41,8 @@ function photographed({ position, yaw, pitch, fov }: Omit<View, 'roll'>) {
 }
 
 describe('sketches of Nha Trang', () => {
-  it.each([['vinh-buoi-som', 'beach'], ['thap-tren-doi', 'temple'], ['nhin-tu-dao', 'island']])('%s can be reached on foot from %s, and matches there', (id, start) => {
-    const sketch = SKETCHES.find((other) => other.id === id)!, { left, feet } = walk(spot(start), sketch.stand)
+  it.each<[string, string, Vec3?]>([['vinh-buoi-som', 'beach'], ['thap-tren-doi', 'temple'], ['nhin-tu-dao', 'island', [252, 4, -861]]])('%s can be reached on foot from %s, and matches there', (id, start, around) => {
+    const sketch = SKETCHES.find((other) => other.id === id)!, { left, feet } = walk(around ? walk(spot(start), around).feet : spot(start), sketch.stand)
     expect(left).toBeLessThan(0.5)
     // Lifting the camera at the spot, with the right aim, has to be enough.
     expect(judgeShot({ ...sketch.shot, position: [feet[0], feet[1] + 1.5, feet[2]], roll: 0 }, sketch.shot)).toMatchObject({ match: true })
@@ -63,7 +63,7 @@ describe('landmarks of Nha Trang', () => {
   // One place on foot from which each of them can be photographed.
   it.each<[string, Vec3, number]>([
     ['thap-tram-huong', [-60, 2.7, 16], 60], ['thap-ba', [-330, 2.6, 21], 60], ['cau-xom-bong', [-160, 2.2, 14], 70], ['cap-treo', [230, 2.7, 46], 75],
-    ['hon-tre', [0, 2.5, 20], 50], ['vong-quay', [270, 4, -850], 80], ['vien-hai-duong-hoc', [390, 2.7, 44], 75], ['xuong-ca-voi', [390, 2.9, 69], 80],
+    ['hon-tre', [0, 2.5, 20], 50], ['vong-quay', [270, 4, -861], 80], ['vien-hai-duong-hoc', [390, 2.7, 44], 75], ['xuong-ca-voi', [390, 2.9, 69], 80],
   ])('%s can be photographed', (id, from, fov) => expect(look(from, LANDMARKS.find((other) => other.id === id)!.bounds.center, fov)).toContain(id))
 
   it('does not see through the hill or with the back turned', () => {
