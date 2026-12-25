@@ -16,9 +16,9 @@ import { DishCard, LandmarkCard } from '@/widgets/info-card'
 import { Bag } from '@/widgets/bag'
 import { Journal } from '@/widgets/journal'
 import { PlayHud } from '@/widgets/play-hud'
-import { nhaTrang } from '@/widgets/region-nha-trang'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { MapSheet, VietnamMap } from '@/widgets/vietnam-map'
+import { region, travelTo } from '../region'
 import { act, endTalk, endVisit, goal, keepPlace, standUp, tellRescue, takeOut, useNews, visit, wear } from '../model'
 
 function News({ high = false }: { high?: boolean }) {
@@ -29,13 +29,13 @@ function News({ high = false }: { high?: boolean }) {
 
 /** More places to jump to with ?debug. */
 function testSpots(): Spot[] {
-  const { journal, sketches, people, targets } = nhaTrang
+  const { journal, sketches, people, targets } = region()
   const beside = (id: string, name: string, [x, y, z]: Spot['position']): Spot => ({ id, name, position: [x, y + 0.3, z + 2], yaw: 0 })
   return [
     beside('journal', t('Cuốn sổ'), journal.position),
     ...people.filter(({ lines }) => lines).map(({ id, name, position }) => beside(id, name, position)),
     ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
-    beside('bench', t('Ghế đá'), targets.find(({ action }) => action.type === 'rest')!.position),
+    ...targets.filter(({ action }) => action.type === 'rest').slice(0, 1).map(({ position }) => beside('bench', t('Ghế đá'), position)),
     ...sketches.map(({ id, title, stand, shot }) => ({ id, name: t('Góc vẽ: {0}', title), position: stand, yaw: shot.yaw })),
     ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: t('Sân ga: {0}', id), position, yaw: 0 })),
   ]
@@ -44,7 +44,7 @@ function testSpots(): Spot[] {
 /** The part of the game that is ordinary web page, laid over the canvas. */
 export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLeave: () => void }) {
   const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), aboard = inCabin || atFair, { riding, swimming, rowing, rescued } = usePlayerStore()
-  const { spots, landmarks, foods, people, sketches, cable } = nhaTrang, walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
+  const { spots, landmarks, foods, people, sketches, cable, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
   const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
 
   useEffect(keepPlace, [])
@@ -65,14 +65,14 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
           {!aboard && !riding && !swimming && !rowing && <InteractPrompt onAct={act} />}
           <MovePanel />
           <FairPanel />
-          <RidePanel platforms={cable.platforms} />
+          {cable && <RidePanel platforms={cable.platforms} />}
           <News high />
         </>
       )}
       {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
-      {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} here={nhaTrang.id} />} onClose={resumeWalk} />}
+      {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} here={here} />} onClose={resumeWalk} />}
       {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} hasJournal={save.hasJournal} onUse={takeOut} onClose={resumeWalk} />}
-      {mode === 'map' && <MapSheet stampIds={save.stampIds} here={nhaTrang.id} onClose={resumeWalk} />}
+      {mode === 'map' && <MapSheet stampIds={save.stampIds} here={here} onPick={(id) => (id === here ? resumeWalk() : travelTo(id))} onClose={resumeWalk} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
       {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}
       {board && <LandmarkCard landmark={board} onClose={resumeWalk} />}

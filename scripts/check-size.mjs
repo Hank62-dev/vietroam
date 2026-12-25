@@ -7,7 +7,7 @@ const MB = 1024 * 1024
 const COMPRESSED = new Set(['.js', '.css', '.html', '.svg'])
 /** What the page waits for. Models and pictures of the scene come in afterwards, while one already looks at it or plays. */
 const AWAITED = new Set([...COMPRESSED, '.woff2'])
-const TITLE = ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx'], PLAY = [...TITLE, 'src/pages/play/ui/PlayScene.tsx', 'src/pages/play/ui/PlayInterface.tsx', 'src/pages/play/ui/Studio.tsx']
+const TITLE = ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx', 'src/widgets/region-nha-trang/index.ts'], PLAY = [...TITLE, 'src/pages/play/ui/PlayScene.tsx', 'src/pages/play/ui/PlayInterface.tsx', 'src/pages/play/ui/Studio.tsx']
 const STAGES = [
   { name: 'Title screen', budget: 2 * MB, entries: TITLE, awaited: true },
   { name: 'Start playing', budget: 4 * MB, entries: PLAY, awaited: true },

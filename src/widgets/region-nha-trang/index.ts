@@ -1,3 +1,5 @@
-export { NhaTrangBay } from './ui/NhaTrangBay'
-export { nhaTrangShape } from './lib/world-shape'
-export { nhaTrang } from './lib/region'
+import { nhaTrangData } from './lib/region'
+import { nhaTrangShape } from './lib/world-shape'
+import { NhaTrangBay } from './ui/NhaTrangBay'
+
+export const nhaTrang = { ...nhaTrangData, shape: nhaTrangShape, Scene: NhaTrangBay }

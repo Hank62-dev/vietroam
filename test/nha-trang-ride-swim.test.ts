@@ -6,7 +6,7 @@ import { createWalker } from '@/features/move-player/lib/walker'
 import { PLAYER } from '@/shared/config/player'
 import { inPark, QUAY } from '@/widgets/region-nha-trang/lib/park'
 import { ISLAND } from '@/widgets/region-nha-trang/lib/terrain'
-import { nhaTrang } from '@/widgets/region-nha-trang/lib/region'
+import { nhaTrangData as nhaTrang } from '@/widgets/region-nha-trang/lib/region'
 import { createLand } from '@/widgets/region-nha-trang/lib/world-shape'
 
 let world: CharacterWorld

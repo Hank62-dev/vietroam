@@ -19,6 +19,6 @@ if (language === 'en') {
   }
 }
 
-showLoader({ label: t('Đang tải Nha Trang…'), share: 0.15 })
+showLoader({ label: t('Đang mở Sổ Tay Di Sản…'), share: 0.15 })
 const { App } = await import('@/app/App')
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

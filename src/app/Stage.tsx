@@ -5,15 +5,15 @@ import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
 import { advanceDay } from '@/entities/time-of-day'
 import { AdaptResolution } from '@/features/adapt-resolution'
-import { PlayInterface, PlayScene, preloadPlay, Studio } from '@/pages/play'
+import { PlayInterface, PlayScene, preloadPlay, region, Studio } from '@/pages/play'
 import { DEBUG, FULL_DPR } from '@/shared/config/debug'
-import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
-import { NhaTrangBay } from '@/widgets/region-nha-trang'
 import { ContextWatch, LostPicture } from './LostPicture'
 import { Picture } from './Picture'
 import { TitleCamera } from './TitleCamera'
+
+const { Scene, view, title: { home, look } } = region()
 
 interface Props { playing: boolean; onReady: () => void; onLeave: () => void }
 
@@ -34,17 +34,17 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         className="touch-none"
         shadows="percentage"
         dpr={full}
-        camera={{ fov: 50, near: 0.15, far: 4000, position: [-9, 4.2, 17] }}
+        camera={{ fov: 50, near: 0.15, far: 4000, position: home }}
         gl={{ toneMapping: NoToneMapping, antialias: false }}
         // One frame is drawn in several steps, and the measurements are about all of them.
         onCreated={({ gl }) => { gl.info.autoReset = false; gl.debug.checkShaderErrors = DEBUG }}
-        aria-label={t('Vịnh Nha Trang buổi sớm')}
+        aria-label={view}
         role="img"
       >
         <ClockDriver />
         <ContextWatch onChange={setLost} />
-        <NhaTrangBay />
-        {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera />}
+        <Scene />
+        {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera home={home} look={look} />}
         {settled && <Suspense><Studio /></Suspense>}
         <Picture onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
         <AdaptResolution key={full} full={full} paused={reading} />

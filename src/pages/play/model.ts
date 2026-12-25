@@ -16,7 +16,10 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { controls } from '@/shared/lib/controls'
 import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
-import { nhaTrang as region } from '@/widgets/region-nha-trang'
+import { region as currentRegion } from './region'
+
+// This file is only fetched once the region is there.
+const region = currentRegion()
 
 /** Time to enjoy the match before the journal opens. */
 const REVEAL_AFTER_MS = 1500
@@ -35,7 +38,7 @@ const openSketches = ({ completedSketchIds }: SaveData) => region.sketches.filte
 const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
 
 /** Things the player can use right now. */
-export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), { id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } }, ...(save.hasJournal ? openSketches(save) : [region.journal])]
+export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), ...(bike.position[1] > -20 ? [{ id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } } satisfies Interactable] : []), ...(save.hasJournal ? openSketches(save) : [region.journal])]
 
 /** Those worth a pillar of light: the next steps of the story. */
 export function guides(save: SaveData): Interactable[] {
@@ -51,11 +54,11 @@ export function guides(save: SaveData): Interactable[] {
 export function goal(save: SaveData): string {
   const { sketches } = region
   switch (questStep(region.quest, save)) {
-    case 'find-journal': return t('Có một cuốn sổ cũ trên thùng gỗ gần mép nước.')
-    case 'meet-guide': return t('Hỏi bác ngư dân bên mấy chiếc thuyền xem cuốn sổ này của ai.')
+    case 'find-journal': return region.goals.find
+    case 'meet-guide': return region.goals.meet
     case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.', save.completedSketchIds.length, sketches.length)
-    case 'return': return t('Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.')
-    case 'done': return t('Đã nhận con dấu Nha Trang. Cứ thong thả dạo chơi.')
+    case 'return': return region.goals.back
+    case 'done': return region.goals.done
   }
 }
 
@@ -143,7 +146,7 @@ export function takeOut(id: ItemId) {
   if (playerView.riding) return id === 'xe-may' ? undefined : tell(t('Xuống xe đã.'))
   if (id === 'xe-may') {
     if (playerView.position.y < 0.4) return tell(t('Lên chỗ đất khô hơn rồi gọi xe.'))
-    if (playerView.position.z < 6 && playerView.position.z > -300 && !region.onSand(x, z)) return tell(t('Chỗ này xe không vào được.'))
+    if (!region.canDrive(x, z)) return tell(t('Chỗ này xe không vào được.'))
     parkBike(playerView.position.toArray(), playerView.facing)
     playerView.seat = null
     playerView.riding = true

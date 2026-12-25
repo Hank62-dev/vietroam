@@ -6,7 +6,7 @@ import { TAKEN_BENCHES } from './crowd'
 import { hammockAt, onSand } from './camping'
 import { COUNTERS, FOODS } from './foods'
 import { BOARDS, JOURNAL, LANDMARKS } from './landmarks'
-import { CABLE, PLATFORMS, SPOTS } from './layout'
+import { PLATFORMS, SPOTS } from './layout'
 import { CAROUSEL, inPark, WHEEL_AT } from './park'
 import { GUIDE_ID, PEOPLE } from './people'
 import { BENCH_SEATS, MEAL_SEATS } from './seats'
@@ -35,10 +35,14 @@ const rides: Interactable[] = [
 ]
 
 /** Everything the game needs to know about this destination, apart from how it looks. */
-export const nhaTrang = {
-  id: 'nha-trang', name: 'Nha Trang',
+export const nhaTrangData = {
+  id: 'nha-trang', name: 'Nha Trang', view: t('Vịnh Nha Trang buổi sớm'), title: { home: [-9, 4.2, 17] as Vec3, look: [8, 6, -60] as Vec3 },
+  goals: {
+    find: t('Có một cuốn sổ cũ trên thùng gỗ gần mép nước.'), meet: t('Hỏi bác ngư dân bên mấy chiếc thuyền xem cuốn sổ này của ai.'),
+    back: t('Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.'), done: t('Đã nhận con dấu Nha Trang. Cứ thong thả dạo chơi.'),
+  },
   spots: SPOTS, landmarks: LANDMARKS, sketches: SKETCHES, foods: FOODS, people: PEOPLE,
-  cable: { loop: CABLE, platforms: PLATFORMS },
+  cable: { platforms: PLATFORMS },
   quest: { destinationId: 'nha-trang', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
   /** Things that can be used from the start. */
   targets: [...BOARDS, ...COUNTERS, ...shops, ...rides, ...seats, ...gates, ...talks],
@@ -47,6 +51,8 @@ export const nhaTrang = {
   mealSeat: (foodId: string) => MEAL_SEATS.find(({ mealId }) => mealId === foodId)!,
   /** Where the player's motorbike waits at the start. */
   bike: { position: [6, TOWN, 40.6] as Vec3, yaw: -1.9 },
+  /** Not on the sand, except where it is part of the town, nor into the sea. */
+  canDrive: (x: number, z: number) => z >= 6 || z <= -300 || onSand(x, z),
   /** In the middle of the bay, too far from both shores to swim on. And nobody belongs under the island, however they got there. */
   lost: (x: number, y: number, z: number) => (z < -330 && z > -690) || (Math.abs(x - ISLAND.x) < ISLAND.width / 2 - 1 && Math.abs(z - ISLAND.z) < ISLAND.depth / 2 - 1 && y < islandHeight(x, z) - 3),
   /** The nearest place to bring somebody to who has no dry land to go back to. */
