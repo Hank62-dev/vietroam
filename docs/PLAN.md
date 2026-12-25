@@ -1,6 +1,6 @@
-# VietRoam: Sổ Tay Di Sản – Kế hoạch triển khai
+# VietRoam: Dấu Chân Việt – Kế hoạch triển khai
 
-> v3.0, 25/12/2026. Tên cũ trong bản v2.0: Dấu Chân Chữ S. Thay thế phần kỹ thuật và lộ trình của [bản v2.0](archive/master-plan-v2-unity.md). Cốt truyện và ý tưởng gameplay ở mục 2–4 của bản cũ vẫn dùng, trừ những điểm được sửa bên dưới.
+> v3.0, 25/12/2026. Tên cũ: Dấu Chân Chữ S (bản v2.0), Sổ Tay Di Sản (tới M2). "Sổ Tay Di Sản" giờ là tên cuốn sổ của ông trong game. Thay thế phần kỹ thuật và lộ trình của [bản v2.0](archive/master-plan-v2-unity.md). Cốt truyện và ý tưởng gameplay ở mục 2–4 của bản cũ vẫn dùng, trừ những điểm được sửa bên dưới.
 
 ## 1. Quyết định công nghệ
 
@@ -105,12 +105,15 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 **Nghiệm thu:** 5 người chơi thử greybox hoàn thành một góc chụp mà không cần chỉ dẫn. Nếu khoảnh khắc tranh lên màu không gây thích thú thì chỉnh lại trước khi đầu tư đồ họa.
 
 ### M3. Nội dung và phương tiện
-- [ ] Cáp treo: lên, ngắm 360°, xuống; chụp ảnh được khi đang đi
-- [ ] Hội thoại, quest, quầy ẩm thực, ghế đá tua giờ
-- [ ] Chu kỳ ngày đêm liên tục
-- [ ] Menu và bản đồ Việt Nam (chỉ Nha Trang mở)
+- [x] Cáp treo: lên, ngắm 360°, xuống; chụp ảnh được khi đang đi
+- [x] Hội thoại, quest, quầy ẩm thực, ghế đá tua giờ
+- [x] Chu kỳ ngày đêm liên tục
+- [x] Menu và bản đồ Việt Nam (chỉ Nha Trang mở)
+- [x] Logo và nhân vật chính theo bản thiết kế trang phục
 
 **Nghiệm thu:** chơi hết quest chính từ đầu tới Golden Stamp bằng greybox; test e2e chạy được luồng này.
+
+**Kết quả (25/12/2026):** `e2e/quest.spec.ts` đi trọn từ lúc nhặt sổ, gặp bác Tư, tô ba tranh đúng giờ, ăn thử, tới lúc đóng dấu và tải lại trang vẫn còn dấu. Bài này dùng menu "Đi nhanh" của `?debug` để nhảy giữa các khu; phần đi bộ giữa các khu do unit test kiểm tra.
 
 ### M4. Đồ họa và âm thanh
 - [ ] Từ góc biển ở M1, hoàn thiện **một** góc có công trình ở khu A để chốt phong cách trước khi nhân rộng

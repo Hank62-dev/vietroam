@@ -1,8 +1,10 @@
-# VietRoam: Sổ Tay Di Sản
+# VietRoam: Dấu Chân Việt
+
+<img src="src/widgets/title-screen/logo.webp" alt="Logo VietRoam: Dấu Chân Việt" width="320" />
 
 Game khám phá Việt Nam 3D, chơi ngay trên trình duyệt, không cần tải về. Người chơi đi theo cuốn sổ tay của ông nội, chụp lại các góc ảnh ông từng phác thảo và biến nét chì thành tranh màu nước.
 
-**Trạng thái:** đang làm. Trong map Nha Trang dựng bằng khối tạm (greybox), người chơi nhặt được cuốn sổ, tìm góc vẽ của ông, chụp ảnh cho khớp và xem tranh lên màu; tiến trình và ảnh lưu ngay trong trình duyệt. Chơi được trên máy tính và điện thoại. Chưa có cáp treo, nhân vật khác, âm thanh hay model thật.
+**Trạng thái:** đang làm. Trong map Nha Trang dựng bằng khối tạm (greybox), chơi được trọn câu chuyện đầu tiên: nhặt cuốn sổ, gặp bác Tư, đi cáp treo ra đảo, tô màu ba bức tranh đúng giờ ông từng vẽ, ăn thử món địa phương và nhận con dấu Nha Trang. Tiến trình và ảnh lưu ngay trong trình duyệt. Chơi được trên máy tính và điện thoại. Công trình vẫn là khối tạm và chưa có âm thanh.
 
 **Công nghệ:** TypeScript, Vite, React, Three.js (React Three Fiber), Rapier, Zustand, Tailwind CSS.
 

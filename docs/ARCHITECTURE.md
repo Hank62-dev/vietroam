@@ -25,11 +25,11 @@ Feature-Sliced Design: lớp trên chỉ import lớp dưới.
 src/
 ├── app/            # khởi động, provider, vòng lặp game
 ├── pages/          # play: nối các feature thành luồng chơi
-├── widgets/        # play-hud, journal, place-card, region-nha-trang
+├── widgets/        # play-hud, journal, info-card, vietnam-map, title-screen, region-nha-trang
 ├── features/       # move-player, interact, photo-mode, draw-sketches,
-│                   # adapt-resolution; sau này: ride-cable-car, time-of-day, dialogue
+│                   # adapt-resolution, ride-cable-car, converse, rest
 ├── entities/       # player, physics, session, interactable, landmark,
-│                   # sketch, photo, progress; sau này: npc, quest, fish
+│                   # sketch, photo, progress, npc, character, quest, food, cable-car, time-of-day
 └── shared/         # ui, lib (toán, spline), config, assets
 content/            # dữ liệu tĩnh: landmarks, dialogues, quests (vi, en)
 assets-src/         # .blend và file gốc (Git LFS)
@@ -52,7 +52,7 @@ Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()`
 
 - `Landmark` (`entities/landmark`): tên, mô tả, nguồn, và hộp bao dùng để nhận diện trong ảnh. Câu nào về lịch sử cũng phải có nguồn đã mở ra đọc.
 - `Sketch` (`entities/sketch`): chỗ đứng, tư thế máy ảnh (`shot`), lời ông viết ở mặt trước và mặt sau.
-- `SaveData` (`entities/progress`): `version`, đã có sổ chưa, địa danh và trang ký họa đã xong, chỗ đứng khô ráo gần nhất. `readSave` nhận dữ liệu bất kỳ và giữ lại mọi phần đọc được, nên save cũ hoặc hỏng không làm sập game. Khi thêm trường (món ăn, quest, giờ) thì tăng `version` và nâng cấp ở đây.
+- `SaveData` (`entities/progress`): `version`, đã có sổ chưa, địa danh và trang ký họa đã xong, chỗ đứng khô ráo gần nhất, người đã gặp, món đã ăn, con dấu, khu đã tới và giờ trong game. `readSave` nhận dữ liệu bất kỳ và giữ lại mọi phần đọc được, nên save cũ hoặc hỏng không làm sập game. Thêm trường thì tăng `version` và nâng cấp ở đây.
 - Ảnh nằm ở bảng IndexedDB riêng. Trình duyệt không cho lưu thì game vẫn chạy và sổ tay hiện cảnh báo. Save không đọc được thì không bao giờ bị ghi đè.
 
 Dữ liệu của một điểm đến gom trong `widgets/region-*/lib/region.ts`. Chữ hiện mới có tiếng Việt; tách sang `content/` khi làm bản tiếng Anh.
@@ -66,7 +66,15 @@ Dữ liệu của một điểm đến gom trong `widgets/region-*/lib/region.ts
 
 ### Trạng thái phiên chơi
 
-`entities/session` giữ người chơi đang làm gì: `walk`, `photo`, `journal` hoặc `reading`. Đi lại chỉ chạy ở `walk`; `photo` dừng đồng hồ game. `pages/play/model.ts` là nơi duy nhất nối các feature với nhau (chụp xong thì ghi sổ, khớp tranh thì mở sổ).
+`entities/session` giữ người chơi đang làm gì: `walk`, `photo`, `journal`, `reading`, `talking`, `tasting` hoặc `resting`. Đi lại chỉ chạy ở `walk`; `photo` dừng đồng hồ game. `pages/play/model.ts` là nơi duy nhất nối các feature với nhau (chụp xong thì ghi sổ, khớp tranh thì mở sổ).
+
+### Quest và hội thoại
+
+`questStep` suy ra bước hiện tại từ save, không lưu bước riêng nên không thể lệch nhau: tìm sổ → gặp bác Tư → ba góc vẽ → quay lại → xong. HUD, cột sáng và lời thoại đều đọc từ đây. Mỗi `Npc` có hàm `lines(save)` trả về danh sách câu; câu trả lời của người chơi có thể rẽ sang danh sách khác.
+
+### Nhân vật
+
+`entities/character` ghép người từ khối nhỏ có màu theo đỉnh (`shared/lib/mesh-kit.ts`): một thân và tám khúc tay chân xoay theo tốc độ đi. Người chơi (`traveller.ts`) làm theo bản thiết kế trang phục; người dân dùng `Outfit` đơn giản hơn.
 
 ### Tương tác
 
@@ -95,14 +103,14 @@ u_i(time) = profile((time + i * T / 8) mod T)
 
 `profile` chạy đều ngoài biển và chậm dần, dừng, tăng dần ở hai ga. Ví dụ mỗi chiều 68 giây và dừng 12 giây thì `T = 160` giây, cabin cách nhau 20 giây. Thời gian dừng luôn nhỏ hơn khoảng cách này nên hai cabin không chồng nhau. Test: tại mọi thời điểm, khoảng cách tối thiểu giữa hai cabin lớn hơn chiều dài cabin.
 
-Khi lên cabin: tắt điều khiển và collider nhân vật, cho nhân vật bám theo cabin; khi xuống thì đặt ở điểm cố định trên sân ga. Nếu tải lại trang giữa chuyến thì trở về ga gần nhất.
+Bấm lên cáp là đứng đợi, cabin kế tiếp dừng thì tự lên. Trong cabin, `playerView.carrier` chỉ vào sàn cabin và nhân vật bám theo điểm đó, không đi lại; mặc định nhìn từ mắt mình, cuộn chuột để nhìn từ ngoài. Tới ga thì hiện nút xuống, hoặc ngồi tiếp để quay về. Rời game giữa chuyến thì trở lại sân ga lúc lên.
 
 ### Nước, trời và cảnh nền
 
 Dựng bằng `ShaderMaterial` và hình học sinh từ code, không tải model:
 
 - **Nước:** vài sóng Gerstner cho hình dạng, normal cuộn cho gợn nhỏ, màu theo độ sâu, bọt ở mép bờ, phản chiếu màu trời và nắng. Không render lại cảnh để làm phản chiếu.
-- **Trời và mây:** nướng ra texture nhỏ, chỉ cập nhật từng phần khi giờ thay đổi.
+- **Trời và mây:** một shader cho cả bầu trời, có sao, mặt trăng và mây đổi màu theo giờ.
 - **Đồi xa, rừng dừa:** heightmap và instancing.
 
 ### Tự điều chỉnh chất lượng
@@ -111,7 +119,7 @@ Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render 
 
 ### Ngày đêm
 
-Danh sách mốc `{ hour, sunColor, sunIntensity, fog, sky, exposure }`, nội suy vòng qua nửa đêm. Một `DirectionalLight` có bóng, đi theo người chơi. Đèn đường và đèn lồng dùng vật liệu emissive, chỉ vài đèn gần nhất là đèn thật.
+Một giờ game dài một phút. `daylight.ts` là danh sách mốc giờ, nội suy vòng qua nửa đêm. Một `DirectionalLight` có bóng đi theo người chơi: ban ngày là mặt trời, ban đêm là mặt trăng. Đèn lồng tự sáng, chỉ vài đèn là đèn thật. Tranh trong sổ được vẽ với ánh sáng lúc ông ngồi vẽ (`lightForDrawing`), và chỉ khớp khi chụp đúng khung giờ của tranh.
 
 ### Đàn cá
 
