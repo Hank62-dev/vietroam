@@ -2,7 +2,7 @@ import type { BufferGeometry } from 'three'
 import { GONDOLA } from '@/entities/cable-car'
 import { blob, box, cone, merge, rod } from '@/shared/lib/mesh-kit'
 import type { Block, Vec3 } from '@/shared/lib/world'
-import { basketBoat, bench, boat, crate, lampPosts, lotusTower, parasols, scooter, stall } from '../models/beach'
+import { basketBoat, bench, boat, crate, lampPosts, lotusTower, parasols, stall } from '../models/beach'
 import { pylon, station } from '../models/cableway'
 import { chamTower, mandapa } from '../models/cham'
 import { castle, fountain, lookout, wheelLegs } from '../models/island'
@@ -21,7 +21,7 @@ const draw = ({ shape, position: [x, y, z], size: [w, h, d], color, rotation, su
 /** Blocks that are drawn as they are, between two longitudes. */
 const plain = (modern: boolean, from: number, to: number, far = false) => BLOCKS.filter((block) => !block.hidden && !!block.modern === modern && block.position[0] >= from && block.position[0] < to && block.position[2] < -400 === far).map(draw)
 
-const AWNINGS = ['#c0392b', '#2e7d6b', '#d98e2b', '#2c6e91'], GOODS = ['clay', 'shells', 'grill', 'fruit', 'pot'] as const, PAINTS = ['#b23a35', '#2f4f6f', '#e9e4d8', '#3a3f43', '#5f8f7a']
+const AWNINGS = ['#c0392b', '#2e7d6b', '#d98e2b', '#2c6e91'], GOODS = ['clay', 'shells', 'grill', 'fruit', 'pot'] as const
 export const LAMPS = range(14, (i) => onTown(-150 + i * 40, 42.6)), { x: DX, y: DY, z: DZ } = ISLAND_PLAZA
 
 export interface Part {
@@ -46,7 +46,6 @@ export const SCENERY: Part[] = [
     ...lotusTower(LOTUS), ...plain(true, -160, 1000),
     // Gate of the night market
     ...[-3.4, 3.4].map((side) => rod(0.14, 0.18, 5.2, '#9c2b22', { at: [99 + side, TOWN + 2.6, 56.6] }, 10)), box(7.6, 0.2, 0.3, '#9c2b22', { at: [99, TOWN + 5.2, 56.6] }), box(6.6, 1.4, 0.12, '#7d211a', { at: [99, TOWN + 4.4, 56.6] }),
-    ...range(13, (i) => scooter(PAINTS[i % 5]!, { at: onTown(-70 + i * 1.05 + (i > 6 ? 78 : 0), 55.6), turn: [0, 1.45 + Math.sin(i * 3) * 0.08, 0] })).flat(),
   ]),
   part('shade', false, 380, () => shadeTrees(range(17, (i) => onTown(-146 + i * 21.5, i % 2 ? 56.8 : 58))), () => range(17, (i) => blob(2.6, '#4c7a35', { at: [-146 + i * 21.5, TOWN + 4.6, i % 2 ? 56.8 : 58] }, 0))),
   ...[0, 1].map((half) => part(`hotels ${half}`, true, 5000, () => HOTELS.filter(({ at }) => at[0] < 60 === (half === 0)).flatMap(({ at, size, paint, near }, i) => house(at, size, paint, near, i)))),

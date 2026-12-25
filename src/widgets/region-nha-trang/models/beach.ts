@@ -59,16 +59,6 @@ const parasol = () => [
 ]
 export const parasols = (spots: Vec3[]) => copies(parasol(), spots.map((at, i) => ({ at, turn: [0, Math.sin(i * 5) * 0.25, 0] as Vec3 })))
 
-/** A scooter as seen on every corner. */
-export function scooter(paint: string, place: { at: Vec3; turn: Vec3 }): BufferGeometry[] {
-  return move([
-    ...[-0.62, 0.62].flatMap((x) => [ring(0.24, 0.055, '#1f2326', { at: [x, 0.29, 0] }, 14), rod(0.05, 0.05, 0.12, STEEL, { at: [x, 0.29, 0], turn: [Math.PI / 2, 0, 0] }, 8)]),
-    soft(0.62, 0.3, 0.26, paint, { at: [-0.42, 0.62, 0] }), soft(0.72, 0.12, 0.26, '#22282c', { at: [-0.3, 0.82, 0] }), soft(0.5, 0.12, 0.24, DARK, { at: [0.12, 0.38, 0] }),
-    soft(0.12, 0.62, 0.32, paint, { at: [0.45, 0.7, 0], turn: [0, 0, 0.3] }), rod(0.03, 0.03, 0.75, STEEL, { at: [0.54, 0.62, 0], turn: [0, 0, 0.3] }, 6), box(0.05, 0.05, 0.6, DARK, { at: [0.36, 1.02, 0] }),
-    ball(0.09, '#fff3d6', { at: [0.5, 0.95, 0] }, 8), ...[-0.24, 0.24].flatMap((z) => [rod(0.012, 0.012, 0.26, DARK, { at: [0.32, 1.14, z] }, 5), ball(0.07, DARK, { at: [0.3, 1.28, z], scale: [0.3, 0.8, 1] }, 8)]),
-  ], place)
-}
-
 /** Trầm Hương tower: a lotus in three rings of petals on a glass hall, 17 m high. */
 export function lotusTower([x, y, z]: Vec3): BufferGeometry[] {
   const parts = [

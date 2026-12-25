@@ -7,6 +7,8 @@ import { useSession } from '@/entities/session'
 import { LAYER } from '@/shared/config/scene'
 import { gameClock } from '@/shared/lib/game-clock'
 import { easeShare } from '@/shared/lib/math'
+import { Crowd } from './Crowd'
+import { Traffic } from './Traffic'
 import { PEOPLE } from '../lib/people'
 
 /** The locals. Whoever is being talked to turns to the player. */
@@ -27,6 +29,8 @@ export function People() {
       {PEOPLE.map(({ id, position, yaw, look }, i) => (
         <group key={id} ref={(group) => { groups.current[i] = group }} position={position} rotation-y={yaw}><Suspense><Person look={look} offset={i * 1.3} /></Suspense></group>
       ))}
+      <Crowd />
+      <Traffic />
     </group>
   )
 }
