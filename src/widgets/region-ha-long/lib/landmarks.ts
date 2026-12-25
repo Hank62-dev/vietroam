@@ -43,8 +43,8 @@ export const LANDMARKS: Landmark[] = [
   },
   {
     ...here, id: 'hon-trong-mai', name: t('Hòn Trống Mái'),
-    description: t('Hai khối đá chụm đầu như đôi gà, còn gọi là Hòn Gà Chọi. Phần nhô khỏi mặt nước cao chừng 12 m, tùy lúc triều lên xuống. Hình đôi gà là biểu tượng của du lịch Hạ Long.'),
-    sources: ['https://vinpearl.com/vi/hon-trong-mai-diem-nhan-cua-du-lich-vinh-ky-quan-ha-long', 'https://mia.vn/cam-nang-du-lich/hon-trong-mai-ha-long-13786', 'https://special.nhandan.vn/nhung-ky-quan-tren-vinh-ha-long/index.html'],
+    description: t('Hai khối đá chụm đầu như đôi gà, còn gọi là Hòn Gà Chọi. Phần nhô khỏi mặt nước cao chừng 10 đến 12 m, tùy lúc triều lên xuống. Hình đôi gà là biểu tượng của du lịch Hạ Long.'),
+    sources: ['https://mia.vn/cam-nang-du-lich/hon-trong-mai-ha-long-13786', 'https://special.nhandan.vn/nhung-ky-quan-tren-vinh-ha-long/index.html'],
     figure: { kind: 'scale', shape: 'roosters', metres: 12, beside: 'person', square: 1, caption: t('Cao chừng 12 m, đặt cạnh một người') },
     view: { from: [RX + 4, 5, RZ + 34], look: [RX, 6, RZ] },
     bounds: { center: [RX, 6, RZ], size: [22, 12, 7] },

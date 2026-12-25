@@ -510,7 +510,7 @@ const en: Dictionary = {
   'Khoảng 20 nhà bè còn được giữ lại': 'About 20 floating houses have been kept',
   'Lên bờ từ năm 2014': 'Ashore since 2014',
   'Hòn Trống Mái': 'Hòn Trống Mái, the Cock and Hen',
-  'Hai khối đá chụm đầu như đôi gà, còn gọi là Hòn Gà Chọi. Phần nhô khỏi mặt nước cao chừng 12 m, tùy lúc triều lên xuống. Hình đôi gà là biểu tượng của du lịch Hạ Long.': 'Two rocks that lean together like a pair of chickens, also called the Fighting Cocks. They stand about 12 m above the water, depending on the tide. The pair is the emblem of tourism in Hạ Long.',
+  'Hai khối đá chụm đầu như đôi gà, còn gọi là Hòn Gà Chọi. Phần nhô khỏi mặt nước cao chừng 10 đến 12 m, tùy lúc triều lên xuống. Hình đôi gà là biểu tượng của du lịch Hạ Long.': 'Two rocks that lean together like a pair of chickens, also called the Fighting Cocks. They stand some 10 to 12 m above the water, depending on the tide. The pair is the emblem of tourism in Hạ Long.',
   'Cao chừng 12 m, đặt cạnh một người': 'About 12 m high, next to a person',
   'Bãi Ti Tốp': 'Ti Tốp Beach',
   'Đỉnh Ti Tốp': 'Ti Tốp Summit',
@@ -558,6 +558,7 @@ const en: Dictionary = {
   'Đang tới {0}, còn {1} m': 'On the way to {0}, {1} m to go',
   'Đã tới {0}. {1} giây nữa thuyền đi tiếp.': 'This is {0}. The boat goes on in {1} seconds.',
   'Lên bờ': 'Go ashore',
+  'Dạo {0}': 'Explore {0}',
   'Bến: {0}': 'Landing: {0}',
 }
 

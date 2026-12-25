@@ -27,7 +27,7 @@ export const STANDERS: Stander[] = [
   { at: [BENCHES[1]![0] - 0.4, BENCHES[1]![1], BENCHES[1]![2] - 0.06], yaw: 0, look: someone(702, 'woman'), act: 'look', hours: DAY }, { at: [BENCHES[1]![0] + 0.42, BENCHES[1]![1], BENCHES[1]![2] - 0.06], yaw: 0, look: someone(707, 'man'), act: 'sit', hours: DAY },
   { at: posing, yaw: facing(posing, taking), look: someone(711, 'woman'), act: 'breathe', hours: DAY }, { at: taking, yaw: facing(taking, posing), look: someone(714, 'man'), act: 'picture', hours: DAY },
   { at: child, yaw: facing(child, other), look: someone(717, 'child'), act: 'crouch', hours: DAY }, { at: other, yaw: facing(other, child), look: { ...someone(719, 'child'), shirt: '#4f9ab0' }, act: 'crouch', hours: DAY }, { at: parent, yaw: facing(parent, child), look: someone(723), act: 'phone', hours: DAY },
-  ...group(sand(2.6, 26.6), 3, 3), ...group(sand(15, 21), 2, 6),
+  ...group(sand(-7.5, 25.6), 3, 3), ...group(sand(15, 21), 2, 6),
   // The summit
   { at: [-13.4, PEAK.y + 0.04, 71.5], yaw: 0.25, look: someone(731, 'man'), act: 'picture', hours: DAY }, { at: [-4.8, PEAK.y + 0.04, 74.6], yaw: 0.2, look: someone(735, 'woman'), act: 'breathe', hours: DAY }, ...group(top(1.3, 2.4), 3, 9),
   // The cave and its jetty
