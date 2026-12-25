@@ -1,6 +1,6 @@
 import { CustomBlending, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three'
 import { TILES } from '../lib/ocean'
-import { bayUniforms, commonGlsl } from './common'
+import { bayUniforms, commonGlsl, GLINTS } from './common'
 import { shoreGlsl } from './shore'
 
 const turns = TILES.map(({ size }) => (1 / size).toFixed(8))
@@ -11,6 +11,7 @@ const turns = TILES.map(({ size }) => (1 / size).toFixed(8))
  */
 export const createWaterMaterial = () => new ShaderMaterial({
   uniforms: bayUniforms,
+  defines: { GLINTS },
   transparent: true,
   blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
   vertexShader: /* glsl */ `
@@ -37,6 +38,7 @@ export const createWaterMaterial = () => new ShaderMaterial({
     ${commonGlsl}
     ${shoreGlsl}
     uniform sampler2D uSlopes[3];
+    uniform vec3 uGlintAt[GLINTS], uGlint[GLINTS];
     varying vec3 vWorld;
     varying vec2 vRest;
     varying float vLift;
@@ -74,6 +76,13 @@ export const createWaterMaterial = () => new ShaderMaterial({
       float up = max(dot(middle, normal), 0.01), tangent = (1.0 - up * up) / (up * up), width = rough * 2.0 + 0.0008;
       float glint = exp(-tangent / width) / (3.14159 * width * up * up * up * up) / (4.0 * max(facing, 0.12)) * (0.02 + 0.98 * pow(1.0 - max(dot(middle, toEye), 0.0), 5.0));
       light += uSunColor * min(glint * 3.14159, 60.0) * smoothstep(0.0, 0.05, uSun.y);
+
+      // Lamps on boats and piers, as long trembling streaks
+      if (uNight > 0.0) for (int i = 0; i < GLINTS; i++) {
+        vec3 to = uGlintAt[i] - vWorld; float d2 = dot(to, to), wide = rough * 2.0 + 0.004; vec3 dir = to * inversesqrt(d2), half_ = normalize(dir + toEye);
+        float n = max(dot(half_, normal), 0.01), t = (1.0 - n * n) / (n * n);
+        light += uGlint[i] * uNight * min(exp(-t / wide) / (3.14159 * wide * n * n * n * n) / (4.0 * max(facing, 0.12)) * (0.02 + 0.98 * pow(1.0 - max(dot(half_, toEye), 0.0), 5.0)), 6.0) / (d2 + 12.0);
+      }
 
       // Light that has been under water. Thin crests in front of the sun glow.
       float depth = max(max(off * SLOPE, river * 0.15), 0.0) + wave.x, path = depth / max(sqrt(1.0 - (1.0 - facing * facing) * 0.565), 0.4), far = smoothstep(70.0, 420.0, off);

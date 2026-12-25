@@ -1,9 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
-import { Color, Object3D, ShaderMaterial, type InstancedMesh, type PointLight } from 'three'
+import { Color, Object3D, ShaderMaterial, type InstancedMesh } from 'three'
 import { playerView } from '@/entities/player'
 import { LAYER } from '@/shared/config/scene'
-import { LANTERNS, POOLS } from '../lib/lanterns'
+import { LANTERNS, poolLights, POOLS } from '../lib/lanterns'
 import { bayUniforms } from '../shaders/common'
 
 /** Real lights are expensive, so three of them move to wherever the player is. */
@@ -32,7 +32,7 @@ const paper = new ShaderMaterial({
 
 /** Lanterns over the food stalls and the night market, and the light of the town. They come on by themselves at dusk. */
 export function Lanterns() {
-  const mesh = useRef<InstancedMesh>(null), lights = useRef<(PointLight | null)[]>([])
+  const mesh = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     const thing = new Object3D(), color = new Color()
     for (const [i, { position, color: name }] of LANTERNS.entries()) {
@@ -46,10 +46,10 @@ export function Lanterns() {
   }, [])
   useFrame(() => {
     const on = Math.min(bayUniforms.uNight.value * 2, 1), { x, z } = playerView.position
-    for (const entry of near) entry.away = Math.hypot(entry.pool.at[0] - x, entry.pool.at[2] - z)
+    for (const entry of near) entry.away = entry.pool.at[1] < -20 ? Infinity : Math.hypot(entry.pool.at[0] - x, entry.pool.at[2] - z)
     near.sort((a, b) => a.away - b.away)
     for (let i = 0; i < LIGHTS; i++) {
-      const light = lights.current[i], { pool, away } = near[i]!
+      const light = poolLights[i], { pool, away } = near[i]!
       if (!light) continue
       light.position.set(...pool.at)
       light.color.set(pool.color)
@@ -59,9 +59,12 @@ export function Lanterns() {
     }
   })
   return (
-    <group name={LAYER.modern}>
-      <instancedMesh ref={mesh} args={[undefined, paper, LANTERNS.length]}><sphereGeometry args={[0.5, 24, 16]} /></instancedMesh>
-      {Array.from({ length: LIGHTS }, (_, i) => <pointLight key={i} ref={(light) => { lights.current[i] = light }} decay={1.6} intensity={0} />)}
-    </group>
+    <>
+      <group name={LAYER.modern}>
+        <instancedMesh ref={mesh} args={[undefined, paper, LANTERNS.length]}><sphereGeometry args={[0.5, 24, 16]} /></instancedMesh>
+      </group>
+      {/* Not in the group: when the number of lights changes, every shader has to be made again. */}
+      {Array.from({ length: LIGHTS }, (_, i) => <pointLight key={i} ref={(light) => { poolLights[i] = light }} decay={1.6} intensity={0} />)}
+    </>
   )
 }

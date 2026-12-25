@@ -5,8 +5,10 @@ import { playerView } from '@/entities/player'
 import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { gameClock } from '@/shared/lib/game-clock'
+import { darkness } from '../lib/aquarium'
 import { sunDirection, sunlight } from '../lib/atmosphere'
 import { createDaylight, daylightAt, moonDirection, moonlight } from '../lib/daylight'
+import { poolLights } from '../lib/lanterns'
 import { createOcean } from '../lib/ocean'
 import { createSkyMap, type SkyMap } from '../lib/sky-map'
 import { loadSurfaces } from '../lib/surfaces'
@@ -34,6 +36,8 @@ function lightBay(hour: number, centre: Readonly<Vector3>) {
   uDay.value = now.day
   uNight.value = now.night
   uEye.value = now.eye
+  // In the shade of a street the eye opens further than in the open; without this, shade is nearly black.
+  if (bay.scene) bay.scene.environmentIntensity = (1 + 0.75 * now.day + 1.3 * now.night) * (1 - 0.9 * darkness(centre.x, centre.z))
   if (sun) {
     // Moving in whole shadow pixels keeps the edges from crawling.
     const texel = (sun.shadow.camera.right * 2) / sun.shadow.mapSize.width * 8, snap = (value: number) => Math.round(value / texel) * texel
@@ -52,9 +56,12 @@ function lightBay(hour: number, centre: Readonly<Vector3>) {
 export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   const { gl, scene, sky } = bay
   lightBay(hour, centre)
+  const lamps = poolLights.map((light) => light?.intensity ?? 0)
+  for (const light of poolLights) if (light) light.intensity = 0
   const back = gl && scene && sky?.visit(gl, scene, hour)
   return () => {
     lightBay(dayClock.hour, playerView.position)
+    poolLights.forEach((light, i) => { if (light) light.intensity = lamps[i]! })
     if (back) back()
   }
 }

@@ -14,11 +14,11 @@ export interface Daylight {
 }
 
 type Look = [eye: number, moon: number, day: number, night: number, red: number, green: number, blue: number]
-const NIGHT: Look = [2.6, 2.6, 0.13, 1, 0.14, 0.185, 0.29]
+const NIGHT: Look = [2.6, 3.8, 0.13, 1, 0.24, 0.31, 0.47]
 
 /** Only what cannot be computed from the height of the sun: how the eye gets used to the light. */
 const KEYS: [hour: number, look: Look][] = [
-  [4.4, NIGHT],
+  [3.9, NIGHT],
   [5.0, [2.8, 0.9, 0.26, 0.65, 0.42, 0.38, 0.54]],
   [5.5, [1.4, 0, 0.5, 0.12, 0.6, 0.47, 0.54]],
   [6.3, [0.34, 0, 0.8, 0, 0.32, 0.32, 0.38]],
@@ -28,7 +28,7 @@ const KEYS: [hour: number, look: Look][] = [
   [17.2, [0.36, 0, 0.82, 0, 0.33, 0.32, 0.37]],
   [18, [1.6, 0, 0.5, 0.25, 0.64, 0.48, 0.54]],
   [18.6, [3.2, 0.5, 0.26, 0.8, 0.44, 0.38, 0.54]],
-  [19.4, NIGHT],
+  [19.8, NIGHT],
 ]
 
 export const createDaylight = (): Daylight => ({ eye: 1, moon: 0, day: 1, night: 0, red: 0, green: 0, blue: 0 })

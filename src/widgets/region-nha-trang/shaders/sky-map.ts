@@ -66,14 +66,14 @@ export const SKY_MAP = /* glsl */ `
     vec3 dir = skyDirection(vUv), left;
     vec3 color = air(dir, 1e9, left);
     // Moonlight and the glow of a town at night
-    vec3 night = mix(vec3(0.011, 0.017, 0.034), vec3(0.0025, 0.005, 0.014), sqrt(dir.y));
+    vec3 night = mix(vec3(0.026, 0.043, 0.085), vec3(0.008, 0.017, 0.044), sqrt(dir.y)) + vec3(0.060, 0.034, 0.017) * pow(1.0 - dir.y, 7.0) * (0.25 + 0.75 * smoothstep(-0.3, 0.9, dir.z));
     color += uNight * (night + vec3(0.05, 0.065, 0.09) * pow(max(dot(dir, uMoon), 0.0), 24.0));
 
     if (dir.y > 0.012) {
       float from = BASE / dir.y, to = min(CEILING / dir.y, from + 9000.0), mu = dot(dir, uTrueSun);
       float span = (to - from) / 40.0, clear = 1.0, first = -1.0, jitter = hash(gl_FragCoord.xy);
       vec3 lightAt = sunAt(vec3(0.0, EARTH + 1800.0, 0.0)) * 20.0, sum = vec3(0.0);
-      vec3 unused, above = air(vec3(0.0, 1.0, 0.0), 1e9, unused) * 0.9 + air(normalize(vec3(uTrueSun.x, 0.22, uTrueSun.z)), 1e9, unused) * 0.35 + uNight * vec3(0.012, 0.016, 0.028);
+      vec3 unused, above = air(vec3(0.0, 1.0, 0.0), 1e9, unused) * 0.9 + air(normalize(vec3(uTrueSun.x, 0.22, uTrueSun.z)), 1e9, unused) * 0.35 + uNight * vec3(0.030, 0.034, 0.055);
       for (int i = 0; i < 40 && clear > 0.02; i++) {
         vec3 p = dir * (from + span * (float(i) + jitter));
         float d = cloud(p, true);

@@ -9,12 +9,8 @@ const is = (name: keyof typeof SURFACE) => `(kind == ${SURFACE[name]})`
 /** Photographed surfaces in the colours of the bay, and patterns in metres that fade out before they get finer than the pixels. */
 const patternGlsl = /* glsl */ `
   varying vec3 vSurface;
+  uniform sampler2D uFoam;
   ${surfacesGlsl}
-
-  /** Slope in x and y, roughness in z. */
-  vec3 relief(vec2 uv, float layer) { vec3 r = texture(uReliefs, vec3(uv, layer)).xyz; return vec3(r.xy * 2.0 - 1.0, r.z); }
-  /** Keeps the colour of a thing and takes grain, dirt and joints from the photograph. */
-  vec3 like(vec3 color, vec2 uv, float layer, vec3 mean, float strength) { return color * mix(vec3(1.0), texture(uColours, vec3(uv, layer)).rgb / mean, strength); }
 
   float line(float distance, float width, float pixel) { return 1.0 - smoothstep(width - pixel, width + pixel, abs(distance)); }
   /** 1 inside a rectangle around the middle of a cell. */
@@ -23,27 +19,49 @@ const patternGlsl = /* glsl */ `
     return edge.x * edge.y;
   }
 
+  /**
+   * First every kind says which photograph it wants, then all of them are read at one place in the code. Written out
+   * for each kind, as it was before, the shader took a graphics driver six seconds to prepare.
+   */
   vec3 surfaceColor(vec3 color, out vec3 glow, out vec3 bump) {
     int kind = int(vSurface.x + 0.5);
     vec2 at = vSurface.yz, pixel = max(fwidth(at), vec2(1e-4));
+    float layer = -1.0, strength = 0.0, bite = 1.0, seed = dot(color, vec3(31.7, 17.3, 53.1));
+    vec2 uv = at, worn = at, wear = vec2(1.0, 0.0);                                  // wear: least light, and how much more where it is clean
+    vec3 mean = vec3(1.0);
+    if ${is('brick')} { uv = at / 1.25; layer = BRICK; mean = BRICK_MEAN; strength = 0.85; bite = 1.3; worn = at * 0.45 + 3.0; wear = vec2(0.7, 0.62); }
+    else if ${is('planks')} { uv = at.yx / vec2(1.5, 1.8); layer = PLANKS; mean = PLANKS_MEAN; strength = 0.9; }
+    else if ${is('paving')} { uv = at / 1.9; layer = CONCRETE; mean = CONCRETE_MEAN; strength = 0.95; worn = at * 0.3; wear = vec2(0.82, 0.36); }
+    else if ${is('facade')} { uv = at / 3.4; layer = STUCCO; mean = STUCCO_MEAN; strength = 0.5; bite = 0.7; worn = at * vec2(0.35, 0.12); wear = vec2(0.86, 0.28); }
+    else if ${is('plaster')} { uv = at / 2.6; layer = STUCCO; mean = STUCCO_MEAN; strength = 0.55; worn = at * 0.45; wear = vec2(0.8, 0.38); }
+    else if ${is('roof')} { uv = at / 3.2; layer = ROOF; mean = ROOF_MEAN; strength = 0.8; bite = 1.4; }
+    else if ${is('asphalt')} { uv = at / 2.7; layer = ASPHALT; mean = ASPHALT_MEAN; strength = 0.95; worn = at * vec2(0.12, 0.5); wear = vec2(0.94, 0.65); }
+    else if ${is('bark')} { uv = at / vec2(0.9, 1.1); layer = BARK; mean = BARK_MEAN; strength = 0.9; bite = 1.5; }
+    else if ${is('trunk')} { uv = at / vec2(0.95, 1.0); layer = PALM; mean = PALM_MEAN; strength = 0.7; worn = at * vec2(2.0, 0.8); wear = vec2(0.75, 0.45); }
+    else if ${is('concrete')} { uv = at / 1.6; layer = CONCRETE; mean = CONCRETE_MEAN; strength = 0.9; worn = at * 1.4; wear = vec2(0.8, 0.4); }
+    else if ${is('floodlit')} { uv = at / 2.6; layer = STUCCO; mean = STUCCO_MEAN; strength = 0.28; bite = 0.45; worn = at * vec2(0.3, 0.1); wear = vec2(0.9, 0.18); }
+    else if ${is('tiles')} { uv = at / 1.9; layer = CONCRETE; mean = CONCRETE_MEAN; strength = 0.6; bite = 0.5; worn = at * 0.3; wear = vec2(0.84, 0.32); }
+
+    else if ${is('stone')} { uv = at / 1.6; layer = CONCRETE; mean = CONCRETE_MEAN; strength = 0.9; bite = 1.4; worn = at * 0.4; wear = vec2(0.76, 0.46); }
+
+    vec3 photo = texture(uColours, vec3(uv, max(layer, 0.0))).rgb, slope = texture(uReliefs, vec3(uv, max(layer, 0.0))).xyz;
+    float grime = texture(uFoam, worn * 0.125).b, stain = texture(uFoam, (at * vec2(0.5, 0.16) + 9.0) * 0.125).b;
     glow = vec3(0.0); bump = vec3(0.0, 0.0, 0.72);
+    if (layer >= 0.0) {
+      // Keeps the colour of the thing and takes grain, dirt and joints from the photograph.
+      color *= mix(vec3(1.0), photo / mean, strength) * (wear.x + wear.y * grime);
+      bump = vec3((slope.xy * 2.0 - 1.0) * bite, slope.z);
+    }
+
+    if ${is('asphalt')} color *= vec3(1.12, 1.0, 0.86);
     if ${is('brick')} {
-      color = like(color, at / 1.25, BRICK, BRICK_MEAN, 0.85);
-      bump = relief(at / 1.25, BRICK) * vec3(1.3, 1.3, 1.0);
-      color *= 0.7 + 0.62 * fbm(at * 0.45 + 3.0);                                    // a thousand years of weather
-      color = mix(color, vec3(0.055, 0.06, 0.035), 0.55 * smoothstep(0.52, 0.72, fbm(at * vec2(0.5, 0.16) + 9.0)));
+      color = mix(color, vec3(0.055, 0.06, 0.035), 0.55 * smoothstep(0.5, 0.75, stain));   // a thousand years of weather
     } else if ${is('planks')} {
-      color = like(color, at.yx / vec2(1.5, 1.8), PLANKS, PLANKS_MEAN, 0.9);
-      bump = relief(at.yx / vec2(1.5, 1.8), PLANKS); bump.xy = bump.yx;
+      bump.xy = bump.yx;
     } else if ${is('paving')} {
-      float wave = step(0.5, fract((at.y + sin(at.x * 0.7) * 0.9) / 3.6));           // two tones in waves, as on the sea front
-      color = like(color * (1.0 + (wave - 0.5) * 0.22), at / 1.9, CONCRETE, CONCRETE_MEAN, 0.95) * (0.82 + 0.36 * fbm(at * 0.3));
-      bump = relief(at / 1.9, CONCRETE);
+      color *= 1.0 + (step(0.5, fract((at.y + sin(at.x * 0.7) * 0.9) / 3.6)) - 0.5) * 0.22; // two tones in waves, as on the sea front
     } else if ${is('facade')} {
       const vec2 ROOM = vec2(3.1, 3.3);
-      float seed = dot(color, vec3(31.7, 17.3, 53.1));
-      color = like(color, at / 3.4, STUCCO, STUCCO_MEAN, 0.5) * (0.86 + 0.28 * fbm(at * vec2(0.35, 0.12)));
-      bump = relief(at / 3.4, STUCCO) * vec3(0.7, 0.7, 1.0);
       if (at.y < 4.0) {
         // Shops on the ground floor
         vec2 cell = vec2(at.x / 5.2, at.y / 4.0), inside = fract(cell);
@@ -54,10 +72,10 @@ const patternGlsl = /* glsl */ `
         vec3 goods = mix(vec3(0.07, 0.05, 0.035), vec3(0.42, 0.36, 0.28), hash(item + 1.0)) * (0.7 + 0.6 * vec3(hash(item + 2.3), hash(item + 5.1), hash(item + 7.7)));
         vec3 room = mix(vec3(0.30, 0.27, 0.23), goods, thing * 0.85) * mix(0.55, 1.0, step(0.08, on.y)) * (0.55 + 0.45 * smoothstep(0.4, 3.0, at.y));
         room = mix(vec3(0.27, 0.23, 0.19), room, fine);
-        vec3 inner = room * 0.3;
+        vec3 inner = room * 0.55;
         color = mix(color * 0.92, inner, shop);
         bump = mix(bump, vec3(0.0, 0.0, 0.12), shop);
-        glow = shop * uNight * room * mix(vec3(1.0, 0.74, 0.44), vec3(0.86, 0.95, 1.0), step(0.6, r)) * step(0.22, r) * (0.9 + 1.1 * r);
+        glow = shop * (uNight + 0.16 * uDay) * room * mix(vec3(1.0, 0.74, 0.44), vec3(0.86, 0.95, 1.0), step(0.6, r)) * step(0.22, r) * (0.9 + 1.1 * r);
         float awning = step(3.35, at.y) * step(at.y, 3.75);
         color = mix(color, mix(vec3(0.72, 0.18, 0.14), vec3(0.12, 0.42, 0.4), step(0.5, r)) * (0.85 + 0.3 * step(0.5, fract(at.x * 1.4))), awning);
       } else {
@@ -79,19 +97,46 @@ const patternGlsl = /* glsl */ `
         float cupboard = step(inside.y, 0.36 + 0.2 * fract(r * 41.0)) * step(abs(inside.x - 0.25 - 0.5 * fract(r * 17.0)), 0.1);
         float bright = mix((0.16 + 0.95 * exp(-spot * spot * 14.0)) * (1.0 - 0.75 * cupboard), 0.36 * folds, drawn) * (1.0 - 0.8 * smoothstep(0.02, 0.0, abs(inside.x - 0.5) - pixel.x / ROOM.x * 0.5));
         glow = uNight * mix(glass * lit * (0.4 + 0.6 * fract(r * 5.3)) * (1.0 - 0.7 * rail) * warm * bright, vec3(0.075, 0.052, 0.03), far);
+        // Hotels show off at night with lines of light up their fronts
+        float tone = fract(seed * 3.7), every = 2.0 + floor(tone * 3.0), strip = line(abs(fract(cell.x / every) - 0.5) * every * ROOM.x - every * ROOM.x * 0.5, 0.05, pixel.x);
+        vec3 led = 0.5 + 0.5 * cos(6.2831853 * (tone * 3.0 + uTime * 0.012 - at.y * 0.012 + vec3(0.0, 0.33, 0.67)));
+        glow += uNight * step(0.08, tone) * strip * mix(vec3(1.0, 0.72, 0.36), led, step(0.3, tone)) * 1.7;
       }
     } else if ${is('plaster')} {
-      color = like(color, at / 2.6, STUCCO, STUCCO_MEAN, 0.55) * (0.8 + 0.38 * fbm(at * 0.45));
-      bump = relief(at / 2.6, STUCCO);
-      color *= 1.0 - 0.16 * smoothstep(1.2, 0.0, at.y) * noise(vec2(at.x * 1.7, 2.0));   // damp near the ground
-    } else if ${is('roof')} {
-      color = like(color, at / 3.2, ROOF, ROOF_MEAN, 0.8);
-      bump = relief(at / 3.2, ROOF) * vec3(1.4, 1.4, 1.0);
+      color *= 1.0 - 0.16 * smoothstep(1.2, 0.0, at.y) * noise(vec2(at.x * 1.7, 2.0));      // damp near the ground
+    } else if ${is('floodlit')} {
+      glow = color * uNight * (0.10 + 0.62 * exp(-max(at.y, 0.0) * 0.2));                   // lamps in the ground
+    } else if ${is('pane')} {
+      // Tinted glass with rooms behind it
+      vec2 inside = fract(at / vec2(1.5, 3.0));
+      float bar = line(min(inside.x, 1.0 - inside.x), 0.02, pixel.x / 1.5), stair = smoothstep(0.1, 0.0, abs(inside.y - 0.15 - 0.6 * fract(at.x / 6.0)) - 0.04);
+      glow = color * uNight * (0.35 + 0.75 * inside.y) * (1.0 - 0.55 * stair) * (1.0 - bar);
+      color = mix(color * 0.42, vec3(0.75), bar); bump.z = mix(0.05, 0.4, bar);
+    } else if ${is('tiles')} {
+      vec2 slab = at / 0.6, inside = fract(slab), wide = pixel / 0.6;
+      float gap = max(line(min(inside.x, 1.0 - inside.x), 0.012, wide.x), line(min(inside.y, 1.0 - inside.y), 0.012, wide.y));
+      color *= (0.9 + 0.2 * hash(floor(slab))) * (1.0 - 0.45 * gap); bump.z = 0.5;
+    } else if ${is('stone')} {
+      // Cut blocks in courses, each with its own shade
+      float course = floor(at.y / 0.46); vec2 block = vec2(at.x / 0.95 + 0.5 * mod(course, 2.0) + 0.2 * hash(vec2(course, 3.0)), at.y / 0.46), inside = fract(block), wide = pixel / vec2(0.95, 0.46);
+      float r = hash(floor(block) + 7.0), far = smoothstep(0.25, 0.8, wide.y), gap = max(line(min(inside.x, 1.0 - inside.x), 0.02, wide.x), line(min(inside.y, 1.0 - inside.y), 0.04, wide.y));
+      vec3 own = mix(vec3(0.72, 0.76, 0.82), vec3(1.32, 1.14, 0.95), r) * (0.82 + 0.36 * fract(r * 7.3));
+      color *= mix(own * (1.0 - 0.5 * gap), vec3(0.92), far);
+      bump.xy += (1.0 - far) * 0.55 * vec2(smoothstep(0.10, 0.0, inside.x) - smoothstep(0.90, 1.0, inside.x), smoothstep(0.16, 0.0, inside.y) - smoothstep(0.84, 1.0, inside.y)); bump.z = 0.78;
+    } else if ${is('pool')} {
+      // Blue tiles under moving nets of light; lamps in the walls at night
+      vec2 sway = at * 0.13 + 0.03 * vec2(sin(uTime * 0.6 + at.y * 0.7), cos(uTime * 0.5 + at.x * 0.7));
+      float nets = min(texture(uFoam, sway + uTime * vec2(0.012, 0.008)).g, texture(uFoam, sway.yx * 1.23 - uTime * vec2(0.010, -0.011)).g), grid = max(line(fract(at.x / 0.3) - 0.5, 0.03, pixel.x / 0.3), line(fract(at.y / 0.3) - 0.5, 0.03, pixel.y / 0.3)) * smoothstep(0.12, 0.03, pixel.x);
+      color *= (0.72 + 0.12 * grid) * (1.0 + 2.2 * nets); glow = color * uNight * 0.85;
+      bump = vec3((vec2(noise(at * 1.7 + uTime * 0.5), noise(at * 1.7 - uTime * 0.45 + 9.0)) - 0.5) * 0.22, 0.05);
+    } else if ${is('dome')} {
+      // Clean panes; green things stand behind them
+      float green = noise(at * 0.55) * smoothstep(5.5, 1.0, at.y);
+      color = mix(color * 0.42, vec3(0.05, 0.10, 0.035), 0.75 * smoothstep(0.35, 0.65, green)); bump.z = 0.04;
+      glow = uNight * vec3(0.32, 0.27, 0.15) * (0.35 + 0.65 * smoothstep(7.0, 0.0, at.y));
     } else if ${is('lamp')} {
       glow = color * uNight * 1.7;
     } else if ${is('asphalt')} {
-      color = like(color, at / 2.7, ASPHALT, ASPHALT_MEAN, 0.95) * (0.72 + 0.5 * fbm(at * vec2(0.12, 0.5)));
-      bump = relief(at / 2.7, ASPHALT);
       float dash = line(at.y - 5.0, 0.07, pixel.y) * step(fract(at.x / 6.0), 0.5), side = line(abs(at.y - 5.0) - 4.6, 0.06, pixel.y);
       color = mix(color, vec3(0.82, 0.8, 0.72), max(dash, side) * (0.35 + 0.5 * noise(at * 7.0)));
     } else if ${is('leaves')} {
@@ -105,15 +150,11 @@ const patternGlsl = /* glsl */ `
       glow = (1.0 - bar) * uNight * vec3(0.34, 0.235, 0.13) * (0.45 + 0.55 * smoothstep(0.0, 1.0, inside.y));
     } else if ${is('steel')} {
       color *= 0.85 + 0.2 * noise(at * vec2(3.0, 90.0)); bump.z = 0.3 + 0.12 * noise(at * 9.0);
-    } else if ${is('bark')} {
-      color = like(color, at / vec2(0.9, 1.1), BARK, BARK_MEAN, 0.9); bump = relief(at / vec2(0.9, 1.1), BARK) * vec3(1.5, 1.5, 1.0);
     } else if ${is('trunk')} {
       // Rings, where the feathers of earlier years have been
       float ring_ = fract(at.y / 0.13 + 0.25 * sin(at.x * 7.0)), groove = smoothstep(0.0, 0.16, ring_) * smoothstep(1.0, 0.8, ring_), near = 1.0 - smoothstep(0.02, 0.07, pixel.y);
-      color = like(color, at / vec2(0.95, 1.0), PALM, PALM_MEAN, 0.7) * mix(0.86, 0.6 + 0.4 * groove, near) * (0.75 + 0.45 * fbm(at * vec2(2.0, 0.8)));
-      bump = relief(at / vec2(0.95, 1.0), PALM); bump.y += near * 0.5 * (smoothstep(0.0, 0.1, ring_) - smoothstep(0.1, 0.3, ring_));
-    } else if ${is('concrete')} {
-      color = like(color, at / 1.6, CONCRETE, CONCRETE_MEAN, 0.9) * (0.8 + 0.4 * fbm(at * 1.4)); bump = relief(at / 1.6, CONCRETE);
+      color *= mix(0.86, 0.6 + 0.4 * groove, near);
+      bump.y += near * 0.5 * (smoothstep(0.0, 0.1, ring_) - smoothstep(0.1, 0.3, ring_));
     } else if ${is('broth')} {
       vec2 drop = fract(at * 60.0) - 0.5; float oil = smoothstep(0.3, 0.24, length(drop)) * step(0.55, hash(floor(at * 60.0)));
       color = mix(color, color * vec3(1.25, 0.9, 0.45), oil); bump.z = 0.08;
@@ -188,7 +229,11 @@ export function createLandMaterial() {
         vec2 at = vAir.xz; px = dFdx(at); py = dFdy(at);
         float off = shoreZ(at.x) - at.y, up = -off, pixel = max(fwidth(at.x), fwidth(at.y));
         float green = smoothstep(-0.02, 0.10, diffuseColor.g - diffuseColor.r), soft_ = patches(at * 0.07), fine = patches(at * 0.6 + 7.0);
-        bool beach = vAir.z > -260.0;
+        bool beach = vAir.z > -260.0; float steep = 0.0;
+
+        // On a steep slope the picture of the ground would be drawn out into long streaks, so there it is laid on from the side.
+        vec3 lie = abs(normalize(cross(dFdx(vAir), dFdy(vAir))));
+        if (lie.y < 0.62 && up > 60.0 || !beach && lie.y < 0.62) { at = lie.x > lie.z ? vAir.zy : vAir.xy; px = dFdx(at); py = dFdy(at); steep = smoothstep(0.62, 0.42, lie.y); }
 
         // Lawn on the flat land, scrub and rock where it is steep or far from people
         float edge = smoothstep(0.25, 0.75, green + (specks(at * 1.9) - 0.5) * 2.8 * green * (1.0 - green)), wild = clamp(smoothstep(130.0, 175.0, vAir.z) + (beach ? 0.0 : 0.75), 0.0, 1.0);
@@ -203,10 +248,11 @@ export function createLandMaterial() {
           vec3 plants = vec3(0.0), tufts = vec3(0.0, 0.0, 1.0);
           if (wild < 0.99) {
             float worn = smoothstep(0.55, 0.75, fine + 0.25 * soft_);
-            plants = mix(ground(at, 1.7, GRASS) / GRASS_MEAN * vec3(0.105, 0.145, 0.035), ground(at, 2.2, SCRUB) / SCRUB_MEAN * vec3(0.10, 0.105, 0.04), worn * 0.7) * (0.7 + 0.65 * soft_);
+            plants = mix(ground(at, 1.7, GRASS) / GRASS_MEAN * vec3(0.17, 0.22, 0.065), ground(at, 2.2, SCRUB) / SCRUB_MEAN * vec3(0.10, 0.105, 0.04), worn * 0.7) * (0.7 + 0.65 * soft_);
             tufts = bumps(at, 1.7, GRASS);
           }
           if (wild > 0.01) { plants = mix(plants, ground(at, 9.0, HILL) / HILL_MEAN * diffuseColor.rgb * 0.62, wild); tufts = mix(tufts, bumps(at, 9.0, HILL), wild); }
+          plants = mix(plants, plants * 0.55 + vec3(0.13, 0.115, 0.09) * (0.6 + 0.8 * specks(at * 0.5)), steep * smoothstep(0.35, 0.65, specks(vAir.xz * 0.11 + at * 0.09)));
           color = mix(color, plants, edge); bump = mix(bump, tufts, edge);
         }
         float shine = mix(0.93, 0.88, edge);
@@ -238,7 +284,7 @@ export function createLandMaterial() {
           color *= 1.0 + 2.6 * nets * smoothstep(0.05, 0.5, under) * exp(-under * 0.22) * uDay;
           // Water swallows red first. The light goes down and comes up again on a slant.
           float back = distance(vAir, cameraPosition) / max(cameraPosition.y - vAir.y, 0.3);
-          color *= exp(-vec3(0.42, 0.075, 0.062) * under * (1.1 + min(1.0 / max(sqrt(1.0 - 0.565 * (1.0 - 1.0 / (back * back))), 0.4), 2.2)));
+          color *= exp(-vec3(0.42, 0.075, 0.062) * under * (1.1 + (cameraPosition.y < -0.1 ? 0.0 : 1.0) * min(1.0 / max(sqrt(1.0 - 0.565 * (1.0 - 1.0 / (back * back))), 0.4), 2.2)));
           shine = 0.95;
         }
         diffuseColor.rgb = max(color, 0.0);`)

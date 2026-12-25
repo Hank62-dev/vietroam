@@ -19,6 +19,11 @@ export const createSkyMaterial = () => new ShaderMaterial({
     uniform vec3 uTrueSun;
     void main() {
       vec3 dir = normalize(vDir), color = skyColor(dir);
+      if (cameraPosition.y < -0.1) {
+        color = fromBelow(dir);
+        gl_FragColor = vec4(max(color, 0.0), 1.0);
+        return;
+      }
       float clear = mix(textureLod(uSkyBefore, skyUv(dir), 0.0).a, textureLod(uSky, skyUv(dir), 0.0).a, uSkyBlend);
       if (uNight > 0.0 && dir.y > 0.0) {
         vec3 cell = dir * 190.0, id = floor(cell);

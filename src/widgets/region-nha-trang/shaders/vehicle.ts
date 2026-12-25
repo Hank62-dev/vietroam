@@ -29,6 +29,7 @@ export function createVehicleMaterial() {
         if (role == 2) totalEmissiveRadiance += vec3(1.0, 0.93, 0.8) * mix(0.5, 5.0, dim);
         else if (role == 3) totalEmissiveRadiance += vec3(1.0, 0.03, 0.02) * mix(0.03, 1.1, dim);
         else if (role == 4) totalEmissiveRadiance += vec3(1.0, 0.86, 0.62) * 0.16 * dim;
+        else if (role == 6) totalEmissiveRadiance += vec3(1.0, 0.62, 0.24) * mix(0.75, 5.5, dim);
         else if (role == 5) totalEmissiveRadiance += vec3(1.0, 0.36, 0.04) * mix(0.7, 1.3, dim);`)
       .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
