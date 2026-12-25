@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { changeSettings, DEFAULTS, useSettings } from '@/entities/settings'
+import { t } from '@/shared/i18n'
 import { ACTIONS, canBind, keyName, rebind, type Action } from '@/shared/lib/bindings'
 
-const NAMES: Record<Action, string> = { forward: 'Đi tới', back: 'Đi lùi', left: 'Sang trái', right: 'Sang phải', run: 'Chạy', jump: 'Nhảy, chụp ảnh', act: 'Nói chuyện, mở, ngồi', photo: 'Máy ảnh', journal: 'Sổ tay' }
+const NAMES: Record<Action, string> = { forward: t('Đi tới'), back: t('Đi lùi'), left: t('Sang trái'), right: t('Sang phải'), run: t('Chạy'), jump: t('Nhảy, chụp ảnh'), act: t('Nói chuyện, mở, ngồi'), photo: t('Máy ảnh'), journal: t('Sổ tay') }
 
 /** One button per action. After a press on it, the next key becomes the new one. */
 export function KeyList() {
@@ -25,14 +26,14 @@ export function KeyList() {
         {ACTIONS.map((action) => (
           <li key={action} className="flex items-center justify-between gap-3">
             <span>{NAMES[action]}</span>
-            <button type="button" aria-label={`Đổi phím cho “${NAMES[action]}”, đang là ${keyName(keys[action])}`} onClick={() => setWaiting(action)} onBlur={() => setWaiting(null)} className={`min-h-10 min-w-24 cursor-pointer rounded border px-3 text-sm font-semibold ${waiting === action ? 'border-seal bg-seal text-paper' : 'border-ink/30 hover:bg-ink/8'}`}>
-              {waiting === action ? 'Bấm phím…' : keyName(keys[action])}
+            <button type="button" aria-label={t('Đổi phím cho “{0}”, đang là {1}', NAMES[action], keyName(keys[action]))} onClick={() => setWaiting(action)} onBlur={() => setWaiting(null)} className={`min-h-10 min-w-24 cursor-pointer rounded border px-3 text-sm font-semibold ${waiting === action ? 'border-seal bg-seal text-paper' : 'border-ink/30 hover:bg-ink/8'}`}>
+              {waiting === action ? t('Bấm phím…') : keyName(keys[action])}
             </button>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-sm opacity-80">Các phím mũi tên luôn dùng được để đi. Trùng phím thì hai việc đổi phím cho nhau.</p>
-      <button type="button" onClick={() => changeSettings({ keys: { ...DEFAULTS.keys } })} className="mt-1 min-h-10 cursor-pointer rounded px-2 text-sm font-semibold underline underline-offset-4">Trả về phím ban đầu</button>
+      <p className="mt-2 text-sm opacity-80">{t('Các phím mũi tên luôn dùng được để đi. Trùng phím thì hai việc đổi phím cho nhau.')}</p>
+      <button type="button" onClick={() => changeSettings({ keys: { ...DEFAULTS.keys } })} className="mt-1 min-h-10 cursor-pointer rounded px-2 text-sm font-semibold underline underline-offset-4">{t('Trả về phím ban đầu')}</button>
     </>
   )
 }

@@ -1,6 +1,7 @@
 import type { Landmark } from '@/entities/landmark'
 import { usePhotos, type Photo } from '@/entities/photo'
 import { useProgress } from '@/entities/progress'
+import { t } from '@/shared/i18n'
 import { useObjectUrl } from '@/shared/lib/use-object-url'
 
 function Place({ landmark, photo }: { landmark: Landmark; photo: Photo | undefined }) {
@@ -21,7 +22,7 @@ export function PlacePages({ landmarks }: { landmarks: readonly Landmark[] }) {
   const found = landmarks.filter(({ id }) => discovered.includes(id)), missing = landmarks.length - found.length
   return (
     <div className="flex flex-col gap-5">
-      {missing > 0 && <p>{found.length === 0 ? 'Chụp ảnh một địa danh để ghi nó vào sổ.' : `Còn ${missing} địa danh chưa có trong sổ.`}</p>}
+      {missing > 0 && <p>{found.length === 0 ? t('Chụp ảnh một địa danh để ghi nó vào sổ.') : t('Còn {0} địa danh chưa có trong sổ.', missing)}</p>}
       <ul className="flex flex-col gap-5">
         {found.map((landmark) => <Place key={landmark.id} landmark={landmark} photo={photos.find(({ landmarkIds }) => landmarkIds.includes(landmark.id))} />)}
       </ul>

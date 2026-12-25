@@ -36,6 +36,12 @@ useSettings.subscribe((settings) => {
   } catch { /* They still hold until the page is closed. */ }
 })
 
+/** Every name in the game is looked up once, so another language starts the page again. The journey is already stored. */
+export function changeLanguage(language: Settings['language']) {
+  changeSettings({ language })
+  location.reload()
+}
+
 export const changeSettings = (change: Partial<Settings>) => useSettings.setState(change)
 
 const TOUCH = matchMedia('(pointer: coarse)').matches

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Line } from '@/entities/npc'
+import { t } from '@/shared/i18n'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 
 /** One line at a time at the bottom of the screen. An answer decides what comes after it. */
@@ -16,8 +17,8 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
   if (!line) return null
 
   return (
-    <section aria-label={`Trò chuyện với ${name}`} className="absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-md bg-paper p-5 text-ink shadow-2xl sm:bottom-8 sm:p-6">
-      <h2 className="text-sm font-semibold text-seal">{line.from === 'me' ? 'Bạn' : name}</h2>
+    <section aria-label={t('Trò chuyện với {0}', name)} className="absolute inset-x-3 bottom-3 mx-auto max-w-2xl rounded-md bg-paper p-5 text-ink shadow-2xl sm:bottom-8 sm:p-6">
+      <h2 className="text-sm font-semibold text-seal">{line.from === 'me' ? t('Bạn') : name}</h2>
       {line.choices ? (
         <div className="mt-3 flex flex-col gap-2">
           {line.choices.map(({ text, then }, i) => (
@@ -29,7 +30,7 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
       ) : (
         <div aria-live="polite" className="mt-1 flex items-end gap-4">
           <p key={at} className="min-h-14 flex-1 animate-rise text-lg text-pretty">{line.text}</p>
-          <button ref={first} type="button" onClick={go} className="min-h-11 shrink-0 cursor-pointer rounded-md bg-ink px-4 font-semibold text-paper">{at + 1 < script.length ? 'Tiếp' : 'Xong'}</button>
+          <button ref={first} type="button" onClick={go} className="min-h-11 shrink-0 cursor-pointer rounded-md bg-ink px-4 font-semibold text-paper">{at + 1 < script.length ? t('Tiếp') : t('Xong')}</button>
         </div>
       )}
     </section>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
+import { t } from '@/shared/i18n'
 import { controls, look, releaseAll } from '@/shared/lib/controls'
 
 const REACH = 52
@@ -50,7 +51,7 @@ export function TouchControls({ jump = true }: { jump?: boolean }) {
         onPointerDown={() => { controls.jump = true }}
         className="absolute right-6 bottom-[max(2rem,env(safe-area-inset-bottom))] size-18 rounded-full border-2 border-paper bg-seal/90 font-semibold active:scale-95"
       >
-        Nhảy
+        {t('Nhảy')}
       </button>}
     </div>
   )

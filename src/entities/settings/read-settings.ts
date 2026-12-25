@@ -1,6 +1,8 @@
+import type { Language } from '@/shared/i18n'
 import { ACTIONS, canBind, DEFAULT_KEYS, type Bindings } from '@/shared/lib/bindings'
 
 export interface Settings {
+  language: Language
   quality: 'auto' | 'high' | 'low'
   /** Loudness from 0 to 1. */
   sound: number
@@ -15,7 +17,7 @@ export interface Settings {
 
 export const TEXT_SIZES = [1, 1.15, 1.3] as const
 export const LOOK_SPEED = { min: 0.4, max: 2.5 }
-export const DEFAULTS: Settings = { quality: 'auto', sound: 0.8, music: 0.5, textSize: 1, calm: false, lookSpeed: 1, invertLook: false, keys: { ...DEFAULT_KEYS } }
+export const DEFAULTS: Settings = { language: 'vi', quality: 'auto', sound: 0.8, music: 0.5, textSize: 1, calm: false, lookSpeed: 1, invertLook: false, keys: { ...DEFAULT_KEYS } }
 
 const within = (value: unknown, min: number, max: number, otherwise: number) => (typeof value === 'number' && value >= min && value <= max ? value : otherwise)
 
@@ -25,6 +27,7 @@ export function readSettings(stored: unknown, calm = false): Settings {
   const keys = { ...DEFAULT_KEYS, ...(typeof found.keys === 'object' ? found.keys : {}) } as Bindings, codes = ACTIONS.map((action) => keys[action])
   const usable = codes.every((code) => typeof code === 'string' && canBind(code)) && new Set(codes).size === codes.length
   return {
+    language: found.language === 'en' ? 'en' : 'vi',
     quality: found.quality === 'high' || found.quality === 'low' ? found.quality : 'auto',
     sound: within(found.sound, 0, 1, DEFAULTS.sound), music: within(found.music, 0, 1, DEFAULTS.music),
     textSize: TEXT_SIZES.find((size) => size === found.textSize) ?? 1,

@@ -6,8 +6,8 @@ import { gzipSync } from 'node:zlib'
 const MB = 1024 * 1024
 const COMPRESSED = new Set(['.js', '.css', '.html', '.svg'])
 const STAGES = [
-  { name: 'Title screen', budget: 2 * MB, entries: ['index.html', 'src/app/Stage.tsx'] },
-  { name: 'Start playing', budget: 10 * MB, entries: ['index.html', 'src/app/Stage.tsx', 'src/pages/play/ui/PlayScene.tsx', 'src/pages/play/ui/PlayInterface.tsx', 'src/pages/play/ui/Studio.tsx'] },
+  { name: 'Title screen', budget: 2 * MB, entries: ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx'] },
+  { name: 'Start playing', budget: 10 * MB, entries: ['index.html', 'src/app/App.tsx', 'src/app/Stage.tsx', 'src/pages/play/ui/PlayScene.tsx', 'src/pages/play/ui/PlayInterface.tsx', 'src/pages/play/ui/Studio.tsx'] },
 ]
 
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))

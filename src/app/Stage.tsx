@@ -7,6 +7,7 @@ import { advanceDay } from '@/entities/time-of-day'
 import { AdaptResolution } from '@/features/adapt-resolution'
 import { PlayInterface, PlayScene, preloadPlay, Studio } from '@/pages/play'
 import { DEBUG, FULL_DPR } from '@/shared/config/debug'
+import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
 import { NhaTrangBay } from '@/widgets/region-nha-trang'
@@ -40,7 +41,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         dpr={full}
         camera={{ fov: 50, near: 0.15, far: 4000, position: [-9, 4.2, 17] }}
         gl={{ toneMapping: NeutralToneMapping }}
-        aria-label="Vịnh Nha Trang buổi sớm"
+        aria-label={t('Vịnh Nha Trang buổi sớm')}
         role="img"
       >
         <ClockDriver />

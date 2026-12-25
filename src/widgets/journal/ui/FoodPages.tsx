@@ -1,11 +1,12 @@
 import type { Food } from '@/entities/food'
 import { useProgress } from '@/entities/progress'
+import { t } from '@/shared/i18n'
 
 export function FoodPages({ foods }: { foods: readonly Food[] }) {
   const tasted = useProgress((state) => state.save.tastedFoodIds), known = foods.filter(({ id }) => tasted.includes(id)), missing = foods.length - known.length
   return (
     <div className="flex max-w-prose flex-col gap-5">
-      {missing > 0 && <p>{known.length === 0 ? 'Ghé một quầy hàng và gọi món để ghi vào sổ.' : `Còn ${missing} món chưa thử. Có quầy chỉ mở buổi tối.`}</p>}
+      {missing > 0 && <p>{known.length === 0 ? t('Ghé một quầy hàng và gọi món để ghi vào sổ.') : t('Còn {0} món chưa thử. Có quầy chỉ mở buổi tối.', missing)}</p>}
       <ul className="flex flex-col gap-5">
         {known.map(({ id, name, description }) => (
           <li key={id} className="border-b border-ink/15 pb-5">

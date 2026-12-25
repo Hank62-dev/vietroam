@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { DESTINATIONS } from '@/shared/config/destinations'
+import { t } from '@/shared/i18n'
 import { playEffect } from '@/shared/lib/sound'
 import { HEIGHT, HOANG_SA, ISLANDS, MAINLAND_PATH, project, TRUONG_SA, WIDTH } from './outline'
 
@@ -32,14 +33,14 @@ export function VietnamMap({ stampIds, fresh = null, onPick }: Props) {
   const hoangSa = at([112, 17.35]), truongSa = at([113.9, 7.45])
   return (
     <div className="flex flex-col items-center gap-3 [@media(max-height:34rem)]:flex-row [@media(max-height:34rem)]:justify-center">
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="Bản đồ Việt Nam với quần đảo Hoàng Sa và quần đảo Trường Sa" className="h-auto max-h-[calc(100dvh-17rem)] w-full max-w-[36rem] [@media(max-height:34rem)]:h-[calc(100dvh-6.5rem)] [@media(max-height:34rem)]:max-h-none [@media(max-height:34rem)]:w-auto [@media(max-height:34rem)]:shrink-0 text-ink select-none">
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={t('Bản đồ Việt Nam với quần đảo Hoàng Sa và quần đảo Trường Sa')} className="h-auto max-h-[calc(100dvh-17rem)] w-full max-w-[36rem] [@media(max-height:34rem)]:h-[calc(100dvh-6.5rem)] [@media(max-height:34rem)]:max-h-none [@media(max-height:34rem)]:w-auto [@media(max-height:34rem)]:shrink-0 text-ink select-none">
         <path d={MAINLAND_PATH} fill="#dfe3bd" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" />
         {ISLANDS.map(([east, north, size]) => <circle key={`${east}${north}`} cx={at([east, north]).x} cy={at([east, north]).y} r={size} fill="#dfe3bd" stroke="currentColor" strokeWidth={1.2} />)}
         {[...HOANG_SA, ...TRUONG_SA].map((point) => <circle key={point.join()} cx={at(point).x} cy={at(point).y} r={2.3} fill="#dfe3bd" stroke="currentColor" strokeWidth={1.2} />)}
         <g fill="currentColor" className="text-[13px] max-sm:text-[18px] [@media(max-height:34rem)]:text-[19px]" textAnchor="middle" fontWeight={600}>
-          <text x={hoangSa.x} y={hoangSa.y - 16}>Quần đảo Hoàng Sa<tspan x={hoangSa.x} dy="1.15em" fontWeight={400} className="text-[12px] max-sm:text-[16px] [@media(max-height:34rem)]:text-[17px]">(Đà Nẵng)</tspan></text>
-          <text x={truongSa.x} y={truongSa.y}>Quần đảo Trường Sa<tspan x={truongSa.x} dy="1.15em" fontWeight={400} className="text-[12px] max-sm:text-[16px] [@media(max-height:34rem)]:text-[17px]">(Khánh Hòa)</tspan></text>
-          <text x={at([111, 13.6]).x + 18} y={at([111, 13.6]).y} fontWeight={400} fontSize={17} letterSpacing={3} opacity={0.65}>Biển Đông</text>
+          <text x={hoangSa.x} y={hoangSa.y - 16}>{t('Quần đảo Hoàng Sa')}<tspan x={hoangSa.x} dy="1.15em" fontWeight={400} className="text-[12px] max-sm:text-[16px] [@media(max-height:34rem)]:text-[17px]">{t('(Đà Nẵng)')}</tspan></text>
+          <text x={truongSa.x} y={truongSa.y}>{t('Quần đảo Trường Sa')}<tspan x={truongSa.x} dy="1.15em" fontWeight={400} className="text-[12px] max-sm:text-[16px] [@media(max-height:34rem)]:text-[17px]">{t('(Khánh Hòa)')}</tspan></text>
+          <text x={at([111, 13.6]).x + 18} y={at([111, 13.6]).y} fontWeight={400} fontSize={17} letterSpacing={3} opacity={0.65}>{t('Biển Đông')}</text>
         </g>
         {DESTINATIONS.map(({ id, name, at: point, open, side = 'right', gap = 9 }) => {
           const { x, y } = at(point), left = side === 'left', stamped = stampIds.includes(id)
@@ -54,9 +55,9 @@ export function VietnamMap({ stampIds, fresh = null, onPick }: Props) {
       </svg>
       <div className="flex flex-col items-center gap-3">
       {onPick
-        ? DESTINATIONS.filter(({ open }) => open).map(({ id, name }) => <button key={id} type="button" onClick={() => onPick(id)} className="min-h-12 cursor-pointer rounded-md bg-seal px-6 font-semibold text-paper">Tới {name}</button>)
+        ? DESTINATIONS.filter(({ open }) => open).map(({ id, name }) => <button key={id} type="button" onClick={() => onPick(id)} className="min-h-12 cursor-pointer rounded-md bg-seal px-6 font-semibold text-paper">{t('Tới {0}', name)}</button>)
         : null}
-      <p className="max-w-md text-center text-sm text-pretty">Chấm đỏ là nơi đã đi được. Những nơi khác đang chờ các trang sổ tiếp theo.</p>
+      <p className="max-w-md text-center text-sm text-pretty">{t('Chấm đỏ là nơi đã đi được. Những nơi khác đang chờ các trang sổ tiếp theo.')}</p>
       </div>
     </div>
   )

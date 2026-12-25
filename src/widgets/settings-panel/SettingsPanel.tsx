@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { changeSettings, LOOK_SPEED, TEXT_SIZES, useSettings, type Settings } from '@/entities/settings'
+import { t } from '@/shared/i18n'
 import { playEffect } from '@/shared/lib/sound'
 import { Dialog } from '@/shared/ui/dialog'
 import { Slider } from '@/shared/ui/slider'
 import { Backup } from './Backup'
 import { KeyList } from './KeyList'
 
-const QUALITIES: { value: Settings['quality']; name: string }[] = [{ value: 'auto', name: 'Tự chọn' }, { value: 'high', name: 'Đẹp' }, { value: 'low', name: 'Nhẹ máy' }]
-const SIZE_NAMES = ['Vừa', 'Lớn', 'Rất lớn']
-const percent = (value: number) => (value ? `${Math.round(value * 100)}%` : 'Tắt')
+const QUALITIES: { value: Settings['quality']; name: string }[] = [{ value: 'auto', name: t('Tự chọn') }, { value: 'high', name: t('Đẹp') }, { value: 'low', name: t('Nhẹ máy') }]
+const SIZE_NAMES = [t('Vừa'), t('Lớn'), t('Rất lớn')]
+const percent = (value: number) => (value ? `${Math.round(value * 100)}%` : t('Tắt'))
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -47,33 +48,33 @@ interface Props {
 export function SettingsPanel({ onClose, onLeave, onLoaded }: Props) {
   const { quality, sound, music, textSize, calm, lookSpeed, invertLook } = useSettings()
   return (
-    <Dialog label={onLeave ? 'Tạm dừng' : 'Cài đặt'} onClose={onClose} className="h-dvh max-h-none w-[min(40rem,100vw)] max-w-none overflow-y-auto px-5 pb-2 sm:h-auto sm:max-h-[94dvh] sm:rounded-md sm:px-8">
+    <Dialog label={onLeave ? t('Tạm dừng') : t('Cài đặt')} onClose={onClose} className="h-dvh max-h-none w-[min(40rem,100vw)] max-w-none overflow-y-auto px-5 pb-2 sm:h-auto sm:max-h-[94dvh] sm:rounded-md sm:px-8">
       <header className="sticky top-0 z-1 flex items-center justify-between bg-paper py-3">
-        <h2 className="font-hand text-2xl/[1.8]">{onLeave ? 'Tạm dừng' : 'Cài đặt'}</h2>
+        <h2 className="text-2xl font-semibold">{onLeave ? t('Tạm dừng') : t('Cài đặt')}</h2>
         <div className="flex gap-1">
-          {onLeave && <button type="button" onClick={onLeave} className="min-h-11 cursor-pointer rounded-md px-3 font-semibold hover:bg-ink/8">Về màn đầu</button>}
-          <button type="button" onClick={onClose} className="min-h-11 cursor-pointer rounded-md bg-seal px-4 font-semibold text-paper hover:bg-ink">{onLeave ? 'Chơi tiếp' : 'Xong'}</button>
+          {onLeave && <button type="button" onClick={onLeave} className="min-h-11 cursor-pointer rounded-md px-3 font-semibold hover:bg-ink/8">{t('Về màn đầu')}</button>}
+          <button type="button" onClick={onClose} className="min-h-11 cursor-pointer rounded-md bg-seal px-4 font-semibold text-paper hover:bg-ink">{onLeave ? t('Chơi tiếp') : t('Xong')}</button>
         </div>
       </header>
-      <Section title="Âm thanh">
+      <Section title={t('Âm thanh')}>
         <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
-          <Slider label="Tiếng sóng, bước chân" value={sound} shown={percent(sound)} min={0} max={1} step={0.05} onChange={(value) => { changeSettings({ sound: value }); playEffect('step-hard') }} />
-          <Slider label="Nhạc nền" value={music} shown={percent(music)} min={0} max={1} step={0.05} onChange={(value) => changeSettings({ music: value })} />
+          <Slider label={t('Tiếng sóng, bước chân')} value={sound} shown={percent(sound)} min={0} max={1} step={0.05} onChange={(value) => { changeSettings({ sound: value }); playEffect('step-hard') }} />
+          <Slider label={t('Nhạc nền')} value={music} shown={percent(music)} min={0} max={1} step={0.05} onChange={(value) => changeSettings({ music: value })} />
         </div>
       </Section>
-      <Section title="Hình ảnh">
+      <Section title={t('Hình ảnh')}>
         <div className="flex flex-col gap-3">
-          <Choice label="Đồ họa" name="quality" options={QUALITIES} value={quality} onChange={(value) => changeSettings({ quality: value })} />
-          <Choice label="Cỡ chữ" name="text-size" options={TEXT_SIZES.map((value, i) => ({ value: value as number, name: SIZE_NAMES[i]! }))} value={textSize} onChange={(value) => changeSettings({ textSize: value })} />
-          <Check label="Bớt chuyển động trên màn hình" checked={calm} onChange={(checked) => changeSettings({ calm: checked })} />
+          <Choice label={t('Đồ họa')} name="quality" options={QUALITIES} value={quality} onChange={(value) => changeSettings({ quality: value })} />
+          <Choice label={t('Cỡ chữ')} name="text-size" options={TEXT_SIZES.map((value, i) => ({ value: value as number, name: SIZE_NAMES[i]! }))} value={textSize} onChange={(value) => changeSettings({ textSize: value })} />
+          <Check label={t('Bớt chuyển động trên màn hình')} checked={calm} onChange={(checked) => changeSettings({ calm: checked })} />
         </div>
       </Section>
-      <Section title="Nhìn quanh">
-        <Slider label="Độ nhạy khi rê chuột hoặc vuốt" value={lookSpeed} shown={`${lookSpeed.toFixed(1)}×`} min={LOOK_SPEED.min} max={LOOK_SPEED.max} step={0.1} onChange={(value) => changeSettings({ lookSpeed: value })} />
-        <Check label="Đảo chiều lên xuống" checked={invertLook} onChange={(checked) => changeSettings({ invertLook: checked })} />
+      <Section title={t('Nhìn quanh')}>
+        <Slider label={t('Độ nhạy khi rê chuột hoặc vuốt')} value={lookSpeed} shown={`${lookSpeed.toFixed(1)}×`} min={LOOK_SPEED.min} max={LOOK_SPEED.max} step={0.1} onChange={(value) => changeSettings({ lookSpeed: value })} />
+        <Check label={t('Đảo chiều lên xuống')} checked={invertLook} onChange={(checked) => changeSettings({ invertLook: checked })} />
       </Section>
-      <div className="pointer-coarse:hidden"><Section title="Bàn phím"><KeyList /></Section></div>
-      {onLoaded && <Section title="Tệp lưu"><Backup onLoaded={onLoaded} /></Section>}
+      <div className="pointer-coarse:hidden"><Section title={t('Bàn phím')}><KeyList /></Section></div>
+      {onLoaded && <Section title={t('Tệp lưu')}><Backup onLoaded={onLoaded} /></Section>}
     </Dialog>
   )
 }

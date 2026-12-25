@@ -1,6 +1,20 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from '@/app/App'
+import { useSettings } from '@/entities/settings'
+import { speak } from '@/shared/i18n'
 import '@/app/styles/index.css'
 
+// The language comes first: the rest of the game looks up its names while it loads.
+const { language } = useSettings.getState()
+if (language === 'en') {
+  try {
+    speak((await import('@/shared/i18n/en')).default)
+    document.documentElement.lang = 'en'
+    document.title = 'VietRoam: Footprints of Vietnam'
+  } catch (error) {
+    console.warn('The English texts could not be loaded', error)
+  }
+}
+
+const { App } = await import('@/app/App')
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

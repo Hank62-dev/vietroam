@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { t } from '@/shared/i18n'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Dialog } from '@/shared/ui/dialog'
 
@@ -25,7 +26,7 @@ export function InfoCard({ title, text, sources, quote, action, onClose }: Props
       <p className="mt-2 text-pretty">{text}</p>
       {sources.length > 0 && (
         <p className="mt-4 text-sm">
-          Nguồn:{' '}
+          {t('Nguồn:')}{' '}
           {sources.map((source, i) => {
             const before = sources.slice(0, i).filter((other) => site(other) === site(source)).length
             return <span key={source}>{i > 0 && ', '}<a href={source} target="_blank" rel="noreferrer" className="underline underline-offset-2">{site(source)}{before > 0 && ` (${before + 1})`}</a></span>

@@ -8,6 +8,7 @@ import { openJournal, openPhotoMode, openRest, openSubject, resetSession, resume
 import { dayClock } from '@/entities/time-of-day'
 import type { Shot } from '@/features/photo-mode'
 import { endRide, waitForCabin } from '@/features/ride-cable-car'
+import { t } from '@/shared/i18n'
 import { controls } from '@/shared/lib/controls'
 import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
@@ -44,11 +45,11 @@ export function guides(save: SaveData): Interactable[] {
 export function goal(save: SaveData): string {
   const { sketches } = region
   switch (questStep(region.quest, save)) {
-    case 'find-journal': return 'Có một cuốn sổ cũ trên thùng gỗ gần mép nước.'
-    case 'meet-guide': return 'Hỏi bác ngư dân bên mấy chiếc thuyền xem cuốn sổ này của ai.'
-    case 'sketches': return `Đã tô màu ${save.completedSketchIds.length}/${sketches.length} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.`
-    case 'return': return 'Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.'
-    case 'done': return 'Đã nhận con dấu Nha Trang. Cứ thong thả dạo chơi.'
+    case 'find-journal': return t('Có một cuốn sổ cũ trên thùng gỗ gần mép nước.')
+    case 'meet-guide': return t('Hỏi bác ngư dân bên mấy chiếc thuyền xem cuốn sổ này của ai.')
+    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.', save.completedSketchIds.length, sketches.length)
+    case 'return': return t('Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.')
+    case 'done': return t('Đã nhận con dấu Nha Trang. Cứ thong thả dạo chơi.')
   }
 }
 
@@ -64,7 +65,7 @@ export function act(action: Action) {
     case 'board': return waitForCabin(action.station)
     case 'taste': {
       const { hours } = region.foods.find(({ id }) => id === action.foodId)!
-      if (hours && !isWithin(dayClock.hour, hours)) return tell(`Quầy này mở từ ${hours[0]} giờ. Chợ đêm lên đèn rồi hãy quay lại.`)
+      if (hours && !isWithin(dayClock.hour, hours)) return tell(t('Quầy này mở từ {0} giờ. Chợ đêm lên đèn rồi hãy quay lại.', hours[0]))
       updateProgress(({ tastedFoodIds }) => ({ tastedFoodIds: add(tastedFoodIds, action.foodId) }))
       return openSubject('tasting', action.foodId)
     }
@@ -91,9 +92,9 @@ export function recordShot({ image, thumbnail, landmarkIds, sketchId }: Shot) {
   }))
   const found = region.landmarks.filter(({ id }) => landmarkIds.includes(id) && !known.includes(id)).map(({ name }) => name)
   if (sketchId) {
-    tell('Trùng khớp với góc vẽ của ông!', true)
+    tell(t('Trùng khớp với góc vẽ của ông!'), true)
     playEffect('match')
-  } else tell(found.length > 0 ? `Ghi vào sổ: ${found.join(', ')}` : 'Đã cất vào album')
+  } else tell(found.length > 0 ? t('Ghi vào sổ: {0}', found.join(', ')) : t('Đã cất vào album'))
   if (sketchId) reveal = setTimeout(() => { if (['photo', 'walk'].includes(useSession.getState().mode)) openJournal('sketches', sketchId) }, REVEAL_AFTER_MS)
 }
 

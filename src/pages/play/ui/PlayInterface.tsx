@@ -7,6 +7,7 @@ import { TouchControls } from '@/features/move-player'
 import { PhotoPanel } from '@/features/photo-mode'
 import { RestMenu } from '@/features/rest'
 import { RidePanel, useRide } from '@/features/ride-cable-car'
+import { t } from '@/shared/i18n'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import type { Spot } from '@/shared/lib/world'
 import { InfoCard } from '@/widgets/info-card'
@@ -28,12 +29,12 @@ function testSpots(): Spot[] {
   const { journal, sketches, people, targets } = nhaTrang
   const beside = (id: string, name: string, [x, y, z]: Spot['position']): Spot => ({ id, name, position: [x, y + 0.3, z + 2], yaw: 0 })
   return [
-    beside('journal', 'Cuốn sổ', journal.position),
+    beside('journal', t('Cuốn sổ'), journal.position),
     ...people.filter(({ lines }) => lines).map(({ id, name, position }) => beside(id, name, position)),
     ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
-    beside('bench', 'Ghế đá', targets.find(({ action }) => action.type === 'rest')!.position),
-    ...sketches.map(({ id, title, stand, shot }) => ({ id, name: `Góc vẽ: ${title}`, position: stand, yaw: shot.yaw })),
-    ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: `Sân ga: ${id}`, position, yaw: 0 })),
+    beside('bench', t('Ghế đá'), targets.find(({ action }) => action.type === 'rest')!.position),
+    ...sketches.map(({ id, title, stand, shot }) => ({ id, name: t('Góc vẽ: {0}', title), position: stand, yaw: shot.yaw })),
+    ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: t('Sân ga: {0}', id), position, yaw: 0 })),
   ]
 }
 
@@ -65,8 +66,8 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
       {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} />} onClose={resumeWalk} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
       {mode === 'resting' && <RestMenu onClose={resumeWalk} />}
-      {board && <InfoCard title={board.name} text={board.description} sources={board.sources} action="Đi tiếp" onClose={resumeWalk} />}
-      {dish && <InfoCard title={dish.name} text={dish.description} sources={dish.sources} quote={`“${dish.serving}”`} action="Ngon quá, đi tiếp" onClose={resumeWalk} />}
+      {board && <InfoCard title={board.name} text={board.description} sources={board.sources} action={t('Đi tiếp')} onClose={resumeWalk} />}
+      {dish && <InfoCard title={dish.name} text={dish.description} sources={dish.sources} quote={`“${dish.serving}”`} action={t('Ngon quá, đi tiếp')} onClose={resumeWalk} />}
       {person && person.lines && <Conversation key={person.id} name={person.name} lines={person.lines(save)} onEnd={() => endTalk(person.id)} />}
     </>
   )

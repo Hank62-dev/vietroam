@@ -1,4 +1,5 @@
 import { createCableLoop } from '@/entities/cable-car'
+import { t } from '@/shared/i18n'
 import type { Block, Spot, Vec3 } from '@/shared/lib/world'
 import { mandapaColumns } from '../models/cham'
 import { PALMS } from './palms'
@@ -112,8 +113,8 @@ const TURN: [Vec3, Vec3] = [[230, TOWN + 1.2, 70], [ISLAND_PLAZA.x, ISLAND_PLAZA
 export const CABLE = createCableLoop([{ turn: TURN[0] }, { turn: TURN[1] }])
 /** Where passengers wait and get off. */
 export const PLATFORMS: [Spot, Spot] = [
-  { id: 'station-town', name: 'ga Trần Phú', position: TURN[0], yaw: 0 },
-  { id: 'station-island', name: 'ga Hòn Tre', position: TURN[1], yaw: 0 },
+  { id: 'station-town', name: t('ga Trần Phú'), position: TURN[0], yaw: 0 },
+  { id: 'station-island', name: t('ga Hòn Tre'), position: TURN[1], yaw: 0 },
 ]
 
 const station = (x: number, y: number, z: number, front: 1 | -1) => [
@@ -175,9 +176,9 @@ const boards = [
 export const BLOCKS: Block[] = [...street, ...beach, ...temple, ...modern(cable), ...modern(honTre), ...museum, ...boards, ...walls, ...palmTrunks]
 
 export const SPOTS: Spot[] = [
-  { id: 'beach', name: 'Biển Trần Phú', position: [0, groundHeight(0, 20), 20], yaw: 0 },
-  { id: 'temple', name: 'Tháp Bà Ponagar', position: [HX, groundHeight(HX, 18), 18], yaw: Math.PI },
-  { id: 'cable', name: 'Ga cáp treo', position: [230, TOWN + 0.1, 50], yaw: Math.PI },
-  { id: 'island', name: 'Đảo Hòn Tre', position: [DX, DY + 0.05, DZ + 2], yaw: 0 },
-  { id: 'museum', name: 'Viện Hải dương học', position: [EX, TOWN + 0.1, 52], yaw: Math.PI },
+  { id: 'beach', name: t('Biển Trần Phú'), position: [0, groundHeight(0, 20), 20], yaw: 0 },
+  { id: 'temple', name: t('Tháp Bà Ponagar'), position: [HX, groundHeight(HX, 18), 18], yaw: Math.PI },
+  { id: 'cable', name: t('Ga cáp treo'), position: [230, TOWN + 0.1, 50], yaw: Math.PI },
+  { id: 'island', name: t('Đảo Hòn Tre'), position: [DX, DY + 0.05, DZ + 2], yaw: 0 },
+  { id: 'museum', name: t('Viện Hải dương học'), position: [EX, TOWN + 0.1, 52], yaw: Math.PI },
 ]

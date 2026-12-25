@@ -1,11 +1,12 @@
 import { create } from 'zustand'
+import { t } from '@/shared/i18n'
 
 export const FILTERS = [
-  { id: 0, name: 'Tự nhiên' },
-  { id: 1, name: 'Nắng ấm' },
-  { id: 2, name: 'Sương sớm' },
-  { id: 3, name: 'Phim cũ' },
-  { id: 4, name: 'Đen trắng' },
+  { id: 0, name: t('Tự nhiên') },
+  { id: 1, name: t('Nắng ấm') },
+  { id: 2, name: t('Sương sớm') },
+  { id: 3, name: t('Phim cũ') },
+  { id: 4, name: t('Đen trắng') },
 ] as const
 
 export const ZOOM = { min: 20, max: 90, start: 55 }
