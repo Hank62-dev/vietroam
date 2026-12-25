@@ -2,7 +2,8 @@ import type { Seat } from '@/entities/player'
 import { clamp, smoothstep } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
 
-const PACE = 1.5, SIT_SECONDS = 0.75, TURN_SECONDS = 0.35
+/** Strolling to a seat nearby, stepping out when it is further away. */
+const PACE = { stroll: 1.5, brisk: 3 }, WALK_SECONDS = 2.4, SIT_SECONDS = 0.75, TURN_SECONDS = 0.35
 /** Room that a bench or a chair takes, from its middle. */
 const BESIDE = 1.25, FRONT = 0.62, CHAIR_SIDE = 0.62
 /** The body rests a little in front of the middle of the seat. */
@@ -28,6 +29,7 @@ export function createSitting(seat: Seat, from: Readonly<Vec3>, facing: number) 
   }
   way.push(entry)
 
+  const pace = clamp(way.slice(1).reduce((sum, [x, , z], i) => sum + Math.hypot(x - way[i]![0], z - way[i]![2]), 0) / WALK_SECONDS, PACE.stroll, PACE.brisk)
   let leg = 0, along = 0, turned = 0, down = 0, rising = false, yaw = facing
   const position: Vec3 = [...from]
   const face = (to: number, share: number) => { const turn = to - yaw; yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * share }
@@ -40,8 +42,8 @@ export function createSitting(seat: Seat, from: Readonly<Vec3>, facing: number) 
       let speed = 0
       if (!rising && leg < way.length - 1) {
         const a = way[leg]!, b = way[leg + 1]!, long = Math.hypot(b[0] - a[0], b[2] - a[2])
-        along += delta * PACE
-        speed = PACE
+        along += delta * pace
+        speed = pace
         const share = long < 0.01 ? 1 : clamp(along / long, 0, 1)
         for (const i of [0, 1, 2] as const) position[i] = a[i] + (b[i] - a[i]) * share
         if (long > 0.05) face(Math.atan2(a[0] - b[0], a[2] - b[2]), 1 - Math.exp(-delta * 10))
