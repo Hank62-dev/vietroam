@@ -22,14 +22,15 @@ const share = (value: number) => Math.min(Math.max(value, 0), 1)
 
 const forest = (color: Color, x: number, z: number, seed: number) => color.lerpColors(FOREST, SUNNY, fbm2(x * 0.05 + seed, z * 0.05, 3))
 
-export const createMainlandGeometry = () => land({ z: 140, width: 1800, depth: 340, columns: 450, rows: 85 }, (x, z, color) => {
+/** `coarse` leaves out points: 3 makes the cells three times as long. */
+export const createMainlandGeometry = (coarse = 1) => land({ z: 140, width: 1800, depth: 340, columns: 450 / coarse, rows: Math.round(85 / coarse) }, (x, z, color) => {
   const y = groundHeight(x, z)
   color.lerpColors(WET, DRY, share((y - 0.05) / 0.45)).lerp(GRASS, share((z - shoreZ(x) - 24) / 6) * 0.85)
   if (z > 150) color.lerp(forest(new Color(), x, z, 2), share((z - 150) / 40))
   return y
 })
 
-export const createHonTreGeometry = () => land({ ...ISLAND, columns: 128, rows: 60 }, (x, z, color) => {
+export const createHonTreGeometry = (coarse = 1) => land({ ...ISLAND, columns: 128 / coarse, rows: 60 / coarse }, (x, z, color) => {
   const y = islandHeight(x, z)
   forest(color, x, z, ISLAND.seed)
   if (y < 3) color.lerp(ROCK, 0.8)
