@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import type { Action, Interactable } from '@/entities/interactable'
 import { addPhoto } from '@/entities/photo'
 import { playerView, type Travel } from '@/entities/player'
-import { updateProgress, useProgress, type SaveData } from '@/entities/progress'
+import { askToKeep, updateProgress, useProgress, type SaveData } from '@/entities/progress'
 import { questStep } from '@/entities/quest'
 import { openJournal, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
 import { dayClock } from '@/entities/time-of-day'
@@ -57,6 +57,7 @@ export function act(action: Action) {
   switch (action.type) {
     case 'take-journal':
       updateProgress(() => ({ hasJournal: true }))
+      askToKeep()
       return openJournal('sketches')
     case 'photo': return openPhotoMode()
     case 'read': return openSubject('reading', action.landmarkId)

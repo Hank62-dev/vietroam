@@ -42,5 +42,8 @@ export function updateProgress(change: (save: SaveData) => Partial<SaveData>) {
   store()
 }
 
+/** Asks the browser not to clean up the journey when it runs out of space. Some ask the player, so this waits until there is something worth keeping. */
+export const askToKeep = () => void navigator.storage?.persist?.().catch(() => {})
+
 /** Starts the story over. Photos stay in the album. */
 export const resetProgress = () => updateProgress(emptySave)
