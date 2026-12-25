@@ -8,7 +8,7 @@ const FROM = 'assets-src/raw/polyhaven/surfaces', TO = 'src/shared/nature/assets
 const LAYERS = {
   sand: 'coast_sand_01', damp: 'damp_beach_sand', grass: 'leafy_grass', scrub: 'sparse_grass', hill: 'aerial_grass_rock',
   brick: 'red_brick', asphalt: 'asphalt_04', paving: 'brick_pavement_02', plaster: 'worn_plaster_wall', stucco: 'yellow_plaster',
-  roof: 'clay_roof_tiles', palm: 'palm_tree_bark', bark: 'bark_brown_02', planks: 'weathered_planks', concrete: 'concrete_pavement',
+  roof: 'clay_roof_tiles', palm: 'palm_tree_bark', bark: 'bark_brown_02', planks: 'weathered_planks', concrete: 'concrete_pavement', karst: 'marble_cliff_01', cavern: 'marble_cliff_05',
 }
 
 const linear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
