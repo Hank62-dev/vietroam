@@ -17,9 +17,8 @@ const HINTS: Record<string, string> = {
 }
 
 /** The fisherman who knew grandfather. All of it is fiction. */
-function guideLines({ hasJournal, metNpcIds, completedSketchIds, stampIds }: SaveData): Line[] {
+function guideLines({ metNpcIds, completedSketchIds, stampIds }: SaveData): Line[] {
   const missing = SKETCHES.filter(({ id }) => !completedSketchIds.includes(id)).map(({ id }) => HINTS[id]!)
-  if (!hasJournal) return [them(t('Sáng nay biển êm ghê. Mà hình như có ai bỏ quên cái gì trên thùng gỗ đằng kia kìa.'))]
   if (stampIds.includes('nha-trang')) return [them(t('Biển đổi màu theo giờ đó con. Rảnh thì cứ ngồi lại mà coi.'))]
   if (!metNpcIds.includes(GUIDE_ID)) {
     const story = [
@@ -32,7 +31,7 @@ function guideLines({ hasJournal, metNpcIds, completedSketchIds, stampIds }: Sav
     ]
     return [
       them(t('Khoan đã. Cuốn sổ đó, con kiếm đâu ra vậy?')),
-      { ...me('...'), choices: [{ text: t('Của ông nội con để lại.'), then: [them(t('Ông nội con? Trời đất, bác nhận ra nét bìa liền.')), ...story] }, { text: t('Con nhặt được trên thùng gỗ kia ạ.'), then: [them(t('Vậy là nó đợi đúng người rồi. Sổ này bác biết mà.')), ...story] }] },
+      { ...me('...'), choices: [{ text: t('Của ông nội con để lại.'), then: [them(t('Ông nội con? Trời đất, bác nhận ra nét bìa liền.')), ...story] }, { text: t('Con dọn gác thì thấy trong góc nhà ạ.'), then: [them(t('Vậy là nó đợi đúng người rồi. Sổ này bác biết mà, của ông nội con chứ ai.')), ...story] }] },
     ]
   }
   if (missing.length > 0) return [them(t('Còn {0} tấm nữa hả con.', missing.length)), ...missing.slice(0, 2).map(them)]

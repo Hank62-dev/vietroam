@@ -14,7 +14,7 @@ import { carouselYard, castle, castleFar, gate, promenade, rainbowSlide, squareF
 import { house, planter } from '../models/town'
 import { bar, barFar, cafe, cafeFar } from '../models/venues'
 import { AQUARIUM } from './aquarium'
-import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, COLUMNS, FOUNTAIN, HOTELS, JOURNAL_SPOT, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STALLS, TOWERS, WHALE, WHEEL_AXLE } from './layout'
+import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, COLUMNS, FOUNTAIN, HOTELS, CRATE, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STALLS, TOWERS, WHALE, WHEEL_AXLE } from './layout'
 import { inPark, PARASOLS, PARK_BEDS } from './park'
 import { HEDGES } from './plants'
 import { TABLES } from './tables'
@@ -48,7 +48,7 @@ const inPlace = (pieces: BufferGeometry[]) => move(pieces, { at: [DX, DY, DZ] })
 /** Everything built by people, in parts that the camera can skip one by one. */
 export const SCENERY: Part[] = [
   part('sand', false, 260, () => [
-    ...BOATS.slice(0, 2).flatMap(({ at, turn, paint }) => boat(paint, { at, turn: [0, turn, 0.03] })), ...BASKETS.flatMap(basketBoat), ...crate(JOURNAL_SPOT), ...BENCHES.slice(0, 9).flatMap(bench), ...plain(false, -160, 1000),
+    ...BOATS.slice(0, 2).flatMap(({ at, turn, paint }) => boat(paint, { at, turn: [0, turn, 0.03] })), ...BASKETS.flatMap(basketBoat), ...crate(CRATE), ...BENCHES.slice(0, 9).flatMap(bench), ...plain(false, -160, 1000),
     ...stall(STALLS[0], '#c0392b', 'pot'), ...stall(STALLS[1], '#2e7d6b', 'grill'), ...TABLES.filter(({ at }) => at[2] < 50).flatMap(({ at }) => table(at)),
   ]),
   part('sea front', true, 300, () => [

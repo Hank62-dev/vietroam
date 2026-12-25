@@ -5,7 +5,7 @@ import { language, t } from '@/shared/i18n'
 import { TAKEN_BENCHES } from './crowd'
 import { hammockAt, onSand } from './camping'
 import { COUNTERS, FOODS } from './foods'
-import { BOARDS, JOURNAL, LANDMARKS } from './landmarks'
+import { BOARDS, LANDMARKS } from './landmarks'
 import { PLATFORMS, SPOTS } from './layout'
 import { CAROUSEL, inPark, WHEEL_AT } from './park'
 import { GUIDE_ID, PEOPLE } from './people'
@@ -38,9 +38,11 @@ const rides: Interactable[] = [
 export const nhaTrangData = {
   id: 'nha-trang', name: 'Nha Trang', view: t('Vịnh Nha Trang buổi sớm'), title: { home: [-9, 4.2, 17] as Vec3, look: [8, 6, -60] as Vec3 },
   goals: {
-    find: t('Có một cuốn sổ cũ trên thùng gỗ gần mép nước.'), meet: t('Hỏi bác ngư dân bên mấy chiếc thuyền xem cuốn sổ này của ai.'),
-    back: t('Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.'), done: t('Đã nhận con dấu Nha Trang. Cứ thong thả dạo chơi.'),
+    meet: t('Mở Sổ Tay Di Sản xem ông để lại gì, rồi tìm bác Tư bên mấy chiếc thuyền gỗ.'),
+    back: t('Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.'), done: t('Đã nhận con dấu Nha Trang. Ghé Viện Hải dương học, hay đi cáp treo sang đảo nhé.'),
   },
+  /** In over the bay, past the wooden boats and the palms, and down behind An. */
+  arrival: { seconds: 24, path: [[[-230, 66, -190], [30, 2, 10]], [[-120, 46, -140], [70, 6, 0]], [[-22, 30, -84], [96, 8, -10]], [[40, 19, -34], [120, 10, -160]], [[46, 11, 22], [44, 8, -260]], [[12, 5, 33], [8, 6, -160]]] as [Vec3, Vec3][] },
   spots: SPOTS, landmarks: LANDMARKS, sketches: SKETCHES, foods: FOODS, people: PEOPLE,
   cable: { platforms: PLATFORMS },
   quest: { destinationId: 'nha-trang', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
@@ -58,5 +60,5 @@ export const nhaTrangData = {
   /** The nearest place to bring somebody to who has no dry land to go back to. */
   refuge: (x: number, _: number, z: number) => SPOTS.reduce((best, spot) => (Math.hypot(spot.position[0] - x, spot.position[2] - z) < Math.hypot(best.position[0] - x, best.position[2] - z) ? spot : best)),
   swell: swellAt, onSand, hammockAt,
-  journal: JOURNAL, sketchSpot, sounds: soundMap,
+  sketchSpot, sounds: soundMap,
 }

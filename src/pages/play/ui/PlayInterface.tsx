@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from 'react'
-import { usePlayerStore } from '@/entities/player'
+import { useEffect, useMemo, useState } from 'react'
+import { playerView, usePlayerStore } from '@/entities/player'
 import { useProgress } from '@/entities/progress'
-import { openBag, openJournal, openPhotoMode, pause, resumeWalk, useSession } from '@/entities/session'
+import { openBag, openJournal, openMap, openPhotoMode, pause, resumeWalk, useSession } from '@/entities/session'
 import { Conversation } from '@/features/converse'
 import { InteractPrompt } from '@/features/interact'
 import { MovePanel, TouchControls } from '@/features/move-player'
@@ -14,12 +14,14 @@ import { useShortcut } from '@/shared/lib/use-shortcut'
 import type { Spot } from '@/shared/lib/world'
 import { DishCard, LandmarkCard } from '@/widgets/info-card'
 import { Bag } from '@/widgets/bag'
+import { Arrival, stopTheme } from '@/widgets/intro'
 import { Journal } from '@/widgets/journal'
 import { PlayHud } from '@/widgets/play-hud'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { MapSheet, VietnamMap } from '@/widgets/vietnam-map'
 import { region, travelTo } from '../region'
-import { act, endTalk, endVisit, goal, keepPlace, standUp, tellRescue, takeOut, useNews, visit, wear } from '../model'
+import { startArrival, useArrival } from '../arrival'
+import { act, bringJournal, endTalk, endVisit, goal, keepPlace, standUp, tellRescue, takeOut, useNews, visit, wear } from '../model'
 
 function News({ high = false }: { high?: boolean }) {
   const news = useNews((state) => state.news)
@@ -29,10 +31,9 @@ function News({ high = false }: { high?: boolean }) {
 
 /** More places to jump to with ?debug. */
 function testSpots(): Spot[] {
-  const { journal, sketches, people, targets } = region()
+  const { sketches, people, targets } = region()
   const beside = (id: string, name: string, [x, y, z]: Spot['position']): Spot => ({ id, name, position: [x, y + 0.3, z + 2], yaw: 0 })
   return [
-    beside('journal', t('Cuốn sổ'), journal.position),
     ...people.filter(({ lines }) => lines).map(({ id, name, position }) => beside(id, name, position)),
     ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
     ...targets.filter(({ action }) => action.type === 'rest').slice(0, 1).map(({ position }) => beside('bench', t('Ghế đá'), position)),
@@ -42,26 +43,33 @@ function testSpots(): Spot[] {
 }
 
 /** The part of the game that is ordinary web page, laid over the canvas. */
-export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLeave: () => void }) {
+export default function PlayInterface({ debug, arriving, onLeave }: { debug: boolean; arriving: boolean; onLeave: () => void }) {
   const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), aboard = inCabin || atFair, { riding, swimming, rowing, rescued } = usePlayerStore()
   const { spots, landmarks, foods, people, sketches, cable, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
   const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
 
   useEffect(keepPlace, [])
   useEffect(() => endVisit, [])
+  useEffect(() => { bringJournal(); if (arriving) startArrival() }, [arriving])
+  const flying = mode === 'arriving', titled = useArrival((state) => state.titled), [fresh] = useState(arriving)
+  useEffect(() => { if (!flying) stopTheme() }, [flying])
   useEffect(() => { if (rescued) tellRescue() }, [rescued])
   useEffect(() => { if (aiming) useNews.setState({ news: null }) }, [aiming])
   useShortcut('photo', () => (aiming ? resumeWalk() : openPhotoMode()), walking || aiming)
-  useShortcut('journal', () => openJournal(), walking && save.hasJournal)
+  useShortcut('journal', () => openJournal(), walking)
+  useShortcut('map', () => (mode === 'map' ? resumeWalk() : openMap()), walking || mode === 'map')
+  useShortcut('Escape', land, flying)
   useShortcut('bag', () => (packed ? resumeWalk() : openBag()), walking || packed)
 
+  function land() { playerView.deed = null; resumeWalk() }
   const extra = useMemo(() => (debug ? testSpots() : []), [debug])
   return (
     <>
+      {flying && <Arrival titled={titled} onSkip={land} />}
       {(walking || aiming) && <TouchControls jump={walking && !aboard && !riding && !rowing} water={walking && swimming} />}
       {walking && (
         <>
-          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} hasJournal={save.hasJournal} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onPhoto={openPhotoMode} onBag={openBag} onPause={pause} />
+          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} fresh={fresh} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onMap={openMap} onPhoto={openPhotoMode} onBag={openBag} onPause={pause} />
           {!aboard && !riding && !swimming && !rowing && <InteractPrompt onAct={act} />}
           <MovePanel />
           <FairPanel />
@@ -71,7 +79,7 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
       )}
       {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
       {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} here={here} />} onClose={resumeWalk} />}
-      {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} hasJournal={save.hasJournal} onUse={takeOut} onClose={resumeWalk} />}
+      {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} onUse={takeOut} onClose={resumeWalk} />}
       {mode === 'map' && <MapSheet stampIds={save.stampIds} here={here} onPick={(id) => (id === here ? resumeWalk() : travelTo(id))} onClose={resumeWalk} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
       {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}

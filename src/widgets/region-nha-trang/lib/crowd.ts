@@ -3,7 +3,7 @@ import type { BodyName, Look } from '@/shared/config/look'
 import type { Hours } from '@/shared/lib/hours'
 import { clamp, easeShare, smoothstep } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
-import { BASKETS, BENCHES, BOATS, JOURNAL_SPOT, LOTUS, MARKET } from './layout'
+import { BASKETS, BENCHES, BOATS, CRATE, LOTUS, MARKET } from './layout'
 import { PALMS } from './palms'
 import { chairAt } from './seats'
 import { TABLES } from './tables'
@@ -89,7 +89,7 @@ export interface Stroller {
 
 const NEAR = { promenade: 85, shore: 80, market: 26 }
 const ROUND: [x: number, z: number, radius: number][] = [
-  [LOTUS[0], LOTUS[2], 6.4], ...BOATS.slice(0, 2).map(({ at }): [number, number, number] => [at[0], at[2], 2.7]), ...BASKETS.map(([x, , z]): [number, number, number] => [x, z, 1.5]), [JOURNAL_SPOT[0], JOURNAL_SPOT[2], 1.1],
+  [LOTUS[0], LOTUS[2], 6.4], ...BOATS.slice(0, 2).map(({ at }): [number, number, number] => [at[0], at[2], 2.7]), ...BASKETS.map(([x, , z]): [number, number, number] => [x, z, 1.5]), [CRATE[0], CRATE[2], 1.1],
   [16.3, 14.7, 2.6], [-9, 10, 2], ...PALMS.map(({ position: [x, , z] }): [number, number, number] => [x, z, 0.75]),
 ]
 /** The lane of someone at `x`, with a bow around whatever stands in it. */

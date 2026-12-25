@@ -1,7 +1,7 @@
 import type { Interactable } from '@/entities/interactable'
 import type { Landmark } from '@/entities/landmark'
 import { t } from '@/shared/i18n'
-import { JOURNAL_SPOT, LOTUS, WHEEL_AXLE } from './layout'
+import { LOTUS, WHEEL_AXLE } from './layout'
 import { groundHeight, ISLAND, ISLAND_PLAZA, TEMPLE_HILL, TOWN } from './terrain'
 
 const { x: DX, y: DY, z: DZ } = ISLAND_PLAZA
@@ -86,4 +86,3 @@ export const BOARDS: Interactable[] = [
   read('xuong-ca-voi', 395.4, TOWN + 0.2, 75),
 ]
 
-export const JOURNAL: Interactable = { id: 'journal', position: JOURNAL_SPOT, radius: 2.8, prompt: t('Mở cuốn sổ cũ'), action: { type: 'take-journal' } }

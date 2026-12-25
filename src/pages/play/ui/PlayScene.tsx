@@ -12,6 +12,7 @@ import { useFair } from '@/features/ride-fair'
 import { useRide } from '@/features/ride-cable-car'
 import { Soundscape } from '@/features/soundscape'
 import { gameClock } from '@/shared/lib/game-clock'
+import { ArrivalCamera } from './ArrivalCamera'
 import { ReadingCamera } from './ReadingCamera'
 import { guides, openTargets, recordShot, startPlace } from '../model'
 import { region } from '../region'
@@ -39,9 +40,10 @@ export default function PlayScene() {
     <>
       <Player world={world} spawn={spawn} partner={partner} lost={here.lost} refuge={here.refuge} swell={here.swell} />
       {mode !== 'photo' && <ReadingCamera view={view} />}
-      {!partner && !view && <Guides targets={lights} />}
+      {mode === 'arriving' && here.arrival && <ArrivalCamera flight={here.arrival} />}
+      {!partner && !view && mode !== 'arriving' && <Guides targets={lights} />}
       {mode === 'walk' && !aboard && !riding && <TargetFinder targets={targets} />}
-      <Soundscape map={here.sounds} />
+      <Soundscape map={here.sounds} music={mode !== 'arriving'} />
       {mode === 'photo' && <PhotoCamera world={world} landmarks={here.landmarks} sketches={here.sketches} completedSketchIds={save.completedSketchIds} onShot={recordShot} />}
     </>
   )

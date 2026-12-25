@@ -2,7 +2,6 @@ import { create } from 'zustand'
 import type { Vec3 } from '@/shared/lib/world'
 
 export type Action =
-  | { type: 'take-journal' }
   | { type: 'photo' }
   | { type: 'read'; landmarkId: string }
   | { type: 'talk'; npcId: string }

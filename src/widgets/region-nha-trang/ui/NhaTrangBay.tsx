@@ -8,7 +8,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { strips } from '@/shared/lib/mesh-kit'
 import { createFarIslandGeometry, createHonTreGeometry, createMainlandGeometry } from '../lib/land-geometry'
 import { darkness } from '../lib/aquarium'
-import { CABLE, JOURNAL_SPOT, PLATFORMS } from '../lib/layout'
+import { CABLE, PLATFORMS } from '../lib/layout'
 import { createSeaGeometry } from '../lib/sea-geometry'
 import { nhaTrangLand } from '../lib/world-shape'
 import { bayUniforms } from '@/shared/nature/shaders/common'
@@ -23,7 +23,6 @@ import { Forest } from './Forest'
 import { Gardens } from './Gardens'
 import { Lanterns } from './Lanterns'
 import { Meals } from './Meals'
-import { OldJournal } from '@/features/interact'
 import { People } from './People'
 import { Greenery } from './Plants'
 import { Scenery } from './Scenery'
@@ -71,7 +70,6 @@ export function NhaTrangBay() {
       <Aquarium />
       <Gardens />
       <Greenery />
-      <OldJournal at={JOURNAL_SPOT} />
       <Suspense><Chairs /></Suspense>
       <Meals />
       <People />

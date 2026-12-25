@@ -15,7 +15,7 @@ import { TitleCamera } from './TitleCamera'
 
 const { Scene, view, title: { home, look } } = region()
 
-interface Props { playing: boolean; onReady: () => void; onLeave: () => void }
+interface Props { playing: boolean; /** Something else covers the picture. */ asleep: boolean; /** Begin with the flight along the shore. */ arriving: boolean; onReady: () => void; onLeave: () => void }
 
 /** Moves the game clock before anything else in the frame reads it. */
 function ClockDriver() {
@@ -26,7 +26,7 @@ function ClockDriver() {
   return null
 }
 
-export default function Stage({ playing, onReady, onLeave }: Props) {
+export default function Stage({ playing, asleep, arriving, onReady, onLeave }: Props) {
   const [settled, setSettled] = useState(false), [lost, setLost] = useState(false), reading = useSession((state) => state.mode === 'journal'), full = useQuality() === 'low' ? Math.min(FULL_DPR, 1.25) : FULL_DPR
   return (
     <>
@@ -34,6 +34,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         className="touch-none"
         shadows="percentage"
         dpr={full}
+        frameloop={asleep ? 'never' : 'always'}
         camera={{ fov: 50, near: 0.15, far: 4000, position: home }}
         gl={{ toneMapping: NoToneMapping, antialias: false }}
         // One frame is drawn in several steps, and the measurements are about all of them.
@@ -50,7 +51,7 @@ export default function Stage({ playing, onReady, onLeave }: Props) {
         <AdaptResolution key={full} full={full} paused={reading} />
         {DEBUG && <DebugProbe />}
       </Canvas>
-      {playing && <Suspense><PlayInterface debug={DEBUG} onLeave={onLeave} /></Suspense>}
+      {playing && <Suspense><PlayInterface debug={DEBUG} arriving={arriving} onLeave={onLeave} /></Suspense>}
       {DEBUG && <DebugPanel />}
       {lost && <LostPicture />}
     </>

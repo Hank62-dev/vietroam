@@ -29,8 +29,9 @@ export interface Region {
   people: Npc[]
   quest: Quest
   /** What to do at each step of the story, in one sentence. */
-  goals: { find: string; meet: string; back: string; done: string }
-  journal: Interactable
+  goals: { meet: string; back: string; done: string }
+  /** The flight in at the start of the story: where the camera is, and what it looks at. It ends behind the player. */
+  arrival?: { seconds: number; path: [Vec3, Vec3][] }
   /** Things that can be used from the start. */
   targets: Interactable[]
   sketchSpot: (sketch: Sketch) => Interactable

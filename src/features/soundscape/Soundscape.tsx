@@ -14,12 +14,13 @@ const STRIDE = 0.78, LONG_STRIDE = 1.35
 const isNight = () => isWithin(dayClock.hour, DARK)
 
 /** What the player hears of the place around, and a little music. */
-export function Soundscape({ map }: { map: SoundMap }) {
+export function Soundscape({ map, music }: { map: SoundMap; music: boolean }) {
   const ambience = useRef<ReturnType<typeof createAmbience>>(null), walk = useRef({ x: 0, z: 0, since: 0, wait: 0 })
   useEffect(() => whenAudible((desk) => {
-    const sounds = ambience.current = createAmbience(desk), silence = playMusic(desk, isNight)
-    return () => { ambience.current = null; sounds.stop(); silence() }
+    const sounds = ambience.current = createAmbience(desk)
+    return () => { ambience.current = null; sounds.stop() }
   }), [])
+  useEffect(() => (music ? whenAudible((desk) => playMusic(desk, isNight)) : undefined), [music])
 
   useFrame((_, delta) => {
     const { position: { x, y, z }, carrier, grounded, riding, swim } = playerView, now = walk.current, moved = Math.hypot(x - now.x, z - now.z)

@@ -2,11 +2,14 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { loadPhotos } from '@/entities/photo'
 import { usePlayerStore } from '@/entities/player'
 import { emptySave, loadProgress, resetProgress, useProgress } from '@/entities/progress'
+import { arrive } from '@/entities/session'
 import { setHour } from '@/entities/time-of-day'
 import { t } from '@/shared/i18n'
 import { chosenRegion, justArrived, loadRegion, travelTo } from '@/pages/play'
+import { TELL } from '@/shared/config/debug'
 import { hasWebGL2 } from '@/shared/lib/webgl'
 import { hideLoader, showLoader } from '@/shared/ui/loader'
+import { Loft } from '@/widgets/intro'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { TitleScreen } from '@/widgets/title-screen'
 import { MapSheet } from '@/widgets/vietnam-map'
@@ -26,25 +29,34 @@ void loadProgress().then(() => setHour(useProgress.getState().save.hour))
 void loadPhotos()
 
 export function App() {
-  const [ready, setReady] = useState(false), [playing, setPlaying] = useState(justArrived), [panel, setPanel] = useState<'map' | 'settings' | null>(null)
+  const [ready, setReady] = useState(false), [scene, setScene] = useState<'title' | 'loft' | 'play'>(() => (justArrived() ? 'play' : 'title')), playing = scene === 'play', [panel, setPanel] = useState<'map' | 'settings' | null>(null)
+  /** The flight along the shore follows the story in the loft, whose last picture is pure light. */
+  const [arriving, setArriving] = useState(false), [light, setLight] = useState(false)
   const close = () => setPanel(null)
-  const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => setPlaying(false), [])
+  const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => { setArriving(false); setScene('title') }, [])
   const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds)
-  const start = () => { close(); setPlaying(true) }
+  const start = () => { close(); setScene('play') }, tell = () => { close(); setScene('loft') }
   const present = usePlayerStore((state) => state.present)
   useEffect(() => {
-    if (!SUPPORTED || (playing ? present : ready && loaded)) hideLoader()
+    if (light && present) {
+      // A few frames to get going, then the light gives way to the bay.
+      const timer = setTimeout(() => setLight(false), 500)
+      return () => clearTimeout(timer)
+    }
+    if (!SUPPORTED || light || scene === 'loft' || (playing ? present : ready && loaded)) hideLoader()
     else if (playing) showLoader({ label: justArrived() ? t('Đang tới {0}…', PLACE.name) : t('Đang xuống bãi biển…'), glass: ready })
     else if (ready) showLoader({ label: t('Đang mở Sổ Tay Di Sản…'), share: 0.9 })
-  }, [ready, loaded, playing, present])
+  }, [ready, loaded, playing, present, scene, light])
 
   if (!SUPPORTED) return <Unsupported />
   return (
     <div className="relative h-full">
       <Suspense>
-        <Stage playing={playing && ready && loaded} onReady={onReady} onLeave={onLeave} />
+        <Stage playing={playing && ready && loaded} asleep={scene === 'loft'} arriving={arriving} onReady={onReady} onLeave={onLeave} />
       </Suspense>
-      {!playing && <TitleScreen ready={ready && loaded} started={started} onStart={start} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); start() }} />}
+      {scene === 'title' && <TitleScreen ready={ready && loaded} started={started} onStart={started || !TELL ? start : tell} onStory={tell} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); (TELL ? tell : start)() }} />}
+      {scene === 'loft' && <Loft onEnd={() => { arrive(); setArriving(true); setLight(true); start() }} onSkip={() => { setArriving(false); start() }} />}
+      <div aria-hidden className={`intro-light pointer-events-none fixed inset-0 z-10 ${light ? '' : 'opacity-0'}`} />
       {panel === 'settings' && <SettingsPanel onClose={close} onLoaded={() => { setHour(useProgress.getState().save.hour); close() }} />}
       {panel === 'map' && <MapSheet stampIds={stampIds} here={PLACE.id} onPick={(id) => (id === PLACE.id ? start() : travelTo(id))} onClose={close} />}
     </div>

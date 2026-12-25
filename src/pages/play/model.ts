@@ -32,18 +32,24 @@ export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, kéo bạn v�
 
 const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
 
+/** An has found the notebook at home and brings it along. */
+export function bringJournal() {
+  if (useProgress.getState().save.hasJournal) return
+  updateProgress(() => ({ hasJournal: true }))
+  askToKeep()
+}
+
 export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId !== region.id ? region.spots[0]! : region.lost(...place.position) ? region.refuge(...place.position) : place)
 
 const openSketches = ({ completedSketchIds }: SaveData) => region.sketches.filter(({ id }) => !completedSketchIds.includes(id)).map(region.sketchSpot)
 const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
 
 /** Things the player can use right now. */
-export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), ...(bike.position[1] > -20 ? [{ id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } } satisfies Interactable] : []), ...(save.hasJournal ? openSketches(save) : [region.journal])]
+export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), ...(bike.position[1] > -20 ? [{ id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } } satisfies Interactable] : []), ...openSketches(save)]
 
 /** Those worth a pillar of light: the next steps of the story. */
 export function guides(save: SaveData): Interactable[] {
   switch (questStep(region.quest, save)) {
-    case 'find-journal': return [region.journal]
     case 'meet-guide': case 'return': return [guide]
     case 'sketches': return openSketches(save)
     case 'done': return []
@@ -54,7 +60,6 @@ export function guides(save: SaveData): Interactable[] {
 export function goal(save: SaveData): string {
   const { sketches } = region
   switch (questStep(region.quest, save)) {
-    case 'find-journal': return region.goals.find
     case 'meet-guide': return region.goals.meet
     case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.', save.completedSketchIds.length, sketches.length)
     case 'return': return region.goals.back
@@ -64,10 +69,6 @@ export function goal(save: SaveData): string {
 
 export function act(action: Action) {
   switch (action.type) {
-    case 'take-journal':
-      updateProgress(() => ({ hasJournal: true }))
-      askToKeep()
-      return openJournal('sketches')
     case 'photo': return openPhotoMode()
     case 'read': return openSubject('reading', action.landmarkId)
     case 'talk': return openSubject('talking', action.npcId)
@@ -128,11 +129,11 @@ export async function wear(id: OutfitId) {
 /** Takes something out of the bag and uses it. */
 export function takeOut(id: ItemId) {
   resumeWalk()
-  const { bag, hasJournal } = useProgress.getState().save, { x, z } = playerView.position, afloat = playerView.swim !== null || playerView.rowing
+  const { bag } = useProgress.getState().save, { x, z } = playerView.position, afloat = playerView.swim !== null || playerView.rowing
   switch (id) {
     case 'ban-do': return openMap()
     case 'may-anh': return openPhotoMode()
-    case 'so-tay': return hasJournal ? openJournal() : undefined
+    case 'so-tay': return openJournal()
   }
   if (useRide.getState().cabin !== null || useFair.getState().ride) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
   if (id === 'thung-chai') {
@@ -203,7 +204,7 @@ export function standUp() {
 export function endTalk(npcId: string) {
   resumeWalk()
   const { save } = useProgress.getState()
-  if (npcId !== region.quest.guideId || !save.hasJournal) return
+  if (npcId !== region.quest.guideId) return
   const finished = questStep(region.quest, save) === 'return'
   updateProgress(({ metNpcIds, stampIds }) => ({ metNpcIds: add(metNpcIds, npcId), stampIds: finished ? add(stampIds, region.id) : stampIds }))
   if (finished) openJournal('map', region.id)

@@ -52,8 +52,8 @@ const boat = ({ at: [x, y, z], turn }: (typeof BOATS)[number]) => {
 /** Woven basket boats, upside down on the beach. */
 export const BASKETS: Vec3[] = [[-34.5, 7], [-20, 10.5]].map(([x, z]) => [x!, groundHeight(x!, z!) - 0.05, z!])
 
-/** The crate with grandfather's journal, in front of the player at the start. */
-export const JOURNAL_SPOT: Vec3 = [-2.2, groundHeight(-2.2, 14.5), 14.5]
+/** A crate on the sand, in front of the player at the start. */
+export const CRATE: Vec3 = [-2.2, groundHeight(-2.2, 14.5), 14.5]
 
 const PROMENADE_Z = 38, ROAD_Z = 49
 
@@ -98,9 +98,9 @@ const beach = [
   ...BENCHES.flatMap(bench),
   // Trầm Hương tower and its square
   ...modern(lotusSquare),
-  // Old things on the sand, and the crate where the journal waits
+  // Old things on the sand, and a crate
   ...BOATS.flatMap(boat), ...BASKETS.map(([x, y, z]) => cylinder(x, y, z, 1.9, 0.52, WOOD, SOLID)),
-  box(JOURNAL_SPOT[0], JOURNAL_SPOT[1] - 0.05, JOURNAL_SPOT[2], 0.9, 0.5, 0.7, WOOD, SOLID),
+  box(CRATE[0], CRATE[1] - 0.05, CRATE[2], 0.9, 0.5, 0.7, WOOD, SOLID),
   // Food: bún chả cá and nem nướng, then the night market
   ...[...STALLS, ...MARKET].flatMap(stall), ...TABLES.map(({ at: [x, y, z] }) => box(x, y, z, 1.5, 0.73, 0.7, STEEL, SOLID)),
   // Hotels across the road

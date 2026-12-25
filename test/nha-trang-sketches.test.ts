@@ -5,7 +5,7 @@ import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/entiti
 import { judgeShot, type View } from '@/entities/sketch'
 import { createWalker } from '@/features/move-player/lib/walker'
 import type { Vec3 } from '@/shared/lib/world'
-import { BOARDS, JOURNAL, LANDMARKS } from '@/widgets/region-nha-trang/lib/landmarks'
+import { BOARDS, LANDMARKS } from '@/widgets/region-nha-trang/lib/landmarks'
 import { SPOTS } from '@/widgets/region-nha-trang/lib/layout'
 import { SKETCHES } from '@/widgets/region-nha-trang/lib/sketches'
 import { createLand } from '@/widgets/region-nha-trang/lib/world-shape'
@@ -73,7 +73,7 @@ describe('landmarks of Nha Trang', () => {
 })
 
 it('puts every board and the journal where the player can stand next to them', () => {
-  for (const { id, position, radius } of [...BOARDS, JOURNAL]) {
+  for (const { id, position, radius } of BOARDS) {
     const free = Array.from({ length: 12 }, (_, i) => {
       const angle = (i / 12) * Math.PI * 2, walker = createWalker(world, [position[0] + Math.cos(angle) * 1.5, position[1] + 0.3, position[2] + Math.sin(angle) * 1.5])
       for (let step = 0; step < 60; step++) walker.step({ x: 0, z: 0, run: false, jump: false }, 1 / 60)
