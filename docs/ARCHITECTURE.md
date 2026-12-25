@@ -111,6 +111,18 @@ u_i(time) = profile((time + i * T / 8) mod T)
 
 Khi lên cabin: tắt điều khiển và collider nhân vật, cho nhân vật bám theo cabin; khi xuống thì đặt ở điểm cố định trên sân ga. Nếu tải lại trang giữa chuyến thì trở về ga gần nhất.
 
+### Nước, trời và cảnh nền
+
+Dựng bằng `ShaderMaterial` và hình học sinh từ code, không tải model:
+
+- **Nước:** vài sóng Gerstner cho hình dạng, normal cuộn cho gợn nhỏ, màu theo độ sâu, bọt ở mép bờ, phản chiếu màu trời và nắng. Không render lại cảnh để làm phản chiếu.
+- **Trời và mây:** nướng ra texture nhỏ, chỉ cập nhật từng phần khi giờ thay đổi.
+- **Đồi xa, rừng dừa:** heightmap và instancing.
+
+### Tự điều chỉnh chất lượng
+
+Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại. Khi đã chạm đáy mới tắt hậu kỳ, giảm bóng.
+
 ### Ngày đêm
 
 Danh sách mốc `{ hour, sunColor, sunIntensity, fog, sky, exposure }`, nội suy vòng qua nửa đêm. Một `DirectionalLight` có bóng, đi theo người chơi. Đèn đường và đèn lồng dùng vật liệu emissive, chỉ vài đèn gần nhất là đèn thật.

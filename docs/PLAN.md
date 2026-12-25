@@ -13,7 +13,25 @@
 | Godot 4 | Có editor và hệ thống scene tốt. Bản web chỉ dùng được renderer Compatibility (WebGL 2), phải tải cả engine WASM. Theo tài liệu Godot 4.4, dự án C# chưa export được ra web, tức là phải viết GDScript. | Không. Chỉ xét lại nếu đổi mục tiêu sang bản cài đặt |
 | Unity WebGL | Bản build nặng và chờ lâu so với mục tiêu mở link là chơi. | Bỏ |
 
-**Cái giá phải chấp nhận:** đồ họa đi theo hướng stylized, low-poly có ánh sáng đẹp, không đạt mức Genshin. Không có editor kéo thả sẵn, nên map được dựng trong Blender rồi xuất `.glb`.
+**Cái giá phải chấp nhận:** công trình và nhân vật đi theo hướng stylized, ít chi tiết; biển, trời và ánh sáng là phần được đầu tư để tạo ấn tượng (mục 1.1). Không có editor kéo thả sẵn, nên map được dựng trong Blender rồi xuất `.glb`.
+
+### 1.1. Tham khảo hình ảnh: [Lướt Sóng](https://one61-surf.vercel.app/)
+
+Đã mở và chạy thử ngày 25/12/2026. Chỉ tham khảo hướng làm, không chép code hay asset.
+
+- **Rất nhẹ:** khoảng 174 KB cho 35 file, vì nước, trời, núi và nhân vật được dựng bằng code và shader (WebGL 2 thuần, không dùng Three.js).
+- **Chạy được trên máy phát triển:** trình duyệt báo khoảng 56 khung/giây ở 1874×875 trên Iris Xe. Game tự hạ độ phân giải khi máy đuối, nên số này không có nghĩa là luôn render đủ nét.
+
+| Học theo | Áp dụng |
+| :-- | :-- |
+| Nước xanh ngọc, thấy đáy, bọt trắng, nắng lấp lánh | Chuẩn hình ảnh cho vịnh Nha Trang, nhất là khi ngồi cáp treo |
+| Dựng bằng shader thay vì tải model | Nước, trời, mây, cát, đồi xa và rừng dừa dùng code; model chỉ dành cho công trình và nhân vật |
+| Màn mở đầu là cảnh game đang chạy | Menu là vịnh Nha Trang sống động, bấm một nút là vào chơi |
+| HUD rất ít, chỉ dẫn hiện đúng lúc | Không khung viền, không minimap; gợi ý phím hiện một lần rồi ẩn |
+| Chữ và nút có cá tính, tiếng Việt đủ dấu | Bộ chữ và nút mang chất sổ tay ký họa, con dấu mộc |
+| Tự điều chỉnh độ phân giải | Có từ M1, không để tới cuối |
+
+**Khác biệt cần nhớ:** đó là game một cảnh, máy quay bám theo người lướt. Game này đi bộ tự do, nhìn gần công trình nên vẫn cần model và tải nhiều hơn.
 
 ## 2. Những điểm đã sửa so với bản gốc
 
@@ -64,9 +82,11 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [ ] Đi 2,2 m/s, chạy 5,5 m/s, nhảy 1,1 m, tự bước qua bậc 0,35 m
 - [ ] Bàn phím + chuột, và joystick cảm ứng
 - [ ] Greybox cả 5 khu, đúng tỷ lệ, khoảng cách 150–400 m
+- [ ] Tự điều chỉnh độ phân giải theo tốc độ khung hình
+- [ ] Thử nghiệm hình ảnh: nước, trời và bãi cát bằng shader ở một góc biển, nhìn được cả từ bờ và từ độ cao cáp treo
 - [ ] Rơi xuống biển thì mờ màn hình và quay về chỗ an toàn gần nhất
 
-**Nghiệm thu:** đi bộ hết map không kẹt, không rơi vô tận; đo hiệu năng trên laptop Iris Xe và một điện thoại để chốt lại ngân sách. Nếu đi bộ thấy chán thì sửa bố cục ngay ở đây, trước khi làm model.
+**Nghiệm thu:** đi bộ hết map không kẹt, không rơi vô tận; đo hiệu năng trên laptop Iris Xe và một điện thoại để chốt lại ngân sách. Góc biển thử nghiệm phải đẹp ở cả hai góc nhìn mà vẫn giữ ngân sách. Nếu đi bộ thấy chán thì sửa bố cục ngay ở đây, trước khi làm model.
 
 ### M2. Vòng lặp chính (cổng quyết định)
 - [ ] Hệ thống tương tác `E` và nút chạm
@@ -86,16 +106,17 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 **Nghiệm thu:** chơi hết quest chính từ đầu tới Golden Stamp bằng greybox; test e2e chạy được luồng này.
 
 ### M4. Đồ họa và âm thanh
-- [ ] Chốt phong cách trên **một** góc hoàn chỉnh ở khu A trước khi nhân rộng
+- [ ] Từ góc biển ở M1, hoàn thiện **một** góc có công trình ở khu A để chốt phong cách trước khi nhân rộng
 - [ ] Model khu A, B, C, ga Hòn Tre; nhân vật và hoạt ảnh
-- [ ] Shader nước, gió, trời; hậu kỳ nhẹ
+- [ ] Hoàn thiện nước, trời, mây theo giờ; gió cho cây; hậu kỳ nhẹ
+- [ ] Menu là cảnh vịnh đang chạy
 - [ ] Sóng biển, nhạc nền, bước chân, tiếng máy ảnh
 - [ ] Khu E, chợ đêm, vòng quay (mức "nên có")
 
 **Nghiệm thu:** không còn greybox ở phần bắt buộc, vẫn trong ngân sách hiệu năng.
 
 ### M5. Phát hành demo
-- [ ] LOD, nén asset, tải theo khu, mức đồ họa tự động
+- [ ] LOD, nén asset, tải theo khu, tinh chỉnh các mức đồ họa
 - [ ] Kiểm tra Chrome, Edge, Firefox, Safari, iOS, Android
 - [ ] Kiểm chứng nội dung lịch sử, soát chính tả; tiếng Việt và tiếng Anh
 - [ ] Trợ năng: phụ đề, cỡ chữ, giảm chuyển động, đổi phím
