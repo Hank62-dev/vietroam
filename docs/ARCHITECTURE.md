@@ -27,7 +27,7 @@ src/
 ├── pages/          # play: nối các feature thành luồng chơi
 ├── widgets/        # play-hud, journal, info-card, vietnam-map, title-screen, settings-panel, intro, bag, region-*
 ├── features/       # move-player, interact, photo-mode, draw-sketches,
-│                   # adapt-resolution, ride-cable-car, converse, rest, soundscape
+│                   # adapt-resolution, ride-cable-car, ride-boat, locals, camp, converse, rest, soundscape
 ├── entities/       # player, physics, session, interactable, landmark,
 │                   # sketch, photo, progress, npc, character, quest, food, cable-car, time-of-day, settings
 └── shared/         # ui, lib (toán, lưới, âm thanh, phím), i18n, config
@@ -40,6 +40,12 @@ Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()`
 ### Đoạn mở đầu
 
 `widgets/intro` có ba phần. `Loft` chiếu bốn bức tranh vẽ sẵn bằng Blender, có kèm bản đồ độ sâu nên nhìn như máy quay đang di chuyển; người chơi tự phủi bụi bìa sổ. `pages/play/ui/ArrivalCamera` bay qua cảnh thật theo `arrival` của vùng, trong lúc An đọc rồi gấp bản đồ. `Arrival` là logo trên trời và nút bỏ qua. Người đã chơi rồi xem lại được từ màn đầu. Thêm `?debug` vào địa chỉ thì bỏ qua đoạn này, `?debug&intro` thì chiếu.
+
+Từ điểm đến khác bay sang thì cũng có đoạn bay này, với tên nơi vừa tới thay cho logo.
+
+### Kiểm thử không có card đồ họa
+
+Máy của GitHub phải tự vẽ hình bằng CPU, mỗi hình ở bãi biển mất khoảng mười giây. Vì vậy test ở đó mở game với `?debug&rest=600` (`shared/lib/pace.ts`): chỉ vẽ hai hình đầu và các tấm ảnh người chơi chụp, còn game vẫn chạy đủ tốc độ. Chạy `SOFTWARE=1 pnpm test:e2e` để thử điều kiện này trên máy mình.
 
 ## Quy tắc vòng lặp
 

@@ -160,6 +160,17 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [x] Gợi ý phím hiện lúc mới vào rồi tự ẩn; có nút bỏ qua và xem lại
 - [x] Mỗi điểm đến trên bản đồ có hai câu ông viết, làm gợi ý cho chặng sau
 
+### M8. Pack 1: Miền Bắc
+- [x] Hạ Long: đảo Ti Tốp leo được tới đỉnh, hang Sửng Sốt ba ngăn đi xuyên qua được, làng chài nổi, hòn Trống Mái
+- [x] Thuyền buồm nâu chạy vòng ba bến, ngồi ngắm vịnh, lên bờ ở bến nào cũng được
+- [x] Ba tranh, hai món ăn, năm địa danh có nguồn, con dấu Hạ Long, bay vào vịnh khi tới nơi
+- [x] Test: đi bộ mọi lối trong hang, trên đỉnh, ở làng chài; tuyến thuyền không chạm đá
+- [ ] Tràng An (Ninh Bình)
+- [ ] Hà Nội
+
+### M9. Soát lại toàn bộ game
+- [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
+
 ## 5. Rủi ro chính
 
 | Rủi ro | Cách xử lý |
@@ -187,7 +198,7 @@ Lộ trình sau Nha Trang, theo đơn vị hành chính hiện nay:
 | 4. Tây Nguyên | Đà Lạt (Lâm Đồng); Buôn Ma Thuột (Đắk Lắk) |
 | 5. Miền Nam | TP. Hồ Chí Minh; Cái Răng (Cần Thơ); Phú Quốc (An Giang, trước là Kiên Giang) |
 
-Chỉ lên kế hoạch chi tiết cho Pack 1 sau khi có kết quả playtest M5.
+Pack 1 đang làm (M8). Các pack sau lên kế hoạch chi tiết khi tới lượt.
 
 ## 7. Nguồn đã dùng
 
