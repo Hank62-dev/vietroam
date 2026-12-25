@@ -3,8 +3,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { BodyName } from '@/shared/config/look'
 import gearUrl from './assets/gear.glb?url'
+import helmetUrl from './assets/helmet.glb?url'
 
-const files = import.meta.glob<string>(['./assets/*.glb', '!./assets/gear.glb'], { eager: true, query: '?url', import: 'default' })
+const files = import.meta.glob<string>(['./assets/*.glb', '!./assets/gear.glb', '!./assets/helmet.glb'], { eager: true, query: '?url', import: 'default' })
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 
 export interface BodyModel {
@@ -18,7 +19,7 @@ export interface BodyModel {
   trousers: number
   hip: number
 }
-export interface Gear { pack: BufferGeometry; hat: BufferGeometry }
+export interface Gear { pack: BufferGeometry; hat: BufferGeometry; helmet: BufferGeometry }
 
 /** Where clothes end, in metres. The shaders in figure.ts use the same numbers. */
 export const WAIST = 0.98, ANKLE = 0.06, COLLAR = 1.7
@@ -69,8 +70,8 @@ export function loadBody(name: BodyName): Promise<BodyModel> {
 }
 
 let gear: Promise<Gear> | undefined
-export const loadGear = () => (gear ??= loader.loadAsync(gearUrl).then(({ scene }) => {
-  const find = (name: string) => {
+export const loadGear = () => (gear ??= Promise.all([loader.loadAsync(gearUrl), loader.loadAsync(helmetUrl)]).then(([worn, ridden]) => {
+  const find = (name: string, { scene } = worn) => {
     const mesh = scene.getObjectByName(name)
     if (!(mesh instanceof Mesh)) throw new Error(`There is no ${name}`)
     mesh.updateMatrixWorld(true)
@@ -81,5 +82,5 @@ export const loadGear = () => (gear ??= loader.loadAsync(gearUrl).then(({ scene 
     plain.setAttribute('position', new BufferAttribute(metres, 3))
     return plain
   }
-  return { pack: find('pack'), hat: find('hat') }
+  return { pack: find('pack'), hat: find('hat'), helmet: find('helmet', ridden) }
 }))

@@ -1,4 +1,4 @@
-import { Bone, Color, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Quaternion, Sphere, Vector2, Vector3, type SkinnedMesh } from 'three'
+import { Bone, Color, CylinderGeometry, DetachedBindMode, type BufferGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Sphere, Vector2, Vector3, type SkinnedMesh } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Look } from '@/shared/config/look'
@@ -75,14 +75,25 @@ function materialOfGear() {
   return gearMaterial
 }
 
+const coats = new Map<string, MeshStandardMaterial>()
+/** Shiny paint. The dark parts of a helmet stay dark. */
+function coat(color: string) {
+  let paint = coats.get(color)
+  if (!paint) coats.set(color, (paint = new MeshStandardMaterial({ vertexColors: true, color, roughness: 0.3 })))
+  return paint
+}
+
 /** Steps between the nearest, the middle and the farthest model, in metres. */
 const NEAR = 9, FAR = 34
+/** Farther away a shadow is only a few pixels. */
+const SHADOW = 30
 
 /** A body that moves. `update` puts it into the pose of the moment. */
 export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Look, gear: Gear | null, offset: number) {
+  // The skeleton stays out of the scene: three.js would walk through eighty bones for everyone in every frame. Its space is
+  // that of the feet, and it is only worked out anew when the person moves.
   const root = new Group(), scene = clone(body.scene), kind = look.body.includes('female') ? 'f' : 'm', size = body.hip / RECORDED_HIP[kind]
   scene.rotation.y = Math.PI                                       // the models look towards +z
-  root.add(scene)
   const levels = new Map<string, SkinnedMesh>(), bones = new Map<string, Bone>(), material = dress(new MeshStandardMaterial({ map: body.colour, normalMap: body.relief, roughness: 0.78, alphaTest: 0.4 }), body, look)
   scene.traverse((object) => {
     if ((object as Bone).isBone) bones.set(object.name, object as Bone)
@@ -91,32 +102,38 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
   for (const mesh of levels.values()) {
     mesh.material = material
     mesh.receiveShadow = true
-    mesh.castShadow = mesh.name !== 'far'
   }
-  root.updateMatrixWorld(true)
+  scene.updateMatrixWorld(true)
   // Whoever moves stays inside this ball, which spares three.js from looking at every point.
-  for (const mesh of levels.values()) mesh.boundingSphere = new Sphere(new Vector3(0, body.hip, 0), body.hip * 1.35).applyMatrix4(mesh.matrixWorld.clone().invert())
+  for (const mesh of levels.values()) mesh.boundingSphere = new Sphere(new Vector3(0, body.hip, 0), body.hip * 1.35).applyMatrix4(mesh.bindMatrix.clone().invert())
+  for (const mesh of levels.values()) {
+    mesh.bindMode = DetachedBindMode
+    mesh.bindMatrixInverse.copy(mesh.bindMatrix).invert()
+    mesh.matrixAutoUpdate = false
+    root.add(mesh)
+    mesh.matrix.copy(mesh.bindMatrix)
+  }
   const list = BONES.map((name) => bones.get(name) ?? new Bone()), pelvis = bones.get(PELVIS)!, holder = pelvis.parent!, hold = (name: string) => bones.get(name)!
   const holderTurn = scene.getWorldQuaternion(new Quaternion()).invert().multiply(holder.getWorldQuaternion(new Quaternion())).invert(), holderScale = holder.getWorldScale(new Vector3()).x, holderAt = scene.worldToLocal(holder.getWorldPosition(new Vector3()))
 
-  const wear = (geometry: Gear['hat'], bone: Bone) => {
-    const mesh = new Mesh(geometry, materialOfGear())
-    mesh.castShadow = mesh.receiveShadow = true
-    scene.add(mesh)
-    mesh.updateMatrixWorld(true)
-    bone.attach(mesh)
+  /** Things that go along with a bone. */
+  const worn: { mesh: Mesh; bone: Bone; at: Matrix4 }[] = []
+  const wear = (geometry: BufferGeometry, bone: Bone, skin = materialOfGear(), at = new Vector3()) => {
+    const mesh = new Mesh(geometry, skin)
+    mesh.receiveShadow = true
+    mesh.matrixAutoUpdate = false
+    root.add(mesh)
+    worn.push({ mesh, bone, at: new Matrix4().copy(bone.matrixWorld).invert().multiply(new Matrix4().makeRotationY(Math.PI).multiply(new Matrix4().setPosition(at))) })
     return mesh
   }
-  if (gear && look.hat) {
-    const hat = wear(gear.hat, hold('Bip01_Head')), low = body.hip / 0.8952 - 1
-    if (Math.abs(low) > 0.01) {                                     // made for a man of 1.83 m
-      const head = hold('Bip01_Head').getWorldPosition(new Vector3()).y
-      hat.removeFromParent()
-      hat.position.set(0, head - 1.587, 0); hat.quaternion.identity(); hat.scale.setScalar(1)
-      scene.add(hat); hat.updateMatrixWorld(true); hold('Bip01_Head').attach(hat)
-    }
+  /** Made for the head of a man of 1.83 m. */
+  const onHead = (geometry: BufferGeometry, skin?: MeshStandardMaterial) => {
+    const head = hold('Bip01_Head').getWorldPosition(new Vector3())
+    wear(geometry, hold('Bip01_Head'), skin, new Vector3(0, Math.abs(body.hip / 0.8952 - 1) > 0.01 ? head.y - 1.587 : 0, 0))
   }
-  const worn = gear && look.backpack ? wear(gear.pack, hold('Bip01_Spine2')) : null, put = gear && worn ? new Mesh(gear.pack, materialOfGear()) : null
+  if (gear && look.hat) onHead(gear.hat)
+  if (gear && look.helmet) onHead(gear.helmet, coat(look.helmet))
+  const onBack = gear && look.backpack ? wear(gear.pack, hold('Bip01_Spine2')) : null, put = gear && onBack ? new Mesh(gear.pack, materialOfGear()) : null
   let packFoot = 0
   if (put) {
     gear!.pack.computeBoundingBox()
@@ -149,7 +166,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     return out.fromArray(clip.pelvis, low * 3).lerp(b.fromArray(clip.pelvis, low * 3 + 3), f - low)
   }
 
-  /** Bends an arm so that the hand is at `target` (world). The elbow points down and outwards. */
+  /** Bends an arm so that the hand is at `target`, seen from the feet. The elbow points down and outwards. */
   function reach(side: 'L' | 'R', target: Vector3, share: number) {
     const upper = hold(`Bip01_${side}_UpperArm`), fore = hold(`Bip01_${side}_Forearm`), hand = hold(`Bip01_${side}_Hand`)
     upper.updateWorldMatrix(true, false); fore.updateWorldMatrix(false, false); hand.updateWorldMatrix(false, false)
@@ -159,8 +176,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     aim.copy(want).sub(a)
     const away = clamp(aim.length(), Math.abs(long - short) + 0.01, long + short - 0.002)
     aim.normalize()
-    root.getWorldQuaternion(turn)
-    bend.set(side === 'L' ? -0.55 : 0.55, -1, 0.25).applyQuaternion(turn)
+    bend.set(side === 'L' ? -0.55 : 0.55, -1, 0.25)
     bend.addScaledVector(aim, -bend.dot(aim)).normalize()
     const along = (long * long + away * away - short * short) / (2 * away), aside = Math.sqrt(Math.max(long * long - along * along, 0))
     const elbow = a.clone().addScaledVector(aim, along).addScaledVector(bend, aside), end = a.clone().addScaledVector(aim, away)
@@ -183,7 +199,8 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     /** `away` is the distance from the eye. */
     update(delta: number, { speed, grounded, act, hands, pack }: Motion, away: number) {
       const level = away < NEAR || look.backpack ? 'near' : away < FAR ? 'middle' : 'far'
-      for (const [name, mesh] of levels) mesh.visible = name === level
+      for (const [name, mesh] of levels) { mesh.visible = name === level; mesh.castShadow = away < SHADOW }
+      for (const { mesh } of worn) mesh.castShadow = away < SHADOW
       sinceStart += delta
 
       const gait = !act && speed > 0.12, name = act ? CLIP[act] ?? act : gait ? (speed < 1.05 ? 'stroll' : speed < 2.35 ? 'walk' : 'run') : 'idle', next = either(moves, kind, name)
@@ -211,30 +228,35 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
       pelvis.position.copy(c.sub(holderAt).applyQuaternion(holderTurn).divideScalar(holderScale))
       if (air > 0.02) for (const [bone, angle] of [['Bip01_L_Calf', -0.7], ['Bip01_R_Calf', -0.35]] as const) hold(bone).rotateZ(angle * air)
 
-      if (worn && put) {
+      if (onBack && put) {
         const down = !!act && SEATED.has(act) && share > 0.45
-        worn.visible = !down
+        onBack.visible = !down
         put.visible = down
         if (down) { put.position.copy(pack ?? put.position.set(0.55, 0, 0)); put.position.y -= packFoot; put.position.z -= 0.2 }
       }
       if (sticks) sticks.visible = act === 'eat' && share > 0.6
-      if (away > FAR) return
+      if (away < FAR) guideHands()
+      scene.updateMatrixWorld(true)
+      for (const { mesh, bone, at } of worn) mesh.matrix.multiplyMatrices(bone.matrixWorld, at)
+
+      /** Hands that have to be in a certain place. */
+      function guideHands() {
       if (act === 'eat') {
         // From the bowl to the mouth and back, with a pause to chew.
         const beat = (sinceStart * 0.32) % 1, lift = clamp(Math.min(beat / 0.16, (0.46 - beat) / 0.16), 0, 1), eased = lift * lift * (3 - 2 * lift)
-        root.updateWorldMatrix(true, false)
         hold('Bip01_Head').rotateZ(-0.22 + 0.1 * eased)
-        const mouth = root.worldToLocal(hold('Bip01_Head').getWorldPosition(new Vector3())).add(want.set(0.01, 0.045, -0.135)), tip = new Vector3(0.02, 0.80, -0.44).lerp(mouth, eased)
+        const mouth = hold('Bip01_Head').getWorldPosition(new Vector3()).add(want.set(0.01, 0.045, -0.135)), tip = new Vector3(0.02, 0.80, -0.44).lerp(mouth, eased)
         // The hand holds the sticks behind their tips: above the bowl, and beside the mouth.
         const fingers = tip.clone().add(new Vector3(0.045, 0.13, 0.085).lerp(want.set(0.1, -0.075, -0.1), eased)), wrist = fingers.clone().add(want.set(0.05, 0.0, 0.085))
-        reach('R', root.localToWorld(wrist), share)
+        reach('R', wrist, share)
         const pair = takeSticks()
         pair.visible = share > 0.6
         pair.position.copy(fingers)
         pair.quaternion.setFromUnitVectors(want.set(0, 0, -1), tip.sub(fingers).normalize())
-        reach('L', root.localToWorld(new Vector3(-0.16, 0.78, -0.36)), share)
+        reach('L', new Vector3(-0.16, 0.78, -0.36), share)
       }
-      if (hands) { root.updateWorldMatrix(true, false); reach('L', root.localToWorld(new Vector3().copy(hands.left)), 1); reach('R', root.localToWorld(new Vector3().copy(hands.right)), 1) }
+      if (hands) { reach('L', hands.left, 1); reach('R', hands.right, 1) }
+      }
     },
     dispose() { material.dispose(); for (const mesh of levels.values()) mesh.skeleton.dispose() },
   }

@@ -11,5 +11,7 @@ export interface Look {
   /** 0 as photographed, 1 after a life in the sun. */
   tan?: number
   hat?: boolean
+  /** Colour of a helmet, for whoever rides a motorbike. */
+  helmet?: string
   backpack?: boolean
 }

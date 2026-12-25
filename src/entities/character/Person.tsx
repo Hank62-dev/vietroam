@@ -33,10 +33,11 @@ export function Person({ ref, name, look, motion, offset = 0 }: Props) {
   const waited = useRef(0), shown = useRef(false)
   useEffect(() => () => figure.dispose(), [figure])
   useFrame(({ camera }) => {
+    if (figure.root.parent?.parent?.visible === false || figure.root.parent?.visible === false) return
     const away = figure.root.getWorldPosition(place).distanceTo(camera.position)
     // Those far away move in fewer, larger steps, and beyond the haze not at all.
     waited.current += gameClock.delta
-    if (shown.current && (gameClock.delta === 0 || waited.current < (away < 25 ? 0 : away < 60 ? 0.05 : 0.12))) return
+    if (shown.current && (gameClock.delta === 0 || waited.current < (away < 16 ? 0 : away < 34 ? 0.03 : away < 60 ? 0.06 : 0.12))) return
     figure.update(waited.current, motion?.current ?? IDLE, away)
     waited.current = 0
     shown.current = true
