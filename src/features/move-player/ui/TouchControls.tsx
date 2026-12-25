@@ -5,7 +5,7 @@ import { controls, look, releaseAll } from '@/shared/lib/controls'
 const REACH = 52
 
 /** Left half of the screen is a stick that appears under the thumb, right half looks around. */
-export function TouchControls({ jump = true }: { jump?: boolean }) {
+export function TouchControls({ jump = true, water = false }: { jump?: boolean; /** In the sea: buttons for down and up. */ water?: boolean }) {
   const ring = useRef<HTMLDivElement>(null), knob = useRef<HTMLDivElement>(null)
   const stick = useRef<{ id: number; x: number; y: number }>(null), eye = useRef<{ id: number; x: number; y: number }>(null)
   useEffect(() => releaseAll, [])
@@ -46,7 +46,20 @@ export function TouchControls({ jump = true }: { jump?: boolean }) {
       <div ref={ring} className="pointer-events-none absolute -top-14 -left-14 size-28 rounded-full border-2 border-paper/70 bg-ink/25 opacity-0">
         <div ref={knob} className="absolute inset-0 m-auto size-12 rounded-full bg-paper/80" />
       </div>
-      {jump && <button
+      {water && (['dive', 'jump'] as const).map((action, i) => (
+        <button
+          key={action}
+          type="button"
+          onPointerDown={() => { controls.held.add(action) }}
+          onPointerUp={() => { controls.held.delete(action) }}
+          onPointerCancel={() => { controls.held.delete(action) }}
+          onPointerLeave={() => { controls.held.delete(action) }}
+          className={`absolute right-6 size-18 rounded-full border-2 border-paper bg-sea/90 font-semibold active:scale-95 ${i ? 'bottom-[calc(max(2rem,env(safe-area-inset-bottom))+5.5rem)]' : 'bottom-[max(2rem,env(safe-area-inset-bottom))]'}`}
+        >
+          {action === 'dive' ? t('Lặn') : t('Ngoi lên')}
+        </button>
+      ))}
+      {jump && !water && <button
         type="button"
         onPointerDown={() => { controls.jump = true }}
         className="absolute right-6 bottom-[max(2rem,env(safe-area-inset-bottom))] size-18 rounded-full border-2 border-paper bg-seal/90 font-semibold active:scale-95"

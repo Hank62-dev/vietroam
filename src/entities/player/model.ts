@@ -3,20 +3,49 @@ import { create } from 'zustand'
 import type { Vec3 } from '@/shared/lib/world'
 import type { Seat } from './seat'
 
+/** Something done on the spot with a thing in the hands. */
+export interface Deed { act: 'snack' | 'dig' | 'chop' | 'light'; holding: string; seconds: number; spent: number; onDone: () => void }
+
+/** How a passenger sits, when it is not simply standing in a cabin. */
+export interface Perch {
+  yaw: number
+  act: 'look' | 'mount'
+  /** Where the hands hold on, seen from the feet. */
+  hands?: { left: Vector3; right: Vector3 }
+  /** Height of the eyes above the feet, and the distance of the camera at first. */
+  eye: number
+  reach: number
+}
+
 /** Where the player is right now. Changes every frame, so it is read inside useFrame and never rendered. */
 export const playerView = {
   position: new Vector3(0, 0, 10),
   /** Last dry place, for the save. Null as long as the player is not in the world yet. */
   safe: null as Vec3 | null,
   grounded: true,
+  /** Where the body looks. */
+  facing: 0,
   /** Floor of the vehicle that carries the player, if any. Its owner keeps it up to date. */
   carrier: null as Vector3 | null,
+  perch: null as Perch | null,
+  /** On the motorbike. */
+  riding: false,
+  /** In a round basket boat. */
+  rowing: false,
+  deed: null as Deed | null,
+  /** Runs faster until then, by the game's clock. */
+  freshUntil: 0,
+  /** In deep water: how much air is left, 1 to 0, and whether the head is under the surface. Null on land. */
+  swim: null as { breath: number; under: boolean } | null,
   /** Where the player sits, or is about to sit down. Walking off ends it. */
   seat: null as Seat | null,
 }
 
 /** What the interface needs to know about the player. Changes rarely. */
-export const usePlayerStore = create<{ present: boolean; rescued: boolean }>(() => ({ present: false, rescued: false }))
+export const usePlayerStore = create<{ present: boolean; rescued: boolean; riding: boolean; swimming: boolean; rowing: boolean }>(() => ({ present: false, rescued: false, riding: false, swimming: false, rowing: false }))
+
+/** The basket boat of the player: where it floats, or far below when it is not in use. */
+export const coracle = { position: new Vector3(0, -60, 0), yaw: 0 }
 
 export interface Travel { position: Vec3; yaw: number; pitch?: number }
 let travel: Travel | null = null

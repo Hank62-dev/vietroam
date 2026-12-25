@@ -1,5 +1,5 @@
 import { PLAYER } from '@/shared/config/player'
-import { easeShare } from '@/shared/lib/math'
+import { clamp, easeShare } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
 import type { CharacterWorld } from '@/entities/physics'
 
@@ -9,6 +9,9 @@ export interface WalkInput {
   z: number
   run: boolean
   jump: boolean
+  /** In the water: down, and up. */
+  dive?: boolean
+  rise?: boolean
 }
 
 export interface Walker {
@@ -17,7 +20,11 @@ export interface Walker {
   readonly speed: number
   /** Last dry place the player stood on. */
   readonly safe: Vec3
-  readonly drowning: boolean
+  readonly swimming: boolean
+  /** Metres per second upwards. */
+  readonly climb: number
+  /** Air left under water, 1 to 0. */
+  readonly breath: number
   step(input: WalkInput, delta: number): void
   placeAt(position: Vec3): void
 }
@@ -28,9 +35,29 @@ const COYOTE = 0.1, BUFFER = 0.12
 
 export function createWalker(world: CharacterWorld, start: Vec3): Walker {
   const feet: Vec3 = [...start], safe: Vec3 = [...start]
-  let vx = 0, vy = 0, vz = 0, grounded = false, sinceGround = Infinity, sinceJump = Infinity, sinceSafe = 0
+  let vx = 0, vy = 0, vz = 0, grounded = false, sinceGround = Infinity, sinceJump = Infinity, sinceSafe = 0, swimming = false, breath = 1, gasping = false
+
+  /** In deep water: the body floats, and goes down only as long as there is air. */
+  function swim(input: WalkInput, dt: number) {
+    const top = input.run ? PLAYER.crawlSpeed : PLAYER.swimSpeed, share = easeShare(2.6, dt), below = -PLAYER.floatDepth - feet[1]
+    vx += (input.x * top - vx) * share
+    vz += (input.z * top - vz) * share
+    breath = clamp(breath + (below > 0.45 ? -dt / PLAYER.breathSeconds : dt / 3), 0, 1)
+    if (breath <= 0) gasping = true
+    else if (breath > 0.35) gasping = false
+    const wish = gasping ? 1.7 : input.dive ? -1.25 : input.rise && below > 0.05 ? 1.3 : below > 0.5 ? 0.35 : clamp(below * 3, -2.5, 1.2)
+    vy += (wish - vy) * easeShare(vy < -3 ? 5 : 3.2, dt)
+    if (feet[1] + vy * dt < -PLAYER.deepest) vy = 0
+    if (below < 0.02 && vy > 0) vy *= 0.6
+    const { grounded: onFloor } = world.move(feet, [vx * dt, vy * dt, vz * dt])
+    if (onFloor && vy < 0) vy = 0
+    grounded = false
+    if (feet[1] > -PLAYER.swimDepth + 0.1 || (onFloor && feet[1] > -PLAYER.swimDepth)) { swimming = false; breath = 1; sinceGround = 0 }
+  }
 
   function substep(input: WalkInput, dt: number) {
+    if (!swimming && feet[1] < -PLAYER.swimDepth) swimming = true
+    if (swimming) return swim(input, dt)
     const wading = feet[1] < -0.3, top = (input.run ? PLAYER.runSpeed : PLAYER.walkSpeed) * (wading ? 0.5 : 1)
     const share = easeShare(grounded ? 14 : 4, dt)
     vx += (input.x * top - vx) * share
@@ -64,7 +91,9 @@ export function createWalker(world: CharacterWorld, start: Vec3): Walker {
     safe,
     get grounded() { return grounded },
     get speed() { return Math.hypot(vx, vz) },
-    get drowning() { return feet[1] < -PLAYER.drownDepth },
+    get swimming() { return swimming },
+    get climb() { return vy },
+    get breath() { return breath },
     step(input, delta) {
       if (delta <= 0) return
       if (input.jump) sinceJump = 0
@@ -75,6 +104,8 @@ export function createWalker(world: CharacterWorld, start: Vec3): Walker {
       feet[0] = position[0]; feet[1] = position[1] + 0.05; feet[2] = position[2]
       safe[0] = position[0]; safe[1] = position[1]; safe[2] = position[2]
       vx = vy = vz = sinceSafe = 0
+      swimming = gasping = false
+      breath = 1
       sinceGround = sinceJump = Infinity
     },
   }
