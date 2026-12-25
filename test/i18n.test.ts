@@ -6,7 +6,7 @@ import en from '@/shared/i18n/en'
 
 const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i
 /** Signs in the street and names on the map stay as they are, and nobody but the developer sees the debug panel. */
-const NOT_SPOKEN = [/region-[^/]+\/lib\/signs\.ts$/, /region-[^/]+\/ui\/Signs\.tsx$/, /config\/destinations\.ts$/, /debug-panel\//, /i18n\/en\.ts$/]
+const NOT_SPOKEN = [/region-[^/]+\/lib\/(signs|letters)\.ts$/, /region-[^/]+\/ui\/Signs\.tsx$/, /config\/destinations\.ts$/, /debug-panel\//, /i18n\/en\.ts$/]
 
 const spoken = new Set<string>(), forgotten: string[] = []
 for (const file of globSync('src/**/*.{ts,tsx}').map((name) => name.replaceAll('\\', '/'))) {
