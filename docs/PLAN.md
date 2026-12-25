@@ -93,11 +93,14 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 **Còn thiếu để đóng M1:** đo trên điện thoại thật, và ý kiến của bạn về cảm giác đi bộ, khoảng cách giữa các khu.
 
 ### M2. Vòng lặp chính (cổng quyết định)
-- [ ] Hệ thống tương tác `E` và nút chạm
-- [ ] Photo Mode: xoay, nghiêng, FOV 20–90°, xóa phông, bộ lọc
-- [ ] Nhận diện địa danh và so khớp góc phác thảo
-- [ ] Sổ tay: tranh chì chuyển màu nước, album, tải ảnh PNG
-- [ ] Lưu và tiếp tục (IndexedDB)
+- [x] Hệ thống tương tác `E` và nút chạm
+- [x] Photo Mode: xoay, nghiêng, FOV 20–90°, xóa phông, bộ lọc
+- [x] Nhận diện địa danh và so khớp góc phác thảo
+- [x] Sổ tay: tranh chì chuyển màu nước, album, tải ảnh (JPEG thay vì PNG để đỡ tốn bộ nhớ trình duyệt)
+- [x] Lưu và tiếp tục (IndexedDB)
+- [ ] 5 người chơi thử
+
+**Đã làm (25/12/2026):** ba góc vẽ (bãi biển, chân bậc đá Tháp Bà, mép nước đảo Hòn Tre) và 8 địa danh. Tranh chì và tranh màu được vẽ bằng shader từ chính cảnh game, nên khi thay greybox bằng model thật ở M4 thì tranh tự đẹp theo. Công trình dựng sau thập niên 1980 không có trong tranh chì, chỉ hiện ra khi trang lên màu. Đo trên laptop Iris Xe, cửa sổ 1536×730, DPR 1,25: 60 FPS khi đi bộ và khi ngắm, 50–60 FPS khi xóa phông tối đa; chụp một tấm mất khoảng 0,4 giây. Chưa đo trên điện thoại thật.
 
 **Nghiệm thu:** 5 người chơi thử greybox hoàn thành một góc chụp mà không cần chỉ dẫn. Nếu khoảnh khắc tranh lên màu không gây thích thú thì chỉnh lại trước khi đầu tư đồ họa.
 

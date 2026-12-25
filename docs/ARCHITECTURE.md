@@ -7,7 +7,7 @@
 | Build | Vite, pnpm, TypeScript strict | SPA, không cần server |
 | 3D | three, @react-three/fiber 9, drei 10 | Bắt đầu với `WebGLRenderer`; chưa dùng WebGPU |
 | Vật lý | @dimforge/rapier3d-compat | Dùng trực tiếp, không qua @react-three/rapier: thế giới đứng yên nên chỉ cần hỏi "đi được tới đâu" và "camera có bị che không", và test chạy được không cần trình duyệt |
-| Hậu kỳ | @react-three/postprocessing | Tắt được theo mức đồ họa |
+| Hậu kỳ | Shader tự viết (`shared/lib/post.ts`) | Chỉ dùng trong Photo Mode và khi vẽ tranh cho sổ tay |
 | State | Zustand | Chỉ cho state thay đổi chậm |
 | UI | React + Tailwind CSS 4 | HTML phủ lên canvas |
 | Lưu trữ | Dexie (IndexedDB) | Save và ảnh chụp (Blob) |
@@ -24,11 +24,12 @@ Feature-Sliced Design: lớp trên chỉ import lớp dưới.
 ```text
 src/
 ├── app/            # khởi động, provider, vòng lặp game
-├── pages/          # menu, play
-├── widgets/        # hud, journal, vietnam-map, region-nha-trang
-├── features/       # move-player, interact, photo-mode, ride-cable-car,
-│                   # time-of-day, dialogue, fast-travel, save-game
-├── entities/       # player, landmark, npc, quest, fish
+├── pages/          # play: nối các feature thành luồng chơi
+├── widgets/        # play-hud, journal, place-card, region-nha-trang
+├── features/       # move-player, interact, photo-mode, draw-sketches,
+│                   # adapt-resolution; sau này: ride-cable-car, time-of-day, dialogue
+├── entities/       # player, physics, session, interactable, landmark,
+│                   # sketch, photo, progress; sau này: npc, quest, fish
 └── shared/         # ui, lib (toán, spline), config, assets
 content/            # dữ liệu tĩnh: landmarks, dialogues, quests (vi, en)
 assets-src/         # .blend và file gốc (Git LFS)
@@ -49,62 +50,40 @@ Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()`
 
 ### Nội dung và tiến trình
 
-```ts
-interface Landmark {
-  id: string
-  destinationId: string   // 'nha-trang'
-  provinceId: string      // 'khanh-hoa'
-  name: LocalizedText
-  description: LocalizedText
-  sources: string[]
-  sketch?: SketchShot
-}
+- `Landmark` (`entities/landmark`): tên, mô tả, nguồn, và hộp bao dùng để nhận diện trong ảnh. Câu nào về lịch sử cũng phải có nguồn đã mở ra đọc.
+- `Sketch` (`entities/sketch`): chỗ đứng, tư thế máy ảnh (`shot`), lời ông viết ở mặt trước và mặt sau.
+- `SaveData` (`entities/progress`): `version`, đã có sổ chưa, địa danh và trang ký họa đã xong, chỗ đứng khô ráo gần nhất. `readSave` nhận dữ liệu bất kỳ và giữ lại mọi phần đọc được, nên save cũ hoặc hỏng không làm sập game. Khi thêm trường (món ăn, quest, giờ) thì tăng `version` và nâng cấp ở đây.
+- Ảnh nằm ở bảng IndexedDB riêng. Trình duyệt không cho lưu thì game vẫn chạy và sổ tay hiện cảnh báo. Save không đọc được thì không bao giờ bị ghi đè.
 
-interface SketchShot {
-  position: Vec3
-  direction: Vec3
-  fov: number
-  positionTolerance: number  // mét
-  angleTolerance: number     // độ
-  timeWindow?: [number, number]
-  sketchImage: string
-  colorImage: string
-}
-
-interface SaveData {
-  version: number
-  discoveredLandmarkIds: string[]
-  completedSketchIds: string[]
-  collectedFoodIds: string[]
-  questProgress: Record<string, number>
-  gameTime: number
-  lastSafePosition: { destinationId: string; position: Vec3 }
-}
-```
-
-Save có `version` và hàm nâng cấp từng phiên bản. Ảnh nằm ở bảng riêng, không nhét vào save.
+Dữ liệu của một điểm đến gom trong `widgets/region-*/lib/region.ts`. Chữ hiện mới có tiếng Việt; tách sang `content/` khi làm bản tiếng Anh.
 
 ### Bản đồ và di chuyển
 
 - `lib/terrain.ts` của mỗi vùng là một hàm độ cao. Lưới vẽ và lưới va chạm dùng chung một geometry nên chân luôn chạm đúng mặt đất. Công thức bờ biển và sông được lặp lại trong shader nước, sửa một nơi phải sửa cả hai.
-- `lib/layout.ts` liệt kê khối greybox (`Block`). Danh sách này sinh ra cả hình (hai draw call) lẫn collider.
+- `lib/layout.ts` liệt kê khối greybox (`Block`). Danh sách này sinh ra cả hình (bốn draw call: hộp và trụ, cũ và `modern`) lẫn collider.
 - `move-player/lib/walker.ts` là logic đi, chạy, nhảy thuần TypeScript, chia bước 1/60 giây để cao độ nhảy không phụ thuộc FPS.
 - `test/nha-trang-walk.test.ts` cho một người chơi máy chạy hết các tuyến đường trên map thật. Sửa bố cục mà chặn lối đi thì test này báo.
 
+### Trạng thái phiên chơi
+
+`entities/session` giữ người chơi đang làm gì: `walk`, `photo`, `journal` hoặc `reading`. Đi lại chỉ chạy ở `walk`; `photo` dừng đồng hồ game. `pages/play/model.ts` là nơi duy nhất nối các feature với nhau (chụp xong thì ghi sổ, khớp tranh thì mở sổ).
+
 ### Tương tác
 
-Vật thể đăng ký `{ id, position, radius, prompt, onInteract }`. Mỗi lần chỉ chọn một mục tiêu: trong bán kính, gần hướng nhìn nhất. UI chỉ cập nhật khi mục tiêu đổi.
+Mỗi thứ dùng được là một `Interactable { id, position, radius, prompt, action }`. `pickTarget` chọn một mục tiêu: trong bán kính, ưu tiên hướng đang nhìn. UI chỉ cập nhật khi mục tiêu đổi. Nút nhắc cũng là nút chạm trên điện thoại.
 
-### Nhận diện địa danh
+### Photo Mode
 
-Chỉ chạy khi bấm chụp:
+Máy ảnh riêng, rời mắt nhân vật tối đa 4 m và không xuyên tường. Cảnh vẽ vào render target kèm depth, rồi một lượt hậu kỳ lo xóa phông (lấy nét vào giữa khung), tone mapping và bộ lọc. Khung ngắm và ảnh chụp dùng chung lượt này nên ảnh ra đúng như lúc ngắm. Đọc pixel bằng `readRenderTargetPixelsAsync` để không khựng hình.
 
-1. Bounding box của địa danh có cắt frustum không.
-2. Chiếu box lên màn hình, bỏ qua nếu quá nhỏ.
-3. Raycast tới nhiều điểm mẫu; đạt nếu đủ tỷ lệ điểm không bị che.
-4. Với góc phác thảo: so thêm vị trí, hướng, FOV và khung giờ. Gần đúng thì gợi ý ("lùi lại một chút") thay vì báo trượt.
+Khi bấm chụp:
 
-Ảnh lấy bằng cách render rồi `canvas.toBlob()` ngay trong cùng lượt, không bật `preserveDrawingBuffer`.
+1. **Địa danh:** `shareInView` lấy 27 điểm trong hộp bao, đếm điểm nằm trong khung và không bị vật khác che (raycast). Từ 30% trở lên thì ghi vào sổ; quá nhỏ trong khung thì bỏ qua.
+2. **Góc vẽ:** `judgeShot` so vị trí, hướng, độ zoom, độ nghiêng. Chưa khớp thì trả về một câu chỉ dẫn duy nhất, việc cần sửa trước nói trước. Câu này hiện ngay lúc ngắm.
+
+### Tranh trong sổ tay
+
+`features/draw-sketches` vẽ cảnh từ đúng góc của từng `Sketch` ngay sau khi màn đầu hiện ra, rồi biến thành tranh chì và tranh màu nước bằng shader. Không có file tranh nào phải tải. Nhóm tên `LAYER.modern` bị ẩn trong tranh chì; nhóm `LAYER.guides` và nhân vật không bao giờ vào tranh.
 
 ### Cáp treo
 
@@ -128,7 +107,7 @@ Dựng bằng `ShaderMaterial` và hình học sinh từ code, không tải mode
 
 ### Tự điều chỉnh chất lượng
 
-Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại. Khi đã chạm đáy mới tắt hậu kỳ, giảm bóng.
+Theo dõi thời gian khung hình: trễ liên tục thì hạ tỷ lệ render từng nấc (thấp nhất 0,5), ổn định một lúc mới thử tăng lại và chờ lâu hơn nếu lần tăng trước thất bại. Bỏ qua khung hình khi tab vừa hiện lại và những khung hình trễ đơn lẻ (lúc lưu ảnh chẳng hạn). Khi đã chạm đáy mới tắt hậu kỳ, giảm bóng.
 
 ### Ngày đêm
 
