@@ -1,32 +1,38 @@
 import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { AdditiveBlending, Color, MeshBasicMaterial, Object3D, ShaderMaterial, type InstancedMesh, type PointLight } from 'three'
+import { useLayoutEffect, useRef } from 'react'
+import { Color, Object3D, ShaderMaterial, type InstancedMesh, type PointLight } from 'three'
 import { playerView } from '@/entities/player'
 import { LAYER } from '@/shared/config/scene'
 import { LANTERNS, POOLS } from '../lib/lanterns'
-import { LAMPS } from '../lib/scenery'
 import { bayUniforms } from '../shaders/common'
 
-const paper = new MeshBasicMaterial(), dark = new Color('#6b5a48'), lit = new Color('#ffffff')
 /** Real lights are expensive, so three of them move to wherever the player is. */
 const LIGHTS = 3
 const near = POOLS.map((pool) => ({ pool, away: 0 }))
 
-/** Light on the ground below a street lamp, painted instead of computed. */
-const createHalo = () => new ShaderMaterial({
-  uniforms: { uNight: bayUniforms.uNight }, transparent: true, depthWrite: false, blending: AdditiveBlending,
-  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
-  fragmentShader: /* glsl */ `
-    uniform float uNight; varying vec2 vUv;
+/** Paper on ribs around a small lamp: brightest where one looks straight at it. */
+const paper = new ShaderMaterial({
+  uniforms: bayUniforms,
+  vertexShader: /* glsl */ `varying vec3 vRound, vPaint, vSide; varying float vFacing;
     void main() {
-      float edge = 1.0 - min(length(vUv - 0.5) * 2.0, 1.0);
-      gl_FragColor = vec4(vec3(1.0, 0.74, 0.42) * edge * edge * uNight * 0.5, 1.0);
+      vRound = position * 2.0; vPaint = instanceColor;
+      vec3 out_ = normalize(mat3(modelMatrix) * normal), at = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;
+      vSide = out_; vFacing = max(dot(out_, normalize(cameraPosition - at)), 0.0);
+      gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.0);
+    }`,
+  fragmentShader: /* glsl */ `varying vec3 vRound, vPaint, vSide; varying float vFacing;
+    uniform float uNight; uniform vec3 uSun, uSunColor, uAmbient;
+    void main() {
+      float width = max(fwidth(vRound.y) * 7.0, 0.001), rib = smoothstep(0.12 + width, 0.12, abs(fract(vRound.y * 7.0) - 0.5)) * (1.0 - smoothstep(0.3, 1.0, width)), cap = step(0.9, abs(vRound.y));
+      vec3 paint = mix(vPaint * vPaint, vec3(0.05, 0.03, 0.02), cap), light = uAmbient + uSunColor * max(dot(normalize(vSide), uSun) * 0.6 + 0.4, 0.0);
+      float glow = (0.16 + 0.95 * pow(vFacing, 2.0)) * (1.0 - 0.35 * rib) * (1.0 - cap) * (1.15 - 0.35 * vRound.y);
+      gl_FragColor = vec4(paint * light * (1.0 - 0.2 * rib) + mix(paint, vec3(1.0, 0.62, 0.25), 0.3 * vFacing) * glow * 1.5 * clamp(uNight * 1.6, 0.0, 1.0), 1.0);
     }`,
 })
 
 /** Lanterns over the food stalls and the night market, and the light of the town. They come on by themselves at dusk. */
 export function Lanterns() {
-  const mesh = useRef<InstancedMesh>(null), halos = useRef<InstancedMesh>(null), lights = useRef<(PointLight | null)[]>([]), halo = useMemo(() => createHalo(), [])
+  const mesh = useRef<InstancedMesh>(null), lights = useRef<(PointLight | null)[]>([])
   useLayoutEffect(() => {
     const thing = new Object3D(), color = new Color()
     for (const [i, { position, color: name }] of LANTERNS.entries()) {
@@ -37,19 +43,9 @@ export function Lanterns() {
       mesh.current!.setColorAt(i, color.set(name))
     }
     mesh.current!.computeBoundingSphere()
-    thing.rotation.x = -Math.PI / 2
-    thing.scale.setScalar(1)
-    for (const [i, [x, y, z]] of LAMPS.entries()) {
-      thing.position.set(x, y + 0.07, z)
-      thing.updateMatrix()
-      halos.current!.setMatrixAt(i, thing.matrix)
-    }
-    halos.current!.computeBoundingSphere()
   }, [])
   useFrame(() => {
     const on = Math.min(bayUniforms.uNight.value * 2, 1), { x, z } = playerView.position
-    paper.color.lerpColors(dark, lit, on).multiplyScalar(1 + on * 0.9)
-    halos.current!.visible = on > 0
     for (const entry of near) entry.away = Math.hypot(entry.pool.at[0] - x, entry.pool.at[2] - z)
     near.sort((a, b) => a.away - b.away)
     for (let i = 0; i < LIGHTS; i++) {
@@ -64,8 +60,7 @@ export function Lanterns() {
   })
   return (
     <group name={LAYER.modern}>
-      <instancedMesh ref={mesh} args={[undefined, paper, LANTERNS.length]}><sphereGeometry args={[0.5, 12, 8]} /></instancedMesh>
-      <instancedMesh ref={halos} args={[undefined, halo, LAMPS.length]} renderOrder={1}><planeGeometry args={[11, 11]} /></instancedMesh>
+      <instancedMesh ref={mesh} args={[undefined, paper, LANTERNS.length]}><sphereGeometry args={[0.5, 24, 16]} /></instancedMesh>
       {Array.from({ length: LIGHTS }, (_, i) => <pointLight key={i} ref={(light) => { lights.current[i] = light }} decay={1.6} intensity={0} />)}
     </group>
   )

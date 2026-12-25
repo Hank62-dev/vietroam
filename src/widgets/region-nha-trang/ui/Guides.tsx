@@ -28,8 +28,9 @@ const createGlow = () => new ShaderMaterial({
   fragmentShader: /* glsl */ `
     uniform float uTime; uniform vec3 uColor; varying vec2 vUv; varying float vFacing;
     void main() {
+      // At the edges of a triangle these run a little past 0 and 1, and a power of less than nothing is not a number.
       float rise = 0.75 + 0.25 * sin(vUv.y * 26.0 - uTime * 2.2);
-      gl_FragColor = vec4(uColor, pow(1.0 - vUv.y, 1.5) * pow(vFacing, 2.5) * 0.3 * rise);
+      gl_FragColor = vec4(uColor, pow(max(1.0 - vUv.y, 0.0), 1.5) * pow(max(vFacing, 0.0), 2.5) * 0.3 * rise);
       #include <colorspace_fragment>
     }`,
 })
