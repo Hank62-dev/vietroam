@@ -1,2 +1,3 @@
-export { emptySave, readSave, type SaveData } from './save-data'
+export { emptySave, readSave } from './save-data'
+export type { SaveData } from '@/shared/config/save'
 export { loadProgress, resetProgress, updateProgress, useProgress } from './model'

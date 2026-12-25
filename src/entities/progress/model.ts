@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { db } from '@/shared/lib/db'
-import { emptySave, readSave, type SaveData } from './save-data'
+import type { SaveData } from '@/shared/config/save'
+import { emptySave, readSave } from './save-data'
 
 const SLOT = 'main'
 

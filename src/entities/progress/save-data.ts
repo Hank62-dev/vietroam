@@ -1,15 +1,11 @@
-import type { Vec3 } from '@/shared/lib/world'
+import type { SaveData } from '@/shared/config/save'
 
-export interface SaveData {
-  version: 1
-  hasJournal: boolean
-  discoveredLandmarkIds: string[]
-  completedSketchIds: string[]
-  /** Last dry place the player stood on. */
-  place: { destinationId: string; position: Vec3; yaw: number } | null
-}
+/** Just before sunrise, when a new journey starts. */
+const FIRST_HOUR = 5.6
 
-export const emptySave = (): SaveData => ({ version: 1, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], place: null })
+export const emptySave = (): SaveData => ({
+  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], visitedSpotIds: [], hour: FIRST_HOUR, place: null,
+})
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
@@ -22,14 +18,23 @@ function readPlace(value: unknown): SaveData['place'] {
   return { destinationId: value.destinationId, position: [x, y, z], yaw: isNumber(value.yaw) ? value.yaw : 0 }
 }
 
-/** Makes a usable save out of whatever was stored: an older version, or a damaged one, keeps everything that can be read. */
+/**
+ * Makes a usable save out of whatever was stored: an older version, or a damaged one, keeps everything that can be read.
+ * Version 1 had no people, food, stamps, zones or hour; they start out empty.
+ */
 export function readSave(stored: unknown): SaveData {
-  if (!isRecord(stored)) return emptySave()
+  const fresh = emptySave()
+  if (!isRecord(stored)) return fresh
   return {
-    version: 1,
+    version: 2,
     hasJournal: stored.hasJournal === true,
     discoveredLandmarkIds: strings(stored.discoveredLandmarkIds),
     completedSketchIds: strings(stored.completedSketchIds),
+    metNpcIds: strings(stored.metNpcIds),
+    tastedFoodIds: strings(stored.tastedFoodIds),
+    stampIds: strings(stored.stampIds),
+    visitedSpotIds: strings(stored.visitedSpotIds),
+    hour: isNumber(stored.hour) && stored.hour >= 0 && stored.hour < 24 ? stored.hour : fresh.hour,
     place: readPlace(stored.place),
   }
 }
