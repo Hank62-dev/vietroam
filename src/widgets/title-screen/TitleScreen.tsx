@@ -16,7 +16,7 @@ export function TitleScreen({ ready, onStart }: Props) {
         onClick={onStart}
         className="pointer-events-auto mt-6 min-h-12 w-fit cursor-pointer rounded-md border-2 border-paper bg-seal px-7 py-3 font-semibold outline-2 outline-offset-0 outline-seal transition-transform hover:-rotate-1 active:scale-97 disabled:cursor-progress disabled:opacity-70 motion-reduce:transition-none"
       >
-        {ready ? 'Ngắm vịnh Nha Trang' : 'Đang dựng vịnh…'}
+        {ready ? 'Bắt đầu hành trình' : 'Đang dựng vịnh…'}
       </button>
     </main>
   )

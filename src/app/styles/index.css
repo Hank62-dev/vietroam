@@ -17,3 +17,12 @@
   body { margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--color-sea); color: var(--color-paper); }
   :focus-visible { outline: 3px solid var(--color-paper); outline-offset: 4px; }
 }
+
+@theme {
+  --animate-zone: zone 4s ease-out both;
+  @keyframes zone {
+    0% { opacity: 0; }
+    15%, 70% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}

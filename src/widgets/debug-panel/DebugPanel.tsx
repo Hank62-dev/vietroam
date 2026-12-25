@@ -11,6 +11,8 @@ export function DebugPanel() {
     ['Khung chậm nhất', `${reading.worstMs} ms`],
     ['Draw call', reading.calls],
     ['Tam giác', count.format(reading.triangles)],
+    ['Độ nét', reading.dpr.toFixed(2)],
+    ['Vị trí', reading.place],
   ]
   return (
     <dl data-testid="debug-panel" className="absolute top-4 left-4 grid grid-cols-[auto_auto] gap-x-4 rounded bg-ink/80 px-3 py-2 text-xs tabular-nums">
