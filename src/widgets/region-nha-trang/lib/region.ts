@@ -4,6 +4,7 @@ import { BOARDS, JOURNAL, LANDMARKS } from './landmarks'
 import { BENCHES, CABLE, PLATFORMS, SPOTS } from './layout'
 import { GUIDE_ID, PEOPLE } from './people'
 import { SKETCHES, sketchSpot } from './sketches'
+import { soundMap } from './sound-map'
 
 const seats = BENCHES.map((position, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: 'Ngồi nghỉ', action: { type: 'rest' } }))
 const gates = PLATFORMS.map(({ id, position }, i): Interactable => ({ id, position, radius: 4.5, prompt: `Đi cáp treo tới ${PLATFORMS[i ? 0 : 1].name}`, action: { type: 'board', station: i ? 1 : 0 } }))
@@ -17,5 +18,5 @@ export const nhaTrang = {
   quest: { destinationId: 'nha-trang', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
   /** Things that can be used from the start. */
   targets: [...BOARDS, ...COUNTERS, ...seats, ...gates, ...talks],
-  journal: JOURNAL, sketchSpot,
+  journal: JOURNAL, sketchSpot, sounds: soundMap,
 }

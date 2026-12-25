@@ -7,6 +7,7 @@ export const playerView = {
   position: new Vector3(0, 0, 10),
   /** Last dry place, for the save. */
   safe: [0, 0, 10] as Vec3,
+  grounded: true,
   /** Floor of the vehicle that carries the player, if any. Its owner keeps it up to date. */
   carrier: null as Vector3 | null,
 }

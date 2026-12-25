@@ -1,0 +1,50 @@
+import { currentDesk, type Desk } from './desk'
+import { pluck } from './string'
+
+interface Burst { after?: number; long: number; kind: BiquadFilterType; from: number; to?: number; q?: number; gain: number; soft?: number }
+
+/** A short rush of filtered noise. */
+function burst({ context, sound, noise }: Desk, { after = 0, long, kind, from, to = from, q = 0.8, gain, soft = 0.004 }: Burst) {
+  const at = context.currentTime + after, source = context.createBufferSource(), filter = context.createBiquadFilter(), level = context.createGain()
+  source.buffer = noise
+  filter.type = kind
+  filter.Q.value = q
+  filter.frequency.setValueAtTime(from, at)
+  filter.frequency.exponentialRampToValueAtTime(to, at + long)
+  level.gain.setValueAtTime(0, at)
+  level.gain.linearRampToValueAtTime(gain, at + soft)
+  level.gain.exponentialRampToValueAtTime(0.0001, at + long)
+  source.connect(filter).connect(level).connect(sound)
+  source.start(at, Math.random() * 3, long + 0.05)
+}
+
+function thump({ context, sound }: Desk, after: number, from: number, to: number, long: number, gain: number) {
+  const at = context.currentTime + after, wave = context.createOscillator(), level = context.createGain()
+  wave.frequency.setValueAtTime(from, at)
+  wave.frequency.exponentialRampToValueAtTime(to, at + long)
+  level.gain.setValueAtTime(gain, at)
+  level.gain.exponentialRampToValueAtTime(0.0001, at + long)
+  wave.connect(level).connect(sound)
+  wave.start(at)
+  wave.stop(at + long)
+}
+
+const EFFECTS = {
+  'step-sand': (desk: Desk) => burst(desk, { long: 0.13, kind: 'lowpass', from: 1100, to: 380, gain: 0.16, soft: 0.02 }),
+  'step-grass': (desk: Desk) => { burst(desk, { long: 0.1, kind: 'bandpass', from: 3200, to: 1800, gain: 0.07, soft: 0.015 }); burst(desk, { long: 0.08, kind: 'lowpass', from: 500, gain: 0.08 }) },
+  'step-hard': (desk: Desk) => { burst(desk, { long: 0.05, kind: 'bandpass', from: 1500, to: 900, gain: 0.13 }); thump(desk, 0, 130, 70, 0.06, 0.09) },
+  'step-water': (desk: Desk) => burst(desk, { long: 0.32, kind: 'bandpass', from: 700, to: 2400, q: 1.4, gain: 0.2, soft: 0.05 }),
+  shutter: (desk: Desk) => { burst(desk, { long: 0.03, kind: 'highpass', from: 2600, gain: 0.16 }); burst(desk, { after: 0.08, long: 0.045, kind: 'bandpass', from: 1900, gain: 0.2 }); thump(desk, 0.08, 190, 90, 0.05, 0.12) },
+  page: (desk: Desk) => { burst(desk, { long: 0.26, kind: 'bandpass', from: 1500, to: 4600, q: 0.6, gain: 0.11, soft: 0.09 }); burst(desk, { after: 0.2, long: 0.09, kind: 'lowpass', from: 900, gain: 0.08 }) },
+  /** The seal comes down one second after the map has opened. */
+  stamp: (desk: Desk) => { thump(desk, 0.98, 120, 46, 0.28, 0.38); burst(desk, { after: 0.98, long: 0.09, kind: 'lowpass', from: 700, gain: 0.2 }); for (const [i, note] of [62, 67, 71, 74].entries()) pluck(desk, desk.sound, note, 1.3 + i * 0.13, 0.2) },
+  match: (desk: Desk) => { for (const [i, note] of [67, 71, 74].entries()) pluck(desk, desk.sound, note, 0.15 + i * 0.11, 0.18) },
+} as const
+
+export type Effect = keyof typeof EFFECTS
+
+/** Does nothing until the page may make sound. */
+export function playEffect(effect: Effect) {
+  const desk = currentDesk()
+  if (desk) EFFECTS[effect](desk)
+}

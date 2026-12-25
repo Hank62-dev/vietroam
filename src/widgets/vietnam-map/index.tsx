@@ -1,10 +1,13 @@
+import { useEffect } from 'react'
 import { DESTINATIONS } from '@/shared/config/destinations'
+import { playEffect } from '@/shared/lib/sound'
 import { HEIGHT, HOANG_SA, ISLANDS, MAINLAND_PATH, project, TRUONG_SA, WIDTH } from './outline'
 
 const at = (point: readonly [number, number]) => { const [x, y] = project(point); return { x, y } }
 
 /** The golden seal: a tower over two waves in a double ring. */
 function Seal({ fresh }: { fresh: boolean }) {
+  useEffect(() => { if (fresh) playEffect('stamp') }, [fresh])
   return (
     <g className={fresh ? 'origin-center animate-stamp [transform-box:fill-box]' : undefined} fill="none" stroke="#b3261e" strokeWidth={2.4} strokeLinejoin="round" strokeLinecap="round">
       <circle r={27} fill="#e9b949" fillOpacity={0.9} />
