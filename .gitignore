@@ -15,3 +15,5 @@ desktop.ini
 *.blend2
 # Animation/model gốc có giấy phép cấm phát tán lại file thô (vd. Mixamo)
 assets-src/restricted/
+# Downloaded originals: large, and listed with their sources in assets-src/README.md
+assets-src/raw/
