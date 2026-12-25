@@ -25,7 +25,7 @@ Feature-Sliced Design: lớp trên chỉ import lớp dưới.
 src/
 ├── app/            # khởi động, provider, vòng lặp game
 ├── pages/          # menu, play
-├── widgets/        # hud, journal, vietnam-map, regions/nha-trang
+├── widgets/        # hud, journal, vietnam-map, region-nha-trang
 ├── features/       # move-player, interact, photo-mode, ride-cable-car,
 │                   # time-of-day, dialogue, fast-travel, save-game
 ├── entities/       # player, landmark, npc, quest, fish
@@ -35,7 +35,7 @@ assets-src/         # .blend và file gốc (Git LFS)
 public/assets/      # .glb, .ktx2, âm thanh đã tối ưu
 ```
 
-Mỗi điểm đến là một thư mục trong `widgets/regions/`, nạp bằng `import()` động. Thêm điểm đến không phải sửa hệ thống lõi.
+Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()` động. Thêm điểm đến không phải sửa hệ thống lõi.
 
 ## Quy tắc vòng lặp
 

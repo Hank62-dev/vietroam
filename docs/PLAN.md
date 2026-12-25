@@ -70,9 +70,9 @@
 Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết thúc bằng một link chơi được. Tôi không gán số tuần vì chưa biết bạn dành bao nhiêu giờ mỗi tuần và ai làm model 3D, khâu tốn công nhất.
 
 ### M0. Nền móng
-- [ ] Scaffold Vite + React + TypeScript strict, Tailwind, ESLint, Vitest, Playwright (pnpm)
-- [ ] Cấu trúc thư mục theo ARCHITECTURE; CI chạy lint, typecheck, test, build
-- [ ] Canvas có vòng lặp game, bảng debug FPS / draw call / triangle
+- [x] Scaffold Vite + React + TypeScript strict, Tailwind, ESLint, Vitest, Playwright (pnpm)
+- [x] Cấu trúc thư mục theo ARCHITECTURE; CI chạy lint, typecheck, test, build
+- [x] Canvas có vòng lặp game, bảng debug FPS / draw call / triangle
 - [ ] Deploy preview
 
 **Nghiệm thu:** mở link preview thấy một cảnh 3D; CI xanh.
