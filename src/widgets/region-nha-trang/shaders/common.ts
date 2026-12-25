@@ -7,13 +7,15 @@ export const bayUniforms = {
   uZenith: { value: new Color('#1f6fc0') },
   uHorizon: { value: new Color('#cfe3ea') },
   uSunColor: { value: new Color('#ffe2ad') },
+  uCloud: { value: new Color('#fff9f2') },
+  uShade: { value: new Color('#cdd6dd') },
+  uDay: { value: 1 },
+  uNight: { value: 0 },
 }
 
-export const HAZE_COLOR = '#c6dbe2'
-
 export const commonGlsl = /* glsl */ `
-  uniform float uTime;
-  uniform vec3 uSun, uZenith, uHorizon, uSunColor;
+  uniform float uTime, uDay, uNight;
+  uniform vec3 uSun, uZenith, uHorizon, uSunColor, uCloud, uShade;
 
   float hash(vec2 p) {
     vec3 q = fract(vec3(p.xyx) * 0.1031);

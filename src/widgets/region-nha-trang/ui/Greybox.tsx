@@ -2,7 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { CatmullRomCurve3, Color, Object3D, TubeGeometry, Vector3, type InstancedMesh } from 'three'
 import { LAYER } from '@/shared/config/scene'
 import type { Block } from '@/shared/lib/world'
-import { BLOCKS, CABLE_POINTS } from '../lib/layout'
+import { GONDOLA } from '@/entities/cable-car'
+import { BLOCKS, CABLE } from '../lib/layout'
 
 const pick = (shape: Block['shape'], modern: boolean) => BLOCKS.filter((block) => !block.hidden && block.shape === shape && !!block.modern === modern)
 const OLD = { box: pick('box', false), cylinder: pick('cylinder', false) }, NEW = { box: pick('box', true), cylinder: pick('cylinder', true) }
@@ -35,7 +36,7 @@ function Blocks({ shape, blocks }: { shape: Block['shape']; blocks: Block[] }) {
 }
 
 export function Greybox() {
-  const wire = useMemo(() => new TubeGeometry(new CatmullRomCurve3(CABLE_POINTS.map((point) => new Vector3(...point))), 80, 0.09, 4), [])
+  const wire = useMemo(() => new TubeGeometry(new CatmullRomCurve3(CABLE.path.map(({ x, y, z }) => new Vector3(x, y + GONDOLA.hang, z)), true), 420, 0.07, 4, true), [])
   return (
     <>
       <Blocks shape="box" blocks={OLD.box} />
@@ -43,11 +44,9 @@ export function Greybox() {
       <group name={LAYER.modern}>
         <Blocks shape="box" blocks={NEW.box} />
         <Blocks shape="cylinder" blocks={NEW.cylinder} />
-        {[-4, 4].map((x) => (
-          <mesh key={x} geometry={wire} position-x={x}>
-            <meshBasicMaterial color="#39434a" />
-          </mesh>
-        ))}
+        <mesh geometry={wire}>
+          <meshLambertMaterial color="#39434a" />
+        </mesh>
       </group>
     </>
   )

@@ -1,4 +1,5 @@
 export { Guides } from './ui/Guides'
+export { lightForDrawing } from './ui/Daylight'
 export { NhaTrangBay } from './ui/NhaTrangBay'
 export { nhaTrangShape } from './lib/world-shape'
 export { nhaTrang } from './lib/region'

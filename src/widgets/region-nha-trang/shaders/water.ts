@@ -48,7 +48,7 @@ export const createWaterMaterial = () => new ShaderMaterial({
       float depth = max(wet, 0.0) * 0.09, reef = smoothstep(0.42, 0.68, fbm(p * 0.035)) * smoothstep(1.0, 3.0, depth);
       vec3 shallow = vec3(0.06, 0.56, 0.5), deep = vec3(0.003, 0.12, 0.2);
       vec3 body = mix(shallow, deep, 1.0 - exp(-depth * 0.24));
-      body = mix(body, body * vec3(0.35, 0.55, 0.6), reef * 0.75 * exp(-depth * 0.08));
+      body = mix(body, body * vec3(0.35, 0.55, 0.6), reef * 0.75 * exp(-depth * 0.08)) * uDay;
 
       float facing = max(dot(normal, toEye), 0.0), fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
       vec3 bounced = reflect(-toEye, normal); bounced.y = abs(bounced.y);
@@ -60,7 +60,7 @@ export const createWaterMaterial = () => new ShaderMaterial({
       float foam = (1.0 - smoothstep(wash - 0.9, wash + 0.7, out_)) * smoothstep(0.3, 0.55, lace + 0.12);
       float line = 9.0 + 3.0 * sin(uTime * 0.28 + p.x * 0.03);
       foam += (1.0 - smoothstep(0.0, 1.5, abs(out_ - line))) * smoothstep(0.45, 0.62, lace) * 0.8;
-      color = mix(color, vec3(0.95, 0.97, 0.94), clamp(foam, 0.0, 1.0));
+      color = mix(color, vec3(0.95, 0.97, 0.94) * mix(0.12, 1.0, uDay), clamp(foam, 0.0, 1.0));
 
       color = mix(color, skyColor(normalize(vec3(-toEye.x, 0.0, -toEye.z))), smoothstep(200.0, 2300.0, away) * 0.85);
       float alpha = max(smoothstep(-1.4, 7.0, wet) * 0.96, clamp(foam, 0.0, 1.0) * smoothstep(-1.8, -0.4, out_));

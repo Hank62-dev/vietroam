@@ -1,3 +1,4 @@
+import { createCableLoop } from '@/entities/cable-car'
 import type { Block, Spot, Vec3 } from '@/shared/lib/world'
 import { PALMS } from './palms'
 import { groundHeight, ISLAND_PLAZA, islandHeight, TEMPLE_HILL, TOWN } from './terrain'
@@ -12,7 +13,7 @@ const range = <T>(count: number, make: (i: number) => T) => Array.from({ length:
 const TILE = '#d8b48a', ROAD = '#5d6166', WOOD = '#8a5a3c', STEEL = '#c3cbd0', BRICK = '#b5603f', CREAM = '#ecd48c', WHITE = '#efece2', RED = '#c0392b'
 const HOUSES = ['#e7c9a9', '#d6dfe0', '#f0dfa8', '#c9d8c5', '#e3b9a4']
 
-const bench = (x: number, z: number) => [box(x, TOWN, z, 1.8, 0.45, 0.5, WOOD), box(x, TOWN + 0.45, z + 0.22, 1.8, 0.5, 0.08, WOOD)]
+const bench = ([x, y, z]: Vec3) => [box(x, y, z, 1.8, 0.45, 0.5, WOOD), box(x, y + 0.45, z + 0.22, 1.8, 0.5, 0.08, WOOD)]
 const stall = (x: number, z: number, roof: string) => [
   box(x, TOWN, z, 2.6, 0.95, 1, WOOD),
   ...[-1.4, 1.4].map((side) => cylinder(x + side, TOWN, z + 0.7, 0.12, 2.5, STEEL)),
@@ -50,8 +51,18 @@ const street = [
   ...[33.2, 52.8].map((z) => box(-210, TOWN + 0.06, z, 82, 1, 0.3, WHITE)),
 ]
 
+/** All of them look out over the water. */
+export const BENCHES: Vec3[] = [
+  ...range(9, (i): Vec3 => [-94 + i * 27, TOWN, 35.5]),
+  [TEMPLE_HILL.x + 22, groundHeight(TEMPLE_HILL.x + 22, 20), 20], [ISLAND_PLAZA.x - 21, ISLAND_PLAZA.y, ISLAND_PLAZA.z + 40],
+]
+/** Bún chả cá and nem nướng on the promenade. */
+export const STALLS: [Vec3, Vec3] = [[18, TOWN, 41], [26, TOWN, 41]]
+/** Bánh căn, the first stall of the night market. */
+export const MARKET_STALL: Vec3 = [82, TOWN, 66]
+
 const beach = [
-  ...range(9, (i) => bench(-94 + i * 27, 35.5)).flat(),
+  ...BENCHES.flatMap(bench),
   // Trầm Hương tower square
   ...modern([cylinder(-60, TOWN, 34, 11, 0.3, WHITE), cylinder(-60, TOWN + 0.3, 34, 6, 11, '#e08aa0'), cylinder(-60, TOWN + 11.3, 34, 3, 6, WHITE)]),
   // Old things on the sand, and the crate where the journal waits
@@ -59,7 +70,7 @@ const beach = [
   ...boat(246, -803, 0.35, '#2c6e91', islandHeight(246, -803)),
   box(JOURNAL_SPOT[0], JOURNAL_SPOT[1] - 0.05, JOURNAL_SPOT[2], 0.9, 0.5, 0.7, WOOD),
   // Food: bún chả cá and nem nướng, then the night market
-  ...stall(18, 41, RED), ...stall(26, 41, '#2e7d6b'),
+  ...stall(STALLS[0][0], STALLS[0][2], RED), ...stall(STALLS[1][0], STALLS[1][2], '#2e7d6b'),
   ...range(12, (i) => stall(82 + Math.floor(i / 2) * 7, i % 2 ? 60 : 66, i % 3 ? '#d98e2b' : RED)).flat(),
   // Hotels across the road
   ...modern(range(14, (i) => box(-165 + i * 21, TOWN, 82, 15, 10 + ((i * 7) % 5) * 6, 14, HOUSES[i % 5]!))),
@@ -82,15 +93,14 @@ const temple = [
   cylinder(HX, HILL_TOP, HZ - 6, 1.2, 1, '#8c6d1f'),
 ]
 
-const CABLE_FROM: Vec3 = [230, 12, 62], CABLE_TO: Vec3 = [270, 13, -850], PYLONS = 12
-const cableAt = (share: number): Vec3 => {
-  const rise = Math.min(share, 1 - share, 0.1) / 0.1
-  return [CABLE_FROM[0] + (CABLE_TO[0] - CABLE_FROM[0]) * share, 12 + 46 * rise * (2 - rise), CABLE_FROM[2] + (CABLE_TO[2] - CABLE_FROM[2]) * share]
-}
-/** The wire, for drawing. In M3 the cabins follow it. */
-export const CABLE_POINTS = range(41, (i) => cableAt(i / 40))
-/** Platform on a pylon in the middle of the bay, to judge the view a passenger will have. */
-const LOOKOUT = cableAt(6 / (PYLONS + 1))
+/** Floor of both platforms, and the middle of the circle on which the cabins turn around. */
+const TURN: [Vec3, Vec3] = [[230, TOWN + 1.2, 70], [ISLAND_PLAZA.x, ISLAND_PLAZA.y + 1.2, ISLAND_PLAZA.z + 16]], PYLONS = 12
+export const CABLE = createCableLoop([{ turn: TURN[0] }, { turn: TURN[1] }])
+/** Where passengers wait and get off. */
+export const PLATFORMS: [Spot, Spot] = [
+  { id: 'station-town', name: 'ga Trần Phú', position: TURN[0], yaw: 0 },
+  { id: 'station-island', name: 'ga Hòn Tre', position: TURN[1], yaw: 0 },
+]
 
 const station = (x: number, y: number, z: number, front: 1 | -1) => [
   box(x, y - 1, z, 30, 2.2, 18, WHITE),
@@ -101,10 +111,9 @@ const station = (x: number, y: number, z: number, front: 1 | -1) => [
 const cable = [
   ...station(230, TOWN, 72, -1),
   ...range(PYLONS, (i) => {
-    const [x, y, z] = cableAt((i + 1) / (PYLONS + 1))
-    return [cylinder(x, -8, z, 2.4, y + 7.5, STEEL), box(x, y - 0.6, z, 10, 0.6, 1.2, STEEL)]
+    const [x, y, z] = CABLE.ropeAt((i + 1) / (PYLONS + 1))
+    return [cylinder(x, -8, z, 2.4, y + 9, STEEL), box(x, y + 0.15, z, 10, 0.6, 1.2, STEEL)]
   }).flat(),
-  box(LOOKOUT[0] + 9, LOOKOUT[1] - 0.6, LOOKOUT[2], 9, 0.6, 9, WHITE),
 ]
 
 const { x: DX, z: DZ, y: DY } = ISLAND_PLAZA, WHEEL = 36
@@ -157,7 +166,6 @@ export const SPOTS: Spot[] = [
   { id: 'beach', name: 'Biển Trần Phú', position: [0, groundHeight(0, 20), 20], yaw: 0 },
   { id: 'temple', name: 'Tháp Bà Ponagar', position: [HX, groundHeight(HX, 18), 18], yaw: Math.PI },
   { id: 'cable', name: 'Ga cáp treo', position: [230, TOWN + 0.1, 50], yaw: Math.PI },
-  { id: 'lookout', name: 'Trụ cáp giữa vịnh', position: [LOOKOUT[0] + 9, LOOKOUT[1], LOOKOUT[2]], yaw: 0.35 },
   { id: 'island', name: 'Đảo Hòn Tre', position: [DX, DY + 0.05, DZ + 2], yaw: 0 },
   { id: 'museum', name: 'Viện Hải dương học', position: [EX, TOWN + 0.1, 52], yaw: Math.PI },
 ]
