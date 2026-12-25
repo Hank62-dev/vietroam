@@ -1,8 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useSettings } from '@/entities/settings'
-import { speak } from '@/shared/i18n'
+import { speak, t } from '@/shared/i18n'
+import { failLoader, showLoader } from '@/shared/ui/loader'
 import '@/app/styles/index.css'
+
+addEventListener('vite:preloadError', failLoader)
 
 // The language comes first: the rest of the game looks up its names while it loads.
 const { language } = useSettings.getState()
@@ -16,5 +19,6 @@ if (language === 'en') {
   }
 }
 
+showLoader({ label: t('Đang tải Nha Trang…'), share: 0.15 })
 const { App } = await import('@/app/App')
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
