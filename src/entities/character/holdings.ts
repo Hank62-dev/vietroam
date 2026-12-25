@@ -2,7 +2,7 @@ import { BufferAttribute, Mesh, MeshStandardMaterial, type BufferGeometry } from
 import { ball, box, capsule, merge, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 
 /** Things for the hands. Food and drinks stand on their grip and point up; tools have their grip at the origin and reach along -z. */
-export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle'
+export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'ban-do'
 
 const WOOD = '#9a6a3c', IRON = '#6d757a', EDGE = '#d6dcdf', AHEAD = Math.PI / 2
 const handle = (long: number, thick: number) => rod(thick, thick * 0.92, long, WOOD, { at: [0, 0, 0.08 - long / 2], turn: [AHEAD, 0, 0] }, 10)
@@ -19,6 +19,8 @@ const SHAPES: Record<Holding, () => ReturnType<typeof box>[]> = {
   'cuoc': () => [handle(1.25, 0.017), rod(0.028, 0.028, 0.075, IRON, { at: [0, 0, -1.14] }, 12), soft(0.17, 0.24, 0.012, IRON, { at: [0, -0.13, -1.11], turn: [-0.32, 0, 0] }), box(0.17, 0.02, 0.007, EDGE, { at: [0, -0.25, -1.068], turn: [-0.32, 0, 0] })],
   'riu': () => [handle(0.9, 0.018), soft(0.03, 0.16, 0.075, IRON, { at: [0, -0.035, -0.77] }), box(0.016, 0.06, 0.12, IRON, { at: [0, -0.13, -0.77] }), box(0.007, 0.022, 0.14, EDGE, { at: [0, -0.166, -0.77] })],
   'bat-lua': () => [soft(0.024, 0.062, 0.012, '#d8392b', {}), box(0.022, 0.014, 0.011, '#c9d0d3', { at: [0, 0.036, 0] })],
+  // An old paper map, still bent where it was folded, with the country in ink
+  'ban-do': () => [...Array.from({ length: 4 }, (_, i) => box(0.12, 0.36, 0.0015, i % 2 ? '#dcc594' : '#e6d3a6', { at: [(i - 1.5) * 0.118, 0, i % 2 ? 0.006 : -0.006], turn: [0, i % 2 ? 0.13 : -0.13, 0] })), soft(0.05, 0.13, 0.004, '#a8834a', { at: [-0.02, 0.07, 0.008], turn: [0, 0, 0.35] }), soft(0.035, 0.12, 0.004, '#a8834a', { at: [0.03, -0.03, 0.008], turn: [0, 0, 0.15] }), box(0.02, 0.02, 0.005, '#b3201a', { at: [0.05, -0.05, 0.009] })],
   'paddle': () => [handle(1.0, 0.016), soft(0.17, 0.02, 0.42, '#b98450', { at: [0, 0, -1.08] })],
 }
 

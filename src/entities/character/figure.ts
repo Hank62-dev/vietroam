@@ -8,7 +8,7 @@ import { createHolding, staffOnPack, TOOL_REACH, type Holding } from './holdings
 import { BONES, PELVIS, RECORDED_HIP, type Clip } from './moves'
 
 /** Movements on the spot. Without one, people stand, walk or run, whatever their speed asks for. */
-export type Act = 'sit' | 'look' | 'table' | 'eat' | 'drink' | 'talk' | 'phone' | 'picture' | 'crouch' | 'work' | 'ride' | 'breathe' | 'swim' | 'tread' | 'snack' | 'dig' | 'chop' | 'light' | 'row' | 'mount'
+export type Act = 'sit' | 'look' | 'table' | 'eat' | 'drink' | 'talk' | 'phone' | 'picture' | 'crouch' | 'work' | 'ride' | 'breathe' | 'swim' | 'tread' | 'snack' | 'dig' | 'chop' | 'light' | 'map' | 'row' | 'mount'
 
 export interface Motion {
   speed: number
@@ -32,9 +32,12 @@ const aimAt = new Vector3(), crawling = new Vector3()
 
 const SEATED = new Set<Act>(['sit', 'look', 'table', 'eat', 'drink'])
 
-const CLIP: Partial<Record<Act, string>> = { eat: 'table', ride: 'sit', swim: 'idle', tread: 'idle', snack: 'idle', dig: 'idle', chop: 'idle', light: 'crouch', row: 'sit', mount: 'sit' }
+const CLIP: Partial<Record<Act, string>> = { eat: 'table', ride: 'sit', swim: 'idle', tread: 'idle', snack: 'idle', dig: 'idle', chop: 'idle', light: 'crouch', map: 'idle', row: 'sit', mount: 'sit' }
 /** Only the men were recorded doing everything. The skeletons are the same. */
 const either = (moves: Map<string, Clip>, kind: 'm' | 'f', name: string) => moves.get(`${kind}-${name}`) ?? moves.get(`m-${name}`)!
+
+/** How long the paper map is read before it is folded. */
+export const MAP_SECONDS = 17.5
 
 const from = new Quaternion(), to = new Quaternion(), a = new Vector3(), b = new Vector3(), c = new Vector3(), aim = new Vector3(), bend = new Vector3(), want = new Vector3(), turn = new Quaternion(), above = new Quaternion(), inverse = new Quaternion()
 
@@ -340,6 +343,18 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
         reach('R', aimAt.copy(at).add(want.set(0.03, 0.02, 0.08)), share)
         thing.position.copy(at)
         thing.rotation.set(-0.5, 0.3, 0)
+      }
+      if (thing && act === 'map') {
+        // Spread out in front of the chest; in the last moments it is folded and goes into the pocket at the hip.
+        const folded = clamp((beat - MAP_SECONDS) / 1.5, 0, 1), eased = folded * folded * (3 - 2 * folded), away_ = clamp((beat - MAP_SECONDS - 1.7) / 1.1, 0, 1), down = away_ * away_ * (3 - 2 * away_)
+        const half = 0.235 * (1 - 0.74 * eased), nod = 0.52 * (1 - eased) * (0.8 + 0.2 * Math.sin(beat * 0.5)), at = new Vector3(0, 1.14, -0.37).lerp(want.set(0.2, 0.9, -0.1), down).multiplyScalar(size)
+        hold('Bip01_Head').rotateZ(-nod * share)
+        thing.position.copy(at)
+        thing.rotation.set(-0.72 + 0.3 * down, 0, 0)
+        thing.scale.set(half / 0.235, 1, 1)
+        thing.visible = down < 0.98
+        reach('R', aimAt.copy(at).add(want.set(half * size + 0.015, -0.03, 0.05)), share)
+        if (down < 0.5) reach('L', aimAt.copy(at).add(want.set(-half * size - 0.015, -0.03, 0.05)), share * (1 - down * 2))
       }
       if (thing && act === 'row') {
         const a_ = stroke * Math.PI * 2, top = new Vector3(0.04 + 0.1 * Math.cos(a_), 1.02, -0.36 + 0.05 * Math.sin(a_)), low = new Vector3(0.14 + 0.2 * Math.cos(a_ + 0.6), 0.7, -0.62 + 0.09 * Math.sin(a_ + 0.6)), way = low.clone().sub(top).normalize()

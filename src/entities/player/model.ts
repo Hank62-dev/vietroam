@@ -4,7 +4,7 @@ import type { Vec3 } from '@/shared/lib/world'
 import type { Seat } from './seat'
 
 /** Something done on the spot with a thing in the hands. */
-export interface Deed { act: 'snack' | 'dig' | 'chop' | 'light'; holding: string; seconds: number; spent: number; onDone: () => void }
+export interface Deed { act: 'snack' | 'dig' | 'chop' | 'light' | 'map'; holding: string; seconds: number; spent: number; onDone: () => void }
 
 /** How a passenger sits, when it is not simply standing in a cabin. */
 export interface Perch {
