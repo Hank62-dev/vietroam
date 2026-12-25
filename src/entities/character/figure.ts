@@ -1,5 +1,6 @@
-import { Bone, Color, Group, Mesh, MeshStandardMaterial, Object3D, Quaternion, Sphere, Vector2, Vector3, type SkinnedMesh } from 'three'
+import { Bone, Color, CylinderGeometry, Group, Mesh, MeshStandardMaterial, Object3D, Quaternion, Sphere, Vector2, Vector3, type SkinnedMesh } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Look } from '@/shared/config/look'
 import { clamp, easeShare } from '@/shared/lib/math'
 import { ANKLE, COLLAR, WAIST, type BodyModel, type Gear } from './bodies'
@@ -14,7 +15,11 @@ export interface Motion {
   act?: Act | null
   /** Where the hands hold on, seen from the feet. */
   hands?: { left: Vector3; right: Vector3 }
+  /** Where the backpack stands while its owner sits, seen from the feet. */
+  pack?: Vector3
 }
+
+const SEATED = new Set<Act>(['sit', 'look', 'table', 'eat', 'drink'])
 
 const CLIP: Partial<Record<Act, string>> = { eat: 'table', ride: 'sit' }
 /** Only the men were recorded doing everything. The skeletons are the same. */
@@ -111,7 +116,26 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
       scene.add(hat); hat.updateMatrixWorld(true); hold('Bip01_Head').attach(hat)
     }
   }
-  if (gear && look.backpack) wear(gear.pack, hold('Bip01_Spine2'))
+  const worn = gear && look.backpack ? wear(gear.pack, hold('Bip01_Spine2')) : null, put = gear && worn ? new Mesh(gear.pack, materialOfGear()) : null
+  let packFoot = 0
+  if (put) {
+    gear!.pack.computeBoundingBox()
+    packFoot = gear!.pack.boundingBox!.min.y
+    put.castShadow = put.receiveShadow = true
+    put.visible = false
+    root.add(put)
+  }
+  // Two chopsticks, from the fingers (at the origin) to their tips at -z.
+  let sticks: Mesh | null = null
+  const takeSticks = () => {
+    if (!sticks) {
+      const one = new CylinderGeometry(0.0034, 0.0022, 0.23, 6).rotateX(Math.PI / 2).translate(0, 0, -0.085)
+      sticks = new Mesh(mergeGeometries([one.clone().rotateY(0.035).translate(0.006, 0, 0), one.rotateY(-0.035).translate(-0.006, 0, 0)])!, new MeshStandardMaterial({ color: '#7a3f22', roughness: 0.5 }))
+      sticks.castShadow = true
+      root.add(sticks)
+    }
+    return sticks
+  }
 
   let now = either(moves, kind, 'idle'), before = now, time = offset % now.duration, timeBefore = 0, mix = 1, sinceStart = offset, air = 0
 
@@ -157,7 +181,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     root,
     bones,
     /** `away` is the distance from the eye. */
-    update(delta: number, { speed, grounded, act, hands }: Motion, away: number) {
+    update(delta: number, { speed, grounded, act, hands, pack }: Motion, away: number) {
       const level = away < NEAR || look.backpack ? 'near' : away < FAR ? 'middle' : 'far'
       for (const [name, mesh] of levels) mesh.visible = name === level
       sinceStart += delta
@@ -187,15 +211,28 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
       pelvis.position.copy(c.sub(holderAt).applyQuaternion(holderTurn).divideScalar(holderScale))
       if (air > 0.02) for (const [bone, angle] of [['Bip01_L_Calf', -0.7], ['Bip01_R_Calf', -0.35]] as const) hold(bone).rotateZ(angle * air)
 
+      if (worn && put) {
+        const down = !!act && SEATED.has(act) && share > 0.45
+        worn.visible = !down
+        put.visible = down
+        if (down) { put.position.copy(pack ?? put.position.set(0.55, 0, 0)); put.position.y -= packFoot; put.position.z -= 0.2 }
+      }
+      if (sticks) sticks.visible = act === 'eat' && share > 0.6
       if (away > FAR) return
       if (act === 'eat') {
         // From the bowl to the mouth and back, with a pause to chew.
         const beat = (sinceStart * 0.32) % 1, lift = clamp(Math.min(beat / 0.16, (0.46 - beat) / 0.16), 0, 1), eased = lift * lift * (3 - 2 * lift)
         root.updateWorldMatrix(true, false)
         hold('Bip01_Head').rotateZ(-0.22 + 0.1 * eased)
-        const mouth = hold('Bip01_Head').getWorldPosition(new Vector3()).add(want.set(0.03, -0.01, -0.17).applyQuaternion(root.getWorldQuaternion(turn)))
-        reach('R', root.localToWorld(new Vector3(0.10, 0.90 * size, -0.42)).lerp(mouth, eased), 1)
-        reach('L', root.localToWorld(new Vector3(-0.17, 0.80 * size, -0.36)), 1)
+        const mouth = root.worldToLocal(hold('Bip01_Head').getWorldPosition(new Vector3())).add(want.set(0.01, 0.045, -0.135)), tip = new Vector3(0.02, 0.80, -0.44).lerp(mouth, eased)
+        // The hand holds the sticks behind their tips: above the bowl, and beside the mouth.
+        const fingers = tip.clone().add(new Vector3(0.045, 0.13, 0.085).lerp(want.set(0.1, -0.075, -0.1), eased)), wrist = fingers.clone().add(want.set(0.05, 0.0, 0.085))
+        reach('R', root.localToWorld(wrist), share)
+        const pair = takeSticks()
+        pair.visible = share > 0.6
+        pair.position.copy(fingers)
+        pair.quaternion.setFromUnitVectors(want.set(0, 0, -1), tip.sub(fingers).normalize())
+        reach('L', root.localToWorld(new Vector3(-0.16, 0.78, -0.36)), share)
       }
       if (hands) { root.updateWorldMatrix(true, false); reach('L', root.localToWorld(new Vector3().copy(hands.left)), 1); reach('R', root.localToWorld(new Vector3().copy(hands.right)), 1) }
     },

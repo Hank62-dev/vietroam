@@ -7,7 +7,7 @@ export type Action =
   | { type: 'read'; landmarkId: string }
   | { type: 'talk'; npcId: string }
   | { type: 'taste'; foodId: string }
-  | { type: 'rest' }
+  | { type: 'rest'; seat: number }
   | { type: 'board'; station: 0 | 1 }
 
 export interface Interactable {

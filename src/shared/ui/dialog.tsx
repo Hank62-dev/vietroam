@@ -1,7 +1,16 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 
+interface Props {
+  label: string
+  className: string
+  /** Stays at the edge of the screen and leaves the game in view, for things that can be watched. */
+  beside?: boolean
+  onClose: () => void
+  children: ReactNode
+}
+
 /** The browser's own modal window: it keeps the focus inside and closes with Esc. */
-export function Dialog({ label, className, onClose, children }: { label: string; className: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({ label, className, beside = false, onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current
@@ -15,7 +24,7 @@ export function Dialog({ label, className, onClose, children }: { label: string;
       aria-label={label}
       onCancel={(event) => { event.preventDefault(); onClose() }}
       onPointerDown={(event) => { if (event.target === dialog.current) onClose() }}
-      className={`m-auto animate-rise bg-paper text-ink shadow-2xl backdrop:bg-ink/65 ${className}`}
+      className={`animate-rise bg-paper text-ink shadow-2xl ${beside ? 'mx-auto mt-auto mb-4 max-h-[55dvh] overflow-y-auto backdrop:bg-transparent lg:my-auto lg:mr-8 lg:max-h-[90dvh]' : 'm-auto backdrop:bg-ink/65'} ${className}`}
     >
       {children}
     </dialog>

@@ -12,10 +12,10 @@ const CHOICES = [
 ]
 
 /** Sitting on a bench lets the hours pass. */
-export function RestMenu({ onClose }: { onClose: () => void }) {
+export function RestMenu({ onClose, onStandUp }: { onClose: () => void; onStandUp: () => void }) {
   const [now] = useState(() => dayClock.hour)
   return (
-    <Dialog label={t('Ngồi nghỉ')} onClose={onClose} className="w-[min(30rem,calc(100vw-2rem))] rounded-md p-6">
+    <Dialog label={t('Ngồi nghỉ')} onClose={onStandUp} beside className="w-[min(26rem,calc(100vw-2rem))] rounded-md p-6">
       <h2 className="font-hand text-2xl/[1.8]">{t('Ngồi nghỉ tới lúc nào?')}</h2>
       <p className="mt-2">{t('Bây giờ là {0}.', formatHour(now))}</p>
       <div className="mt-4 flex flex-col gap-2">
@@ -27,7 +27,7 @@ export function RestMenu({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-      <button type="button" onClick={onClose} className="mt-4 min-h-11 cursor-pointer rounded-md px-4 font-semibold hover:bg-ink/8">{t('Đứng dậy đi tiếp')}</button>
+      <button type="button" onClick={onStandUp} className="mt-4 min-h-11 cursor-pointer rounded-md px-4 font-semibold hover:bg-ink/8">{t('Đứng dậy đi tiếp')}</button>
     </Dialog>
   )
 }

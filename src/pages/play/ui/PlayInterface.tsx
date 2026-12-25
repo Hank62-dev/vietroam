@@ -16,7 +16,7 @@ import { PlayHud } from '@/widgets/play-hud'
 import { nhaTrang } from '@/widgets/region-nha-trang'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { VietnamMap } from '@/widgets/vietnam-map'
-import { act, endTalk, endVisit, goal, keepPlace, useNews, visit } from '../model'
+import { act, endTalk, endVisit, goal, keepPlace, standUp, useNews, visit } from '../model'
 
 function News() {
   const news = useNews((state) => state.news)
@@ -65,9 +65,9 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
       {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
       {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} />} onClose={resumeWalk} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
-      {mode === 'resting' && <RestMenu onClose={resumeWalk} />}
+      {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}
       {board && <InfoCard title={board.name} text={board.description} sources={board.sources} action={t('Đi tiếp')} onClose={resumeWalk} />}
-      {dish && <InfoCard title={dish.name} text={dish.description} sources={dish.sources} quote={`“${dish.serving}”`} action={t('Ngon quá, đi tiếp')} onClose={resumeWalk} />}
+      {dish && <InfoCard title={dish.name} text={dish.description} sources={dish.sources} quote={`“${dish.serving}”`} action={t('Ngon quá, đi tiếp')} beside onClose={resumeWalk} />}
       {person && person.lines && <Conversation key={person.id} name={person.name} lines={person.lines(save)} onEnd={() => endTalk(person.id)} />}
     </>
   )

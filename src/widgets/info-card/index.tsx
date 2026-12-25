@@ -13,14 +13,16 @@ interface Props {
   quote?: ReactNode
   /** Label of the button that closes it. */
   action: string
+  /** Leaves the game in view. */
+  beside?: boolean
   onClose: () => void
 }
 
 /** A board next to a landmark, or a dish at a stall. */
-export function InfoCard({ title, text, sources, quote, action, onClose }: Props) {
+export function InfoCard({ title, text, sources, quote, action, beside, onClose }: Props) {
   useShortcut('act', onClose)
   return (
-    <Dialog label={title} onClose={onClose} className="w-[min(34rem,calc(100vw-2rem))] rounded-md p-6 sm:p-8">
+    <Dialog label={title} onClose={onClose} beside={beside} className="w-[min(34rem,calc(100vw-2rem))] rounded-md p-6 sm:p-8">
       <h2 className="font-hand text-2xl/[1.8]">{title}</h2>
       {quote && <p className="mt-1 text-pretty">{quote}</p>}
       <p className="mt-2 text-pretty">{text}</p>

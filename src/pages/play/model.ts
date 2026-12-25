@@ -62,15 +62,24 @@ export function act(action: Action) {
     case 'photo': return openPhotoMode()
     case 'read': return openSubject('reading', action.landmarkId)
     case 'talk': return openSubject('talking', action.npcId)
-    case 'rest': return openRest()
+    case 'rest':
+      playerView.seat = region.benches[action.seat]!
+      return openRest()
     case 'board': return waitForCabin(action.station)
     case 'taste': {
       const { hours } = region.foods.find(({ id }) => id === action.foodId)!
       if (hours && !isWithin(dayClock.hour, hours)) return tell(t('Quầy này mở từ {0} giờ. Chợ đêm lên đèn rồi hãy quay lại.', hours[0]))
       updateProgress(({ tastedFoodIds }) => ({ tastedFoodIds: add(tastedFoodIds, action.foodId) }))
+      playerView.seat = region.mealSeat(action.foodId)
       return openSubject('tasting', action.foodId)
     }
   }
+}
+
+/** Up from the bench. Otherwise the player stays there until walking off. */
+export function standUp() {
+  playerView.seat = null
+  resumeWalk()
 }
 
 /** Someone has said all there was to say. */
@@ -108,6 +117,7 @@ let reveal: ReturnType<typeof setTimeout> | undefined
 export function endVisit() {
   clearTimeout(reveal)
   endRide()
+  playerView.seat = null
   resetSession()
   useNews.setState({ news: null })
 }
