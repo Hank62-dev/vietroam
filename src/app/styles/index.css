@@ -47,20 +47,20 @@
 .photo-sketch { grid-area: sketch; }
 .photo-settings { grid-area: settings; }
 .photo-stage { grid-area: stage; container-type: size; background: transparent; }
-.photo-slider { grid-template: 'name value' auto 'range range' auto / 1fr auto; }
-.photo-slider input { grid-area: range; }
+.slider { grid-template: 'name value' auto 'range range' auto / 1fr auto; }
+.slider input { grid-area: range; }
 .photo-finder { width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; box-shadow: 0 0 0 100vmax var(--color-ink); }
 
 @media (orientation: portrait) {
   .photo-body { grid-template: 'sketch' auto 'stage' minmax(0, 1fr) 'settings' auto / 100%; }
   .photo-sketch { flex-direction: row; align-items: center; }
-  .photo-slider { grid-template: 'name range value' auto / 5.5rem 1fr 3rem; }
+  .photo-settings .slider { grid-template: 'name range value' auto / 5.5rem 1fr 3rem; }
   .photo-filters { flex-wrap: nowrap; overflow-x: auto; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-rise, .animate-flash { animation-duration: 0.01ms; }
-}
+/* The player's own choice; it starts as what the system asks for. */
+[data-calm] :is(.animate-rise, .animate-flash, .animate-stamp) { animation-duration: 0.01ms; animation-delay: 0s; }
+[data-calm] * { transition-duration: 0.01ms !important; }
 
 @theme {
   --animate-stamp: stamp 0.7s cubic-bezier(0.3, 0, 0.2, 1) 0.6s both;

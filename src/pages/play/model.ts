@@ -10,6 +10,7 @@ import type { Shot } from '@/features/photo-mode'
 import { endRide, waitForCabin } from '@/features/ride-cable-car'
 import { controls } from '@/shared/lib/controls'
 import { isWithin } from '@/shared/lib/hours'
+import { playEffect } from '@/shared/lib/sound'
 import { nhaTrang as region } from '@/widgets/region-nha-trang'
 
 /** Time to enjoy the match before the journal opens. */
@@ -89,8 +90,10 @@ export function recordShot({ image, thumbnail, landmarkIds, sketchId }: Shot) {
     completedSketchIds: sketchId ? add(completedSketchIds, sketchId) : completedSketchIds,
   }))
   const found = region.landmarks.filter(({ id }) => landmarkIds.includes(id) && !known.includes(id)).map(({ name }) => name)
-  if (sketchId) tell('Trùng khớp với góc vẽ của ông!', true)
-  else tell(found.length > 0 ? `Ghi vào sổ: ${found.join(', ')}` : 'Đã cất vào album')
+  if (sketchId) {
+    tell('Trùng khớp với góc vẽ của ông!', true)
+    playEffect('match')
+  } else tell(found.length > 0 ? `Ghi vào sổ: ${found.join(', ')}` : 'Đã cất vào album')
   if (sketchId) reveal = setTimeout(() => { if (['photo', 'walk'].includes(useSession.getState().mode)) openJournal('sketches', sketchId) }, REVEAL_AFTER_MS)
 }
 

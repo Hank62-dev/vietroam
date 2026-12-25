@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useProgress } from '@/entities/progress'
-import { openJournal, openPhotoMode, resumeWalk, useSession } from '@/entities/session'
+import { openJournal, openPhotoMode, pause, resumeWalk, useSession } from '@/entities/session'
 import { Conversation } from '@/features/converse'
 import { InteractPrompt } from '@/features/interact'
 import { TouchControls } from '@/features/move-player'
@@ -13,6 +13,7 @@ import { InfoCard } from '@/widgets/info-card'
 import { Journal } from '@/widgets/journal'
 import { PlayHud } from '@/widgets/play-hud'
 import { nhaTrang } from '@/widgets/region-nha-trang'
+import { SettingsPanel } from '@/widgets/settings-panel'
 import { VietnamMap } from '@/widgets/vietnam-map'
 import { act, endTalk, endVisit, goal, keepPlace, useNews, visit } from '../model'
 
@@ -45,8 +46,8 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
   useEffect(keepPlace, [])
   useEffect(() => endVisit, [])
   useEffect(() => { if (aiming) useNews.setState({ news: null }) }, [aiming])
-  useShortcut('KeyP', () => (aiming ? resumeWalk() : openPhotoMode()), walking || aiming)
-  useShortcut('KeyJ', () => openJournal(), walking && save.hasJournal)
+  useShortcut('photo', () => (aiming ? resumeWalk() : openPhotoMode()), walking || aiming)
+  useShortcut('journal', () => openJournal(), walking && save.hasJournal)
 
   const extra = useMemo(() => (debug ? testSpots() : []), [debug])
   return (
@@ -54,7 +55,7 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
       {(walking || aiming) && <TouchControls jump={walking && !aboard} />}
       {walking && (
         <>
-          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} hasJournal={save.hasJournal} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onPhoto={openPhotoMode} onLeave={onLeave} />
+          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} hasJournal={save.hasJournal} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onPhoto={openPhotoMode} onPause={pause} />
           {!aboard && <InteractPrompt onAct={act} />}
           <RidePanel platforms={cable.platforms} />
           <News />
@@ -62,6 +63,7 @@ export default function PlayInterface({ debug, onLeave }: { debug: boolean; onLe
       )}
       {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
       {mode === 'journal' && <Journal place={nhaTrang.name} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} />} onClose={resumeWalk} />}
+      {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
       {mode === 'resting' && <RestMenu onClose={resumeWalk} />}
       {board && <InfoCard title={board.name} text={board.description} sources={board.sources} action="Đi tiếp" onClose={resumeWalk} />}
       {dish && <InfoCard title={dish.name} text={dish.description} sources={dish.sources} quote={`“${dish.serving}”`} action="Ngon quá, đi tiếp" onClose={resumeWalk} />}

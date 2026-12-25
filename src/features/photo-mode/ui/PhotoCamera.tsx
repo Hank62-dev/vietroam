@@ -10,6 +10,7 @@ import { LAYER, PICTURE_ASPECT } from '@/shared/config/scene'
 import { controls, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
 import { clamp } from '@/shared/lib/math'
+import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
 import { resetLens, useLens, ZOOM, type Shot } from '../lib/lens'
 import { createStudio } from '../lib/studio'
@@ -107,6 +108,7 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
     controls.jump = false
     if (pressed && !busy) {
       useLens.setState({ busy: true })
+      playEffect('shutter')
       lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       const landmarkIds = landmarks.filter(({ bounds }) => shareInView(bounds, lens, position, world.sightDistance) >= RECOGNISED).map(({ id }) => id)
       const sketchId = sketch && judgeSketch(view, sketch, dayClock.hour).match ? sketch.id : null

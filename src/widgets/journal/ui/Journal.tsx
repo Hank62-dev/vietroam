@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { Food } from '@/entities/food'
 import type { Landmark } from '@/entities/landmark'
 import { usePhotos } from '@/entities/photo'
 import { useProgress } from '@/entities/progress'
 import { useSession, type JournalTab } from '@/entities/session'
 import type { Sketch } from '@/entities/sketch'
+import { playEffect } from '@/shared/lib/sound'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Dialog } from '@/shared/ui/dialog'
 import { AlbumPages } from './AlbumPages'
@@ -19,7 +20,8 @@ interface Props { place: string; sketches: readonly Sketch[]; landmarks: readonl
 export function Journal({ place, sketches, landmarks, foods, map, onClose }: Props) {
   const tab = useSession((state) => state.tab), revealing = useSession((state) => state.revealing)
   const saved = useProgress((state) => state.storable), kept = usePhotos((state) => state.storable)
-  useShortcut('KeyJ', onClose)
+  useShortcut('journal', onClose)
+  useEffect(() => playEffect('page'), [tab])
   return (
     <Dialog label="Sổ Tay Di Sản" onClose={onClose} className="h-dvh max-h-none sm:h-[min(46rem,100dvh)] w-[min(70rem,100vw)] max-w-none sm:rounded-md">
       <div className="flex h-full flex-col">

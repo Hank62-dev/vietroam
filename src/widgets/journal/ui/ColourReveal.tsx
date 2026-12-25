@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSettings } from '@/entities/settings'
 import { clamp, smoothstep } from '@/shared/lib/math'
 import { fbm2 } from '@/shared/lib/noise'
 
@@ -44,7 +45,7 @@ export function ColourReveal({ pencil, colour, alt, onDone }: { pencil: string; 
     image.decode().then(() => {
       const context = canvas.current?.getContext('2d', { willReadFrequently: true })
       if (stopped || !context) return
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return end()
+      if (useSettings.getState().calm) return end()
       context.drawImage(image, 0, 0, WIDTH, HEIGHT)
       const picture = context.getImageData(0, 0, WIDTH, HEIGHT), source = picture.data.slice(), { data } = picture, order = wettingOrder()
       context.clearRect(0, 0, WIDTH, HEIGHT)

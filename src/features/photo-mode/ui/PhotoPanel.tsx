@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { useSettings } from '@/entities/settings'
 import { useSketchArt, type Sketch } from '@/entities/sketch'
+import { keyName } from '@/shared/lib/bindings'
 import { useShortcut } from '@/shared/lib/use-shortcut'
+import { Slider } from '@/shared/ui/slider'
 import { FILTERS, pressShutter, useLens, ZOOM } from '../lib/lens'
 
 interface Props {
@@ -10,22 +13,12 @@ interface Props {
   onClose: () => void
 }
 
-function Slider({ label, value, shown, min, max, step = 1, onChange }: { label: string; value: number; shown: string; min: number; max: number; step?: number; onChange: (value: number) => void }) {
-  return (
-    <label className="photo-slider grid items-center gap-x-3 text-sm">
-      <span>{label}</span>
-      <span className="text-right tabular-nums opacity-80">{shown}</span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} className="h-8 w-full cursor-pointer accent-seal" />
-    </label>
-  )
-}
-
 /** The back of the camera: viewfinder in the middle, settings beside it, or below it on a phone held upright. */
 export function PhotoPanel({ sketches, message, onClose }: Props) {
   const { fov, roll, blur, filter, overlay, busy, sketchId, hint, match, presses } = useLens()
   const art = useSketchArt((all) => (sketchId ? all[sketchId] : undefined)), sketch = sketches.find(({ id }) => id === sketchId)
   const finder = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null)
-  const set = useLens.setState
+  const set = useLens.setState, keys = useSettings((state) => state.keys)
   useShortcut('Escape', onClose)
 
   // The renderer has to know where the viewfinder is.
@@ -88,7 +81,7 @@ export function PhotoPanel({ sketches, message, onClose }: Props) {
           <button type="button" onClick={onClose} className="min-h-11 cursor-pointer rounded-md px-3 font-semibold hover:bg-paper/10">Cất máy</button>
           <button type="button" aria-label="Chụp" disabled={busy} onClick={pressShutter} className="size-16 cursor-pointer rounded-full border-4 border-paper bg-seal outline-offset-2 transition-transform active:scale-92 disabled:opacity-60" />
         </div>
-        <p className="text-xs text-pretty opacity-75 pointer-coarse:hidden">Kéo chuột để ngắm, cuộn để zoom, W A S D để dời máy, Space để chụp.</p>
+        <p className="text-xs text-pretty opacity-75 pointer-coarse:hidden">Kéo chuột để ngắm, cuộn để zoom, {[keys.forward, keys.left, keys.back, keys.right].map(keyName).join(' ')} để dời máy, {keyName(keys.jump)} để chụp.</p>
       </section>
     </div>
   )

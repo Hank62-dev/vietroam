@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { playerView, requestTravel, usePlayerStore } from '@/entities/player'
+import { KeyCap, useSettings } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
+import { keyName } from '@/shared/lib/bindings'
 import { formatHour, partOfDay } from '@/shared/lib/hours'
 import type { Spot } from '@/shared/lib/world'
 
@@ -48,30 +50,29 @@ interface Props {
   onVisit: (spotId: string) => void
   onJournal: () => void
   onPhoto: () => void
-  onLeave: () => void
+  onPause: () => void
 }
 
-export function PlayHud({ spots, reachable, extraSpots, goal, hasJournal, aboard, onVisit, onJournal, onPhoto, onLeave }: Props) {
+export function PlayHud({ spots, reachable, extraSpots, goal, hasJournal, aboard, onVisit, onJournal, onPhoto, onPause }: Props) {
   const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), [hint, setHint] = useState(!hinted)
   useEffect(() => {
     const timer = setTimeout(() => { hinted = true; setHint(false) }, HINT_SECONDS * 1000)
     return () => clearTimeout(timer)
   }, [])
 
-  const here = zone?.id
+  const here = zone?.id, keys = useSettings((state) => state.keys)
   useEffect(() => { if (here && !aboard) onVisit(here) }, [here, aboard, onVisit])
 
   const places = [...spots.filter(({ id }) => id === here || reachable.includes(id)), ...extraSpots], hour = useHour()
   const button = 'pointer-events-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-ink/75 px-3 font-semibold whitespace-nowrap sm:px-4 hover:bg-ink'
-  const key = 'rounded border border-paper/40 px-1.5 text-xs pointer-coarse:hidden'
   return (
     <div className="pointer-events-none absolute inset-0">
       <div data-testid="rescue" className={`absolute inset-0 bg-sea transition-opacity duration-300 ${rescued ? 'opacity-100' : 'opacity-0'}`} />
       {/* Phones get two short rows: buttons, then places. Wider screens fit everything on one. */}
       <div className="absolute inset-x-3 top-3 grid grid-cols-[auto_auto_1fr_auto] items-start gap-2 sm:inset-x-4 sm:top-4 sm:grid-cols-[auto_auto_1fr_auto_auto]">
-        <button type="button" onClick={onPhoto} className={button}>Máy ảnh <kbd className={key}>P</kbd></button>
-        {hasJournal ? <button type="button" onClick={onJournal} className={button}>Sổ tay <kbd className={key}>J</kbd></button> : <span />}
-        <button type="button" onClick={onLeave} className={`${button} col-start-4 row-start-1 sm:col-start-5`}>Về màn đầu</button>
+        <button type="button" onClick={onPhoto} className={button}>Máy ảnh <KeyCap action="photo" /></button>
+        {hasJournal ? <button type="button" onClick={onJournal} className={button}>Sổ tay <KeyCap action="journal" /></button> : <span />}
+        <button type="button" onClick={onPause} className={`${button} col-start-4 row-start-1 sm:col-start-5`}>Tạm dừng</button>
         {!aboard && places.length > 1 && <label className={`${button} text-sm max-sm:col-span-4 max-sm:w-fit sm:col-start-4 sm:row-start-1`}>
           <span>Đi nhanh</span>
           <select
@@ -90,7 +91,7 @@ export function PlayHud({ spots, reachable, extraSpots, goal, hasJournal, aboard
         {!aboard && <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] text-shadow-lg sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>}
       </div>
       <p className={`absolute inset-x-6 bottom-8 text-center text-shadow-lg pointer-coarse:right-28 pointer-coarse:text-left transition-opacity duration-700 ${hint && !aboard ? '' : 'opacity-0'}`}>
-        <span className="pointer-coarse:hidden"><b>W A S D</b> đi · <b>Shift</b> chạy · <b>Space</b> nhảy · bấm vào cảnh rồi rê chuột để nhìn quanh, <b>Esc</b> để thả chuột</span>
+        <span className="pointer-coarse:hidden"><b>{[keys.forward, keys.left, keys.back, keys.right].map(keyName).join(' ')}</b> đi · <b>{keyName(keys.run)}</b> chạy · <b>{keyName(keys.jump)}</b> nhảy · bấm vào cảnh rồi rê chuột để nhìn quanh, <b>Esc</b> để thả chuột</span>
         <span className="hidden pointer-coarse:inline">Kéo bên trái để đi, đẩy hết cỡ để chạy. Kéo bên phải để nhìn quanh.</span>
       </p>
     </div>
