@@ -1,8 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { DoubleSide, Object3D, type InstancedMesh } from 'three'
+import { Object3D, type InstancedMesh } from 'three'
 import { createPalmGeometry } from '../lib/palm-geometry'
 import { PALMS as SPOTS } from '../lib/palms'
+import { leafMaterial } from '../shaders/surface'
 
+/** Trunks lean and fronds move in the wind. */
 export function Palms() {
   const mesh = useRef<InstancedMesh>(null)
   const geometry = useMemo(() => createPalmGeometry(), [])
@@ -22,8 +24,6 @@ export function Palms() {
   }, [])
 
   return (
-    <instancedMesh ref={mesh} args={[geometry, undefined, SPOTS.length]} castShadow receiveShadow>
-      <meshLambertMaterial vertexColors side={DoubleSide} />
-    </instancedMesh>
+    <instancedMesh ref={mesh} args={[geometry, leafMaterial, SPOTS.length]} castShadow receiveShadow />
   )
 }

@@ -56,11 +56,16 @@ export const createWaterMaterial = () => new ShaderMaterial({
       color += uSunColor * pow(max(dot(bounced, uSun), 0.0), 420.0) * 9.0;
 
       // Foam runs up the sand and slides back, with a second broken line further out.
-      float wash = 1.6 + 1.3 * sin(uTime * 0.55 + p.x * 0.05), lace = fbm(p * 0.9 + vec2(0.0, uTime * 0.12));
-      float foam = (1.0 - smoothstep(wash - 0.9, wash + 0.7, out_)) * smoothstep(0.3, 0.55, lace + 0.12);
-      float line = 9.0 + 3.0 * sin(uTime * 0.28 + p.x * 0.03);
-      foam += (1.0 - smoothstep(0.0, 1.5, abs(out_ - line))) * smoothstep(0.45, 0.62, lace) * 0.8;
-      color = mix(color, vec3(0.95, 0.97, 0.94) * mix(0.12, 1.0, uDay), clamp(foam, 0.0, 1.0));
+      float bend = (noise(p * vec2(0.35, 0.2)) - 0.5) * 2.2, wash = 1.7 + 1.3 * sin(uTime * 0.55 + p.x * 0.05) + bend;
+      float cells = abs(noise(p * 1.7 + vec2(uTime * 0.1, uTime * 0.16)) - 0.5) * 2.0, fine = abs(noise(p * 4.3 - vec2(uTime * 0.12, 0.0)) - 0.5) * 2.0;
+      // Bubbles leave a net of thin lines; it is dense at the front and thins out behind it.
+      float net = 1.0 - smoothstep(0.1, 0.42, min(cells, fine * 1.3 + 0.08)), behind = 1.0 - smoothstep(0.0, 4.5, out_ - wash);
+      float front = 1.0 - smoothstep(0.0, 0.55, abs(out_ - wash + 1.4 + bend * 0.3)), body_ = 1.0 - smoothstep(wash - 1.2, wash + 0.5, out_);
+      float foam = max(max(front * 0.95, body_ * (0.38 + 0.5 * net)), behind * net * 0.6);
+      float line = 9.5 + 3.0 * sin(uTime * 0.28 + p.x * 0.03) + bend * 1.6, breaking = smoothstep(0.42, 0.66, noise(vec2(p.x * 0.06 + uTime * 0.03, 3.0)));
+      foam = max(foam, (1.0 - smoothstep(0.0, 1.3, abs(out_ - line))) * breaking * (0.35 + 0.65 * net));
+      vec3 white = mix(vec3(0.95, 0.97, 0.95), uHorizon, 0.3) * mix(0.14, 1.0, uDay);
+      color = mix(color, white, clamp(foam, 0.0, 1.0));
 
       color = mix(color, skyColor(normalize(vec3(-toEye.x, 0.0, -toEye.z))), smoothstep(200.0, 2300.0, away) * 0.85);
       float alpha = max(smoothstep(-1.4, 7.0, wet) * 0.96, clamp(foam, 0.0, 1.0) * smoothstep(-1.8, -0.4, out_));

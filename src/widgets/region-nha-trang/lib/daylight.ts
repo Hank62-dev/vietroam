@@ -24,13 +24,13 @@ const MORNING: Look = { sun: '#ffe6bd', power: 2.6, sky: '#cfe6f5', ground: '#c9
 /** The light through the day. In between, everything blends without a jump, also over midnight. */
 const KEYS: [hour: number, look: Look][] = [
   [4.3, NIGHT],
-  [5.3, { sun: '#ffb48a', power: 0, sky: '#b9a9bd', ground: '#957b70', fill: 1.55, zenith: '#1b3468', horizon: '#eda27e', haze: '#96849a', cloud: '#f7a98c', shade: '#5b5c83', day: 0.34, night: 0.45 }],
-  [6.2, { sun: '#ffad6b', power: 1.5, sky: '#c4cbe6', ground: '#a98a72', fill: 1.3, zenith: '#3b74b6', horizon: '#ffcf9f', haze: '#dcc3b6', cloud: '#ffdcc0', shade: '#a6a7bd', day: 0.74, night: 0 }],
+  [5.3, { sun: '#ffb48a', power: 0, sky: '#b9a9bd', ground: '#a58b7c', fill: 1.9, zenith: '#1b3468', horizon: '#eda27e', haze: '#96849a', cloud: '#f7a98c', shade: '#5b5c83', day: 0.34, night: 0.45 }],
+  [6.2, { sun: '#ffad6b', power: 1.5, sky: '#c4cbe6', ground: '#b5967c', fill: 1.6, zenith: '#3b74b6', horizon: '#ffcf9f', haze: '#dcc3b6', cloud: '#ffdcc0', shade: '#a6a7bd', day: 0.74, night: 0 }],
   [7.6, MORNING],
   [12, { ...MORNING, sun: '#fff3de', power: 2.9, fill: 1.65, zenith: '#1a66bd', horizon: '#c3e0ee', haze: '#bed9e4' }],
   [15.3, MORNING],
-  [17, { sun: '#ffb46a', power: 2.1, sky: '#d3cfdf', ground: '#bd9468', fill: 1.3, zenith: '#3d6fae', horizon: '#ffd09a', haze: '#e4c5a8', cloud: '#ffd9b3', shade: '#ad9ca8', day: 0.84, night: 0 }],
-  [18, { sun: '#ff7d45', power: 0, sky: '#c2a8b8', ground: '#a3867a', fill: 1.6, zenith: '#2b3f78', horizon: '#ff9c66', haze: '#bd8d88', cloud: '#ff9f80', shade: '#665679', day: 0.42, night: 0.35 }],
+  [17, { sun: '#ffb46a', power: 2.1, sky: '#d3cfdf', ground: '#c79e72', fill: 1.55, zenith: '#3d6fae', horizon: '#ffd09a', haze: '#e4c5a8', cloud: '#ffd9b3', shade: '#ad9ca8', day: 0.84, night: 0 }],
+  [18, { sun: '#ff7d45', power: 0, sky: '#c2a8b8', ground: '#b09386', fill: 1.95, zenith: '#2b3f78', horizon: '#ff9c66', haze: '#bd8d88', cloud: '#ff9f80', shade: '#665679', day: 0.42, night: 0.35 }],
   [18.9, { ...NIGHT, power: 0.3, zenith: '#0f1a3e', horizon: '#5f4e78', haze: '#3e3d60', cloud: '#5c4d70', shade: '#23264a', day: 0.18, night: 0.9 }],
   [20, NIGHT],
 ]

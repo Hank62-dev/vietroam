@@ -1,20 +1,27 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo } from 'react'
 import type { Camera, Mesh, Scene, WebGLRenderer } from 'three'
+import { useQuality } from '@/entities/settings'
 import { Cabins } from '@/features/ride-cable-car'
+import { withDetail } from '@/shared/lib/detail'
 import { gameClock } from '@/shared/lib/game-clock'
-import { createFarIslandGeometry } from '../lib/land-geometry'
+import { strips } from '@/shared/lib/mesh-kit'
+import { createFarIslandGeometry, createHonTreGeometry, createMainlandGeometry } from '../lib/land-geometry'
 import { CABLE, PLATFORMS } from '../lib/layout'
 import { createSeaGeometry } from '../lib/sea-geometry'
 import { nhaTrangLand } from '../lib/world-shape'
 import { bayUniforms } from '../shaders/common'
 import { createSkyMaterial } from '../shaders/sky'
+import { landMaterial } from '../shaders/surface'
 import { createWaterMaterial } from '../shaders/water'
 import { Daylight } from './Daylight'
-import { Greybox } from './Greybox'
+import { Fish } from './Fish'
+import { Forest } from './Forest'
 import { Lanterns } from './Lanterns'
+import { OldJournal } from './OldJournal'
 import { Palms } from './Palms'
 import { People } from './People'
+import { Scenery } from './Scenery'
 
 const FAR_ISLANDS = [
   { size: [520, 220, 95], seed: 9.4, position: [-520, 0, -1350] },
@@ -29,7 +36,11 @@ function centreOnCamera(this: Mesh, _: WebGLRenderer, __: Scene, camera: Camera)
 
 /** Nha Trang bay. Everything is made by code; no model is downloaded. */
 export function NhaTrangBay() {
-  const seaGeometry = useMemo(() => createSeaGeometry(), [])
+  const land = useMemo(() => {
+    const rough = strips(createMainlandGeometry(3), 150)
+    return [...strips(nhaTrangLand.mainland, 150).map((near, i) => withDetail(`mainland ${i}`, near, rough[i]!, landMaterial, 330)), withDetail('hon tre', nhaTrangLand.honTre, createHonTreGeometry(2), landMaterial, 500)]
+  }, [])
+  const low = useQuality() === 'low', seaGeometry = useMemo(() => createSeaGeometry(low ? 80 : 140), [low])
   const skyMaterial = useMemo(() => createSkyMaterial(), []), waterMaterial = useMemo(() => createWaterMaterial(), [])
   const islands = useMemo(() => FAR_ISLANDS.map(({ size: [width, depth, height], seed }) => createFarIslandGeometry(width, depth, height, seed)), [])
 
@@ -41,18 +52,15 @@ export function NhaTrangBay() {
       <mesh material={skyMaterial} frustumCulled={false} renderOrder={-1}>
         <sphereGeometry args={[1, 32, 16]} />
       </mesh>
-      {[nhaTrangLand.mainland, nhaTrangLand.honTre].map((geometry, i) => (
-        <mesh key={i} geometry={geometry} receiveShadow>
-          <meshLambertMaterial vertexColors />
-        </mesh>
-      ))}
+      {land.map((piece) => <primitive key={piece.name} object={piece} />)}
       {FAR_ISLANDS.map(({ position }, i) => (
-        <mesh key={i} geometry={islands[i]} position={position}>
-          <meshLambertMaterial vertexColors />
-        </mesh>
+        <mesh key={i} geometry={islands[i]} position={position} material={landMaterial} />
       ))}
-      <Greybox />
+      <Scenery />
+      <Forest />
+      <Fish />
       <Palms />
+      <OldJournal />
       <People />
       <Lanterns />
       <Cabins loop={CABLE} platforms={PLATFORMS} />

@@ -1,13 +1,19 @@
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, TubeGeometry, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { SURFACE } from '@/shared/lib/mesh-kit'
 
 const TOP = new Vector3(1.5, 7.6, 0)
 
-function paint(geometry: BufferGeometry, from: string, to: string, share: (i: number) => number) {
+/** Colours along the part, and for fronds how far each point swings in the wind. */
+function paint(geometry: BufferGeometry, from: string, to: string, share: (i: number) => number, sway = false) {
   const a = new Color(from), b = new Color(to), mixed = new Color(), count = geometry.getAttribute('position').count
-  const colors = new Float32Array(count * 3)
-  for (let i = 0; i < count; i++) mixed.lerpColors(a, b, share(i)).toArray(colors, i * 3)
+  const colors = new Float32Array(count * 3), surface = new Float32Array(count * 3)
+  for (let i = 0; i < count; i++) {
+    mixed.lerpColors(a, b, share(i)).toArray(colors, i * 3)
+    if (sway) surface.set([SURFACE.leaves, 0, share(i) * 1.7], i * 3)
+  }
   geometry.setAttribute('color', new BufferAttribute(colors, 3))
+  geometry.setAttribute('surface', new BufferAttribute(surface, 3))
   geometry.deleteAttribute('uv')
   return geometry
 }
@@ -35,7 +41,7 @@ function frond(turn: number, droop: number) {
   geometry.setAttribute('uv', new BufferAttribute(new Float32Array((positions.length / 3) * 2), 2))
   geometry.setIndex(index)
   geometry.computeVertexNormals()
-  return paint(geometry, '#2f6b2c', '#8fb443', (i) => Math.floor(i / 3) / SEGMENTS)
+  return paint(geometry, '#2f6b2c', '#8fb443', (i) => Math.floor(i / 3) / SEGMENTS, true)
 }
 
 export function createPalmGeometry(): BufferGeometry {

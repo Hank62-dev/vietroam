@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Color, Vector3, type DirectionalLight, type Fog, type HemisphereLight } from 'three'
 import { playerView } from '@/entities/player'
+import { useQuality } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { createDaylight, daylightAt, lightDirection } from '../lib/daylight'
 import { bayUniforms } from '../shaders/common'
@@ -49,13 +50,13 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
 }
 
 export function Daylight() {
-  const sun = useRef<DirectionalLight>(null)
+  const sun = useRef<DirectionalLight>(null), shadows = useQuality() === 'high'
   useFrame(() => lightBay(dayClock.hour, playerView.position), -20)
   return (
     <>
       <fog ref={(fog) => { lamps.fog = fog }} attach="fog" args={['#c6dbe2', 250, 2600]} />
       <hemisphereLight ref={(light) => { lamps.sky = light }} />
-      <directionalLight ref={(light) => { sun.current = lamps.sun = light }} castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={0.06} shadow-bias={-0.0006}>
+      <directionalLight ref={(light) => { sun.current = lamps.sun = light }} castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-normalBias={0.06} shadow-bias={-0.0006}>
         <orthographicCamera attach="shadow-camera" args={[-RANGE, RANGE, RANGE, -RANGE, 1, 200]} />
       </directionalLight>
     </>

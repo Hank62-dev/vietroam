@@ -4,6 +4,7 @@ import type { Group } from 'three'
 import { Person } from '@/entities/character'
 import { playerView } from '@/entities/player'
 import { useSession } from '@/entities/session'
+import { useQuality } from '@/entities/settings'
 import { LAYER } from '@/shared/config/scene'
 import { gameClock } from '@/shared/lib/game-clock'
 import { easeShare } from '@/shared/lib/math'
@@ -11,7 +12,7 @@ import { PEOPLE } from '../lib/people'
 
 /** The locals. Whoever is being talked to turns to the player. */
 export function People() {
-  const groups = useRef<(Group | null)[]>([])
+  const groups = useRef<(Group | null)[]>([]), spot = useQuality() === 'low'
   useFrame(() => {
     const { mode, subject } = useSession.getState(), { x, z } = playerView.position
     for (const [i, person] of PEOPLE.entries()) {
@@ -25,7 +26,7 @@ export function People() {
   return (
     <group name={LAYER.people}>
       {PEOPLE.map(({ id, position, yaw, outfit }, i) => (
-        <group key={id} ref={(group) => { groups.current[i] = group }} position={position} rotation-y={yaw}><Person outfit={outfit} offset={i * 1.3} /></group>
+        <group key={id} ref={(group) => { groups.current[i] = group }} position={position} rotation-y={yaw}><Person outfit={outfit} offset={i * 1.3} spot={spot} /></group>
       ))}
     </group>
   )
