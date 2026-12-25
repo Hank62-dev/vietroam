@@ -21,8 +21,8 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 576 }, ...chrome } },
     { name: 'mobile', use: { ...devices['Pixel 7'], ...chrome } },
     { name: 'edge', testMatch: BASICS, use: { ...devices['Desktop Edge'], ...chrome, channel: 'msedge' } },
-    // Only in CI, which downloads them. WebKit is what Safari is made of.
-    { name: 'firefox', testMatch: BASICS, use: { ...devices['Desktop Firefox'], viewport: { width: 800, height: 500 } } },
+    // Only in CI, which downloads them. WebKit is what Safari is made of. Firefox has no WebGL there without a window.
+    { name: 'firefox', testMatch: BASICS, use: { ...devices['Desktop Firefox'], viewport: { width: 800, height: 500 }, headless: false, launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } } },
     { name: 'webkit', testMatch: BASICS, use: { ...devices['Desktop Safari'], viewport: { width: 800, height: 500 } } },
   ],
   // Tests run against the production build: run `pnpm build` first.

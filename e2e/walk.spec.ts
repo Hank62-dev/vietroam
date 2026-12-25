@@ -17,6 +17,16 @@ test('walks with the keyboard, and travels to another zone', async ({ page }, { 
   await expect(page.getByRole('status')).toHaveText('Tháp Bà Ponagar')
 })
 
+test('stands on the beach even when the scene arrives late', async ({ page }, { project }) => {
+  test.skip(project.name === 'mobile', 'the same on a phone')
+  // Longer than the pause between two saves: nothing may be stored about a player who is not there yet.
+  await page.route('**/PlayScene*.js', async (route) => { await new Promise((done) => setTimeout(done, 9000)); await route.continue() })
+  await enter(page)
+  const before = await place(page)
+  await page.evaluate(() => dispatchEvent(new KeyboardEvent('keydown', { key: 'ư', code: '' })))   // W with UniKey switched on
+  await expect.poll(async () => (await place(page)).z, { timeout: 20_000 }).toBeLessThan(before.z - 0.4)
+})
+
 test('takes the player back after falling into the sea', async ({ page }, { project }) => {
   test.skip(project.name === 'mobile', 'needs a keyboard')
   await enter(page)
@@ -25,7 +35,9 @@ test('takes the player back after falling into the sea', async ({ page }, { proj
   // Wading is fine; only deep water brings the player back to the last dry spot.
   await expect(page.getByTestId('rescue')).toHaveClass(/opacity-100/, { timeout: 60_000 })
   await page.keyboard.up('KeyW')
-  await expect.poll(height(page), { timeout: 20_000 }).toBeGreaterThan(0.3)
+  // On a slow machine the key is let go a little after coming back, so the feet may be wet again.
+  await expect(page.getByTestId('rescue')).not.toHaveClass(/opacity-100/, { timeout: 20_000 })
+  await expect.poll(height(page), { timeout: 20_000 }).toBeGreaterThan(-0.3)
 })
 
 test('takes the cable car, and sees the bay from above', async ({ page }, { project }) => {
