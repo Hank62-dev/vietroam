@@ -83,7 +83,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await talk(page, 'Bác Tư')
 
   // The journal opens on the map, and the seal comes down on Nha Trang.
-  await expect(journal.getByRole('img', { name: /Hoàng Sa.*Trường Sa/ })).toBeVisible({ timeout: 20_000 })
+  await expect(journal.getByRole('group', { name: /Hoàng Sa.*Trường Sa/ })).toBeVisible({ timeout: 20_000 })
   await expect(journal.getByTestId('stamp-nha-trang')).toBeVisible()
   await journal.getByRole('button', { name: 'Món ngon' }).click()
   await expect(journal.getByRole('heading', { name: 'Nem nướng Ninh Hòa' })).toBeVisible()
