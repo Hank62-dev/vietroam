@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import type { Mesh } from 'three'
+import { useMemo } from 'react'
+import type { Camera, Mesh, Scene, WebGLRenderer } from 'three'
 import { gameClock } from '@/shared/lib/game-clock'
 import { createFarIslandGeometry } from '../lib/land-geometry'
 import { createSeaGeometry } from '../lib/sea-geometry'
@@ -17,17 +17,19 @@ const FAR_ISLANDS = [
   { size: [190, 90, 34], seed: 5.7, position: [-190, 0, -900] },
 ] as const
 
+/** The sea reaches to the horizon of whatever camera is looking: the player's, a photo, or a drawing. */
+function centreOnCamera(this: Mesh, _: WebGLRenderer, __: Scene, camera: Camera) {
+  const { elements } = camera.matrixWorld
+  this.matrixWorld.makeTranslation(elements[12]!, 0, elements[14]!)
+}
+
 /** Nha Trang bay. Everything is made by code; no model is downloaded. */
 export function NhaTrangBay() {
-  const sea = useRef<Mesh>(null)
   const seaGeometry = useMemo(() => createSeaGeometry(), [])
   const skyMaterial = useMemo(() => createSkyMaterial(), []), waterMaterial = useMemo(() => createWaterMaterial(), [])
   const islands = useMemo(() => FAR_ISLANDS.map(({ size: [width, depth, height], seed }) => createFarIslandGeometry(width, depth, height, seed)), [])
 
-  useFrame(({ camera }) => {
-    bayUniforms.uTime.value = gameClock.elapsed
-    sea.current?.position.set(camera.position.x, 0, camera.position.z)
-  })
+  useFrame(() => { bayUniforms.uTime.value = gameClock.elapsed })
 
   return (
     <>
@@ -49,7 +51,7 @@ export function NhaTrangBay() {
       ))}
       <Greybox />
       <Palms />
-      <mesh ref={sea} geometry={seaGeometry} material={waterMaterial} frustumCulled={false} />
+      <mesh onBeforeRender={centreOnCamera} matrixAutoUpdate={false} geometry={seaGeometry} material={waterMaterial} frustumCulled={false} />
     </>
   )
 }

@@ -1,10 +1,10 @@
 import type { Block, Spot, Vec3 } from '@/shared/lib/world'
 import { PALMS } from './palms'
-import { groundHeight, ISLAND_PLAZA, TEMPLE_HILL, TOWN } from './terrain'
+import { groundHeight, ISLAND_PLAZA, islandHeight, TEMPLE_HILL, TOWN } from './terrain'
 
 // Greybox of the five zones. Real models replace these blocks in M4; the distances are what M1 is testing.
 
-type Options = Pick<Block, 'solid' | 'rotation' | 'hidden'>
+type Options = Pick<Block, 'solid' | 'rotation' | 'hidden' | 'modern'>
 const box = (x: number, y: number, z: number, w: number, h: number, d: number, color: string, options?: Options): Block => ({ shape: 'box', position: [x, y, z], size: [w, h, d], color, ...options })
 const cylinder = (x: number, y: number, z: number, diameter: number, h: number, color: string, options?: Options): Block => ({ shape: 'cylinder', position: [x, y, z], size: [diameter, h, diameter], color, ...options })
 const range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
@@ -18,6 +18,25 @@ const stall = (x: number, z: number, roof: string) => [
   ...[-1.4, 1.4].map((side) => cylinder(x + side, TOWN, z + 0.7, 0.12, 2.5, STEEL)),
   box(x, TOWN + 2.5, z + 0.2, 3.4, 0.15, 2.4, roof),
 ]
+
+const modern = (blocks: Block[]) => blocks.map((block): Block => ({ ...block, modern: true }))
+
+/** Board with a text about the place. Its front faces -z when `turn` is 0. */
+const board = (x: number, y: number, z: number, turn = 0) => [
+  box(x, y, z, 0.12, 1, 0.12, WOOD, { modern: true }),
+  box(x, y + 0.85, z, 1.1, 0.7, 0.08, '#2e6f73', { rotation: [0.5, turn, 0], modern: true, solid: false }),
+]
+/** Wooden fishing boat pulled up on the sand. */
+const boat = (x: number, z: number, turn: number, paint: string, y = groundHeight(x, z)) => {
+  const part = (along: number, up: number, w: number, h: number, d: number, color: string, lean = 0) =>
+    box(x + Math.cos(turn) * along, y + up, z - Math.sin(turn) * along, w, h, d, color, { rotation: [0, turn, lean] })
+  return [part(0, -0.1, 4.2, 0.8, 1.5, paint), part(2.5, 0.15, 1.6, 0.6, 1, paint, 0.35), part(-2.4, 0.1, 1.2, 0.6, 1.2, paint, -0.25), part(0, 0.7, 4.4, 0.12, 1.62, WHITE), part(-0.8, 0.82, 1.1, 0.7, 1, WOOD)]
+}
+/** Woven basket boat, upside down on the beach. */
+const basket = (x: number, z: number) => cylinder(x, groundHeight(x, z) - 0.05, z, 1.9, 0.6, '#9a7446')
+
+/** The crate with grandfather's journal, in front of the player at the start. */
+export const JOURNAL_SPOT: Vec3 = [-2.2, groundHeight(-2.2, 14.5), 14.5]
 
 const PROMENADE_Z = 38, ROAD_Z = 49
 
@@ -34,13 +53,17 @@ const street = [
 const beach = [
   ...range(9, (i) => bench(-94 + i * 27, 35.5)).flat(),
   // Trầm Hương tower square
-  cylinder(-60, TOWN, 34, 11, 0.3, WHITE), cylinder(-60, TOWN + 0.3, 34, 6, 11, '#e08aa0'), cylinder(-60, TOWN + 11.3, 34, 3, 6, WHITE),
+  ...modern([cylinder(-60, TOWN, 34, 11, 0.3, WHITE), cylinder(-60, TOWN + 0.3, 34, 6, 11, '#e08aa0'), cylinder(-60, TOWN + 11.3, 34, 3, 6, WHITE)]),
+  // Old things on the sand, and the crate where the journal waits
+  ...boat(-41, 8.5, 0.5, '#2c6e91'), ...boat(-27, 6.5, -0.35, '#3f7f56'), basket(-34.5, 7), basket(-20, 10.5),
+  ...boat(246, -803, 0.35, '#2c6e91', islandHeight(246, -803)),
+  box(JOURNAL_SPOT[0], JOURNAL_SPOT[1] - 0.05, JOURNAL_SPOT[2], 0.9, 0.5, 0.7, WOOD),
   // Food: bún chả cá and nem nướng, then the night market
   ...stall(18, 41, RED), ...stall(26, 41, '#2e7d6b'),
   ...range(12, (i) => stall(82 + Math.floor(i / 2) * 7, i % 2 ? 60 : 66, i % 3 ? '#d98e2b' : RED)).flat(),
   // Hotels across the road
-  ...range(14, (i) => box(-165 + i * 21, TOWN, 82, 15, 10 + ((i * 7) % 5) * 6, 14, HOUSES[i % 5]!)),
-  ...range(20, (i) => box(-160 + i * 28, TOWN, 112, 18, 14 + ((i * 11) % 7) * 7, 16, HOUSES[(i * 3) % 5]!)),
+  ...modern(range(14, (i) => box(-165 + i * 21, TOWN, 82, 15, 10 + ((i * 7) % 5) * 6, 14, HOUSES[i % 5]!))),
+  ...modern(range(20, (i) => box(-160 + i * 28, TOWN, 112, 18, 14 + ((i * 11) % 7) * 7, 16, HOUSES[(i * 3) % 5]!))),
 ]
 
 const { x: HX, z: HZ, top, foot } = TEMPLE_HILL, HILL_TOP = TOWN + TEMPLE_HILL.height
@@ -123,7 +146,12 @@ const walls = [
 ]
 const palmTrunks = PALMS.map(({ position: [x, y, z], scale }) => cylinder(x, y, z, 0.45 * scale, 2.4 * scale, WOOD, { hidden: true }))
 
-export const BLOCKS: Block[] = [...street, ...beach, ...temple, ...cable, ...honTre, ...museum, ...walls, ...palmTrunks]
+const boards = [
+  ...board(-60, TOWN + 0.05, 27.6), ...board(-324, groundHeight(-324, 20), 20), ...board(-166, TOWN + 0.05, 36, 0.4),
+  ...board(222, TOWN, 57.5), ...board(DX + 12, DY, DZ + 4, 0.5), ...board(EX - 6, TOWN, 61.5), ...board(EX + 5, TOWN + 0.2, EZ - 3.4),
+]
+
+export const BLOCKS: Block[] = [...street, ...beach, ...temple, ...modern(cable), ...modern(honTre), ...museum, ...boards, ...walls, ...palmTrunks]
 
 export const SPOTS: Spot[] = [
   { id: 'beach', name: 'Biển Trần Phú', position: [0, groundHeight(0, 20), 20], yaw: 0 },

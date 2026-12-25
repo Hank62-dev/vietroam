@@ -1,13 +1,15 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { CatmullRomCurve3, Color, Object3D, TubeGeometry, Vector3, type InstancedMesh } from 'three'
+import { LAYER } from '@/shared/config/scene'
 import type { Block } from '@/shared/lib/world'
 import { BLOCKS, CABLE_POINTS } from '../lib/layout'
 
-const VISIBLE = BLOCKS.filter(({ hidden }) => !hidden)
+const pick = (shape: Block['shape'], modern: boolean) => BLOCKS.filter((block) => !block.hidden && block.shape === shape && !!block.modern === modern)
+const OLD = { box: pick('box', false), cylinder: pick('cylinder', false) }, NEW = { box: pick('box', true), cylinder: pick('cylinder', true) }
 
 /** All blocks of one shape in a single draw call. */
-function Blocks({ shape }: { shape: Block['shape'] }) {
-  const mesh = useRef<InstancedMesh>(null), blocks = useMemo(() => VISIBLE.filter((block) => block.shape === shape), [shape])
+function Blocks({ shape, blocks }: { shape: Block['shape']; blocks: Block[] }) {
+  const mesh = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     if (!mesh.current) return
     const part = new Object3D(), color = new Color()
@@ -36,13 +38,17 @@ export function Greybox() {
   const wire = useMemo(() => new TubeGeometry(new CatmullRomCurve3(CABLE_POINTS.map((point) => new Vector3(...point))), 80, 0.09, 4), [])
   return (
     <>
-      <Blocks shape="box" />
-      <Blocks shape="cylinder" />
-      {[-4, 4].map((x) => (
-        <mesh key={x} geometry={wire} position-x={x}>
-          <meshBasicMaterial color="#39434a" />
-        </mesh>
-      ))}
+      <Blocks shape="box" blocks={OLD.box} />
+      <Blocks shape="cylinder" blocks={OLD.cylinder} />
+      <group name={LAYER.modern}>
+        <Blocks shape="box" blocks={NEW.box} />
+        <Blocks shape="cylinder" blocks={NEW.cylinder} />
+        {[-4, 4].map((x) => (
+          <mesh key={x} geometry={wire} position-x={x}>
+            <meshBasicMaterial color="#39434a" />
+          </mesh>
+        ))}
+      </group>
     </>
   )
 }

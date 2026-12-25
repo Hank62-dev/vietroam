@@ -10,6 +10,8 @@ export interface Block {
   rotation?: Vec3
   /** False for things the player passes through or never reaches. */
   solid?: boolean
+  /** Built after the 1980s, so it is missing from grandfather's drawings. */
+  modern?: boolean
   /** An invisible wall. */
   hidden?: boolean
 }

@@ -1,0 +1,51 @@
+import { useFrame } from '@react-three/fiber'
+import { useMemo } from 'react'
+import { AdditiveBlending, Color, DoubleSide, ShaderMaterial } from 'three'
+import type { Interactable } from '@/entities/interactable'
+import { useSession } from '@/entities/session'
+import { LAYER } from '@/shared/config/scene'
+
+const HEIGHT = 16
+
+const time = { value: 0 }
+const createGlow = () => new ShaderMaterial({
+  uniforms: { uTime: time, uColor: { value: new Color('#ffd27a') } },
+  transparent: true, depthWrite: false, side: DoubleSide, blending: AdditiveBlending,
+  vertexShader: /* glsl */ `
+    varying vec2 vUv; varying float vFacing;
+    void main() {
+      vUv = uv;
+      // Grows with the distance, or it would be thinner than a pixel from the next zone.
+      float away = length((modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz);
+      vec3 size = vec3(max(1.0, away * 0.008), max(1.0, away * 0.012), 1.0);
+      vec3 grown = position * size.xyx;
+      grown.y += (size.y - 1.0) * ${(HEIGHT / 2).toFixed(1)};                   // the foot stays on the ground
+      vec4 seen = modelViewMatrix * vec4(grown, 1.0);
+      vec2 out_ = normalize(normalMatrix * normal).xz, eye = normalize(-seen.xz);
+      vFacing = abs(dot(out_, eye));                               // soft at the sides, like light in mist
+      gl_Position = projectionMatrix * seen;
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform float uTime; uniform vec3 uColor; varying vec2 vUv; varying float vFacing;
+    void main() {
+      float rise = 0.75 + 0.25 * sin(vUv.y * 26.0 - uTime * 2.2);
+      gl_FragColor = vec4(uColor, pow(1.0 - vUv.y, 1.5) * pow(vFacing, 2.5) * 0.3 * rise);
+      #include <colorspace_fragment>
+    }`,
+})
+
+/** Pillars of light over the things worth walking to. */
+export function Guides({ targets }: { targets: readonly Interactable[] }) {
+  const glow = useMemo(() => createGlow(), []), visible = useSession((state) => state.mode !== 'photo')
+  // Real time: they keep shimmering whatever the game clock does.
+  useFrame((_, delta) => { time.value += delta })
+  return (
+    <group name={LAYER.guides} visible={visible}>
+      {targets.map(({ id, position: [x, y, z] }) => (
+        <mesh key={id} position={[x, y + HEIGHT / 2, z]} material={glow} renderOrder={2} frustumCulled={false}>
+          <cylinderGeometry args={[0.5, 0.5, HEIGHT, 20, 1, true]} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
