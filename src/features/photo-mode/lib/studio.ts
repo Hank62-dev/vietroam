@@ -4,7 +4,7 @@ import { createPass, passToCanvas, toJpeg } from '@/shared/lib/post'
 import { PICTURE_ASPECT } from '@/shared/config/scene'
 import { PHOTO } from './photo-shader'
 
-export interface Look { blur: number; filter: number }
+export interface Look { blur: number; filter: number; /** In stops. */ ev: number; /** The sharp place, from the top left. */ point: { x: number; y: number } }
 
 const THUMBNAIL = 420
 
@@ -13,7 +13,7 @@ export function createStudio(corners: boolean) {
   const room = createDarkroom({ corners })
   const uniforms = {
     tColor: { value: room.texture }, tDepth: { value: room.depth },
-    uSize: { value: new Vector2() }, uRange: { value: new Vector2() }, uBlur: { value: 0 }, uTime: { value: 0 }, uFilter: { value: 0 },
+    uSize: { value: new Vector2() }, uRange: { value: new Vector2() }, uBlur: { value: 0 }, uTime: { value: 0 }, uFilter: { value: 0 }, uExposure: { value: 1 }, uPoint: { value: new Vector2(0.5, 0.5) },
   }
   const pass = createPass(uniforms, PHOTO)
 
@@ -22,6 +22,8 @@ export function createStudio(corners: boolean) {
     uniforms.uRange.value.set(camera.near, camera.far)
     uniforms.uBlur.value = look.blur
     uniforms.uFilter.value = look.filter
+    uniforms.uExposure.value = 2 ** look.ev
+    uniforms.uPoint.value.set(look.point.x, 1 - look.point.y)
     uniforms.uTime.value = performance.now() / 1000
     room.expose(gl, scene, camera, width, height)
   }

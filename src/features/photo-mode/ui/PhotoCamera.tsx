@@ -13,7 +13,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { clamp } from '@/shared/lib/math'
 import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
-import { resetLens, useLens, ZOOM, type Shot } from '../lib/lens'
+import { playBack, resetLens, useLens, ZOOM, type Shot } from '../lib/lens'
 import { createStudio } from '../lib/studio'
 
 const EYE = 1.5
@@ -70,7 +70,7 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
       live.current = { camera: new PerspectiveCamera(ZOOM.start, PICTURE_ASPECT, 0.15, 4000), studio: createStudio(quality === 'high'), position: [...eye], eye, presses: 0, sinceJudged: 1, sketch }
       useLens.setState({ sketchId: sketch?.id ?? null })
     }
-    const state = live.current, { camera, studio, position, eye, sketch } = state, { roll, blur, filter, frame, presses, busy } = useLens.getState()
+    const state = live.current, { camera, studio, position, eye, sketch } = state, { roll, blur, filter, ev, point, frame, presses, busy } = useLens.getState()
 
     const scroll = takeScroll()
     if (scroll) useLens.setState(({ fov }) => ({ fov: clamp(Math.round(fov * Math.exp(scroll * 0.0008)), ZOOM.min, ZOOM.max) }))
@@ -113,13 +113,13 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
       lens.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
       const landmarkIds = landmarks.filter(({ bounds }) => shareInView(bounds, lens, position, world.sightDistance) >= RECOGNISED).map(({ id }) => id)
       const sketchId = sketch && judgeSketch(view, sketch, dayClock.hour).match ? sketch.id : null
-      studio.take(gl, scene, camera, { blur, filter }, PICTURE_WIDTH)
-        .then((picture) => report.current({ ...picture, landmarkIds, sketchId }))
+      studio.take(gl, scene, camera, { blur, filter, ev, point }, PICTURE_WIDTH)
+        .then((picture) => { playBack(picture.thumbnail); report.current({ ...picture, landmarkIds, sketchId }) })
         .catch((error: unknown) => console.warn('The photo could not be saved', error))
         .finally(() => useLens.setState({ busy: false }))
     }
 
-    if (frame) studio.preview(gl, scene, camera, { blur, filter }, { ...frame, y: size.height - frame.y - frame.height })
+    if (frame) studio.preview(gl, scene, camera, { blur, filter, ev, point }, { ...frame, y: size.height - frame.y - frame.height })
   }, 1)
   return null
 }

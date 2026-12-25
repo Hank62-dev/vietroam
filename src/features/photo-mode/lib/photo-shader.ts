@@ -3,12 +3,13 @@ import { postGlsl } from '@/shared/lib/post'
 /** Turns the drawn scene into a photo: blur around the focus, tone, filter, a hint of vignette. */
 export const PHOTO = /* glsl */ `
   ${postGlsl}
-  uniform float uBlur, uTime;
+  uniform float uBlur, uTime, uExposure;
+  uniform vec2 uPoint;
   uniform int uFilter;
 
-  float focus() {                                                  // autofocus on the middle of the picture
+  float focus() {                                                  // around the point that was chosen
     float sum = 0.0;
-    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) sum += 1.0 / distanceAt(vec2(0.5) + vec2(float(i), float(j)) * 0.018);
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) sum += 1.0 / distanceAt(uPoint + vec2(float(i), float(j)) * 0.018);
     return 9.0 / sum;
   }
   float blurAt(float away, float sharp, float most) { return min(abs(1.0 / sharp - 1.0 / away) * uBlur * 5.0, 1.0) * most; }
@@ -33,7 +34,7 @@ export const PHOTO = /* glsl */ `
   }
 
   void main() {
-    vec3 c = finish(throughLens(vUv));
+    vec3 c = finish(throughLens(vUv) * uExposure);
     float l = luma(c);
     vec2 off = vUv - 0.5;
     float rim = dot(off, off);
