@@ -1,9 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { DoubleSide, Object3D, type InstancedMesh } from 'three'
 import { createPalmGeometry } from '../lib/palm-geometry'
-import { palmSpots } from '../lib/palms'
-
-const SPOTS = palmSpots(34)
+import { PALMS as SPOTS } from '../lib/palms'
 
 export function Palms() {
   const mesh = useRef<InstancedMesh>(null)
@@ -24,7 +22,7 @@ export function Palms() {
   }, [])
 
   return (
-    <instancedMesh ref={mesh} args={[geometry, undefined, SPOTS.length]}>
+    <instancedMesh ref={mesh} args={[geometry, undefined, SPOTS.length]} castShadow receiveShadow>
       <meshLambertMaterial vertexColors side={DoubleSide} />
     </instancedMesh>
   )

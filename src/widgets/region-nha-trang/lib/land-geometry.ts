@@ -1,10 +1,12 @@
 import { Color, Float32BufferAttribute, PlaneGeometry, type BufferGeometry } from 'three'
 import { fbm2 } from '@/shared/lib/noise'
-import { sandHeight } from './terrain'
+import { groundHeight, ISLAND, ISLAND_PLAZA, islandHeight, moundHeight, shoreZ } from './terrain'
 
-/** Flat grid on the x-z plane whose heights and colours come from a function of the position. */
-function land(width: number, depth: number, columns: number, rows: number, at: (x: number, z: number, color: Color) => number): BufferGeometry {
-  const geometry = new PlaneGeometry(width, depth, columns, rows).rotateX(-Math.PI / 2)
+interface Area { x?: number; z?: number; width: number; depth: number; columns: number; rows: number }
+
+/** Grid on the x-z plane whose heights and colours come from a function of the world position. */
+function land({ x = 0, z = 0, width, depth, columns, rows }: Area, at: (x: number, z: number, color: Color) => number): BufferGeometry {
+  const geometry = new PlaneGeometry(width, depth, columns, rows).rotateX(-Math.PI / 2).translate(x, 0, z)
   const position = geometry.getAttribute('position'), colors: number[] = [], color = new Color()
   for (let i = 0; i < position.count; i++) {
     position.setY(i, at(position.getX(i), position.getZ(i), color))
@@ -15,24 +17,30 @@ function land(width: number, depth: number, columns: number, rows: number, at: (
   return geometry
 }
 
-const DRY = new Color('#ecd9ad'), WET = new Color('#b99a6b'), GRASS = new Color('#7f9a4a')
+const DRY = new Color('#ecd9ad'), WET = new Color('#b99a6b'), GRASS = new Color('#7f9a4a'), FOREST = new Color('#2f6340'), SUNNY = new Color('#7fa356'), ROCK = new Color('#8b8168')
+const share = (value: number) => Math.min(Math.max(value, 0), 1)
 
-export const createBeachGeometry = () => land(700, 120, 200, 60, (x, z, color) => {
-  const y = sandHeight(x, z)
-  color.lerpColors(WET, DRY, Math.min(Math.max((y - 0.05) / 0.45, 0), 1))
-  if (z > 32) color.lerp(GRASS, Math.min((z - 32) / 8, 1) * 0.85)
+const forest = (color: Color, x: number, z: number, seed: number) => color.lerpColors(FOREST, SUNNY, fbm2(x * 0.05 + seed, z * 0.05, 3))
+
+export const createMainlandGeometry = () => land({ z: 140, width: 1800, depth: 340, columns: 450, rows: 85 }, (x, z, color) => {
+  const y = groundHeight(x, z)
+  color.lerpColors(WET, DRY, share((y - 0.05) / 0.45)).lerp(GRASS, share((z - shoreZ(x) - 24) / 6) * 0.85)
+  if (z > 150) color.lerp(forest(new Color(), x, z, 2), share((z - 150) / 40))
   return y
 })
 
-const FOREST = new Color('#2f6340'), SUNNY = new Color('#7fa356'), ROCK = new Color('#8b8168')
+export const createHonTreGeometry = () => land({ ...ISLAND, columns: 128, rows: 60 }, (x, z, color) => {
+  const y = islandHeight(x, z)
+  forest(color, x, z, ISLAND.seed)
+  if (y < 3) color.lerp(ROCK, 0.8)
+  color.lerp(GRASS, share((ISLAND_PLAZA.radius + 8 - Math.hypot(x - ISLAND_PLAZA.x, z - ISLAND_PLAZA.z)) / 10))
+  return y
+})
 
-/** A forested island: tallest in the middle, sinking below the sea at its edges. */
-export const createIslandGeometry = (width: number, depth: number, height: number, seed: number) => land(width, depth, 90, 40, (x, z, color) => {
-  const u = x / (width / 2), v = z / (depth / 2)
-  const mound = Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v)
-  const rough = fbm2(x * 0.018 + seed, z * 0.018 + seed, 5)
-  const y = height * Math.pow(mound, 0.8) * (0.3 + 1.1 * rough) - 3
-  color.lerpColors(FOREST, SUNNY, fbm2(x * 0.06 + seed, z * 0.06, 3))
+/** An island that is only seen from afar. Built around its own centre. */
+export const createFarIslandGeometry = (width: number, depth: number, height: number, seed: number) => land({ width, depth, columns: 60, rows: 28 }, (x, z, color) => {
+  const y = moundHeight(x, z, width, depth, height, seed)
+  forest(color, x, z, seed)
   if (y < 3) color.lerp(ROCK, 0.8)
   return y
 })
