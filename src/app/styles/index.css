@@ -1,0 +1,19 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/playwrite-vn';
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+
+@theme {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-hand: 'Playwrite VN Variable', cursive;
+  --color-paper: #f7efdc;
+  --color-ink: #12343a;
+  --color-seal: #b3261e;
+  --color-sea: #0b5e66;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--color-sea); color: var(--color-paper); }
+  :focus-visible { outline: 3px solid var(--color-paper); outline-offset: 4px; }
+}
