@@ -2,7 +2,7 @@ import type { Vec3 } from '@/shared/lib/world'
 
 /** Everything that is kept between visits, apart from photos. */
 export interface SaveData {
-  version: 2
+  version: 3
   hasJournal: boolean
   discoveredLandmarkIds: string[]
   completedSketchIds: string[]

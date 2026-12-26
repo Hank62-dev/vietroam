@@ -26,6 +26,12 @@ describe('reading a save', () => {
     expect(readSave({ ...worn, bag: 'oops', outfit: 7 })).toMatchObject({ bag: emptySave().bag, outfit: 'traveller' })
   })
 
+  it('draws the places again that version 2 coloured in by mistake', () => {
+    const old = { ...emptySave(), version: 2, painted: { 'nha-trang': 'a', 'ha-long': 'b', hue: 'c' }, wonderIds: ['nha-trang', 'ha-long', 'hue'], stampIds: ['ha-long'] }
+    expect(readSave(old)).toMatchObject({ version: 3, painted: { 'ha-long': 'b', hue: 'c' }, wonderIds: ['ha-long', 'hue'] })
+    expect(readSave({ ...old, version: 3 })).toMatchObject({ painted: old.painted, wonderIds: old.wonderIds })
+  })
+
   it('forgets a place below the sand, where nobody can move', () => {
     const at = (y: number) => readSave({ ...emptySave(), place: { destinationId: 'nha-trang', position: [0, y, 10], yaw: 0 } }).place
     expect(at(0)).toBeNull()
