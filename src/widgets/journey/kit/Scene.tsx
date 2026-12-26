@@ -13,6 +13,7 @@ import { Karst } from '@/shared/nature/Karst'
 import { PaperLanterns } from '@/shared/nature/PaperLanterns'
 import { Parts } from '@/shared/nature/Parts'
 import { Plants } from '@/shared/nature/Plants'
+import { AIRY } from '@/shared/nature/lib/roof-map'
 import { Rain } from '@/shared/nature/Rain'
 import { bayUniforms, GLINTS } from '@/shared/nature/shaders/common'
 import { landMaterial } from '@/shared/nature/shaders/surface'
@@ -57,8 +58,10 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
       <Ground land={land} />
       {karst && <Karst near={karst.near} far={karst.far} share={low ? 0.35 : 1} middle={land.plan.middle} />}
       <Parts of={parts} />
-      {woods && <Woods woods={woods} share={low ? 0.5 : 1} pines={stage.pines} />}
-      {plants.map(({ make, spots }, i) => <Plants key={i} make={make} spots={spots} />)}
+      <group name={AIRY}>
+        {woods && <Woods woods={woods} share={low ? 0.5 : 1} pines={stage.pines} />}
+        {plants.map(({ make, spots }, i) => <Plants key={i} make={make} spots={spots} />)}
+      </group>
       {!low && grass && <Grass grows={grass} height={land.height} blades={stage.blades} />}
       {tables && <><Suspense><Chairs tables={tables} /></Suspense><Meals tables={tables} /></>}
       {Old && <Old />}
@@ -69,7 +72,7 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
         {signs && <Signs signs={signs} />}
         {boats && !boats.old && <Boats {...boats} />}
         {traffic && <Traffic {...traffic} share={low ? 0.45 : 1} />}
-        {lanterns && <PaperLanterns lanterns={lanterns} />}
+        {lanterns && <group name={AIRY}><PaperLanterns lanterns={lanterns} /></group>}
         {Modern && <Modern low={low} />}
       </group>
       <group name={LAYER.people}>

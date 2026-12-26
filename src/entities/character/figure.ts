@@ -419,6 +419,13 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
         pair.quaternion.setFromUnitVectors(want.set(0, 0, -1), tip.sub(fingers).normalize())
         reach('L', new Vector3(-0.16, 0.78, -0.36), share)
       }
+      if (thing && !act && holding?.startsWith('du-')) {
+        // An umbrella: the fist in front of the shoulder, the cloth over the head
+        reach('R', aimAt.set(0.17, 1.2, -0.2).multiplyScalar(size), share, want.set(0.35, -1, 0.15).clone())
+        thing.position.copy(aimAt).add(want.set(-0.02, 0.03, -0.07))
+        thing.rotation.set(-0.06, offset, 0.1)
+        thing.scale.setScalar(size)
+      }
       if (thing && act === 'snack') {
         // Held in front of the chest, and every few seconds to the mouth.
         const round = (beat * 0.42 + 0.72) % 1, lift = clamp(Math.min(round / 0.2, (0.62 - round) / 0.2), 0, 1), eased = lift * lift * (3 - 2 * lift), bread = holding === 'banh-mi'

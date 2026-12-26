@@ -222,7 +222,7 @@ export function createSurfaceMaterial() {
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lampGlow, bump; diffuseColor.rgb = surfaceColor(diffuseColor.rgb, lampGlow, bump);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(bump.z, 0.04, 1.0);')
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = int(vSurface.x + 0.5) == ${SURFACE.steel} ? 0.9 : 0.0;`)
-      .replace('#include <normal_fragment_maps>', `normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);\n${soakGlsl}`)
+      .replace('#include <normal_fragment_maps>', `normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);\n${soakGlsl()}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampGlow;')
       .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
@@ -320,7 +320,7 @@ export function createLandMaterial() {
         }
         diffuseColor.rgb = max(color, 0.0);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = shine;')
-      .replace('#include <normal_fragment_maps>', `normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);\nif (vAir.y > 0.05) {${soakGlsl}}`)
+      .replace('#include <normal_fragment_maps>', `normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);\nif (vAir.y > 0.05) {${soakGlsl('1.0 - edge')}}`)
       .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
   return material

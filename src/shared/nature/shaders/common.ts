@@ -82,13 +82,13 @@ export const wetGlsl = /* glsl */ `
     return uRoofAt.y - textureLod(uRoofs, off / (2.0 * uRoofAt.w) + 0.5, 0.0).r * ${ROOF_DEPTH.toFixed(1)};
   }
 `
-export const soakGlsl = /* glsl */ `
+export const soakGlsl = (/** GLSL: how readily water stands there, 0 to 1. */ stands = '1.0') => /* glsl */ `
   if (uWet > 0.0) {
     vec3 flat_ = normalize(cross(dFdx(vAir), dFdy(vAir)));
-    float level = abs(flat_.y), under = roofHeight(vAir.xz) - vAir.y, soaked = uWet * smoothstep(0.55, 0.12, under) * smoothstep(-0.1, 0.6, level);
+    float level = abs(flat_.y), under = min(min(roofHeight(vAir.xz), roofHeight(vAir.xz + vec2(0.3, 0.2))), roofHeight(vAir.xz - vec2(0.2, 0.3))) - vAir.y, /* a wire keeps nothing dry */ soaked = uWet * smoothstep(0.55, 0.12, under) * smoothstep(-0.1, 0.6, level);
     if (soaked > 0.0) {
       float hollow = noise(vAir.xz * 0.42 + 3.0) * 0.65 + noise(vAir.xz * 1.7) * 0.35, near = distance(vAir, cameraPosition);
-      float puddle = smoothstep(0.985, 0.998, level) * smoothstep(0.0, 0.16, hollow - 1.0 + 0.46 * soaked);
+      float puddle = smoothstep(0.985, 0.998, level) * smoothstep(0.0, 0.16, hollow - 1.0 + 0.46 * soaked) * (${stands});
       vec2 slope = vec2(0.0);
       if (uRain > 0.0 && puddle > 0.0 && near < 25.0) for (int i = 0; i < 2; i++) {
         // Rings that run outwards from where drops fall in

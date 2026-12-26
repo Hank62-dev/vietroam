@@ -36,12 +36,12 @@ export const createSplashMaterial = () => material(/* glsl */ `
     vShow = step(seed.w, uRain) * step(-50.0, at.y) * step(0.0, cameraPosition.y);
     vCard = position.xy;
     vec3 side = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
-    at += side * position.x * (0.05 + 0.07 * vAge) + vec3(0.0, (position.y + 0.5) * 0.07, 0.0);
+    at += side * position.x * 0.11 + vec3(0.0, (position.y + 0.5) * 0.07, 0.0);
     gl_Position = vShow > 0.0 ? projectionMatrix * viewMatrix * vec4(at, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
   }`, /* glsl */ `
   varying float vAge;
   void main() {
     float up = vCard.y + 0.5, high = 3.2 * vAge * (1.0 - vAge), spray = 0.0;
-    for (int i = 0; i < 5; i++) { float x = (float(i) - 2.0) * 0.19, y = high * (1.0 - 0.22 * abs(float(i) - 2.0)); spray += smoothstep(0.10, 0.03, length(vec2(vCard.x - x, up - y))); }
-    gl_FragColor = vec4(uAmbient * 1.7, vShow * 0.5 * min(spray, 1.0) * (1.0 - vAge));
+    for (int i = 0; i < 5; i++) { float x = (float(i) - 2.0) * 0.19, y = high * (0.35 + 0.65 * fract(float(i) * 0.618 + 0.3)); x *= 0.5 + vAge; spray += smoothstep(0.085, 0.03, length(vec2(vCard.x - x, up - y))); }
+    gl_FragColor = vec4(uAmbient * 1.7, vShow * 0.42 * min(spray, 1.0) * (1.0 - vAge));
   }`)

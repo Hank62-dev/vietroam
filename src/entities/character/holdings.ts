@@ -1,13 +1,25 @@
 import { BufferAttribute, Mesh, MeshStandardMaterial, type BufferGeometry } from 'three'
-import { ball, box, capsule, cone, merge, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
+import { ball, box, capsule, cone, loft, merge, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 
 /** Things for the hands. Food and drinks stand on their grip and point up; tools have their grip at the origin and reach along -z. */
-export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'oar' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds' | 'jug'
+export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'oar' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds' | 'jug' | Umbrella
+export type Umbrella = 'du-den' | 'du-xanh' | 'du-do' | 'du-vang'
 
 const WOOD = '#9a6a3c', IRON = '#6d757a', EDGE = '#d6dcdf', AHEAD = Math.PI / 2
 const handle = (long: number, thick: number) => rod(thick, thick * 0.92, long, WOOD, { at: [0, 0, 0.08 - long / 2], turn: [AHEAD, 0, 0] }, 10)
 /** Length from the grip to the working end. */
 export const TOOL_REACH = { cuoc: 1.16, riu: 0.8, paddle: 1.25, rod: 2.9 }
+
+/** An open umbrella over its grip: eight ribs, and cloth that hangs a little between them. */
+function umbrella(cloth: string, edge: string) {
+  const RIBS = 8, spread = 0.56, at = (i: number, r: number): [number, number, number] => { const a = (i / (RIBS * 2)) * Math.PI * 2, slack = i % 2 ? 0.93 : 1; return [Math.cos(a) * r * slack, 0.98 - 0.24 * (r / spread) ** 2 - (i % 2 ? 0.012 : 0), Math.sin(a) * r * slack] }
+  const rings = [0.001, 0.2, 0.4, 0.5, spread].map((r) => Array.from({ length: RIBS * 2 }, (_, i) => at(i, r)))
+  return [
+    loft([...rings, ...rings.toReversed().map((ring_) => ring_.map(([x, y, z]): [number, number, number] => [x, y - 0.006, z]))], cloth),
+    ...Array.from({ length: RIBS }, (_, i) => { const [x, y, z] = at(i * 2, spread), long = Math.hypot(x, z, 0.74 - 0.96); return rod(0.0025, 0.0025, long, '#c9cdd0', { at: [x / 2, (y + 0.95) / 2 - 0.012, z / 2], turn: [Math.PI / 2 - Math.atan2(y - 0.95, Math.hypot(x, z)), Math.atan2(x, z), 0] }, 4) }),
+    rod(0.007, 0.007, 1.06, '#aab0b4', { at: [0, 0.5, 0] }, 8), rod(0.014, 0.016, 0.15, edge, { at: [0, 0, 0] }, 10), rod(0.004, 0.007, 0.05, '#aab0b4', { at: [0, 1.0, 0] }, 6),
+  ]
+}
 
 const SHAPES: Record<Holding, () => ReturnType<typeof box>[]> = {
   'banh-mi': () => [capsule(0.036, 0.15, '#cf8a3c', { scale: [1, 1, 0.8], at: [0, 0.02, 0.006] }), capsule(0.031, 0.15, '#5c983c', { at: [0, 0.022, -0.016], scale: [1, 1, 0.5] }), capsule(0.033, 0.15, '#e2ad62', { at: [0, 0.02, -0.03], scale: [1, 1, 0.5] }), soft(0.082, 0.1, 0.085, '#e9e4d6', { at: [0, -0.05, -0.008] })],
@@ -37,6 +49,7 @@ const SHAPES: Record<Holding, () => ReturnType<typeof box>[]> = {
   'mallet': () => [rod(0.011, 0.013, 0.3, WOOD, { at: [0, 0, -0.1], turn: [AHEAD, 0, 0] }, 9), ball(0.042, '#e6d9bf', { at: [0, 0, -0.27] }, 12)],
   // A long one that lies on the side of the boat
   'oar': () => [handle(2.5, 0.019), soft(0.13, 0.02, 0.6, '#b98450', { at: [0, 0, -2.65] })],
+  'du-den': () => umbrella('#23272d', '#5a3a20'), 'du-xanh': () => umbrella('#2f6f8f', '#2a2a2a'), 'du-do': () => umbrella('#a8322c', '#5a3a20'), 'du-vang': () => umbrella('#d9a83a', '#7a4a28'),
   'paddle': () => [handle(1.0, 0.016), soft(0.17, 0.02, 0.42, '#b98450', { at: [0, 0, -1.08] })],
 }
 

@@ -4,7 +4,7 @@ import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
 import { playerView, reportBody } from '@/entities/player'
 import { dayClock } from '@/entities/time-of-day'
-import { someone, type Stander } from '@/features/locals'
+import { isRainedOn, someone, umbrellaOf, type Stander } from '@/features/locals'
 import type { Look } from '@/shared/config/look'
 import { gameClock } from '@/shared/lib/game-clock'
 import { isWithin, type Hours } from '@/shared/lib/hours'
@@ -26,7 +26,7 @@ function along(points: readonly Vec3[], lengths: readonly number[], total: numbe
 }
 
 function Walker({ walk, look, start, aside, reach, pace, hours, offset }: { walk: { points: readonly Vec3[]; lengths: number[]; total: number; fixtures: readonly Fixture[] }; look: Look; start: number; aside: number; reach: number; pace: number; hours?: Hours; offset: number }) {
-  const group = useRef<Group>(null), motion = useRef<Motion>({ speed: pace, grounded: true }), gone = useRef(start), speed = useRef(pace), step = useRef(0)
+  const group = useRef<Group>(null), motion = useRef<Motion>({ speed: pace, grounded: true }), gone = useRef(start), speed = useRef(pace), step = useRef(0), own = umbrellaOf(offset)
   useFrame(({ camera }) => {
     const on = group.current!, delta = Math.min(gameClock.delta, 0.1), { x, z } = playerView.position, { at, yaw } = along(walk.points, walk.lengths, walk.total, gone.current, aside)
     // Nobody walks through the player, nor through whoever and whatever stands on the way: one goes around them, or waits where it is too narrow for two.
@@ -36,7 +36,9 @@ function Walker({ walk, look, start, aside, reach, pace, hours, offset }: { walk
     const way = sidestep(aside, hurdles, reach) ?? (met ? null : sidestep(aside, hurdles, reach + 0.5) ?? aside)
     step.current += ((way === null ? step.current : way - aside) - step.current) * easeShare(3.4, delta)
     const blocked = level && ahead > -0.1 && ahead < 1.1 && Math.abs(side - step.current) < 0.5
-    speed.current += ((blocked ? 0 : pace) - speed.current) * easeShare(5, delta)
+    const wet = isRainedOn(offset, on.position.x, at[1], on.position.z)
+    motion.current.holding = wet ? own : null
+    speed.current += ((blocked ? 0 : wet && !own ? pace * 1.9 : pace) - speed.current) * easeShare(5, delta)
     gone.current += speed.current * delta
     on.visible = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours))
     on.position.set(at[0] + Math.cos(yaw) * step.current, at[1], at[2] - Math.sin(yaw) * step.current)

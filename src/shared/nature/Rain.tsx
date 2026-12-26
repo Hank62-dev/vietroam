@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { InstancedBufferAttribute, InstancedBufferGeometry, PlaneGeometry, type Group } from 'three'
 import { drawsNow } from '@/shared/lib/pace'
 import { chance } from './models/build'
-import { createRoofMap, SKY } from './lib/roof-map'
+import { createRoofMap, AIRY } from './lib/roof-map'
 import { bayUniforms } from './shaders/common'
 import { createDropMaterial, createSplashMaterial } from './shaders/rain'
 
@@ -31,7 +31,7 @@ export function Rain({ low }: { low: boolean }) {
     if (bayUniforms.uWet.value > 0) roofs.update(gl, scene, camera.position)
   }, -10)
   return (
-    <group ref={group} name={SKY} visible={false}>
+    <group ref={group} name={AIRY} visible={false}>
       <mesh geometry={drops} material={falling} frustumCulled={false} renderOrder={6} />
       <mesh geometry={splashes} material={bursting} frustumCulled={false} renderOrder={5} />
     </group>
