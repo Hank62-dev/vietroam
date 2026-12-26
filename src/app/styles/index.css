@@ -2,8 +2,8 @@
 @import '@fontsource-variable/playwrite-vn';
 @import '@fontsource/be-vietnam-pro/400.css';
 @import '@fontsource/be-vietnam-pro/600.css';
-@import '@fontsource/cormorant-garamond/500.css';
-@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/be-vietnam-pro/800.css';
+@import '@fontsource/be-vietnam-pro/900-italic.css';
 
 /* A phone held sideways: wide, but with little height. */
 @custom-variant sideways (@media (orientation: landscape) and (max-height: 32rem));
@@ -65,8 +65,68 @@
 .photo-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 0.55rem #0b0c0d, inset 0 0 0 0.62rem #34383b; border-radius: 1.1rem; }
 .photo-stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 1.1rem; box-shadow: 0 0 0 2rem #1c1e20; }
 .photo-finder { width: min(calc(100cqw - 1.5rem), calc(150cqh - 2.25rem)); aspect-ratio: 3 / 2; box-shadow: 0 0 0 100vmax #0b0c0d; }
+
+/* The controls of the game itself: slanted plates like the letters of the name, that give way when they are pressed. The journal, the bag and the camera have their own materials. */
+.plate { --face: #0b3640; --edge: #041a21; position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.8rem; cursor: pointer; color: #fff3d2; font-weight: 600; text-align: left; transition: translate 0.14s ease-out, color 0.1s; }
+.plate::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-9deg); border-radius: 0.3rem; background: var(--face); box-shadow: 0 0.28rem 0 var(--edge); transition: background 0.1s; }
+.plate svg { flex: none; width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.plate:is(:hover, :focus-visible):not(:disabled) { --face: #fff3d2; --edge: #b89b60; color: #0a2a32; translate: 0.4rem 0; }
+.plate:active:not(:disabled) { translate: 0.4rem 0.22rem; }
+.plate:active:not(:disabled)::before { box-shadow: 0 0.06rem 0 var(--edge); }
+.plate:focus-visible { outline: none; }
+.plate:focus-visible::before { outline: 3px solid #ffc93c; outline-offset: 3px; }
+.plate.main { --face: linear-gradient(#ffd95c 0 50%, #ffbf33 50%); --edge: #9a4a06; color: #3a1c02; font-weight: 800; }
+.plate.main:is(:hover, :focus-visible):not(:disabled) { --face: linear-gradient(#fff0a8 0 50%, #ffd95c 50%); --edge: #9a4a06; color: #3a1c02; }
+.plate:disabled { cursor: progress; opacity: 0.75; }
+.plate.small { padding: 0 1rem; min-height: 2.6rem; font-size: 0.9rem; justify-content: center; }
+.plate.small:is(:hover, :focus-visible):not(:disabled) { translate: 0; }
+.plate.small:active:not(:disabled) { translate: 0 0.2rem; }
+
+.console { background: #0a2a32; color: #fdf3da; }
+.console-tabs { background: #06212a; }
+.console-tab { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0 1rem; cursor: pointer; font-weight: 600; white-space: nowrap; color: #b9cdc9; }
+.console-tab svg { flex: none; width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.console-tab:hover { color: #fff3d2; background: #fff1; }
+.console-tab[aria-selected='true'] { color: #ffd95c; background: #0a2a32; }
+.console .plate:not(.main) { --face: #17505c; }
+.console :focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; }
+
 .slider { grid-template: 'name value' auto 'range range' auto / 1fr auto; }
-.slider input { grid-area: range; }
+.slider input { grid-area: range; appearance: none; height: 2.4rem; background: none; cursor: pointer; }
+.slider input::-webkit-slider-runnable-track { height: 0.7rem; transform: skewX(-9deg); border-radius: 0.2rem; background: linear-gradient(90deg, #f7a823, #ffd95c) 0 0 / var(--fill) 100% no-repeat #041a21; }
+.slider input::-moz-range-track { height: 0.7rem; transform: skewX(-9deg); border-radius: 0.2rem; background: linear-gradient(90deg, #f7a823, #ffd95c) 0 0 / var(--fill) 100% no-repeat #041a21; }
+.slider input::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1.7rem; margin-top: -0.5rem; border-radius: 0.2rem; background: #fff8e6; box-shadow: 0 0.2rem 0 #b89b60; }
+.slider input::-moz-range-thumb { width: 1rem; height: 1.7rem; border: 0; border-radius: 0.2rem; background: #fff8e6; box-shadow: 0 0.2rem 0 #b89b60; }
+
+.switch { appearance: none; flex: none; position: relative; width: 3.4rem; height: 1.7rem; margin: 0; transform: skewX(-9deg); border-radius: 0.3rem; background: #041a21; cursor: pointer; transition: background 0.15s; }
+.switch::before { content: ''; position: absolute; inset: 0.2rem auto 0.2rem 0.2rem; width: 1.4rem; border-radius: 0.2rem; background: #7d9a97; transition: translate 0.15s ease-out, background 0.15s; }
+.switch:checked { background: #f7a823; }
+.switch:checked::before { translate: 1.6rem 0; background: #fff8e6; }
+
+.pick { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; min-height: 2.6rem; padding: 0 1.1rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #b9cdc9; }
+.pick::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-9deg); border-radius: 0.2rem; background: #041a21; }
+.pick:hover { color: #fff3d2; }
+.pick:is(:has(:checked), [aria-pressed='true']) { color: #3a1c02; }
+.pick:is(:has(:checked), [aria-pressed='true'])::before { background: linear-gradient(#ffd95c 0 50%, #ffbf33 50%); }
+.pick:is(:has(:focus-visible), :focus-visible)::before { outline: 3px solid #fff8e6; outline-offset: 2px; }
+
+/* A key as it lies on the keyboard. */
+.key { min-width: 3rem; min-height: 2.5rem; padding: 0 0.8rem; border-radius: 0.4rem; background: #17505c; box-shadow: 0 0.22rem 0 #041a21, inset 0 1px 0 #fff3; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.key:hover { background: #226473; }
+.key[data-waiting] { background: #ffc93c; color: #3a1c02; box-shadow: 0 0.22rem 0 #9a4a06; }
+
+/* Scroll bars take the colour of the words beside them, so they fit on paper, canvas and leather alike. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 0.85rem; height: 0.85rem; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: none; }
+  ::-webkit-scrollbar-thumb { border: 0.25rem solid transparent; border-radius: 1rem; background: color-mix(in srgb, currentColor 34%, transparent) padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, currentColor 62%, transparent); }
+  ::-webkit-scrollbar-thumb:active { background-color: #e08a16; }
+  ::-webkit-scrollbar-button { display: none; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent; }
+}
 
 /* A ring with grooves that turns under a red mark. The slider itself lies invisible on top. */
 .wheel { display: grid; grid-template: 'name value' auto 'drum drum' 2.1rem / 1fr auto; row-gap: 0.35rem; font-size: 0.875rem; }

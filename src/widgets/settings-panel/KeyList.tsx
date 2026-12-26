@@ -22,18 +22,18 @@ export function KeyList() {
   }, [waiting])
   return (
     <>
-      <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+      <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
         {ACTIONS.map((action) => (
           <li key={action} className="flex items-center justify-between gap-3">
             <span>{NAMES[action]}</span>
-            <button type="button" aria-label={t('Đổi phím cho “{0}”, đang là {1}', NAMES[action], keyName(keys[action]))} onClick={() => setWaiting(action)} onBlur={() => setWaiting(null)} className={`min-h-10 min-w-24 cursor-pointer rounded border px-3 text-sm font-semibold ${waiting === action ? 'border-seal bg-seal text-paper' : 'border-ink/30 hover:bg-ink/8'}`}>
+            <button type="button" aria-label={t('Đổi phím cho “{0}”, đang là {1}', NAMES[action], keyName(keys[action]))} onClick={() => setWaiting(action)} onBlur={() => setWaiting(null)} data-waiting={waiting === action || undefined} className="key">
               {waiting === action ? t('Bấm phím…') : keyName(keys[action])}
             </button>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-sm opacity-80">{t('Các phím mũi tên luôn dùng được để đi. Trùng phím thì hai việc đổi phím cho nhau.')}</p>
-      <button type="button" onClick={() => changeSettings({ keys: { ...DEFAULTS.keys } })} className="mt-1 min-h-10 cursor-pointer rounded px-2 text-sm font-semibold underline underline-offset-4">{t('Trả về phím ban đầu')}</button>
+      <p className="mt-6 text-sm text-pretty text-[#b9cdc9]">{t('Các phím mũi tên luôn dùng được để đi. Trùng phím thì hai việc đổi phím cho nhau.')}</p>
+      <button type="button" onClick={() => changeSettings({ keys: { ...DEFAULTS.keys } })} className="plate small mt-3 w-fit">{t('Trả về phím ban đầu')}</button>
     </>
   )
 }

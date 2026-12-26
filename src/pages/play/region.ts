@@ -70,7 +70,7 @@ const remember = (store: () => Storage, key: string, value: string) => { try { s
 const recall = (store: () => Storage, key: string) => { try { return store().getItem(key) } catch { return null } }
 
 /** Where the page opens: the destination chosen last. */
-export function chosenRegion(): { id: string; name: string } {
+export function chosenRegion(): { id: string; name: string; province: string } {
   const chosen = recall(() => localStorage, CHOICE)
   return DESTINATIONS.find(({ id }) => id === (chosen && chosen in REGIONS ? chosen : HOME))!
 }

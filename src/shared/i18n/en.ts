@@ -5,7 +5,6 @@ const en: Dictionary = {
   // Title screen and map
   'VietRoam: Dấu Chân Việt': 'VietRoam: Footprints of Vietnam',
   'Các trang đã tô màu, địa danh, món ăn và con dấu trong sổ sẽ trở lại như lúc đầu. Ảnh trong album vẫn còn.': 'Coloured pages, places, dishes and stamps go back to the beginning. The photos in your album stay.',
-  'Ông nội để lại một cuốn sổ ký họa còn dang dở. Đi dọc đất nước và tô màu lại từng trang.': 'Your grandfather left behind an unfinished sketchbook. Travel along the country and bring its pages back to colour.',
   'Đang dựng vịnh…': 'Building the scenery…',
   'Đang tải {0}…': 'Loading {0}…',
   'Đang tới {0}…': 'On the way to {0}…',
@@ -840,6 +839,12 @@ const en: Dictionary = {
   'Chị Liên': 'Ms Liên',
   'Chị Mẩy': 'Ms Mẩy',
   'Người Dao mình thêu mặt trái mà hoa hiện mặt phải. Em nhìn kỹ xem có tin không?': 'We Dao embroider on the back, and the flower appears on the front. Look closely, do you believe me?',
+
+  // Main menu and settings
+  'Ngôn ngữ': 'Language',
+  'Màn đầu': 'Main menu',
+  'Đã tô {0} trang, {1} con dấu': '{0} pages coloured, {1} seals',
+  'Tự chọn sẽ xem máy của bạn rồi quyết định. Game giật thì chọn Nhẹ máy.': 'Automatic looks at your device and decides. If the game stutters, choose Light.',
 }
 
 export default en

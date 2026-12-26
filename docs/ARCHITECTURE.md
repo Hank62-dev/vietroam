@@ -140,7 +140,15 @@ Mỗi file trong `models/` trả về một lưới gộp có màu theo đỉnh;
 
 ### Màn hình chờ
 
-La bàn nằm thẳng trong `index.html`, hiện ra trước khi code game tải về; `shared/ui/loader.ts` đổi chữ và phần trăm. Nó chỉ chuyển động bằng CSS để không khựng trong lúc máy bận dựng cảnh. Phần trăm là các bước thật (tải code, dựng cảnh, đọc sổ), không phải đồng hồ giả. Vào chơi mà nhân vật chưa có mặt thì la bàn hiện lại, trong suốt.
+Màn tải là một trang sổ của ông, nằm thẳng trong `index.html` nên hiện ra trước khi code game tải về. Tranh bút chì loang dần thành màu theo phần trăm; `shared/ui/loader.ts` đổi chữ và phần trăm. Chỉ `transform` và `opacity` chuyển động, vì trình duyệt tự chạy hai thứ đó được khi trang đang bận. Phần trăm là việc thật (tải code, dựng cảnh, dịch shader, chép ảnh lên card), không phải đồng hồ giả. Vào chơi mà nhân vật chưa có mặt thì chỉ hiện một dòng chữ ở mép dưới.
+
+Tranh của mỗi nơi là `public/covers/<id>-pencil.webp` và `-colour.webp`, vẽ bằng chính cảnh trong game: chạy `pnpm dev` rồi `node scripts/draw-covers.mjs <id>`. Mở một điểm đến mới thì phải vẽ thêm, có test nhắc.
+
+Không để máy đứng khựng lúc tải:
+
+- Shader được dịch ở phía sau. Ai dùng một shader chưa dịch xong thì cả trình duyệt đứng chờ, có khi vài giây. Vì vậy mọi pass đều có `ask()`, và `Picture` chỉ vẽ sau `shadersReady()`.
+- Việc nặng chia nhỏ theo khung hình: `useGradually` dựng từng phần của cảnh, `Unhurried` để React dựng từng nhóm, ảnh được chép lên card mỗi khung một tấm, và 14 khung đầu vẽ mỗi khung vài món (không ai thấy).
+- `hold()` trong `shared/lib/readiness.ts` báo còn thứ phải chờ. Quá 15 giây thì vẫn mở cảnh.
 
 `playerView.safe` là `null` cho tới khi nhân vật thật sự đứng trong map; không được lưu chỗ đứng trước lúc đó.
 
