@@ -186,7 +186,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 ### M8b. Các nơi còn lại trên bản đồ
 - [x] Mã Pí Lèng: đường đèo có xe chạy, xóm nhà trình tường, ruộng tam giác mạch, lối ngoằn ngoèo xuống sông, thuyền qua hẻm Tu Sản; ba tranh, hai món, bốn bảng giới thiệu
 - [x] Sa Pa: thị trấn với nhà thờ đá, bản nhuộm chàm, suối có guồng nước, cầu treo, ruộng bậc thang đi lên tới đỉnh, sương sớm trong thung lũng; ba tranh, hai món, bốn bảng giới thiệu
-- [ ] Huế
+- [x] Huế: bờ nam sông Hương với hàng quán và phố, thuyền rồng ghé ba bến, cầu Trường Tiền sáu nhịp lên đèn ban đêm, Kỳ Đài và tường thành, hồ sen, Ngọ Môn lên được tới lầu Ngũ Phụng, điện Thái Hòa, chùa Thiên Mụ trên đồi; ba tranh, hai món (bún bò, cơm hến)
 - [ ] Đà Nẵng
 - [ ] Hội An
 - [ ] Buôn Ma Thuột
@@ -209,6 +209,15 @@ Tư liệu cho Sa Pa:
 - Cát Cát, se lanh, nhuộm chàm: [Báo Lào Cai](https://baolaocai.vn/doc-dao-lang-nghe-ban-cat-cat-sa-pa-post371271.html), [Vietnam.vn](https://www.vietnam.vn/nghe-se-lanh-det-vai-o-ban-cat-cat).
 - Nhà thờ đá: [Vietnam Tourism](https://vietnamtourism.gov.vn/en/post/12851), [VietNamNet](https://vietnamnet.vn/en/the-old-church-in-sapa-E87040.html). Năm xây mâu thuẫn (1895, hoặc 1926 đến 1935), trong game không ghi năm.
 - Cơm lam, cá hồi: [Báo Lào Cai](https://baolaocai.vn/8-mon-dac-san-sa-pa-nhac-den-la-them-post367434.html), [Znews](https://znews.vn/nhung-mon-dac-san-du-khach-khong-nen-bo-lo-khi-den-sa-pa-post1029034.html).
+
+Tư liệu cho Huế:
+
+- Quần thể di tích, sông Hương: https://whc.unesco.org/en/list/678, https://whc.unesco.org/en/activities/322/
+- Ngọ Môn, lầu Ngũ Phụng, lễ thoái vị 30/8/1945: https://vnexpress.net/lau-ngu-phung-sau-8-nam-trung-tu-4221828.html, https://vnexpress.net/noi-vua-bao-dai-trao-an-kiem-thoai-vi-4926107.html
+- Chùa Thiên Mụ, tháp Phước Duyên: https://vnexpress.net/chua-hon-400-nam-tuoi-o-hue-luu-giu-hai-bao-vat-quoc-gia-5151342.html
+- Cầu Trường Tiền: https://baolamdong.vn/cau-truong-tien-ve-dep-va-lich-su-bieu-tuong-cua-hue-401885.html, https://nhandan.vn/cau-truong-tien-se-ve-mau-cu-post966174.html
+- Bún bò, cơm hến: https://vnexpress.net/bon-mon-bun-noi-danh-xu-hue-4524071.html, https://daidoanket.vn/com-hen-xu-hue-10297212.html
+- Trong game khoảng cách bị thu ngắn: chùa Thiên Mụ thật ra cách Kinh thành vài cây số, cầu dài khoảng 400 m.
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
