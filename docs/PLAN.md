@@ -130,7 +130,7 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 
 ### M5. Phát hành demo
 - [x] LOD theo khoảng cách, hai mức đồ họa, tự hạ khi máy yếu (không còn asset để nén hay tải theo khu)
-- [x] Test tự động trên Chrome và Edge; Firefox và WebKit (nhân của Safari) chạy trong CI
+- [x] Test tự động trên Chrome và Edge; Firefox và WebKit (nhân của Safari) chạy trong CI khi bấm tay; mỗi lần push chỉ chạy lint, typecheck, test, build để không hết phút miễn phí
 - [ ] Thử trên iPhone và điện thoại Android thật
 - [x] Mỗi thông tin lịch sử có nguồn đã đọc; bản tiếng Anh
 - [ ] Một người khác soát lại câu chữ tiếng Việt và tiếng Anh

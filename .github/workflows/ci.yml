@@ -1,8 +1,12 @@
 name: CI
+# A private repository has a fixed number of minutes a month. Browsers without a graphics card use them up by the hundred,
+# so those tests only run when somebody asks for them: Actions > CI > Run workflow. On a machine with a graphics card: pnpm test:e2e.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,21 +18,22 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        task: [lint, typecheck, test]
-    name: ${{ matrix.task }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm ${{ matrix.task }}
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm check:size
 
   e2e:
+    if: github.event_name == 'workflow_dispatch'
+    needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -53,7 +58,6 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: pnpm check:size
       - run: pnpm exec playwright install --with-deps ${{ matrix.browser == 'chromium' && '--only-shell' || '' }} ${{ matrix.browser }}
       - run: xvfb-run -a pnpm test:e2e ${{ matrix.args }}
       - uses: actions/upload-artifact@v4

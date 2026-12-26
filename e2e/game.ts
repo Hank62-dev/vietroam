@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test'
 export const DEBUG_URL = process.env.CI || process.env.SOFTWARE ? '/?debug&dpr=0.35&quality=low&rest=600' : '/?debug'
 
 /** How long the first picture may take. Without a graphics card the shaders alone need most of a minute. */
-export const PATIENCE = process.env.CI || process.env.SOFTWARE ? 120_000 : 40_000
+export const PATIENCE = process.env.CI || process.env.SOFTWARE ? 200_000 : 40_000
 
 /** The player's place as the debug panel shows it: x / height / z. */
 export async function place(page: Page) {
