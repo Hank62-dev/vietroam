@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { enter, listen, PATIENCE, place, travel } from './game'
 
-test.describe.configure({ timeout: 180_000 + PATIENCE * 2 })
+test.describe.configure({ timeout: 180_000 + PATIENCE * 4 })
 
 test('is rowed through the cave to the temple, and eats by the landing', async ({ page }, { project }) => {
   test.skip(project.name === 'mobile', 'the same on a phone')

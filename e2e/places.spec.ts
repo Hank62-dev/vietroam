@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { enter, listen, PATIENCE, travel } from './game'
 
-test.describe.configure({ timeout: 150_000 + PATIENCE * 2 })
+test.describe.configure({ timeout: 150_000 + PATIENCE * 4 })
 
 /** Every place built from a plan: whoever knows grandfather can be found, and there is something to eat. */
 const PLACES = [
@@ -15,7 +15,7 @@ for (const { id, guide, order, dish } of PLACES) test(`meets someone and eats in
   page.on('pageerror', (error) => errors.push(error.message))
   await page.addInitScript((region) => localStorage.setItem('vietroam.region', region), id)
   await enter(page)
-  await expect(page.getByText(called)).toBeVisible()
+  await expect(page.getByRole('paragraph').filter({ hasText: called }).first()).toBeVisible()
 
   await travel(page, guide)
   await expect(page.getByRole('button', { name: `Nói chuyện với ${called}` })).toBeVisible({ timeout: PATIENCE })

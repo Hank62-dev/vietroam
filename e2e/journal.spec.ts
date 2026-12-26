@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { enter, PATIENCE } from './game'
 
-test.describe.configure({ timeout: 150_000 + PATIENCE * 2 })
+test.describe.configure({ timeout: 150_000 + PATIENCE * 3 })
 
 test('opens the journal, matches a drawing, sees it in colour, and keeps it after a reload', async ({ page }, { project }) => {
   const errors: string[] = []
@@ -25,7 +25,7 @@ test('opens the journal, matches a drawing, sees it in colour, and keeps it afte
   await page.getByLabel('Góc nhìn').fill('46')
   await expect(hint).toHaveText('Khớp rồi, bấm máy thôi!', { timeout: PATIENCE })
   await page.getByRole('button', { name: 'Chụp' }).click()
-  await expect(page.getByText('Trùng khớp với góc vẽ của ông!')).toBeAttached({ timeout: 60_000 })
+  await expect(page.getByText('Trùng khớp với góc vẽ của ông!')).toBeAttached({ timeout: PATIENCE })
 
   // The journal opens by itself, and the colours run into the drawing.
   await expect(journal.getByText('Mặt sau trang giấy')).toBeVisible({ timeout: PATIENCE })

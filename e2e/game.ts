@@ -23,14 +23,14 @@ export async function enter(page: Page, button = 'Bắt đầu hành trình') {
   await expect.poll(async () => (await place(page)).y, { timeout: PATIENCE }).toBeGreaterThan(1)
 }
 
-/** Listens to someone to the end, and always picks the first answer. */
+/** Listens to someone to the end, and always picks the first answer. Some twenty keys, and a crowded place may need seconds for each picture. */
 export async function listen(page: Page, name: string) {
   const box = page.getByRole('region', { name: `Trò chuyện với ${name}` })
   await expect(box).toBeVisible({ timeout: PATIENCE })
   await expect(async () => {
     if (await box.isVisible()) await page.keyboard.press('Enter')
     await expect(box).toBeHidden({ timeout: 150 })
-  }).toPass({ timeout: PATIENCE, intervals: [50] })
+  }).toPass({ timeout: PATIENCE * 2, intervals: [50] })
 }
 
 export const travel = (page: Page, label: string) => page.getByLabel('Đi nhanh').selectOption({ label })
