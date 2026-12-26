@@ -5,6 +5,7 @@ import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Icon } from '@/shared/ui/icons'
+import { answer } from './script'
 
 /** One line at a time at the bottom of the screen. An answer decides what comes after it. */
 export function Conversation({ name, lines, onEnd }: { name: string; lines: readonly Line[]; onEnd: () => void }) {
@@ -28,8 +29,8 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
     <section aria-label={t('Trò chuyện với {0}', name)} className="absolute inset-x-3 bottom-3 mx-auto w-fit max-w-[min(38rem,calc(100vw-1.5rem))] rounded-2xl bg-ink/85 py-3 pr-3 pl-5 text-paper shadow-lg sm:bottom-6">
       {line.choices ? (
         <div className="flex flex-wrap gap-2 py-0.5 pr-2">
-          {line.choices.map(({ text, then }, i) => (
-            <button key={text} ref={i === 0 ? first : undefined} type="button" onClick={() => { setScript([{ from: 'me', text }, ...then]); setAnswered(true); setAt(0) }} className="min-h-11 cursor-pointer rounded-full bg-paper px-4 py-1.5 text-left font-semibold text-ink hover:bg-white">
+          {line.choices.map(({ text }, i) => (
+            <button key={text} ref={i === 0 ? first : undefined} type="button" onClick={() => { setScript(answer(script, at, i)); setAnswered(true); setAt(0) }} className="min-h-11 cursor-pointer rounded-full bg-paper px-4 py-1.5 text-left font-semibold text-ink hover:bg-white">
               {text}
             </button>
           ))}
