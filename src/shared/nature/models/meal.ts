@@ -1,5 +1,5 @@
 import type { BufferGeometry } from 'three'
-import { ball, box, capsule, move, ring, rod, turned } from '@/shared/lib/mesh-kit'
+import { ball, box, capsule, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
 
 const CHINA = '#f3f0e8', STEEL = '#b9c0c4', range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
@@ -79,6 +79,16 @@ const grilledPork = () => [
   ...bowl(0.1, 0.066), turned([[0, 0.05], [0.088, 0.05]], '#b5702c', { surface: 'broth' }, 26), ...range(6, (i) => rod(0.023, 0.023, 0.014, i % 2 ? '#7a3a1e' : '#94502a', { at: [Math.cos(i * 1.05) * 0.05, 0.055, Math.sin(i * 1.05) * 0.05], turn: [0.15, i, 0.2] }, 11)), ...range(7, (i) => box(0.045, 0.006, 0.028, i % 2 ? '#a85a30' : '#c98a52', { at: [(chance(i + 11) - 0.5) * 0.08, 0.062 + i * 0.002, (chance(i + 17) - 0.5) * 0.08], turn: [0.2, i * 1.2, 0.15] })), ...range(8, (i) => rod(0.012, 0.012, 0.002, i % 2 ? '#e8823a' : '#dbe8b8', { at: [(chance(i + 31) - 0.5) * 0.14, 0.056, (chance(i + 37) - 0.5) * 0.14] }, 9)),
   ...move([plate(0.115), ...range(60, (i) => ring(0.024 + chance(i) * 0.025, 0.0024, '#f7f3e8', { at: [(chance(i + 40) - 0.5) * 0.09, 0.018 + chance(i + 80) * 0.028, (chance(i + 120) - 0.5) * 0.09], turn: [Math.PI / 2 + (chance(i + 7) - 0.5) * 0.7, (chance(i + 17) - 0.5) * 0.7, 0] }, 12, 4.4))], { at: [0.03, 0, -0.25] }), ...side(225, 0.24),
 ]
-const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes, 'cha-muc': cuttlefish, 'bun-be-be': mantis, 'com-chay': riceCrust, 'de-nui': goat, 'pho-bo': beefNoodles, 'bun-cha': grilledPork }
+/** Dark rice porridge with pork, an egg and herbs. */
+const porridge = () => [
+  ...bowl(0.105, 0.075, '#7a4a2a'), turned([[0, 0.06], [0.094, 0.06]], '#8a7460', { surface: 'broth' }, 26), ...range(30, (i) => ball(0.0045, '#cdbda4', { at: [(chance(i + 300) - 0.5) * 0.15, 0.061, (chance(i + 330) - 0.5) * 0.15], scale: [1.6, 0.8, 1] }, 5)), ...range(6, (i) => soft(0.03, 0.012, 0.022, i % 2 ? '#a8705a' : '#c79a84', { at: [Math.cos(i * 1.3) * 0.045, 0.066, Math.sin(i * 1.3) * 0.045], turn: [0.1, i, 0.1] })),
+  rod(0.024, 0.026, 0.008, '#fbf6ea', { at: [0.01, 0.068, 0.02] }, 16), ball(0.015, '#f0a52c', { at: [0.01, 0.071, 0.02], scale: [1, 0.55, 1] }, 10), ...range(22, (i) => box(0.012, 0.0015, 0.004, i % 3 ? '#4d8a34' : '#6b3a5a', { at: [(chance(i + 400) - 0.5) * 0.13, 0.069, (chance(i + 430) - 0.5) * 0.13], turn: [0, i, 0.1] })), ...side(245), ...dip('#4a2f1c'),
+]
+/** Meat stewed in a big pan, with steamed maize and herbs next to it. */
+const stew = () => [
+  ...bowl(0.12, 0.08, '#7a4a2a'), turned([[0, 0.064], [0.107, 0.064]], '#8f5528', { surface: 'broth' }, 28), ...range(16, (i) => soft(0.034, 0.018, 0.026, ['#7a4630', '#9a6448', '#b98a6c', '#693a28'][i % 4]!, { at: [Math.cos(i * 2.4) * 0.085 * Math.sqrt((i + 1) / 17), 0.068 + chance(i) * 0.008, Math.sin(i * 2.4) * 0.085 * Math.sqrt((i + 1) / 17)], turn: [chance(i), i, chance(i + 3)] })), ...herbs(9, 0.12, 260).map((piece) => piece.translate(0, 0.055, 0)),
+  ...move([...bowl(0.08, 0.05), ...range(60, (i) => ball(0.007, i % 3 ? '#efcf72' : '#e2b850', { at: [(chance(i + 500) - 0.5) * 0.12, 0.046 + chance(i + 530) * 0.022, (chance(i + 560) - 0.5) * 0.12] }, 5))], { at: [0.02, 0, -0.24] }), ...dip('#7a1f14', -0.1, 0.18),
+]
+const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes, 'cha-muc': cuttlefish, 'bun-be-be': mantis, 'com-chay': riceCrust, 'de-nui': goat, 'pho-bo': beefNoodles, 'bun-cha': grilledPork, 'chao-au-tau': porridge, 'thang-co': stew }
 /** A dish as it comes to the table, in front of someone who looks towards +x. */
 export const meal = (foodId: string) => (MEALS[foodId] ?? noodles)()

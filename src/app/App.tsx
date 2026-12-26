@@ -19,7 +19,7 @@ const PLACE = chosenRegion()
 const Stage = lazy(async () => {
   showLoader({ label: t('Đang tải {0}…', PLACE.name), share: 0.3 })
   await loadRegion()
-  showLoader({ label: t('Đang dựng cảnh vịnh biển…'), share: 0.6 })
+  showLoader({ label: t('Đang dựng khung cảnh…'), share: 0.6 })
   const stage = await import('./Stage')
   return stage
 })
