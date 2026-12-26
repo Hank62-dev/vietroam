@@ -31,10 +31,10 @@ const ICONS: Record<Ingredient, ReactNode> = {
 }
 
 export const Ingredients = ({ parts }: { parts: Food['parts'] }) => (
-  <ul className="flex flex-wrap justify-center gap-x-3 gap-y-4 bg-[#fffdf6] px-4 py-5" style={{ backgroundImage: 'linear-gradient(#9fb0d855 1px, transparent 1px), linear-gradient(90deg, #9fb0d855 1px, transparent 1px)', backgroundSize: '18px 18px' }}>
+  <ul className="flex flex-wrap justify-center gap-x-1 gap-y-2.5 bg-[#fffdf6] px-3 py-3" style={{ backgroundImage: 'linear-gradient(#9fb0d855 1px, transparent 1px), linear-gradient(90deg, #9fb0d855 1px, transparent 1px)', backgroundSize: '18px 18px' }}>
     {parts.map(({ icon, name }) => (
-      <li key={name} className="flex w-24 flex-col items-center gap-1.5 text-center text-sm font-semibold">
-        <svg viewBox="0 0 48 48" className="size-16 fill-none stroke-ink" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{ICONS[icon]}</svg>
+      <li key={name} className="flex w-19 flex-col items-center gap-0.5 text-center text-xs font-semibold">
+        <svg viewBox="0 0 48 48" className="size-11 fill-none stroke-ink" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{ICONS[icon]}</svg>
         <span className="bg-[#fffdf6]/85 px-1 text-balance">{name}</span>
       </li>
     ))}
@@ -44,7 +44,7 @@ export const Ingredients = ({ parts }: { parts: Food['parts'] }) => (
 /** The day as a strip, with the hours in which the stall is open. */
 export function OpenHours({ hours: [from, to] }: { hours: NonNullable<Food['hours']> }) {
   return (
-    <div className="px-6 text-sm tabular-nums sm:px-7">
+    <div className="px-5 text-sm tabular-nums">
       <p className="font-semibold">{t('Bán từ {0} tới {1}', formatHour(from), formatHour(to))}</p>
       <div className="relative mt-2 h-3 rounded-xs bg-ink/12"><span className="absolute inset-y-0 rounded-xs bg-seal" style={{ left: `${(from / 24) * 100}%`, width: `${((to - from) / 24) * 100}%` }} /></div>
       <div className="mt-1 flex justify-between opacity-70" aria-hidden="true">{[0, 6, 12, 18, 24].map((hour) => <span key={hour}>{hour}</span>)}</div>

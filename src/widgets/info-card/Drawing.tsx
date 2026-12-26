@@ -67,6 +67,6 @@ function Counted({ shape, count }: Extract<Figure, { kind: 'count' }>) {
 export const Drawing = ({ figure }: { figure: Figure }) => (
   <figure>
     {figure.kind === 'scale' ? <ToScale {...figure} /> : <Counted {...figure} />}
-    <figcaption className="mt-2 px-6 text-sm text-pretty sm:px-7">{figure.caption.replace(/\.$/, '')}.{figure.kind === 'scale' && <span className="opacity-70"> {t('Mỗi ô là {0} m.', figure.square)}</span>}</figcaption>
+    <figcaption className="mt-2 px-5 text-sm text-pretty">{figure.caption.replace(/\.$/, '')}.{figure.kind === 'scale' && <span className="opacity-70"> {t('Mỗi ô là {0} m.', figure.square)}</span>}</figcaption>
   </figure>
 )

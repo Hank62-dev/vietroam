@@ -8,7 +8,7 @@ const at = (year: number) => ((year - FROM) / (TO - FROM)) * 100
 export function Timeline({ from, to, label }: NonNullable<Landmark['years']>) {
   const long = to !== undefined, middle = at(long ? (from + to) / 2 : from), end = middle > 70
   return (
-    <div className="px-6 sm:px-7">
+    <div className="px-5">
       <div className="relative h-16 text-sm tabular-nums">
         <p className="absolute top-0 font-semibold whitespace-nowrap text-seal" style={end ? { right: `${100 - Math.min(middle + 2, 100)}%` } : { left: `${at(from)}%` }}>{label}</p>
         <div className="absolute inset-x-0 top-9 h-px bg-ink/60" />
