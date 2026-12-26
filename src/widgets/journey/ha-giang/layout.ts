@@ -72,7 +72,7 @@ const LAMP_POSTS: Vec3[] = [[-82.4, TOP, -29], [-82.4, TOP, -15], [LOOKOUT.x - 5
 export const SCENERY: Part[] = [
   part('road', false, 420, () => [ribbon(ROAD.slice(0, -1), 6.6, '#55575a', 'asphalt', 0.02), ...ROAD.slice(0, -1).filter((_, i) => i % 1 === 0).map(([x, y, z]) => box(0.12, 0.012, 1.8, '#e8e4d6', { at: [x, y + 0.03, z], turn: [0, along(z), 0] }))]),
   part('edge stones', false, 200, () => range(148, (i) => -186 + i * 2.5).filter((z) => !(z > -35 && z < -5) && !(z > 54 && z < 62)).flatMap((z, i) => { const [x, y] = edgeAt(z); return [box(0.42, 0.72, 0.5, '#d9d4c6', { at: [x, y + 0.3, z], turn: [0, along(z), 0], surface: 'concrete' }), box(0.44, 0.18, 0.52, i % 2 ? '#a83a2e' : '#d9d4c6', { at: [x, y + 0.5, z], turn: [0, along(z), 0] })] })),
-  part('lookout', false, 200, () => [box(13.4, 0.1, 26.2, '#9f9786', { at: [LOOKOUT.x, TOP - 0.03, LOOKOUT.z], surface: 'tiles' }), ...RAIL.flatMap(([a, b]) => railing(a, b, STONE, 2))]),
+  part('lookout', false, 200, () => [box(13.4, 0.1, 26.2, '#9f9786', { at: [LOOKOUT.x, TOP - 0.03, LOOKOUT.z], surface: 'tiles' })]), part('railing', true, 160, () => RAIL.flatMap(([a, b]) => railing(a, b, STONE, 2))),
   ...HOUSES.map(({ at, w }, i) => part(`house ${i}`, false, 260, () => move(earthHouse(w, 6), { at, turn: [0, Math.PI / 2, 0] }))),
   part('stone walls', false, 150, () => [...[...WALLS, ...HEDGES].flatMap(([a, b]) => dryWall(a, b))]),
   part('milestone', false, 180, () => milestone(STONE_AT, Math.PI / 2)), part('buckwheat', false, 110, () => flowers.flatMap((at, i) => buckwheat(at, i))),
