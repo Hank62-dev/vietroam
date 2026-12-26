@@ -34,10 +34,10 @@ export function createSkyMap(width: number, height: number, rows: number) {
 
   // The sky with a sandy, sunlit ground below it, as seen by things that reflect their surroundings.
   const around = new Scene(), dome = new ShaderMaterial({
-    uniforms: { uSky: { value: null as Texture | null }, uGround: { value: new Vector3() }, uEye: bayUniforms.uEye }, side: BackSide, depthWrite: false, toneMapped: false,
+    uniforms: { uSky: { value: null as Texture | null }, uGround: { value: new Vector3() }, uEye: bayUniforms.uEye, uRain: bayUniforms.uRain, uAmbient: bayUniforms.uAmbient }, side: BackSide, depthWrite: false, toneMapped: false,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 vDir; uniform sampler2D uSky; uniform vec3 uGround; uniform float uEye; ${skyMapGlsl}
-      void main() { vec3 dir = normalize(vDir), sky = min(textureLod(uSky, skyUv(dir), 0.0).rgb, vec3(12.0)) * uEye; gl_FragColor = vec4(mix(uGround, sky, smoothstep(-0.03, 0.01, dir.y)), 1.0); }`,
+    fragmentShader: `varying vec3 vDir; uniform sampler2D uSky; uniform vec3 uGround, uAmbient; uniform float uEye, uRain; ${skyMapGlsl}
+      void main() { vec3 dir = normalize(vDir), sky = min(textureLod(uSky, skyUv(dir), 0.0).rgb, vec3(12.0)) * uEye; sky = mix(sky, uAmbient * 0.85, uRain * 0.95); gl_FragColor = vec4(mix(uGround, sky, smoothstep(-0.03, 0.01, dir.y)), 1.0); }`,
   })
   around.add(new Mesh(new SphereGeometry(10, 32, 16), dome))
 

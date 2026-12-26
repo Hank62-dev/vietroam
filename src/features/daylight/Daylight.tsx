@@ -7,6 +7,8 @@ import { dayClock } from '@/entities/time-of-day'
 import { gameClock } from '@/shared/lib/game-clock'
 import { sunDirection, sunlight } from '@/shared/nature/lib/atmosphere'
 import { createDaylight, daylightAt, moonDirection, moonlight } from '@/shared/nature/lib/daylight'
+import { rainAt, wetAt, type Shower } from '@/shared/nature/lib/rain'
+import { lerp } from '@/shared/lib/math'
 import { poolLights } from './PoolLights'
 import { createOcean } from '@/shared/nature/lib/ocean'
 import { drawsNow } from '@/shared/lib/pace'
@@ -16,16 +18,16 @@ import { createSkyMap, type SkyMap } from '@/shared/nature/lib/sky-map'
 import { loadSurfaces } from '@/shared/nature/lib/surfaces'
 import { bayUniforms } from '@/shared/nature/shaders/common'
 
-const AWAY = 140
+const AWAY = 140, DRY: readonly Shower[] = []
 /** Light of the sun above the air. The sky in shaders/sky-map.ts is painted for the same number. */
 const SUN = 20
 const SHADOWS = { high: { range: 46, pixels: 2048 }, low: { range: 32, pixels: 1024 } }
 
-const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null; /** How dark it is indoors, 0 to 1. */ darkness: (x: number, z: number) => number; mist: (hour: number) => number } = { sun: null, fog: null, sky: null, gl: null, scene: null, darkness: () => 0, mist: () => 0 }
+const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null; /** How dark it is indoors, 0 to 1. */ darkness: (x: number, z: number) => number; mist: (hour: number) => number; showers: readonly Shower[] } = { sun: null, fog: null, sky: null, gl: null, scene: null, darkness: () => 0, showers: DRY, mist: () => 0 }
 const now = createDaylight(), moon = new Color()
 
 /** Lights the whole bay for an hour of the day, with sharp shadows around `centre`. */
-function lightBay(hour: number, centre: Readonly<Vector3>) {
+function lightBay(hour: number, centre: Readonly<Vector3>, showers = bay.showers) {
   const { uSun, uTrueSun, uSunColor, uAmbient, uDay, uNight, uEye } = bayUniforms, { sun, fog } = bay
   daylightAt(hour, now)
   sunDirection(hour, uTrueSun.value)
@@ -34,11 +36,15 @@ function lightBay(hour: number, centre: Readonly<Vector3>) {
     moonDirection(hour, uSun.value)
     uSunColor.value.add(moonlight((now.moon * 0.62) / Math.PI, moon))
   } else uSun.value.copy(uTrueSun.value)
-  uAmbient.value.setRGB(now.red, now.green, now.blue)
+  const rain = rainAt(hour, showers), grey = (now.red + now.green + now.blue) / 3
+  bayUniforms.uRain.value = rain
+  bayUniforms.uWet.value = wetAt(hour, showers)
+  uSunColor.value.multiplyScalar(1 - 0.94 * rain)
+  uAmbient.value.setRGB(lerp(now.red, grey * 0.97, rain), lerp(now.green, grey, rain), lerp(now.blue, grey * 1.04, rain))
   uDay.value = now.day
   uNight.value = now.night
   uEye.value = now.eye
-  bayUniforms.uMist.value = bay.mist(hour)
+  bayUniforms.uMist.value = bay.mist(hour) + 0.0035 * rain
   // In the shade of a street the eye opens further than in the open; without this, shade is nearly black.
   if (bay.scene) bay.scene.environmentIntensity = (1 + 0.75 * now.day + 1.3 * now.night) * (1 - 0.9 * bay.darkness(centre.x, centre.z))
   if (sun) {
@@ -58,7 +64,7 @@ function lightBay(hour: number, centre: Readonly<Vector3>) {
 /** Lights the bay for a drawing made at another hour and place. Returns a function that brings the present back. */
 export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   const { gl, scene, sky } = bay
-  lightBay(hour, centre)
+  lightBay(hour, centre, [])                                      // he only ever drew in the dry
   const lamps = poolLights.map((light) => light?.intensity ?? 0)
   for (const light of poolLights) if (light) light.intensity = 0
   const back = gl && scene && sky?.visit(gl, scene, hour)
@@ -69,8 +75,8 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   }
 }
 
-export function Daylight({ darkness = bay.darkness, mist = bay.mist }: { darkness?: (x: number, z: number) => number; /** Mist in the valley by the hour. */ mist?: (hour: number) => number }) {
-  useEffect(() => { bay.darkness = darkness; bay.mist = mist }, [darkness, mist])
+export function Daylight({ darkness = bay.darkness, mist = bay.mist, showers = DRY }: { darkness?: (x: number, z: number) => number; showers?: readonly Shower[]; /** Mist in the valley by the hour. */ mist?: (hour: number) => number }) {
+  useEffect(() => { bay.darkness = darkness; bay.mist = mist; bay.showers = showers }, [darkness, mist, showers])
   const quality = useQuality(), { range, pixels } = SHADOWS[quality], gl = useThree((state) => state.gl), scene = useThree((state) => state.scene)
   useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)).finally(hold()) }, [quality])
   useEffect(() => {

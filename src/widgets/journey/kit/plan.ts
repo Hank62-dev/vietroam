@@ -10,6 +10,7 @@ import type { Sketch } from '@/entities/sketch'
 import type { Task } from '@/entities/task'
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
+import type { Shower } from '@/shared/nature/lib/rain'
 import type { Stop } from '@/features/ride-boat'
 import type { Look } from '@/shared/config/look'
 import type { Hours } from '@/shared/lib/hours'
@@ -43,6 +44,8 @@ export interface Stage {
   parts: Part[]
   /** Mist in the valley by the hour: light lost per metre at the bottom. */
   mist?: (hour: number) => number
+  /** When it rains. */
+  showers?: readonly Shower[]
   /** Meshes to stand on besides the ground. */
   grounds?: () => Ground[]
   /** `trunk`: how thick the trees are, in metres from the middle; whatever has none can be walked through. */

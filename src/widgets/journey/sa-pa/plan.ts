@@ -68,7 +68,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 24, path: [[[-150, 110, 60], [0, 30, -60]], [[-100, 80, 80], [0, 26, -50]], [[-56, 58, 92], [0, 22, -40]], [[-20, 46, 100], [-4, 24, -20]], [[2, 38, 102], [-2, 28, 20]], [[8, 34, 98], [0, 28, 60]]] },
   stage: {
     // Thick at dawn, gone by the time the tea is
-    mist: (hour) => 0.004 + 0.075 * smoothstep(4, 5.5, hour) * (1 - smoothstep(6.6, 9.6, hour)) + 0.03 * smoothstep(17.5, 20, hour), land, grounds: terraceGround, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, blades: made.blades, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: inDress(made.STANDERS, HMONG, false), walks: made.WALKS, traffic: { roads: [], parked: made.PARKED }, Old: Wheel,
+    mist: (hour) => 0.004 + 0.075 * smoothstep(4, 5.5, hour) * (1 - smoothstep(6.6, 9.6, hour)) + 0.03 * smoothstep(17.5, 20, hour), showers: [[13.5, 15.2]], land, grounds: terraceGround, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, blades: made.blades, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: inDress(made.STANDERS, HMONG, false), walks: made.WALKS, traffic: { roads: [], parked: made.PARKED }, Old: Wheel,
     plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: peach, spots: made.PEACH, trunk: TRUNK.frangipani }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
   },
   spots: [

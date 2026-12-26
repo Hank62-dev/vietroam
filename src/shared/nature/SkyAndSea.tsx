@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo } from 'react'
 import type { Camera, Mesh, Scene, WebGLRenderer } from 'three'
 import { gameClock } from '@/shared/lib/game-clock'
+import { SKY } from './lib/roof-map'
 import { createSeaGeometry } from './lib/sea-geometry'
 import { bayUniforms } from './shaders/common'
 import { createSkyMaterial } from './shaders/sky'
@@ -20,7 +21,7 @@ export function SkyAndSea({ low }: { low: boolean }) {
   return (
     <>
       {/* After everything solid: most of the sky is hidden behind it. */}
-      <mesh material={skyMaterial} frustumCulled={false} renderOrder={1}>
+      <mesh name={SKY} material={skyMaterial} frustumCulled={false} renderOrder={1}>
         <sphereGeometry args={[1, 32, 16]} />
       </mesh>
       <mesh onBeforeRender={centreOnCamera} matrixAutoUpdate={false} geometry={seaGeometry} material={waterMaterial} frustumCulled={false} />

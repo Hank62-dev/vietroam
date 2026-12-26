@@ -24,7 +24,7 @@ export const createSkyMaterial = () => new ShaderMaterial({
         gl_FragColor = vec4(max(color, 0.0), 1.0);
         return;
       }
-      float clear = mix(textureLod(uSkyBefore, skyUv(dir), 0.0).a, textureLod(uSky, skyUv(dir), 0.0).a, uSkyBlend);
+      float clear = mix(textureLod(uSkyBefore, skyUv(dir), 0.0).a, textureLod(uSky, skyUv(dir), 0.0).a, uSkyBlend) * (1.0 - uRain);
       if (uNight > 0.0 && dir.y > 0.0) {
         vec3 cell = dir * 190.0, id = floor(cell);
         float luck = hash(id.xy + id.z * 7.3), away = length(fract(cell) - 0.5);

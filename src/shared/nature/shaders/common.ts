@@ -1,7 +1,10 @@
-import { Color, Vector3, type Texture } from 'three'
+import { Color, Vector3, Vector4, type Texture } from 'three'
 
 /** Lamps that the water mirrors at the same time. */
 export const GLINTS = 7
+
+/** How far down the map of roofs looks, in metres. See lib/roof-map.ts. */
+export const ROOF_DEPTH = 90
 
 /** Shared by every shader of the bay, so that sky, water and haze always agree. */
 export const bayUniforms = {
@@ -21,6 +24,12 @@ export const bayUniforms = {
   uEye: { value: 0.17 },
   /** Mist lying in a valley: light lost per metre at height 0. It thins out within some 12 m of height. */
   uMist: { value: 0 },
+  /** How hard it rains, and how wet everything is. */
+  uRain: { value: 0 },
+  uWet: { value: 0 },
+  /** Depths seen from above; the middle, the height it looks from, and half its width in metres. */
+  uRoofs: { value: null as Texture | null },
+  uRoofAt: { value: new Vector4() },
   uSky: { value: null as Texture | null },
   uSkyBefore: { value: null as Texture | null },
   uSkyBlend: { value: 1 },
@@ -63,15 +72,51 @@ export const skyMapGlsl = /* glsl */ `
   }
 `
 
+/** What rain does to the ground. `wet` darkens it, makes it shine, and leaves puddles in the hollows of level places. */
+export const wetGlsl = /* glsl */ `
+  uniform float uRain, uWet; uniform sampler2D uRoofs; uniform vec4 uRoofAt;
+  /** Height of the highest thing at a place, or far below where the map has nothing. */
+  float roofHeight(vec2 p) {
+    vec2 off = vec2(p.x - uRoofAt.x, uRoofAt.z - p.y);
+    if (uRoofAt.w <= 0.0 || max(abs(off.x), abs(off.y)) > uRoofAt.w * 0.98) return -99.0;
+    return uRoofAt.y - textureLod(uRoofs, off / (2.0 * uRoofAt.w) + 0.5, 0.0).r * ${ROOF_DEPTH.toFixed(1)};
+  }
+`
+export const soakGlsl = /* glsl */ `
+  if (uWet > 0.0) {
+    vec3 flat_ = normalize(cross(dFdx(vAir), dFdy(vAir)));
+    float level = abs(flat_.y), under = roofHeight(vAir.xz) - vAir.y, soaked = uWet * smoothstep(0.55, 0.12, under) * smoothstep(-0.1, 0.6, level);
+    if (soaked > 0.0) {
+      float hollow = noise(vAir.xz * 0.42 + 3.0) * 0.65 + noise(vAir.xz * 1.7) * 0.35, near = distance(vAir, cameraPosition);
+      float puddle = smoothstep(0.985, 0.998, level) * smoothstep(0.0, 0.16, hollow - 1.0 + 0.46 * soaked);
+      vec2 slope = vec2(0.0);
+      if (uRain > 0.0 && puddle > 0.0 && near < 25.0) for (int i = 0; i < 2; i++) {
+        // Rings that run outwards from where drops fall in
+        vec2 p = vAir.xz / 0.36 + float(i) * 7.7, cell = floor(p); float age = uTime * 1.4 + hash(cell) * 9.0, life = fract(age);
+        vec2 off = fract(p) - 0.5 - 0.36 * (vec2(hash(cell + floor(age)), hash(cell - floor(age) + 5.0)) - 0.5); float far_ = length(off), wave_ = (far_ - life * 0.42) / 0.05;
+        slope += off / max(far_, 0.01) * exp(-wave_ * wave_) * (1.0 - life) * 0.16 * smoothstep(16.0, 5.0, near) * uRain;
+      }
+      diffuseColor.rgb *= mix(1.0, 0.58, soaked) * mix(1.0, 0.5, puddle);
+      roughnessFactor = mix(mix(roughnessFactor, min(roughnessFactor, 0.4), soaked), 0.09, puddle);
+      normal = normalize(mix(normal, (viewMatrix * vec4(slope.x, 1.0, slope.y, 0.0)).xyz, puddle));
+    }
+  }
+`
+
 export const commonGlsl = /* glsl */ `
   uniform float uTime, uDay, uNight, uSkyBlend, uEye, uMist;
   uniform vec3 uSun, uSunColor, uAmbient;
   uniform sampler2D uSky, uSkyBefore;
   ${noiseGlsl}
   ${skyMapGlsl}
+  ${wetGlsl}
   vec3 skyColor(vec3 dir) {
     vec2 uv = skyUv(dir);
-    return mix(textureLod(uSkyBefore, uv, 0.0).rgb, textureLod(uSky, uv, 0.0).rgb, uSkyBlend) * uEye;
+    vec3 clear = mix(textureLod(uSkyBefore, uv, 0.0).rgb, textureLod(uSky, uv, 0.0).rgb, uSkyBlend) * uEye;
+    if (uRain <= 0.0) return clear;
+    // A low grey ceiling that drifts, paler towards the horizon
+    vec2 p = dir.xz / (max(dir.y, 0.0) + 0.22); float heavy = noise(p * 1.3 + uTime * 0.02) * 0.6 + noise(p * 3.1 - uTime * 0.03) * 0.4;
+    return mix(clear, uAmbient * mix(1.02, 0.42 + 0.62 * heavy, smoothstep(0.0, 0.35, dir.y)), uRain * 0.95);
   }
   #include <place>
   /** The sea between a diver and a thing: red goes first, and what is left is the green blue of the bay, darker further down. */

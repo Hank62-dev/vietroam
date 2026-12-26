@@ -1,7 +1,7 @@
 import type { Desk } from '@/shared/lib/sound'
 
 /** How much there is to hear of each thing, 0 to 1. */
-export interface Surroundings { sea: number; wind: number; birds: number; crickets: number; machine: number }
+export interface Surroundings { sea: number; wind: number; birds: number; crickets: number; machine: number; rain: number }
 
 /** Sounds that never stop, only come nearer and go away. */
 export function createAmbience({ context, sound, noise }: Desk) {
@@ -43,6 +43,11 @@ export function createAmbience({ context, sound, noise }: Desk) {
     breathe(song, slow, 0.5)
     wave(pitch).connect(voice).connect(song).connect(crickets)
   }
+
+  // Rain: the hiss of countless drops, and the patter of those that fall close by
+  const rain = level('rain'), patter = rush('bandpass', 1050, 0.2, 0.5), shower = rush('highpass', 3000, 0.075), gutter = rush('lowpass', 300, 0.22)
+  breathe(patter, 5.7, 0.05)
+  for (const part of [patter, shower, gutter]) part.connect(rain)
 
   const machine = level('machine'), muffled = context.createBiquadFilter()
   muffled.type = 'lowpass'
@@ -127,7 +132,7 @@ export function createAmbience({ context, sound, noise }: Desk) {
   }
   timer = setTimeout(chirp, 2000)
 
-  const LOUD: Partial<Record<keyof Surroundings, number>> = { sea: 0.9, wind: 0.6, crickets: 0.012, machine: 0.05 }
+  const LOUD: Partial<Record<keyof Surroundings, number>> = { sea: 0.9, wind: 0.6, crickets: 0.012, machine: 0.05, rain: 0.55 }
   return {
     set(around: Surroundings) {
       birds = around.birds

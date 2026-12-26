@@ -13,6 +13,7 @@ import { Karst } from '@/shared/nature/Karst'
 import { PaperLanterns } from '@/shared/nature/PaperLanterns'
 import { Parts } from '@/shared/nature/Parts'
 import { Plants } from '@/shared/nature/Plants'
+import { Rain } from '@/shared/nature/Rain'
 import { bayUniforms, GLINTS } from '@/shared/nature/shaders/common'
 import { landMaterial } from '@/shared/nature/shaders/surface'
 import { Signs } from '@/shared/nature/Signs'
@@ -51,7 +52,8 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
   const crowd = useMemo(() => (low ? standers.filter(isKept) : standers), [low, standers])
   return (
     <>
-      <Daylight mist={stage.mist} />
+      <Daylight mist={stage.mist} showers={stage.showers} />
+      {stage.showers && <Rain low={low} />}
       <Ground land={land} />
       {karst && <Karst near={karst.near} far={karst.far} share={low ? 0.35 : 1} middle={land.plan.middle} />}
       <Parts of={parts} />

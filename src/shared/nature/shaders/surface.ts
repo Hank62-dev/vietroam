@@ -1,7 +1,7 @@
 import { MeshStandardMaterial } from 'three'
 import { SURFACE } from '@/shared/lib/mesh-kit'
 import { surfacesGlsl } from '../lib/surfaces'
-import { bayUniforms, commonGlsl, outdoorsGlsl } from './common'
+import { bayUniforms, commonGlsl, outdoorsGlsl, soakGlsl } from './common'
 import { shoreGlsl } from './shore'
 
 const is = (name: keyof typeof SURFACE) => `(kind == ${SURFACE[name]})`
@@ -222,7 +222,7 @@ export function createSurfaceMaterial() {
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 lampGlow, bump; diffuseColor.rgb = surfaceColor(diffuseColor.rgb, lampGlow, bump);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(bump.z, 0.04, 1.0);')
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = int(vSurface.x + 0.5) == ${SURFACE.steel} ? 0.9 : 0.0;`)
-      .replace('#include <normal_fragment_maps>', 'normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);')
+      .replace('#include <normal_fragment_maps>', `normal = tilt(normal, -vViewPosition, vSurface.yz, bump.xy);\n${soakGlsl}`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += lampGlow;')
       .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
@@ -320,7 +320,7 @@ export function createLandMaterial() {
         }
         diffuseColor.rgb = max(color, 0.0);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = shine;')
-      .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);')
+      .replace('#include <normal_fragment_maps>', `normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);\nif (vAir.y > 0.05) {${soakGlsl}}`)
       .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
   return material

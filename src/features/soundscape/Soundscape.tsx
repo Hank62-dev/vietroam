@@ -5,6 +5,7 @@ import { dayClock } from '@/entities/time-of-day'
 import { isWithin, type Hours } from '@/shared/lib/hours'
 import { playEffect, whenAudible } from '@/shared/lib/sound'
 import type { SoundMap } from '@/shared/lib/world'
+import { bayUniforms } from '@/shared/nature/shaders/common'
 import { createAmbience } from './ambience'
 import { playMusic } from './music'
 
@@ -38,8 +39,8 @@ export function Soundscape({ map, music }: { map: SoundMap; music: boolean }) {
     }
     if ((now.wait -= delta) > 0) return
     now.wait = 0.25
-    const night = isNight(), sea = map.sea(x, y, z), high = Math.min(Math.max((y - 6) / 40, 0), 1), inside = map.inside(x, y, z) ? 0.25 : 1
-    ambience.current?.set({ sea: sea * inside, wind: (0.18 + high * 0.82) * inside, birds: night ? 0 : (1 - sea * 0.6) * inside, crickets: night ? (1 - sea * 0.85) * (1 - high) * inside : 0, machine: carrier ? 1 : 0 })
+    const night = isNight(), sea = map.sea(x, y, z), high = Math.min(Math.max((y - 6) / 40, 0), 1), inside = map.inside(x, y, z) ? 0.25 : 1, rain = bayUniforms.uRain.value
+    ambience.current?.set({ sea: sea * inside, wind: (0.18 + high * 0.82) * inside, birds: night ? 0 : (1 - sea * 0.6) * (1 - rain) * inside, crickets: night ? (1 - sea * 0.85) * (1 - high) * (1 - rain) * inside : 0, machine: carrier ? 1 : 0, rain: rain * Math.sqrt(inside) })
     ambience.current?.dance(map.music?.(x, y, z, night) ?? 0)
   })
   return null

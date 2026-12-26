@@ -1507,7 +1507,7 @@ const en: Dictionary = {
   'Tưới ba luống hoa đang gục đầu trước cầu đá, cho hoa kịp thức cùng cổng thành.': 'Water three beds of drooping flowers before the stone bridge, so that they wake with the gate.',
   'Trước cầu đá, Ngọ Môn': 'In front of the stone bridge, Ngọ Môn',
   'Tấm có hồ sen là Ngọ Môn, đi thuyền qua thành. Chú Phước chăm vườn bên nớ, thương hoa như thương người. Con phụ chú tưới một chặp rồi hỏi chỗ.': 'The one with the lotus pond is Ngọ Môn, take the boat across. Chú Phước keeps the garden there and loves flowers as others love people. Help with the watering, then ask for the place.',
-  'Mấy bữa ni không mưa, hoa gục hết như người thất tình. Mà chú còn cả dãy bên tê chưa tưới.': 'No rain for days, and the flowers hang their heads like jilted lovers. And I still have the whole row over there.',
+  'Mưa ghé một chút rồi đi, chưa kịp thấm tới gốc, hoa gục hết như người thất tình. Mà chú còn cả dãy bên tê chưa tưới.': 'The rain drops by and is gone before it reaches the roots, and the flowers hang their heads like jilted lovers. And I still have the whole row over there.',
   'Con tưới giùm ba luống ni hỉ. Nghiêng bình thôi, đừng dội. Hoa cũng cần được dỗ dành.': 'Water these three beds for me, will you. Just tilt the can, do not pour. Flowers want to be coaxed too.',
   'Còn luống mô gục đầu là còn đợi con đó.': 'Any bed that still hangs its head is waiting for you.',
   'Đó, tỉnh lại liền, như vừa nghe ai gọi tên. Cảm ơn con nghe.': 'There, awake at once, as if someone had called their names. Thank you, child.',

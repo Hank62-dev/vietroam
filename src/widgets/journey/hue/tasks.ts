@@ -24,7 +24,7 @@ export const TASKS: Task[] = [
     title: t('Tưới hoa trước Ngọ Môn'), goal: t('Tưới ba luống hoa đang gục đầu trước cầu đá, cho hoa kịp thức cùng cổng thành.'), where: t('Trước cầu đá, Ngọ Môn'),
     at: [[-4.3, 2.04, -92.1], [13, 2.05, -96.6], [-10.3, 2.05, -95.4]],
     rumour: t('Tấm có hồ sen là Ngọ Môn, đi thuyền qua thành. Chú Phước chăm vườn bên nớ, thương hoa như thương người. Con phụ chú tưới một chặp rồi hỏi chỗ.'),
-    ask: [them(t('Mấy bữa ni không mưa, hoa gục hết như người thất tình. Mà chú còn cả dãy bên tê chưa tưới.')), them(t('Con tưới giùm ba luống ni hỉ. Nghiêng bình thôi, đừng dội. Hoa cũng cần được dỗ dành.'))],
+    ask: [them(t('Mưa ghé một chút rồi đi, chưa kịp thấm tới gốc, hoa gục hết như người thất tình. Mà chú còn cả dãy bên tê chưa tưới.')), them(t('Con tưới giùm ba luống ni hỉ. Nghiêng bình thôi, đừng dội. Hoa cũng cần được dỗ dành.'))],
     remind: t('Còn luống mô gục đầu là còn đợi con đó.'),
     thanks: [them(t('Đó, tỉnh lại liền, như vừa nghe ai gọi tên. Cảm ơn con nghe.')), them(t('Muốn thấy cả cổng thì đứng ngay trước cầu đá bắc qua hồ sen. Buổi sáng nắng dịu, thành in xuống nước, một Huế thành hai.'))],
   },
