@@ -94,7 +94,7 @@ export const BLOCKS: Block[] = [
 ]
 
 const kerb = () => { const points = closed(ringAround(-0.1, 96)); return [ribbon(points, 0.6, '#9c9484', 'stone', 0.1), ribbon(points.map(([x, , z]): Vec3 => [x, Y - 0.1, z]), 0.75, '#8a8272', 'stone', 0)] }
-const shoreWall = () => { const points = closed(ringAround(-0.35, 96)); return points.slice(1).map((to, i) => { const from = points[i]!; return box(Math.hypot(to[0] - from[0], to[2] - from[2]) + 0.12, 2.4, 0.3, '#8f8674', { at: [(from[0] + to[0]) / 2, Y - 1.1, (from[2] + to[2]) / 2], turn: [0, Math.atan2(from[2] - to[2], to[0] - from[0]), 0], surface: 'stone' }) }) }
+const shoreWall = () => { const points = closed(ringAround(-0.35, 96)); return points.slice(1).map((to, i) => { const from = points[i]!; return box(Math.hypot(to[0] - from[0], to[2] - from[2]) + 0.12, 2.4, 0.3, '#8f8674', { at: [(from[0] + to[0]) / 2, Y - 1.13, (from[2] + to[2]) / 2], turn: [0, Math.atan2(from[2] - to[2], to[0] - from[0]), 0], surface: 'stone' }) }) }
 const marks = () => { const line = closed(bend(LOOP, 3, true)); return line.slice(0, -1).filter((_, i) => i % 3 === 0).map((from, k) => { const to = line[k * 3 + 1]!; return box(1.9, 0.012, 0.13, '#e8e4d6', { at: [(from[0] + to[0]) / 2, Y + 0.05, (from[2] + to[2]) / 2], turn: [0, Math.atan2(from[2] - to[2], to[0] - from[0]), 0] }) }) }
 const flat = (x: number, z: number, w: number, d: number, color = PAVING, up = 0.03) => box(w, 0.05, d, color, { at: [x, Y + up - 0.025, z], surface: 'tiles' })
 const stripes = (x: number, z: number, along: boolean) => range(8, (i) => box(along ? 0.55 : 3.2, 0.014, along ? 3.2 : 0.55, '#e8e4d6', { at: [x + (along ? (i - 3.5) * 1.15 : 0), Y + 0.052, z + (along ? 0 : (i - 3.5) * 1.15)] }))

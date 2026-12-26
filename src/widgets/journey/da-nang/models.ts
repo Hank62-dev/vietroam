@@ -68,7 +68,7 @@ export const PIERS = [50, -10], SMALL_PIERS = [71, -29]
 export function deck(): BufferGeometry[] {
   const { z0, z1, half } = BRIDGE, long = z1 - z0, mid = (z0 + z1) / 2
   return [
-    box(half * 2, 0.5, long, CONCRETE, { at: [0, DECK - 0.29, mid], surface: 'concrete' }), box(half * 1.5, 0.9, long, '#a3a29b', { at: [0, DECK - 0.9, mid], surface: 'concrete' }), ...[-1, 1].flatMap((k) => [box(5.3, 0.03, long, '#4c4e50', { at: [k * 4.7, DECK, mid], surface: 'asphalt' }), box(1.55, 0.12, long, '#c2bbab', { at: [k * 8.15, DECK + 0.02, mid], surface: 'tiles' }), box(0.2, 0.32, long, WHITE, { at: [k * 2, DECK + 0.14, mid], surface: 'concrete' })]),
+    box(half * 2, 0.5, long, CONCRETE, { at: [0, DECK - 0.29, mid], surface: 'concrete' }), box(half * 1.5, 0.9, long - 0.1, '#a3a29b', { at: [0, DECK - 0.9, mid], surface: 'concrete' }), ...[-1, 1].flatMap((k) => [box(5.3, 0.03, long, '#4c4e50', { at: [k * 4.7, DECK, mid], surface: 'asphalt' }), box(1.55, 0.12, long, '#c2bbab', { at: [k * 8.15, DECK + 0.02, mid], surface: 'tiles' }), box(0.2, 0.32, long, WHITE, { at: [k * 2, DECK + 0.14, mid], surface: 'concrete' })]),
     ...range(Math.floor(long / 6), (i) => [-1, 1].map((k) => box(0.12, 0.035, 2.4, WHITE, { at: [k * 4.9, DECK + 0.003, z0 + 3 + i * 6] }))).flat(),
     ...PIERS.flatMap((z) => [frustum(6.5, 3, 13, 3.4, 8, CONCRETE, { at: [0, -1.6, z], surface: 'concrete' }), box(9, 1.6, 6, '#a3a29b', { at: [0, -0.4, z], surface: 'concrete' })]), ...SMALL_PIERS.flatMap((z) => [-1, 1].map((k) => rod(0.7, 0.8, DECK - 1, CONCRETE, { at: [k * 5, (DECK - 1) / 2 + 0.4, z], surface: 'concrete' }, 18))),
   ]

@@ -16,7 +16,7 @@ export function climb(): BufferGeometry[] {
     if (dy < 0.1) { const out = Math.sign(from[0]) * 1.45; return [box(long + 2.9, 0.3, 2.9, STONE, { at: [from[0], from[1] - 0.12, (from[2] + to[2]) / 2], turn: [0, yaw, 0], surface: 'concrete' }), ...railing([from[0] + out, from[1], from[2] - 1.2], [to[0] + out, to[1], to[2] + 1.2], '#7d7566')] }
     const down = side[2] > 0 ? -1 : 1, along = (t: number, aside: number): Vec3 => [from[0] + dx * t + side[0] * aside, from[1] + dy * t, from[2] + dz * t + side[2] * aside]
     return [
-      ...range(count, (i) => { const [x, y, z] = along((i + 0.5) / count, 0); return box(long / count + 0.12, 0.34, 2.7, i % 7 === 3 ? '#998f7c' : STONE, { at: [x, y - 0.13, z], turn: [0, yaw, 0], surface: 'concrete' }) }),
+      ...range(count, (i) => { const [x, y, z] = along((i + 0.5) / count, 0); return box(long / count + 0.12, 0.34, i % 7 === 3 ? 2.72 : 2.7, i % 7 === 3 ? '#998f7c' : STONE, { at: [x, y - 0.13, z], turn: [0, yaw, 0], surface: 'concrete' }) }),
       ...railing(along(0.03, down), along(0.97, down), '#7d7566', 2.6),
     ]
   })

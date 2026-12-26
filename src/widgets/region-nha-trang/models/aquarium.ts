@@ -123,8 +123,8 @@ export function aquariumWater(): BufferGeometry[] {
 export function aquariumShell(): BufferGeometry[] {
   const CREAM = '#eecf83', WHITE = '#fbf3dd', port = (): BufferGeometry[] => [ring(1.1, 0.16, WHITE, {}, 32), rod(1.05, 1.05, 0.1, '#3d86a8', { turn: [Math.PI / 2, 0, 0], surface: 'pane' }, 32), box(2.1, 0.07, 0.12, WHITE, {}), box(0.07, 2.1, 0.12, WHITE, {})]
   return [
-    box(W, H, 0.5, CREAM, { at: [0, H / 2, D], surface: 'plaster' }), ...[-1, 1].map((side) => box(0.5, H, D, CREAM, { at: [(side * W) / 2, H / 2, D / 2], surface: 'plaster' })), box(W + 0.4, 0.3, D, '#a9a493', { at: [0, H + 0.1, D / 2], surface: 'concrete' }), box(W + 0.9, 0.45, D + 0.4, WHITE, { at: [0, H - 0.1, D / 2 + 0.2] }), box(W + 0.7, 0.9, 0.3, CREAM, { at: [0, H + 0.6, D + 0.1], surface: 'plaster' }),
-    ...[-1, 1].flatMap((side) => [box(0.3, 0.9, D, CREAM, { at: [(side * W) / 2, H + 0.6, D / 2], surface: 'plaster' }), ...[4, 11, 18, 25, 31].flatMap((z) => move(port(), { at: [side * (W / 2 + 0.28), 4.6, z], turn: [0, Math.PI / 2, 0] })), ...[7.5, 14.5, 21.5, 28].map((z) => box(0.3, H, 0.8, WHITE, { at: [side * (W / 2 + 0.2), H / 2, z], surface: 'plaster' }))]),
+    box(W, H, 0.5, CREAM, { at: [0, H / 2, D], surface: 'plaster' }), ...[-1, 1].map((side) => box(0.5, H, D, CREAM, { at: [(side * W) / 2, H / 2, D / 2], surface: 'plaster' })), box(W + 0.4, 0.3, D, '#a9a493', { at: [0, H + 0.1, D / 2], surface: 'concrete' }), box(W + 0.9, 0.45, D + 0.3, WHITE, { at: [0, H - 0.1, D / 2 + 0.25] }), box(W + 0.7, 0.9, 0.3, CREAM, { at: [0, H + 0.6, D + 0.1], surface: 'plaster' }),
+    ...[-1, 1].flatMap((side) => [box(0.3, 0.9, D, CREAM, { at: [(side * W) / 2, H + 0.6, D / 2], surface: 'plaster' }), ...[4, 11, 18, 25, 31].flatMap((z) => move(port(), { at: [side * (W / 2 + 0.28), 4.6, z], turn: [0, Math.PI / 2, 0] })), ...[7.5, 14.5, 21.5, 28].map((z) => box(0.3, H - 0.2, 0.8, WHITE, { at: [side * (W / 2 + 0.2), H / 2 - 0.1, z], surface: 'plaster' }))]),
     ...[-10, 6, 13].map((x) => box(2.6, 1.3, 1.8, '#c4c9c9', { at: [x, H + 0.9, 22] })), ball(0.01, WHITE, {}, 4),
   ]
 }

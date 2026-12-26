@@ -63,7 +63,7 @@ export function steelBridge(): BufferGeometry[] {
   const X = 3.05, y = DECK
   return [
     box(10, 0.34, SPAN * 6, '#8d9090', { at: [BRIDGE_X, y - 0.2, 0], surface: 'concrete' }), box(5.6, 0.03, SPAN * 6, '#55585a', { at: [BRIDGE_X, y, 0], surface: 'asphalt' }), ...[-1, 1].map((k) => box(1.7, 0.1, SPAN * 6, '#b4ad9e', { at: [BRIDGE_X + k * 4.05, y + 0.01, 0], surface: 'tiles' })),
-    ...range(7, (i) => { const z = (i - 3) * SPAN; return [box(9.4, 7.4, 1.7, '#a9a294', { at: [BRIDGE_X, y - 4.05, z], surface: 'stone' }), box(10.2, 0.5, 2.3, '#b8b1a2', { at: [BRIDGE_X, y - 0.6, z], surface: 'concrete' })] }).flat(),
+    ...range(7, (i) => { const z = (i - 3) * SPAN; return [box(9.4, 7.4, 1.7, '#a9a294', { at: [BRIDGE_X, y - 4.12, z], surface: 'stone' }), box(10.2, 0.5, 2.3, '#b8b1a2', { at: [BRIDGE_X, y - 0.6, z], surface: 'concrete' })] }).flat(),
     ...range(6, (s) => { const from = (s - 3) * SPAN, high = (t: number) => y + arch(t), at = (t: number) => from + SPAN * t; return [-1, 1].flatMap((k) => { const x = BRIDGE_X + k * X; return [
       ...range(10, (i) => beam([x, high(i / 10), at(i / 10)], [x, high((i + 1) / 10), at((i + 1) / 10)], 0.3, SILVER)), box(0.24, 0.42, SPAN, SILVER, { at: [x, y + 0.3, from + SPAN / 2], surface: 'steel' }), ...range(9, (i) => { const t = (i + 1) / 10; return beam([x, y + 0.3, at(t)], [x, high(t), at(t)], 0.13, SILVER) }), ...range(8, (i) => { const a = (i + 1) / 10, b = (i + 2) / 10; return beam([x, i < 4 ? y + 0.4 : high(a), at(a)], [x, i < 4 ? high(b) : y + 0.4, at(b)], 0.09, SILVER) }),
     ] }).concat(range(5, (i) => { const t = (i + 3) / 10; return beam([BRIDGE_X - X, high(t), at(t)], [BRIDGE_X + X, high(t), at(t)], 0.14, SILVER) })) }).flat(),

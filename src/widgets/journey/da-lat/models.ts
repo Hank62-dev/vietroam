@@ -35,7 +35,7 @@ export function station(): BufferGeometry[] {
     rod(0.75, 0.75, 0.12, CREAM, { at: [0, wall + 2.1, 1.34], turn: [Math.PI / 2, 0, 0] }, 28), ring(0.75, 0.07, TIMBER, { at: [0, wall + 2.1, 1.42] }, 28), box(0.05, 0.46, 0.03, DARK, { at: [0.08, wall + 2.28, 1.44], turn: [0, 0, -0.4] }), box(0.05, 0.6, 0.03, DARK, { at: [-0.24, wall + 2.02, 1.44], turn: [0, 0, 1.9] }),
     box(14, 0.26, 3.6, CREAM, { at: [0, 3.5, 2.5] }), ...[-6.4, -2.9, 2.9, 6.4].map((x) => box(0.4, 3.4, 0.4, CREAM, { at: [x, 1.7, 3.9], surface: 'plaster' })), box(14, 0.1, 3.4, '#b3a48c', { at: [0, 0.06, 2.4], surface: 'tiles' }),
     // Ticket windows in the hall, a roof along the platform
-    ...[-1, 1].flatMap((k) => range(2, (i) => [box(0.08, 1.3, 1.5, TIMBER, { at: [k * (hall - 0.02), 1.75, -3.4 - i * 3.6], surface: 'planks' }), box(0.1, 0.8, 1.1, '#f2c879', { at: [k * (hall - 0.03), 1.85, -3.4 - i * 3.6], surface: 'pane' }), box(0.5, 0.08, 1.6, TIMBER, { at: [k * (hall - 0.24), 1.12, -3.4 - i * 3.6], surface: 'planks' })]).flat()),
+    ...[-1, 1].flatMap((k) => range(2, (i) => [box(0.08, 1.3, 1.5, TIMBER, { at: [k * (hall - 0.02), 1.75, -3.4 - i * 3.6], surface: 'planks' }), box(0.1, 0.8, 1.1, '#f2c879', { at: [k * (hall - 0.015), 1.85, -3.4 - i * 3.6], surface: 'pane' }), box(0.5, 0.08, 1.6, TIMBER, { at: [k * (hall - 0.24), 1.12, -3.4 - i * 3.6], surface: 'planks' })]).flat()),
     box(w, 0.16, 3.4, TILE, { at: [0, 3.9, -d - 1.7], turn: [-0.1, 0, 0], surface: 'roof' }), ...range(12, (i) => rod(0.09, 0.11, 3.8, TIMBER, { at: [-half + 1.5 + (i * (w - 3)) / 11, 1.9, -d - 3], surface: 'trunk' }, 8)),
   ]
 }
@@ -85,7 +85,7 @@ function portal(pale: string): BufferGeometry[] {
 }
 /** One tall tower in front, a cock on its cross. The front looks to +z. */
 export function cathedral(): BufferGeometry[] {
-  const { w, d, wall } = NAVE, SKIN = '#cf9f7f', PALE = '#ead9c0', arched = (x: number, y: number, z: number, wide: number, high: number, seed: number, turn = 0) => move([box(wide + 0.3, high, 0.12, PALE, { at: [0, high / 2, 0] }), rod(wide / 2 + 0.15, wide / 2 + 0.15, 0.12, PALE, { at: [0, high, 0], turn: [Math.PI / 2, 0, 0] }, 20), ...range(Math.round(high / 0.55), (k) => range(3, (i) => box(wide / 3 - 0.05, 0.48, 0.05, GLASS[(k * 2 + i + seed) % 4]!, { at: [(i - 1) * (wide / 3), 0.3 + k * 0.55, 0.08], surface: 'glass' }))).flat(), rod(wide / 2 - 0.04, wide / 2 - 0.04, 0.05, GLASS[seed % 4]!, { at: [0, high, 0.08], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 20)], { at: [x, y, z], turn: [0, turn, 0] })
+  const { w, d, wall } = NAVE, SKIN = '#cf9f7f', PALE = '#ead9c0', arched = (x: number, y: number, z: number, wide: number, high: number, seed: number, turn = 0) => move([box(wide + 0.3, high, 0.12, PALE, { at: [0, high / 2, 0] }), rod(wide / 2 + 0.15, wide / 2 + 0.15, 0.12, PALE, { at: [0, high, 0], turn: [Math.PI / 2, 0, 0] }, 20), ...range(Math.round(high / 0.55), (k) => range(3, (i) => box(wide / 3 - 0.05, 0.48, 0.05, GLASS[(k * 2 + i + seed) % 4]!, { at: [(i - 1) * (wide / 3), 0.3 + k * 0.55, 0.08], surface: 'glass' }))).flat(), rod(wide / 2 - 0.04, wide / 2 - 0.04, 0.05, GLASS[seed % 4]!, { at: [0, high, 0.07], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 20)], { at: [x, y, z], turn: [0, turn, 0] })
   return [
     box(w, wall, d, SKIN, { at: [0, wall / 2, -d / 2 - 3], surface: 'plaster' }), box(w + 0.5, 1.2, d + 0.4, STONE, { at: [0, 0.6, -d / 2 - 3], surface: 'stone' }), ...move(saddle(d + 0.6, w, 8, TILE, 0.7), { at: [0, wall, -d / 2 - 3], turn: [0, Math.PI / 2, 0] }), ...[-3.05, -d - 2.95].map((z) => slab([[-w / 2, 0], [w / 2, 0], [0, 7.8]], 0.3, SKIN, { at: [0, wall, z], surface: 'plaster' })),
     ...[-1, 1].flatMap((k) => range(8, (i) => [frustum(0.9, 1.2, 0.7, 0.4, 7.2, PALE, { at: [k * (w / 2 + 0.4), 0, -5.4 - i * 5.2], surface: 'plaster' }), ...(i < 7 ? arched(k * (w / 2 + 0.02), 2.6, -8 - i * 5.2, 1.5, 3.6, i, (k * Math.PI) / 2) : [])]).flat()),
@@ -96,7 +96,7 @@ export function cathedral(): BufferGeometry[] {
     // The cock turns with the wind.
     ...move([ball(0.3, '#6a4a30', { scale: [1.25, 0.8, 0.45] }, 10), ball(0.15, '#6a4a30', { at: [0.38, 0.3, 0] }, 8), cone(0.05, 0.16, '#c9973c', { at: [0.56, 0.3, 0], turn: [0, 0, -Math.PI / 2] }, 6), slab([[0, 0], [0.06, 0.16], [0.13, 0.05], [0.2, 0.17], [0.26, 0]], 0.04, '#a63226', { at: [0.26, 0.42, 0] }), ...range(4, (i) => slab([[0, 0], [-0.22, 0.44 - i * 0.05], [-0.42, 0.38 - i * 0.14], [-0.16, -0.08]], 0.04, i % 2 ? '#6a4a30' : '#4a3424', { at: [-0.26, 0.02, 0] }))], { at: [0, 37.7, -0.4], turn: [0, 0.6, 0] }),
     // Door, rose window and steps
-    ...portal(PALE), rod(1.25, 1.25, 0.12, PALE, { at: [0, 8.8, 2.94], turn: [Math.PI / 2, 0, 0] }, 28), ...range(8, (i) => rod(0.36, 0.36, 0.06, GLASS[i % 4]!, { at: [Math.cos(i * 0.785) * 0.76, 8.8 + Math.sin(i * 0.785) * 0.76, 3.02], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 14)), ...range(3, (i) => box(8 - i * 1.2, 0.18, 3 - i * 0.8, STONE, { at: [0, 0.09 + i * 0.18, 3.6 - i * 0.2], surface: 'stone' })),
+    ...portal(PALE), rod(1.25, 1.25, 0.12, PALE, { at: [0, 8.8, 2.94], turn: [Math.PI / 2, 0, 0] }, 28), ...range(8, (i) => rod(0.28, 0.28, 0.06, GLASS[i % 4]!, { at: [Math.cos(i * 0.785) * 0.76, 8.8 + Math.sin(i * 0.785) * 0.76, 3.02], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 14)), ...range(3, (i) => box(8 - i * 1.2, 0.18, 3 - i * 0.8, STONE, { at: [0, 0.09 + i * 0.18, 3.6 - i * 0.2], surface: 'stone' })),
   ]
 }
 
@@ -106,7 +106,7 @@ export const HALL = { w: 40, d: 14, h: 6.9 }
 export const market = (): BufferGeometry[] => {
   const { w, d, h } = HALL, half = w / 2
   return [
-    box(w, h, d - 3, '#e2d8c2', { at: [0, h / 2, -(d + 3) / 2], surface: 'plaster' }), box(w + 1, 0.4, d + 1.4, CREAM, { at: [0, h - 0.2, -d / 2 + 0.2] }), box(w + 0.6, 0.3, 4, CREAM, { at: [0, 3.5, -1.5] }), ...range(11, (i) => box(0.45, h, 0.45, CREAM, { at: [-half + 0.5 + (i * (w - 1)) / 10, h / 2, 0.1], surface: 'plaster' })),
+    box(w, h - 0.1, d - 3, '#e2d8c2', { at: [0, h / 2 - 0.05, -(d + 3) / 2], surface: 'plaster' }), box(w + 1, 0.4, d + 1.4, CREAM, { at: [0, h - 0.2, -d / 2 + 0.2] }), box(w + 0.6, 0.3, 4, CREAM, { at: [0, 3.5, -1.5] }), ...range(11, (i) => box(0.45, h, 0.45, CREAM, { at: [-half + 0.5 + (i * (w - 1)) / 10, h / 2, 0.1], surface: 'plaster' })),
     ...range(41, (i) => box(0.12, 2.7, 0.5, i % 4 ? CREAM : '#c9b48a', { at: [-half + 0.3 + (i * (w - 0.6)) / 40, 5.1, 0.35] })), box(w, 2.6, 0.1, '#3a4a4a', { at: [0, 5.05, -2.9], surface: 'glass' }),
     // Shops below: vegetables, fruit in syrup, wool
     ...range(10, (i) => { const x = -half + 2.4 + i * 3.92; return [box(3, 0.8, 1, '#8a6240', { at: [x, 0.4, -1.6], surface: 'planks' }), box(3.2, 2.8, 0.08, '#4a3a2a', { at: [x, 1.7, -2.95], surface: 'planks' }), ...range(18, (k) => ball(0.13, [['#d8412f', '#c23a3a'], ['#e6893a', '#f0b040'], ['#6d9c4a', '#8fb443'], ['#7a3a78', '#a04a68']][i % 4]![k % 2]!, { at: [x - 1.25 + (k % 9) * 0.31, 0.92 + Math.floor(k / 9) * 0.13, -1.75 + Math.floor(k / 9) * 0.34] }, 8)), ball(0.1, '#ffe3ae', { at: [x, 2.7, -1.4], surface: 'lamp' }, 8)] }).flat(),
@@ -127,7 +127,7 @@ export const soyStand = (at: Vec3): BufferGeometry[] => move([box(2.4, 0.8, 0.9,
 export const villa = (seed: number): BufferGeometry[] => {
   const skin = ['#e8dcc0', '#d9b98a', '#e6cfc0', '#cfd4c4'][seed % 4]!, w = 10, d = 7.5, side = seed % 2 ? 1 : -1, tile = ['#8e4a34', '#7a3f30', '#5f5a55'][seed % 3]!
   return [
-    box(w, 5.6, d, skin, { at: [0, 2.8, -d / 2], surface: 'plaster' }), box(w + 0.2, 1.1, d + 0.2, STONE, { at: [0, 0.55, -d / 2], surface: 'stone' }), ...move(saddle(w + 1, d, 4.8, tile, 0.6), { at: [0, 5.6, -d / 2] }), ...[-1, 1].map((k) => slab([[-d / 2, 0], [d / 2, 0], [0, 4.6]], 0.2, skin, { at: [k * (w / 2 - 0.1), 5.6, -d / 2], turn: [0, Math.PI / 2, 0], surface: 'plaster' })),
+    box(w, 5.6, d, skin, { at: [0, 2.8, -d / 2], surface: 'plaster' }), box(w + 0.15, 1.1, d + 0.15, STONE, { at: [0, 0.55, -d / 2], surface: 'stone' }), ...move(saddle(w + 1, d, 4.8, tile, 0.6), { at: [0, 5.6, -d / 2] }), ...[-1, 1].map((k) => slab([[-d / 2, 0], [d / 2, 0], [0, 4.6]], 0.2, skin, { at: [k * (w / 2 - 0.1), 5.6, -d / 2], turn: [0, Math.PI / 2, 0], surface: 'plaster' })),
     // A wing whose gable looks to the garden
     box(4.4, 5.6, 2.4, skin, { at: [side * 2.4, 2.8, 1], surface: 'plaster' }), slab([[-2.2, 0], [2.2, 0], [0, 4.4]], 5.6, skin, { at: [side * 2.4, 5.6, -0.6], surface: 'plaster' }), ...[-1, 1].map((k) => box(5.4, 0.14, 6.6, tile, { at: [side * 2.4 + k * 1.24, 7.72, -0.7], turn: [0, 0, -k * Math.atan2(4.4, 2.2)], surface: 'roof' })),
     ...[-1.3, 0, 1.3].map((x) => beam([side * 2.4 + x, 5.6, 2.24], [side * 2.4 + x, 5.7 + 4.2 * (1 - Math.abs(x) / 2.2), 2.24], 0.14, TIMBER)), beam([side * 2.4 - 2.1, 5.65, 2.25], [side * 2.4 + 2.1, 5.65, 2.25], 0.18, TIMBER), beam([side * 2.4 - 1.2, 7.8, 2.25], [side * 2.4 + 1.2, 7.8, 2.25], 0.14, TIMBER),

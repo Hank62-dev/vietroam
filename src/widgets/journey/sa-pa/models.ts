@@ -27,7 +27,7 @@ export const dyeing = (at: Vec3, turn: number): BufferGeometry[] => move([
 /** The stone church: a nave with pointed windows, and a square tower with a spire in front. The tower looks to +z. */
 export function stoneChurch(): BufferGeometry[] {
   const W = 9.6, L = 24, H = 7
-  const window_ = (w: number, h: number) => [box(w, h, 0.12, '#33424a', { at: [0, h / 2, 0] }), rod(w * 0.5, w * 0.5, 0.12, '#33424a', { at: [0, h, 0], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 1.5] }, 14), ring(w * 0.55, 0.07, '#b9b09c', { at: [0, h, 0.04], scale: [1, 1.5, 1] }, 14, Math.PI), ...[-1, 1].map((k) => box(0.12, h, 0.18, '#b9b09c', { at: [k * w * 0.55, h / 2, 0.02] })), box(0.05, h * 1.3, 0.14, '#c9c0ac', { at: [0, h * 0.65, 0.01] })]
+  const window_ = (w: number, h: number) => [box(w, h, 0.12, '#33424a', { at: [0, h / 2, 0] }), rod(w * 0.5, w * 0.5, 0.12, '#33424a', { at: [0, h, 0], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 1.5] }, 14), ring(w * 0.55, 0.07, '#b9b09c', { at: [0, h, 0.04], scale: [1, 1.5, 1] }, 14, Math.PI), ...[-1, 1].map((k) => box(0.12, h, 0.18, '#b9b09c', { at: [k * w * 0.55, h / 2, 0.02] })), box(0.05, h * 1.3, 0.13, '#c9c0ac', { at: [0, h * 0.65, 0.025] })]
   return [
     box(W + 1, 0.5, L + 5, STONE, { at: [0, 0.2, -L / 2 + 1], surface: 'stone' }), box(W, H, L, STONE, { at: [0, H / 2, -L / 2], surface: 'stone' }), frustum(W + 1.2, L + 1, 0.3, L + 1, 4.6, '#8a4a38', { at: [0, H, -L / 2], surface: 'roof' }), ...[0, -L].map((z) => frustum(W, 0.5, 0.3, 0.5, 4.3, STONE, { at: [0, H, z + (z ? 0.26 : -0.26)], surface: 'stone' })),
     box(17, H - 0.4, 6.4, STONE, { at: [0, H / 2 - 0.2, -L * 0.72], surface: 'stone' }), frustum(17.6, 7.4, 17.6, 0.3, 3.6, '#8a4a38', { at: [0, H - 0.4, -L * 0.72], surface: 'roof' }),

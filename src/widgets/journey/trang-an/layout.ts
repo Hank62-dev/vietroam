@@ -117,7 +117,7 @@ export const SCENERY: Part[] = [
   part('tables', true, 90, () => TABLES.flatMap(({ at }) => table(at))),
   part('temple', false, 320, () => [...temple(), ...plain(([, , z]) => z < -120), ...steps(FLIGHTS[0]!.points, FLIGHTS[0]!.wide, STONE)]),
   part('pavilion', false, 320, () => [...move(twoRoofs(5.8), { at: ISLET }), ...FLIGHTS.slice(1).flatMap(({ points, wide }) => steps(points, wide, STONE)), ...plain(([x, , z]) => x > 80 && z > -60 && z < 0), ...railing([ISLET[0] - 0.4, 0.7, ISLET[2] + 9], [ISLET[0] - 0.4, 0.7, ISLET[2] + 14.6], WOOD)]),
-  part('path', true, 260, () => PATHS.map((points) => ribbon(dense(points, 3), 3, '#a08f70', 'paving', 0.06, height))),
+  part('path', true, 260, () => PATHS.map((points) => ribbon(dense(points, 3), 3, '#a08f70', 'paving', 0.045, height))),
   part('climb', true, 210, () => steps(CLIMB, 2.5, STONE, { rail: '#8d8576' })), part('summit', true, 420, () => [...move(dragon(), { at: [PEAK[0] + 2.2, PEAK[1], PEAK[2] + 0.4], turn: [0, 0.5, 0] }), ...move(bench([0, 0, 0]), { at: BENCHES[2]!.at, turn: [0, BENCHES[2]!.yaw, 0] }), ...range(7, (i) => { const a = -0.72 + i * 0.42, at = (angle: number): Vec3 => [PEAK[0] - Math.cos(angle) * 5.2, PEAK[1], PEAK[2] - Math.sin(angle) * 5.2]; return railing(at(a), at(a + 0.42), '#8d8576', 2) }).flat()]),
   part('caves', true, 60, () => TUNNELS.flatMap((tunnel) => coursesOf(tunnel).courses.filter((_, i) => i % 9 === 4).map(({ at: [x, z], side: [sx, sz], half, high }, i) => { const way = i % 2 ? 1 : -1; return ball(0.13, '#ffd9a0', { at: [x + sx * half * 0.8 * way, high * 0.42, z + sz * half * 0.8 * way], surface: 'lamp' }, 8) }))),
 ]

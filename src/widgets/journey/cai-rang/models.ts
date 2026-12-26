@@ -72,7 +72,7 @@ export function shed(w: number, d: number, high: number, tin = false): BufferGeo
   const rise = d * 0.3, slope = Math.hypot(d / 2 + 0.7, rise), tilt = Math.atan2(rise, d / 2 + 0.7), count = Math.round(w / 3.6)
   return [
     ...range(count + 1, (i) => [-1, 1].map((k) => rod(0.075, 0.09, high, WOOD, { at: [-w / 2 + (i * w) / count, high / 2, (k * d) / 2], surface: 'trunk' }, 8))).flat(), ...[-1, 1].map((k) => box(w + 0.6, 0.12, 0.1, WOOD, { at: [0, high, (k * d) / 2] })), ...range(count + 1, (i) => box(0.1, 0.1, d, WOOD, { at: [-w / 2 + (i * w) / count, high + 0.05, 0] })),
-    ...[-1, 1].flatMap((k) => range(tin ? 1 : 4, (i) => { const f = (i + 0.5) / (tin ? 1 : 4); return box(w + 1.2, tin ? 0.05 : 0.13, slope / (tin ? 1 : 4) + (tin ? 0 : 0.16), tin ? (k > 0 ? TIN : RUST) : i % 2 ? '#9a8050' : '#a88c5a', { at: [0, high + rise * (1 - f) + 0.16, k * (d / 2 + 0.7) * f], turn: [k * tilt, 0, 0], surface: 'planks' }) })), box(w + 1.2, 0.14, 0.4, tin ? TIN : '#8a7244', { at: [0, high + rise + 0.2, 0] }),
+    ...[-1, 1].flatMap((k) => range(tin ? 1 : 4, (i) => { const f = (i + 0.5) / (tin ? 1 : 4); return box(w + 1.2, tin ? 0.05 : 0.13, slope / (tin ? 1 : 4) + (tin ? 0 : 0.16), tin ? (k > 0 ? TIN : RUST) : i % 2 ? '#9a8050' : '#a88c5a', { at: [0, high + rise * (1 - f) + 0.16 + (i % 2) * 0.016, k * (d / 2 + 0.7) * f], turn: [k * tilt, 0, 0], surface: 'planks' }) })), box(w + 1.2, 0.14, 0.4, tin ? TIN : '#8a7244', { at: [0, high + rise + 0.2, 0] }),
   ]
 }
 
@@ -88,14 +88,14 @@ export const HALL = { w: 42, d: 22 }
 const arch = (w: number, h: number): [number, number][] => [[-w / 2, 0], [-w / 2, h - w / 2], ...range(9, (i): [number, number] => { const a = Math.PI - (i / 8) * Math.PI; return [Math.cos(a) * (w / 2), h - w / 2 + Math.sin(a) * (w / 2)] }), [w / 2, h - w / 2], [w / 2, 0]]
 export function marketHall(): BufferGeometry[] {
   const { w, d } = HALL, OCHRE = '#e6b95a', TILE = '#a4553a', bays = 11, bay = w / bays
-  const roof = (rw: number, rd: number, tw: number, td: number, h: number, y: number) => [frustum(rw, rd, tw, td, h, TILE, { at: [0, y, 0], surface: 'roof' }), box(rw, 0.16, rd, '#f0e4c4', { at: [0, y - 0.08, 0] })]
+  const roof = (rw: number, rd: number, tw: number, td: number, h: number, y: number) => [frustum(rw, rd, tw, td, h, TILE, { at: [0, y, 0], surface: 'roof' }), box(rw, 0.16, rd, '#f0e4c4', { at: [0, y - 0.1, 0] })]
   return [
     box(w + 3, 0.3, d + 3, '#a89e8a', { at: [0, 0.15, 0], surface: 'stone' }), box(w, 4.6, d, OCHRE, { at: [0, 2.6, 0], surface: 'plaster' }), ...roof(w + 2.4, d + 2.4, w - 5, d - 6, 2.3, 4.9),
     box(w - 6, 1.9, d - 7, OCHRE, { at: [0, 7.7, 0], surface: 'plaster' }), ...range(9, (i) => [-1, 1].map((k) => box(2.6, 1.1, 0.06, '#4a3a2c', { at: [(i - 4) * 3.7, 7.85, k * ((d - 7) / 2 + 0.02)], surface: 'glass' }))).flat(), ...roof(w - 3.6, d - 4.6, w - 14, 1.2, 2.9, 8.6),
-    ...range(bays, (i) => [-1, 1].flatMap((k) => (i === 5 && k > 0 ? [] : [slab(arch(2.4, 3.3), 0.12, '#3a2f28', { at: [(i - 5) * bay, 0.3, k * (d / 2 + 0.02)] }), box(0.42, 4.6, 0.3, LIME, { at: [(i - 5.5) * bay, 2.6, k * (d / 2 + 0.05)], surface: 'plaster' })]))).flat(),
+    ...range(bays, (i) => [-1, 1].flatMap((k) => (i === 5 && k > 0 ? [] : [slab(arch(2.4, 3.3), 0.12, '#3a2f28', { at: [(i - 5) * bay, 0.3, k * (d / 2 + 0.02)] }), box(0.42, 4.5, 0.3, LIME, { at: [(i - 5.5) * bay, 2.55, k * (d / 2 + 0.05)], surface: 'plaster' })]))).flat(),
     // The entrance: a gable with a clock, and an arch as high as two people
-    box(8, 7, 1.6, OCHRE, { at: [0, 3.8, d / 2 + 0.4], surface: 'plaster' }), slab([[-4.4, 0], [-4.4, 0.6], [-2.6, 1.1], [-1.6, 2.5], [0, 3], [1.6, 2.5], [2.6, 1.1], [4.4, 0.6], [4.4, 0]], 1.7, LIME, { at: [0, 7.2, d / 2 + 0.4], surface: 'plaster' }), slab(arch(4, 5), 0.14, '#2f2722', { at: [0, 0.3, d / 2 + 1.2] }),
-    ...[-1, 1].map((k) => box(0.7, 7.2, 1.9, LIME, { at: [k * 3.7, 3.7, d / 2 + 0.45], surface: 'plaster' })), rod(0.7, 0.7, 0.12, '#f7f3e6', { at: [0, 8.7, d / 2 + 1.28], turn: [Math.PI / 2, 0, 0] }, 26), box(0.05, 0.5, 0.03, '#2a2320', { at: [0, 8.9, d / 2 + 1.36] }), box(0.36, 0.05, 0.03, '#2a2320', { at: [0.15, 8.7, d / 2 + 1.36] }),
+    box(8, 7, 1.64, OCHRE, { at: [0, 3.8, d / 2 + 0.4], surface: 'plaster' }), slab([[-4.4, 0], [-4.4, 0.6], [-2.6, 1.1], [-1.6, 2.5], [0, 3], [1.6, 2.5], [2.6, 1.1], [4.4, 0.6], [4.4, 0]], 1.7, LIME, { at: [0, 7.2, d / 2 + 0.4], surface: 'plaster' }), slab(arch(4, 5), 0.14, '#2f2722', { at: [0, 0.3, d / 2 + 1.2] }),
+    ...[-1, 1].map((k) => box(0.7, 7.3, 1.9, LIME, { at: [k * 3.7, 3.75, d / 2 + 0.45], surface: 'plaster' })), rod(0.7, 0.7, 0.12, '#f7f3e6', { at: [0, 8.7, d / 2 + 1.28], turn: [Math.PI / 2, 0, 0] }, 26), box(0.05, 0.5, 0.03, '#2a2320', { at: [0, 8.9, d / 2 + 1.36] }), box(0.36, 0.05, 0.03, '#2a2320', { at: [0.15, 8.7, d / 2 + 1.36] }),
   ]
 }
 
@@ -107,7 +107,7 @@ export function villa(): BufferGeometry[] {
   return [
     box(w + 1, base, d + 1, '#8f9494', { at: [0, base / 2, 0], surface: 'stone' }), box(w + 1.2, 0.1, d + 1.2, '#c9c6b8', { at: [0, base - 0.04, 0], surface: 'concrete' }), box(w, 5.2, d - 3, WALL, { at: [0, base + 2.6, -1.5], surface: 'plaster' }),
     // A veranda behind five arches
-    ...[-1, 1].map((k) => box(0.3, 2.2, 2.6, WALL, { at: [k * (w / 2 - 0.15), base + 4.1, front - 1.7], surface: 'plaster' })), box(w, 0.2, 3, '#efe8d0', { at: [0, base + 5.1, front - 1.6], surface: 'plaster' }),
+    ...[-1, 1].map((k) => box(0.3, 2.2, 2.6, WALL, { at: [k * (w / 2 - 0.15), base + 4.1, front - 1.7], surface: 'plaster' })), box(w - 0.06, 0.18, 2.9, '#efe8d0', { at: [0, base + 5.1, front - 1.65], surface: 'plaster' }),
     ...range(6, (i) => [box(0.8, 5.2, 0.8, WALL, { at: [(i - 2.5) * bay * 0.965, base + 2.6, front - 0.4], surface: 'plaster' }), box(0.5, 4.4, 0.86, TRIM, { at: [(i - 2.5) * bay * 0.965, base + 2.4, front - 0.4], surface: 'plaster' }), box(1, 0.3, 1, TRIM, { at: [(i - 2.5) * bay * 0.965, base + 3.2, front - 0.4] })]).flat(),
     ...range(5, (i) => { const x = (i - 2) * bay * 0.965; return [slab([[-bay / 2, 0], ...range(11, (k): [number, number] => { const a = Math.PI - (k / 10) * Math.PI; return [Math.cos(a) * (bay / 2 - 0.45), Math.sin(a) * 1.45] }), [bay / 2, 0], [bay / 2, 2], [-bay / 2, 2]], 0.6, WALL, { at: [x, base + 3.2, front - 0.4], surface: 'plaster' }), slab(arch(1.9, 3.5), 0.1, GREEN, { at: [x, base, front - 2.94], surface: 'planks' }), slab(arch(2.25, 3.7), 0.06, TRIM, { at: [x, base, front - 2.98] }), box(0.05, 2.5, 0.05, '#38524a', { at: [x, base + 1.25, front - 2.86] }), ...range(5, (k) => box(1.5, 0.03, 0.03, '#46665c', { at: [x, base + 0.5 + k * 0.45, front - 2.87] }))] }).flat(),
     // Cornices with garlands, vases on the parapet, a low roof of tiles behind it

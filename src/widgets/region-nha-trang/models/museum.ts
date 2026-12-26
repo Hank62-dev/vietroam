@@ -32,7 +32,7 @@ export function museumHall([x, y, z]: Vec3, w: number, d: number, h: number): Bu
   for (const side of [-1, 1]) for (const pz of [-8, -2.7, 2.7, 8]) parts.push(...move(window(), { at: [(side * w) / 2, 2.4, pz], turn: [0, (side * -Math.PI) / 2, 0] }))
   // Pillars and a gable over the door, corner stones, and a band under the windows
   parts.push(...[-3.4, 3.4].flatMap((px) => [rod(0.32, 0.38, 6.4, TRIM, { at: [px, 3.2, front - 0.9] }, 18), box(1, 0.35, 1, TRIM, { at: [px, 6.4, front - 0.9] }), box(1, 0.4, 1, TRIM, { at: [px, 0.2, front - 0.9] })]), box(8.6, 0.6, 1.9, TRIM, { at: [0, 6.85, front - 0.6] }), slab([[-4.5, 0], [4.5, 0], [0, 1.8]], 1.7, CREAM, { at: [0, 7.1, front - 0.6], surface: 'plaster' }))
-  parts.push(...[-1, 1].flatMap((side) => Array.from({ length: 9 }, (_, i) => box(i % 2 ? 0.9 : 1.3, 0.8, 0.62, TRIM, { at: [side * (w / 2 - (i % 2 ? 0.2 : 0.4)), 0.7 + i * 0.95, front] })), ...[-1, 1].map((side) => box(w / 2 - 3.6, 0.28, 0.62, TRIM, { at: [side * (w / 4 + 1.6), 1.7, front] }))))
+  parts.push(...[-1, 1].flatMap((side) => Array.from({ length: 9 }, (_, i) => box(i % 2 ? 0.96 : 1.36, 0.8, 0.62, TRIM, { at: [side * (w / 2 - (i % 2 ? 0.2 : 0.4)), 0.7 + i * 0.95, front] })), ...[-1, 1].map((side) => box(w / 2 - 3.6, 0.28, 0.62, TRIM, { at: [side * (w / 4 + 1.6), 1.7, front] }))))
   return move(parts, { at: [x, y, z] })
 }
 

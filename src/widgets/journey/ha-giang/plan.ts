@@ -70,7 +70,7 @@ export const PLAN: PlacePlan = {
     boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 5, crew: { at: [-2.1, 0.12, 0], look: { body: 'male-adult-09', shirt: '#2c3a5a', trousers: '#22262b', tan: 0.7 }, act: 'scull' } } },
   },
   spots: [
-    { id: 'dung-chan', name: t('Chỗ dừng chân trên đèo'), position: [LOOKOUT.x - 2, TOP + 0.02, -20], yaw: -Math.PI / 2 }, { id: 'xom', name: t('Xóm trên đèo'), position: [YARD.x + 7, TOP, -22], yaw: Math.PI / 2 }, { id: 'loi-xuong', name: t('Lối xuống sông'), position: [roadX(58) + 1, TOP + 1.6, 57], yaw: -Math.PI / 2 },
+    { id: 'dung-chan', name: t('Chỗ dừng chân trên đèo'), position: [LOOKOUT.x - 2, TOP + 0.02, -20], yaw: -Math.PI / 2 }, { id: 'xom', name: t('Xóm trên đèo'), position: [YARD.x + 2.5, TOP, -22], yaw: Math.PI / 2 }, { id: 'loi-xuong', name: t('Lối xuống sông'), position: [roadX(58) + 1, TOP + 1.6, 57], yaw: -Math.PI / 2 },
     { id: 'ben-nho-que', name: t('Bến thuyền Nho Quế'), position: [LANDING.x - 1, LANDING.y, 100], yaw: -Math.PI / 2 }, { id: 'mom-da', name: t('Mỏm đá trên đèo'), position: [KNOLL[0], KNOLL[1], KNOLL[2] - 1], yaw: 0 },
   ],
   landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,

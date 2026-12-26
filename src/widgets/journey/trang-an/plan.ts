@@ -75,7 +75,7 @@ export const PLAN: PlacePlan = {
     boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 3.4, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-09', shirt: '#7a4f86', trousers: '#2b2f36', tan: 0.7, hat: true }, act: 'scull' } } },
   },
   spots: [
-    { id: 'ben-thuyen', name: t('Bến thuyền Tràng An'), position: [-8, FLAT, 116], yaw: 0 }, { id: 'phu-khong', name: t('Sân Phủ Khống'), position: [TEMPLE[0], TEMPLE[1] + 0.06, TEMPLE[2] + 11], yaw: 0 }, { id: 'dinh-giua-ho', name: t('Đình giữa hồ'), position: [ISLET[0], ISLET[1] + 0.6, ISLET[2] + 1], yaw: 0.8 },
+    { id: 'ben-thuyen', name: t('Bến thuyền Tràng An'), position: [-8, FLAT, 116], yaw: 0 }, { id: 'phu-khong', name: t('Sân Phủ Khống'), position: [TEMPLE[0], TEMPLE[1] + 0.06, TEMPLE[2] + 11], yaw: 0 }, { id: 'dinh-giua-ho', name: t('Đình giữa hồ'), position: [ISLET[0] + 0.6, ISLET[1] + 0.02, ISLET[2] + 6.4], yaw: 0.25 },
     { id: 'chan-hang-mua', name: t('Chân núi Hang Múa'), position: [84, height(84, 133.6), 133.6], yaw: -Math.PI / 2 }, { id: 'dinh-hang-mua', name: t('Đỉnh Hang Múa'), position: [PEAK[0] - 1, PEAK[1], PEAK[2] + 1.8], yaw: 1 },
   ],
   landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,

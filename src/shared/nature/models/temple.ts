@@ -50,7 +50,7 @@ export function hall(w: number, d: number, look: HallLook = {}): BufferGeometry[
         // Folding doors with bars above and panels below
         ...range(bays, (i) => range(4, (k) => {
           const x = -w / 2 + bay * (i + (k + 0.5) / 4), wide = bay / 4 - 0.05, tall = high - 0.5
-          return [box(wide, tall, 0.06, '#2a1a12', { at: [x, tall / 2, front] }), box(wide, tall * 0.36, 0.1, doors, { at: [x, tall * 0.2, front], surface: 'planks' }), ...range(4, (n) => box(0.035, tall * 0.56, 0.09, doors, { at: [x - wide / 2 + (wide * (n + 0.5)) / 4, tall * 0.68, front] })), box(wide, 0.07, 0.11, doors, { at: [x, tall * 0.4, front] }), box(wide, 0.09, 0.11, doors, { at: [x, tall - 0.04, front] })]
+          return [box(wide - 0.012, tall, 0.06, '#2a1a12', { at: [x, tall / 2, front] }), box(wide, tall * 0.36, 0.1, doors, { at: [x, tall * 0.2, front], surface: 'planks' }), ...range(4, (n) => box(0.035, tall * 0.56, 0.09, doors, { at: [x - wide / 2 + (wide * (n + 0.5)) / 4, tall * 0.68, front] })), box(wide, 0.07, 0.11, doors, { at: [x, tall * 0.4, front] }), box(wide, 0.09, 0.11, doors, { at: [x, tall - 0.04, front] })]
         })).flat(2),
       ]),
       ...move(curvedRoof(w + 2.6, d + 2.6, roof, look), { at: [0, high - 0.08, 0] }),
@@ -80,8 +80,8 @@ export function threeGates(w: number, h: number, { wall = LIME, tile = TILE, tri
   const arch = (cx: number, wide: number, tall: number, high: number): BufferGeometry[] => {
     const open = tall * 0.6, hole = wide * 0.5, r = hole / 2
     return [...[-1, 1].map((k) => box((wide - hole) / 2, high, deep, wall, { at: [cx + k * (hole / 2 + (wide - hole) / 4), high / 2, 0], surface: 'plaster' })), slab([...round(r).map(([x, y]): [number, number] => [x, y + open]), [r, high], [-r, high]], deep, wall, { at: [cx, 0, 0], surface: 'plaster' }),
-      // A raised band follows the opening, on both sides
-      slab([[-r - 0.16, 0.02], [-r, 0.02], ...round(r).map(([x, y]): [number, number] => [x, y + open]), [r, 0.02], [r + 0.16, 0.02], ...round(r + 0.16).map(([x, y]): [number, number] => [x, y + open]).reverse()], deep + 0.14, trim, { at: [cx, 0, 0], surface: 'plaster' })]
+      // A raised band follows the opening on both sides, and lines the vault: 2 cm inside it, or the two would flicker
+      slab([[-r - 0.16, 0.02], [0.02 - r, 0.02], ...round(r - 0.02).map(([x, y]): [number, number] => [x, y + open]), [r - 0.02, 0.02], [r + 0.16, 0.02], ...round(r + 0.16).map(([x, y]): [number, number] => [x, y + open]).reverse()], deep + 0.14, trim, { at: [cx, 0, 0], surface: 'plaster' })]
   }
   return [
     ...arch(0, mid, h * 0.72, h), ...[-1, 1].flatMap((k) => arch(k * (mid / 2 + side / 2), side, low, low)), ...[-w / 2, -mid / 2, mid / 2, w / 2].map((x) => box(0.42, (Math.abs(x) < w / 2 ? h : low) + 0.15, deep + 0.3, trim, { at: [x, ((Math.abs(x) < w / 2 ? h : low) + 0.15) / 2, 0], surface: 'plaster' })),

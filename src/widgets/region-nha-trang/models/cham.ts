@@ -22,7 +22,7 @@ function storey(width: number, y: number, height: number, ribs: number[]): Buffe
   return [
     box(width, height, width, BRICK, { at: [0, y + height / 2, 0], ...brick }),
     ...onSides(() => ribs.flatMap((share) => [
-      box(width * 0.085, height, 0.34, PALE, { at: [share * width, y + height / 2, width / 2 + 0.05], ...brick }), box(width * 0.045, height * 0.96, 0.34, BRICK, { at: [share * width, y + height / 2, width / 2 + 0.15], ...brick }), box(width * 0.012, height * 0.92, 0.34, DEEP, { at: [share * width, y + height / 2, width / 2 + 0.18], ...brick }),
+      box(width * 0.085, height - 0.04, 0.36, PALE, { at: [share * width, y + height / 2, width / 2 + 0.05], ...brick }), box(width * 0.045, height * 0.96, 0.34, BRICK, { at: [share * width, y + height / 2, width / 2 + 0.15], ...brick }), box(width * 0.012, height * 0.92, 0.34, DEEP, { at: [share * width, y + height / 2, width / 2 + 0.18], ...brick }),
     ])),
   ]
 }

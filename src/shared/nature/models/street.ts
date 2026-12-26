@@ -57,15 +57,15 @@ export function house({ w, d, floors, style, wall, shutter, tile = '#8f4a35', go
   if (floors > 1) parts.push(box(w, high - low, d, wall, { at: [0, (high + low) / 2, -d / 2], surface: skin }))
   for (let f = 1; f < floors; f++) {
     const y = low + (f - 1) * storey
-    parts.push(box(w + 0.12, 0.14, 0.24, trim, { at: [0, y + 0.02, 0.06] }))
+    parts.push(box(w + 0.03, 0.14, 0.24, trim, { at: [0, y + 0.02, 0.06] }))
     for (let i = 0; i < windows; i++) parts.push(...opening(-w / 2 + (w * (i + 0.5)) / windows, y + storey * 0.52, Math.min(0.95, (w / windows) * 0.42), style === 'wood' ? 1.2 : 1.6, style === 'modern' ? null : shutter, seed * 13 + f * 5 + i, trim))
     if (style !== 'wood' && chance(seed + f * 3) < (style === 'modern' ? 0.8 : 0.45)) parts.push(box(w * 0.9, 0.12, 0.95, trim, { at: [0, y + 0.1, 0.48] }), box(w * 0.9, 0.05, 0.05, IRON, { at: [0, y + 1.02, 0.92] }), ...range(Math.round(w * 4), (i) => rod(0.012, 0.012, 0.9, IRON, { at: [-w * 0.44 + (w * 0.88 * i) / (Math.round(w * 4) - 1), y + 0.58, 0.92] }, 4)), ...(chance(seed + f) < 0.6 ? range(3, (i) => ball(0.2, ['#4d8a34', '#c04a6a', '#5a8f3a'][i]!, { at: [(i - 1) * w * 0.27, y + 0.34, 0.72], surface: 'leaves' }, 7)) : []))
   }
   // Roof
   const up = (pieces: BufferGeometry[]) => parts.push(...move(pieces, { at: [0, high, -d / 2] }))
-  if (style === 'old' || style === 'wood') up([frustum(w + 0.3, d + 0.9, w + 0.3, 0.25, Math.min(d * 0.26, 2.6), tile, { surface: 'roof' }), ...[-1, 1].map((k) => frustum(0.24, d + 0.3, 0.24, 0.3, Math.min(d * 0.26, 2.6) + 0.25, wall, { at: [k * (w / 2 + 0.06), 0, 0], surface: skin }))])
+  if (style === 'old' || style === 'wood') up([frustum(w + 0.3, d + 0.9, w + 0.3, 0.25, Math.min(d * 0.26, 2.6), tile, { surface: 'roof' }), ...[-1, 1].map((k) => frustum(0.24, d + 0.3, 0.24, 0.3, Math.min(d * 0.26, 2.6) + 0.25, wall, { at: [k * (w / 2 - 0.1), 0, 0], surface: skin }))])
   else if (style === 'french') up([box(w + 0.5, 0.22, d + 0.5, trim, { at: [0, 0.1, 0] }), frustum(w + 0.2, d + 0.2, w * 0.4, 0.4, 1.9, tile, { at: [0, 0.2, 0], surface: 'roof' })])
-  else up([box(w + 0.2, 0.7, d + 0.1, trim, { at: [0, 0.3, 0] }), box(w * 0.5, 2.2, d * 0.3, wall, { at: [w * 0.12, 1.4, -d * 0.2], surface: 'plaster' }), rod(0.55, 0.55, 1.2, '#b9c3c8', { at: [-w * 0.24, 1.6, d * 0.12], turn: [0, 0, Math.PI / 2], surface: 'steel' }, 12), box(1.3, 0.08, 0.8, '#5a6266', { at: [-w * 0.24, 1.0, d * 0.12] }), ...[-0.55, 0.55].flatMap((x) => [-0.32, 0.32].map((z) => rod(0.03, 0.03, 0.4, '#5a6266', { at: [-w * 0.24 + x, 0.8, d * 0.12 + z] }, 5)))])
+  else up([box(w + 0.03, 0.7, d + 0.1, trim, { at: [0, 0.3, 0] }), box(w * 0.5, 2.2, d * 0.3, wall, { at: [w * 0.12, 1.4, -d * 0.2], surface: 'plaster' }), rod(0.55, 0.55, 1.2, '#b9c3c8', { at: [-w * 0.24, 1.6, d * 0.12], turn: [0, 0, Math.PI / 2], surface: 'steel' }, 12), box(1.3, 0.08, 0.8, '#5a6266', { at: [-w * 0.24, 1.0, d * 0.12] }), ...[-0.55, 0.55].flatMap((x) => [-0.32, 0.32].map((z) => rod(0.03, 0.03, 0.4, '#5a6266', { at: [-w * 0.24 + x, 0.8, d * 0.12 + z] }, 5)))])
   return parts
 }
 /** The same house from afar. */
