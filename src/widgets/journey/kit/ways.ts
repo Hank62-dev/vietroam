@@ -32,7 +32,7 @@ export function ribbon(points: readonly Vec3[], wide: number, color: string, sur
     const a = points[Math.max(i - 1, 0)]!, b = points[Math.min(i + 1, points.length - 1)]!, long = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, nx = -(b[2] - a[2]) / long, nz = (b[0] - a[0]) / long
     return range(5, (k): Vec3 => { const aside = (k / 4 - 0.5) * wide, x = at[0] + nx * aside, z = at[2] + nz * aside; return [x, (height ? height(x, z) : at[1]) + up, z] })
   })
-  return loft(rows.map((row) => row.reverse()), color, { surface })
+  return loft(rows, color, { surface })
 }
 /** More points along the same line, `step` metres apart. */
 export const dense = (points: readonly Vec3[], step: number): Vec3[] => [...legsOf(points).flatMap(({ from, dx, dy, dz, flat }) => { const count = Math.max(Math.round(flat / step), 1); return range(count, (i): Vec3 => [from[0] + (dx * i) / count, from[1] + (dy * i) / count, from[2] + (dz * i) / count]) }), points.at(-1)!]
