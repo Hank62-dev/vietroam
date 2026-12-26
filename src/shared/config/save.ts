@@ -10,6 +10,10 @@ export interface SaveData {
   tastedFoodIds: string[]
   /** Destinations whose story is finished. */
   stampIds: string[]
+  /** Which parts of each destination have their colours back, one bit for each square. */
+  painted: Record<string, string>
+  /** Destinations without a single spot of pencil left. */
+  wonderIds: string[]
   /** Zones the player has set foot in, and may travel back to. */
   visitedSpotIds: string[]
   /** How many there are of the things that run out or are collected. */

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { usePainted } from '@/entities/paint'
 import { playerView, requestTravel, usePlayerStore } from '@/entities/player'
-import { KeyCap } from '@/entities/settings'
+import { KeyCap, useSettings } from '@/entities/settings'
 import { dayClock } from '@/entities/time-of-day'
 import { t } from '@/shared/i18n'
 import { KeyHints } from './KeyHints'
@@ -64,7 +65,7 @@ export function PlayHud({ spots, reachable, extraSpots, goal, fresh, aboard, onV
     return () => clearTimeout(timer)
   }, [])
 
-  const here = zone?.id
+  const here = zone?.id, { percent } = usePainted(), living = useSettings((state) => state.living)
   useEffect(() => { if (here && !aboard) onVisit(here) }, [here, aboard, onVisit])
 
   const places = [...spots.filter(({ id }) => id === here || reachable.includes(id)), ...extraSpots], hour = useHour()
@@ -93,8 +94,10 @@ export function PlayHud({ spots, reachable, extraSpots, goal, fresh, aboard, onV
             {places.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>}
-        <p className="col-span-full w-fit max-w-sm rounded-md bg-ink/75 px-4 py-2 text-sm text-pretty"><span className="block text-xs tabular-nums opacity-80">{partOfDay(hour)}, {formatHour(hour)}</span>{goal}</p>
-        {!aboard && <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] text-shadow-lg sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>}
+        <p className="col-span-full w-fit max-w-sm rounded-md bg-ink/75 px-4 py-2 text-sm text-pretty"><span className="block text-xs tabular-nums opacity-80">{partOfDay(hour)}, {formatHour(hour)}</span>{goal}
+          {living && <span className="mt-2 flex items-center gap-2 text-xs tabular-nums"><span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper/25"><span className="block h-full origin-left rounded-full bg-paper transition-transform duration-700" style={{ transform: `scaleX(${percent / 100})` }} /></span>{t('Đã lên màu {0}%', percent)}</span>}
+        </p>
+        {!aboard && <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] [text-shadow:0_0_2px_var(--color-ink),0_0_10px_var(--color-ink),0_1px_22px_var(--color-ink)] sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>}
       </div>
       <KeyHints shown={hint && !aboard && !moving} />
     </div>

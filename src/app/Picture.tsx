@@ -1,12 +1,15 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { Mesh, Points, Texture, Vector2, type Material, type Object3D, type Scene } from 'three'
+import { Matrix4, Mesh, Points, Texture, Vector2, Vector3, type Camera, type Material, type Object3D, type PerspectiveCamera, type Scene } from 'three'
+import { SKETCHED, world } from '@/entities/paint'
 import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
+import { dayClock } from '@/entities/time-of-day'
 import { FULL_DPR } from '@/shared/config/debug'
 import { createDarkroom, type Darkroom } from '@/shared/lib/darkroom'
 import { drawAgain, drawn as rest, drawsNow } from '@/shared/lib/pace'
 import { createPass, SCREEN, type Pass } from '@/shared/lib/post'
+import { smoothstep } from '@/shared/lib/math'
 import { complete, share } from '@/shared/lib/readiness'
 import { shaderCount, shadersReady } from '@/shared/lib/shaders'
 import { bayUniforms } from '@/shared/nature/shaders/common'
@@ -24,6 +27,19 @@ const REHEARSALS = 14
 function sharpen({ uniforms }: Pass, size: Vector2, share: number) {
   (uniforms.uSize!.value as Vector2).copy(size)
   uniforms.uSharp!.value = 0.35 + 0.9 * Math.max(1 - share, 0)
+}
+
+/** Seconds in which the colours drain out of the world. */
+const DRAIN = 2.2
+
+/** Tells the drawing where the camera is, so that its strokes stay on the things they belong to. */
+function lookThrough({ uniforms }: Pass, camera: Camera) {
+  const { near, far } = camera as PerspectiveCamera, hour = dayClock.hour
+  ;(uniforms.uRange!.value as Vector2).set(near, far)
+  ;(uniforms.uUnproject!.value as Matrix4).multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
+  ;(uniforms.uEye!.value as Vector3).setFromMatrixPosition(camera.matrixWorld)
+  uniforms.uInk!.value = world.ink
+  uniforms.uDay!.value = smoothstep(4.9, 6.4, hour) * (1 - smoothstep(17.7, 19, hour))
 }
 
 /** Every picture that lies on something in the scene. */
@@ -54,20 +70,24 @@ interface Props {
  * Nothing is drawn before the place is complete, its shaders are made and its pictures lie on the card.
  */
 export function Picture({ onReady, onStep }: Props) {
-  const quality = useQuality(), gl = useThree((state) => state.gl), room = useRef<Darkroom>(null), screen = useRef<Pass>(null), drawn = useRef(''), frames = useRef(0)
+  const quality = useQuality(), gl = useThree((state) => state.gl), room = useRef<Darkroom>(null), screen = useRef<Pass>(null), sketch = useRef<Pass>(null), drawn = useRef(''), frames = useRef(0)
   const stage = useRef<'building' | 'shaders' | 'pictures' | 'ready'>('building'), quiet = useRef(0), since = useRef(0), waiting = useRef<Texture[]>([]), hidden = useRef<(() => void)[]>([])
   useEffect(() => {
-    const made = createDarkroom({ corners: quality === 'high', samples: quality === 'high' ? 4 : 2 }), pass = createPass({ tColor: { value: made.texture }, uSize: { value: new Vector2() }, uSharp: { value: 0 } }, SCREEN)
+    const made = createDarkroom({ corners: quality === 'high', samples: quality === 'high' ? 4 : 2 }), pass = createPass({ tColor: { value: made.texture }, uSize: { value: new Vector2() }, uSharp: { value: 0 } }, SCREEN), page = createPass({
+      tColor: { value: made.texture }, tDepth: { value: made.depth }, uSize: { value: new Vector2() }, uRange: { value: new Vector2() }, uSharp: { value: 0 },
+      tCover: { value: world.texture }, uEdge: { value: world.edge }, uUnproject: { value: new Matrix4() }, uEye: { value: new Vector3() }, uInk: { value: 0 }, uDay: { value: 1 },
+    }, SKETCHED)
     room.current = made
     screen.current = pass
+    sketch.current = page
     drawn.current = ''
     drawAgain()
-    return () => { room.current = screen.current = null; made.dispose(); pass.dispose() }
+    return () => { room.current = screen.current = sketch.current = null; made.dispose(); pass.dispose(); page.dispose() }
   }, [quality, gl])
 
   // A positive priority makes this the one place that draws.
-  useFrame(({ scene, camera }) => {
-    if (!room.current || !screen.current) return
+  useFrame(({ scene, camera }, delta) => {
+    if (!room.current || !screen.current || !sketch.current) return
     if (stage.current === 'building') {
       since.current ||= performance.now()
       quiet.current = complete() ? quiet.current + 1 : 0
@@ -76,6 +96,7 @@ export function Picture({ onReady, onStep }: Props) {
       stage.current = 'shaders'
       room.current.ask(gl, scene, camera)
       screen.current.ask(gl, true)
+      sketch.current.ask(gl, true)
       const wanted = shaderCount(gl)
       void shadersReady(gl, (ready) => onStep(0.55 + ready * 0.25)).then(() => {
         waiting.current = texturesOf(scene)
@@ -102,8 +123,12 @@ export function Picture({ onReady, onStep }: Props) {
     drawn.current = now
     gl.info.reset()
     room.current.expose(gl, scene, camera, x, y)
-    sharpen(screen.current, pixels, gl.getPixelRatio() / FULL_DPR)
-    screen.current.draw(gl)
+    // The colours drain out of the world when the game begins, and come back where the player has been.
+    world.ink += Math.sign(world.wanted - world.ink) * Math.min(Math.abs(world.wanted - world.ink), delta / DRAIN)
+    const pass = world.ink > 0 ? sketch.current : screen.current
+    if (world.ink > 0) lookThrough(pass, camera)
+    sharpen(pass, pixels, gl.getPixelRatio() / FULL_DPR)
+    pass.draw(gl)
     if (++frames.current === 2) onReady()
     if (frames.current >= 2) rest()
   }, 1)

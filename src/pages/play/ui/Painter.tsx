@@ -1,0 +1,49 @@
+import { useFrame } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { openCover, usePainted, world, type Cover } from '@/entities/paint'
+import { playerView } from '@/entities/player'
+import { updateProgress, useProgress } from '@/entities/progress'
+import { useSession } from '@/entities/session'
+import { useSettings } from '@/entities/settings'
+import { gameClock } from '@/shared/lib/game-clock'
+import { deeds, NEAR_FEET, tellPainted } from '../paint'
+import { region } from '../region'
+
+const { id, shape: { edge }, sounds } = region(), counts = (x: number, z: number) => sounds.ground(x, 0, z) !== 'water'
+/** Metres between two dabs of the brush, and seconds between two looks at the whole page. */
+const STRIDE = 5, PAUSE = 2
+
+/** Colour follows the player: a little around the feet, and far more from everything that is done for the place and its people. */
+export function Painter() {
+  const cover = useRef<Cover>(null), known = useRef(new Set<string>()), last = useRef({ x: Infinity, z: Infinity }), since = useRef(0), living = useSettings((state) => state.living)
+  useEffect(() => {
+    if (!edge) return
+    const { save } = useProgress.getState(), page = openCover(edge, save.painted[id])
+    for (const deed of deeds(save)) { known.current.add(deed.id); page.paint(deed.x, deed.z, deed.radius, deed.radius) }
+    page.step(0)
+    cover.current = page
+    usePainted.setState({ percent: Math.floor(page.share(counts) * 100) })
+    return () => { cover.current = world.cover = null; world.wanted = 0 }
+  }, [])
+  useEffect(() => { world.wanted = living && edge ? 1 : 0 }, [living])
+
+  useFrame((_, delta) => {
+    const page = cover.current, { mode } = useSession.getState()
+    if (!page || mode === 'arriving' || mode === 'journal') return
+    const { x, z } = playerView.position, first = last.current.x === Infinity
+    if (playerView.safe && Math.hypot(x - last.current.x, z - last.current.z) > STRIDE) {
+      page.paint(x, z, NEAR_FEET, first ? 0 : NEAR_FEET - 14)
+      last.current = { x, z }
+    }
+    const { save } = useProgress.getState()
+    for (const deed of deeds(save)) if (!known.current.has(deed.id)) { known.current.add(deed.id); page.paint(deed.x, deed.z, deed.radius, 4) }
+    if (page.step(Math.min(delta, 0.1))) world.texture.needsUpdate = true
+    if (gameClock.elapsed - since.current < PAUSE) return
+    since.current = gameClock.elapsed
+    const percent = Math.floor(page.share(counts) * 100), kept = page.keep()
+    if (percent !== usePainted.getState().percent) usePainted.setState({ percent })
+    if (kept !== save.painted[id]) updateProgress(({ painted }) => ({ painted: { ...painted, [id]: kept } }))
+    if (percent >= 96 && !save.wonderIds.includes(id)) tellPainted()
+  })
+  return null
+}

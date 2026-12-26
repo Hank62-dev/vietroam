@@ -128,6 +128,11 @@ const en: Dictionary = {
   'Cabin sắp tới, đợi một chút…': 'A cabin is coming, just a moment…',
   'Xuống {0}': 'Get off at {0}',
   'Đang tới {0}, còn {1} giây': 'On the way to {0}, {1} seconds left',
+  'Ông chỉ vẽ tới đây. Phía ngoài chưa có trong sổ, mình quay lại nha.': 'This is as far as he drew. Beyond it the page is still empty, so let us turn back.',
+  'Đã lên màu {0}%': '{0}% in colour',
+  'Cả trang đã lên màu. Không sót chỗ nào!': 'The whole page has its colours back. Not a spot is missing!',
+  'Chỗ chưa tới là tranh chì': 'Places not reached yet are pencil drawings',
+  'Đi tới đâu, làm được gì thì màu loang ra tới đó. Tắt đi thì mọi thứ có màu sẵn.': 'Colour spreads to wherever you go and from whatever you do there. Turned off, everything has its colours from the start.',
 
   // Hours and resting
   'Đêm khuya': 'Late at night',

@@ -14,6 +14,7 @@ import { useRide } from '@/features/ride-cable-car'
 import { Soundscape } from '@/features/soundscape'
 import { gameClock } from '@/shared/lib/game-clock'
 import { ArrivalCamera } from './ArrivalCamera'
+import { Painter } from './Painter'
 import { ReadingCamera } from './ReadingCamera'
 import { guides, openTargets, recordShot, startPlace } from '../model'
 import { region } from '../region'
@@ -45,6 +46,7 @@ export default function PlayScene() {
       {mode === 'arriving' && here.arrival && <ArrivalCamera flight={here.arrival} />}
       {!partner && !view && mode !== 'arriving' && <Guides targets={lights} />}
       {mode === 'walk' && !aboard && !riding && <TargetFinder targets={targets} />}
+      <Painter />
       <Soundscape map={here.sounds} music={mode !== 'arriving'} />
       {mode === 'photo' && <PhotoCamera world={world} landmarks={here.landmarks} sketches={here.sketches} completedSketchIds={save.completedSketchIds} onShot={recordShot} />}
     </>

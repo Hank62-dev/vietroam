@@ -5,7 +5,7 @@ import { START_BAG, type SaveData } from '@/shared/config/save'
 const FIRST_HOUR = 5.6
 
 export const emptySave = (): SaveData => ({
-  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
+  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], painted: {}, wonderIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
 })
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
@@ -35,6 +35,8 @@ export function readSave(stored: unknown): SaveData {
     metNpcIds: strings(stored.metNpcIds),
     tastedFoodIds: strings(stored.tastedFoodIds),
     stampIds: strings(stored.stampIds),
+    painted: isRecord(stored.painted) ? Object.fromEntries(Object.entries(stored.painted).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length < 1000)) : {},
+    wonderIds: strings(stored.wonderIds),
     visitedSpotIds: strings(stored.visitedSpotIds),
     bag: isRecord(stored.bag) ? Object.fromEntries(Object.entries(stored.bag).filter((entry): entry is [string, number] => isNumber(entry[1]) && entry[1] >= 0).map(([id, count]) => [id, Math.min(Math.floor(count), 99)])) : fresh.bag,
     outfit: typeof stored.outfit === 'string' ? stored.outfit : fresh.outfit,
