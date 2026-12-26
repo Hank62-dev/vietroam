@@ -8,6 +8,7 @@ import { useSession } from '@/entities/session'
 import { Angling, Things } from '@/features/do-task'
 import { Guides, TargetFinder } from '@/features/interact'
 import { Player } from '@/features/move-player'
+import { Cartographer, Footprints } from '@/features/navigate'
 import { PhotoCamera } from '@/features/photo-mode'
 import { useBoat } from '@/features/ride-boat'
 import { useFair } from '@/features/ride-fair'
@@ -50,6 +51,8 @@ export default function PlayScene() {
       {!partner && !view && mode !== 'arriving' && <Guides targets={lights} />}
       {mode === 'walk' && !aboard && !riding && <TargetFinder targets={targets} />}
       <Painter />
+      {!aboard && <Footprints place={here} world={world} />}
+      {mode !== 'arriving' && <Cartographer shape={here.shape} isLand={here.isLand} onSand={here.onSand} />}
       <Things tasks={here.tasks} save={save} />
       <Angling />
       <Soundscape map={here.sounds} music={mode !== 'arriving'} />
