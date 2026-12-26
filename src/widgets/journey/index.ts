@@ -1,5 +1,6 @@
 /** Destinations made with the same kit. Each is only fetched when somebody goes there. */
 export const PLACES = {
+  'cai-rang': async () => (await import('./cai-rang')).region,
   'da-nang': async () => (await import('./da-nang')).region,
   'ha-giang': async () => (await import('./ha-giang')).region,
   'ha-noi': async () => (await import('./ha-noi')).region,
