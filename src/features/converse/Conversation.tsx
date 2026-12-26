@@ -5,7 +5,7 @@ import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Icon } from '@/shared/ui/icons'
-import { answer, LETTERS, pickedBy } from './script'
+import { answer, LETTERS, pickedBy, spokenFor } from './script'
 
 /** One line at a time at the bottom of the screen. An answer decides what comes after it. */
 export function Conversation({ name, lines, onEnd }: { name: string; lines: readonly Line[]; onEnd: () => void }) {
@@ -25,6 +25,13 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
     return () => removeEventListener('keydown', listen)
   }, [])
   useShortcut('act', go, !line?.choices)
+  // What An says needs no button: the other one just replies.
+  const mine = line?.from === 'me' && !line.choices ? line.text : null, reply = useEffectEvent(go), picked = answered && at === 0
+  useEffect(() => {
+    if (mine === null) return
+    const timer = setTimeout(() => reply(), spokenFor(mine, picked))
+    return () => clearTimeout(timer)
+  }, [mine, picked, at, script])
   useShortcut('Escape', onEnd)
   useEffect(() => {
     if (document.pointerLockElement) document.exitPointerLock()
@@ -50,13 +57,13 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
         </div>
       ) : (
         <div aria-live="polite" className="flex items-center gap-4">
-          <p key={at} className="flex-1 animate-rise text-pretty">
+          <p key={at} className="flex min-h-11 flex-1 animate-rise items-center text-pretty"><span>
             <b className={`mr-2 font-bold ${line.from === 'me' ? 'text-paper/75' : 'text-[#ffd98a]'}`}>{line.from === 'me' ? t('Bạn') : name}</b>
             {line.text}
-          </p>
-          <button ref={first} type="button" aria-label={at + 1 < script.length ? t('Tiếp') : t('Xong')} onClick={go} className="grid size-11 shrink-0 cursor-pointer place-items-center self-end rounded-full bg-paper text-ink hover:bg-white [&_svg]:size-5 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[2.4] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]">
+          </span></p>
+          {mine === null && <button ref={first} type="button" aria-label={at + 1 < script.length ? t('Tiếp') : t('Xong')} onClick={go} className="grid size-11 shrink-0 cursor-pointer place-items-center self-end rounded-full bg-paper text-ink hover:bg-white [&_svg]:size-5 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[2.4] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]">
             <Icon name={at + 1 < script.length ? 'next' : 'done'} />
-          </button>
+          </button>}
         </div>
       )}
     </section>
