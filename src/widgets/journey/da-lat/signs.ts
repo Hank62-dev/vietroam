@@ -1,6 +1,7 @@
 import type { Vec3 } from '@/shared/lib/world'
 import type { Sign } from '@/shared/nature/Signs'
-import { before, shopName } from '@/shared/nature/models/street'
+import { before } from '@/shared/nature/models/street'
+import { shopName } from '@/shared/nature/models/shop-names'
 import { MARKET, STATION, TRAI_MAT } from './land'
 import { ROWS } from './layout'
 

@@ -1,5 +1,6 @@
 import type { Sign } from '@/shared/nature/Signs'
-import { before, shopName } from '@/shared/nature/models/street'
+import { before } from '@/shared/nature/models/street'
+import { shopName } from '@/shared/nature/models/shop-names'
 import { SHRINE } from './land'
 import { ROWS } from './layout'
 

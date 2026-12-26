@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { shopName, type HouseLook } from '@/shared/nature/models/street'
+import { shopName } from '@/shared/nature/models/shop-names'
+import type { HouseLook } from '@/shared/nature/models/street'
 
 const look = (goods: HouseLook['goods']) => ({ goods }) as HouseLook, WORDS = ['ĐÈN LỒNG', 'CAO LẦU', 'MAY ĐO', 'TRÀ SỮA', 'KHÁCH SẠN', 'TRÀ THẢO MỘC']
 it('never writes lanterns over a shop of cloth', () => {
