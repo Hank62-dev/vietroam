@@ -1,9 +1,11 @@
 import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
+import { AO_DAI, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { bush, frangipani, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
+import { GoldenTurtle } from './GoldenTurtle'
 import { CITY, JADE, land, onLawn, TURTLE } from './land'
 import * as made from './layout'
 import { SIGNS } from './signs'
@@ -66,7 +68,7 @@ export const PLAN: PlacePlan = {
   goals: { meet: t('Tìm cô Nhàn bán nước chè bên bờ hồ.'), back: t('Ba tranh đã đủ màu. Về bờ hồ gặp cô Nhàn.'), done: t('Đã nhận con dấu Hà Nội. Đi một vòng hồ lúc phố lên đèn nhé.') },
   arrival: { seconds: 24, path: [[[150, 74, 150], [0, 6, 0]], [[70, 44, 100], [0, 6, 20]], [[34, 20, 84], [2, 5, 30]], [[6, 9, 74], [6, 4, 20]], [[-22, 6, 62], [10, 3.4, 10]], [[-44, 4, 52], [0, 3.4, 40]]] },
   stage: {
-    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS,
+    Modern: GoldenTurtle, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.2 }), walks: made.WALKS,
     plants: [{ make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: () => frangipani(2), spots: [{ at: [JADE.x + 5, CITY, JADE.z + 3], turn: 1, scale: 0.8 }] }],
     traffic: { roads: made.ROADS, parked: made.PARKED },
   },
@@ -105,15 +107,18 @@ export const PLAN: PlacePlan = {
       },
       them(t('Hồi ấy phố toàn xe đạp với tàu điện leng keng. Giờ xe máy đông, sang đường cứ đi đều chân, đừng chạy.')),
     ],
-    after: [them(t('Muốn đi nhanh thì lấy cái xe máy dựng bên đường kia mà đi.')), them(t('Đủ ba tấm thì ghé lại, cô có cái này gửi cháu.'))],
+    after: [
+      them(t('Đừng vội đứng lên. Nhìn ra phía tháp đi, thỉnh thoảng có cái mai vàng vàng nổi lên đấy.')),
+      them(t('Cụ Rùa thật thì mất năm 2016, dài hơn hai mét, giờ nằm trong đền Ngọc Sơn. Còn cái cụ cô thấy ban đêm sáng rực, miệng ngậm gươm, thì cô kể chẳng ai tin.')),
+      them(t('Muốn đi nhanh thì lấy cái xe máy dựng bên đường kia mà đi.')), them(t('Đủ ba tấm thì ghé lại, cô có cái này gửi cháu.'))],
     finish: [them(t('Đâu, cô xem nào... Trời, cái tháp vẫn y như thế, chỉ có người ngồi vẽ là khác.')), them(t('Ông cháu có lần quên ví, để lại con dấu này làm tin. Mẹ cô cất mãi, bảo nợ một cốc chè thôi mà, ai lại đi đòi.')), me(t('Vậy hôm nay cháu xin trả cốc chè đó ạ.'))],
-    later: [them(t('Rảnh thì ra ngồi với cô. Hồ này ngồi cả đời chưa chán.'))],
+    later: [them(t('Tối nay ra đây mà xem, Rùa Vàng ngậm gươm bơi quanh tháp. Ngày xưa vua Lê Lợi trả gươm cho cụ ở chính hồ này, người ta kể thế.')), them(t('Rảnh thì ra ngồi với cô. Hồ này ngồi cả đời chưa chán.'))],
   },
   people: [
     ...HELPERS,
     { id: 'bac-vinh', name: t('Bác Vinh'), position: [made.COUNTERS.pho[0], UP, made.COUNTERS.pho[2] - 1.12], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#e8e4da', tan: 0.4 } }, { id: 'chi-thoa', name: t('Chị Thoa'), position: [made.COUNTERS.cha[0], UP, made.COUNTERS.cha[2] - 1.12], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#b8606a', tan: 0.4 } }, { id: 'anh-dung', name: t('Anh Dũng'), position: [made.EGG[0], UP, made.EGG[2] - 0.75], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#4f6a5a', tan: 0.35 } },
     {
-      id: 'ong-do-tuong', name: t('Ông đồ Tường'), position: [made.INK[0], CITY, made.INK[2] - 0.58], yaw: Math.PI, look: { body: 'male-adult-14', shirt: '#22262b', trousers: '#e8e4da', tan: 0.35 },
+      id: 'ong-do-tuong', name: t('Ông đồ Tường'), position: [made.INK[0], CITY, made.INK[2] - 0.58], yaw: Math.PI, look: { body: 'local-ao-dai-man', shirt: '#2a2f3a', trousers: '#e8e4da', tan: 0.35 },
       lines: () => [them(t('Xin chữ gì nào? Người đi thi xin chữ Đỗ, người đi xa thì nên xin chữ An.')), me(t('Cháu tên An ạ.')), them(t('Thế thì có sẵn rồi, xin làm gì nữa. Đi đi, chữ nằm trong chân cháu đấy.'))],
     },
   ],

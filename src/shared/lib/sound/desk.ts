@@ -60,8 +60,11 @@ function wake() {
   waiting.clear()
 }
 const GESTURES = ['click', 'keydown', 'pointerup'] as const
-for (const event of GESTURES) addEventListener(event, wake)
-document.addEventListener('visibilitychange', () => { if (desk) void (document.hidden ? desk.context.suspend() : desk.context.resume()) })
+// Tests of the places run without a page.
+if (typeof document !== 'undefined') {
+  for (const event of GESTURES) addEventListener(event, wake)
+  document.addEventListener('visibilitychange', () => { if (desk) void (document.hidden ? desk.context.suspend() : desk.context.resume()) })
+}
 
 /** Runs `start` as soon as sound is possible. Returns a function that stops what it started. */
 export function whenAudible(start: (desk: Desk) => () => void): () => void {
