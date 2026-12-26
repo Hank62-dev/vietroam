@@ -6,6 +6,9 @@ export const DEBUG = query.has('debug')
 /** With `?debug` the game begins on the beach. `?debug&intro` tells the story first, as always. */
 export const TELL = !DEBUG || query.has('intro')
 
+/** `?debug&helped` has everybody helped already, so that the pages of the journal can be found at once. */
+export const HELPED = DEBUG && query.has('helped')
+
 /** `?debug&quality=low` leaves the player's own choice alone. */
 export const QUALITY = DEBUG && (query.get('quality') === 'low' ? 'low' : query.get('quality') === 'high' ? 'high' : null)
 

@@ -2,9 +2,10 @@ import { use, useEffect, useMemo, useState } from 'react'
 import { loadPerson, outfitOf } from '@/entities/character'
 import { useCamp } from '@/entities/item'
 import { loadPhysics, worldOf } from '@/entities/physics'
-import { parkBike, usePlayerStore } from '@/entities/player'
+import { parkBike, playerView, usePlayerStore } from '@/entities/player'
 import { useProgress } from '@/entities/progress'
 import { useSession } from '@/entities/session'
+import { Angling, Things } from '@/features/do-task'
 import { Guides, TargetFinder } from '@/features/interact'
 import { Player } from '@/features/move-player'
 import { PhotoCamera } from '@/features/photo-mode'
@@ -16,6 +17,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { ArrivalCamera } from './ArrivalCamera'
 import { Painter } from './Painter'
 import { ReadingCamera } from './ReadingCamera'
+import { knownSketches, loadOf } from '../favours'
 import { guides, openTargets, recordShot, startPlace } from '../model'
 import { region } from '../region'
 
@@ -37,6 +39,7 @@ export default function PlayScene() {
     gameClock.setPaused(true)
     return () => gameClock.setPaused(false)
   }, [still])
+  useEffect(() => { playerView.load = loadOf(save) }, [save])
   const view = (mode === 'reading' && here.landmarks.find(({ id }) => id === subject)?.view) || null
   const partner = (mode === 'talking' && here.people.find(({ id }) => id === subject)?.position) || null
   return (
@@ -47,8 +50,10 @@ export default function PlayScene() {
       {!partner && !view && mode !== 'arriving' && <Guides targets={lights} />}
       {mode === 'walk' && !aboard && !riding && <TargetFinder targets={targets} />}
       <Painter />
+      <Things tasks={here.tasks} save={save} />
+      <Angling />
       <Soundscape map={here.sounds} music={mode !== 'arriving'} />
-      {mode === 'photo' && <PhotoCamera world={world} landmarks={here.landmarks} sketches={here.sketches} completedSketchIds={save.completedSketchIds} onShot={recordShot} />}
+      {mode === 'photo' && <PhotoCamera world={world} landmarks={here.landmarks} sketches={knownSketches(save)} completedSketchIds={save.completedSketchIds} onShot={recordShot} />}
     </>
   )
 }

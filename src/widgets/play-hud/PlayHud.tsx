@@ -46,6 +46,8 @@ interface Props {
   extraSpots: readonly Spot[]
   /** What to do next. */
   goal: string
+  /** What people here wait for, and how far each of it is. */
+  favours: readonly { id: string; title: string; now: string; done: number; all: number }[]
   /** The story has just begun, so the keys are shown again. */
   fresh: boolean
   /** In a vehicle: no travelling, and nothing to walk to. */
@@ -58,7 +60,7 @@ interface Props {
   onPause: () => void
 }
 
-export function PlayHud({ spots, reachable, extraSpots, goal, fresh, aboard, onVisit, onJournal, onMap, onPhoto, onBag, onPause }: Props) {
+export function PlayHud({ spots, reachable, extraSpots, goal, favours, fresh, aboard, onVisit, onJournal, onMap, onPhoto, onBag, onPause }: Props) {
   const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), moving = usePlayerStore((state) => state.riding || state.swimming || state.rowing), [hint, setHint] = useState(fresh || !hinted)
   useEffect(() => {
     const timer = setTimeout(() => { hinted = true; setHint(false) }, HINT_SECONDS * 1000)
@@ -97,6 +99,16 @@ export function PlayHud({ spots, reachable, extraSpots, goal, fresh, aboard, onV
         <p className="col-span-full w-fit max-w-sm rounded-md bg-ink/75 px-4 py-2 text-sm text-pretty"><span className="block text-xs tabular-nums opacity-80">{partOfDay(hour)}, {formatHour(hour)}</span>{goal}
           {living && <span className="mt-2 flex items-center gap-2 text-xs tabular-nums"><span aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-paper/25"><span className="block h-full origin-left rounded-full bg-paper transition-transform duration-700" style={{ transform: `scaleX(${percent / 100})` }} /></span>{t('Đã lên màu {0}%', percent)}</span>}
         </p>
+        {favours.length > 0 && !aboard && (
+          <ul aria-label={t('Việc đang dở')} className="col-span-full flex max-w-sm flex-col gap-px overflow-hidden rounded-md max-sm:max-w-64 [@media(max-height:30rem)]:hidden">
+            {favours.map(({ id, title, now, done, all }) => (
+              <li key={id} className="bg-ink/75 px-4 py-2 text-sm">
+                <span className="flex items-baseline justify-between gap-3 font-semibold">{title}{all > 1 && done > 0 && <span className="tabular-nums">{done}/{all}</span>}</span>
+                <span className="block text-xs text-pretty opacity-85 max-sm:hidden">{now}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {!aboard && <p key={zone?.id} role="status" className="col-span-full animate-zone text-center font-hand text-2xl/[1.8] [text-shadow:0_0_2px_var(--color-ink),0_0_10px_var(--color-ink),0_1px_22px_var(--color-ink)] sm:text-3xl/[1.8] lg:absolute lg:inset-x-0 lg:top-14">{zone?.name}</p>}
       </div>
       <KeyHints shown={hint && !aboard && !moving} />

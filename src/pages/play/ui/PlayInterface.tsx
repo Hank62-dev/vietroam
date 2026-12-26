@@ -3,6 +3,8 @@ import { playerView, usePlayerStore } from '@/entities/player'
 import { useProgress } from '@/entities/progress'
 import { openBag, openJournal, openMap, openPhotoMode, pause, resumeWalk, useSession } from '@/entities/session'
 import { Conversation } from '@/features/converse'
+import { useSkill } from '@/entities/task'
+import { SkillPanel } from '@/features/do-task'
 import { InteractPrompt } from '@/features/interact'
 import { MovePanel, TouchControls } from '@/features/move-player'
 import { PhotoPanel } from '@/features/photo-mode'
@@ -20,6 +22,7 @@ import { Journal } from '@/widgets/journal'
 import { PlayHud } from '@/widgets/play-hud'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { MapSheet, VietnamMap } from '@/widgets/vietnam-map'
+import { favours, knownSketches, linesOf } from '../favours'
 import { HOME, region, travelTo } from '../region'
 import { startArrival, useArrival } from '../arrival'
 import { act, bringJournal, endTalk, endVisit, goal, keepPlace, standUp, takeOut, tellEdge, tellRescue, useNews, visit, wear } from '../model'
@@ -27,17 +30,18 @@ import { act, bringJournal, endTalk, endVisit, goal, keepPlace, standUp, takeOut
 function News({ high = false }: { high?: boolean }) {
   const news = useNews((state) => state.news)
   if (!news) return null
-  return <p key={news.id} role="status" className={`pointer-events-none absolute inset-x-4 ${high ? 'bottom-28' : 'bottom-4'} mx-auto w-fit max-w-full animate-news rounded px-4 py-2 text-center font-semibold text-pretty ${news.good ? 'bg-seal' : 'bg-ink/85'}`}>{news.text}</p>
+  return <p key={news.id} role="status" className={`pointer-events-none absolute inset-x-4 ${high ? 'bottom-24' : 'bottom-4'} mx-auto w-fit max-w-full animate-news rounded px-4 py-2 text-center font-semibold text-pretty ${news.good ? 'bg-seal' : 'bg-ink/85'}`}>{news.text}</p>
 }
 
 /** More places to jump to with ?debug. */
 function testSpots(): Spot[] {
-  const { sketches, people, targets } = region()
+  const { sketches, people, targets, tasks } = region()
   const beside = (id: string, name: string, [x, y, z]: Spot['position']): Spot => ({ id, name, position: [x, y + 0.3, z + 2], yaw: 0 })
   return [
     ...people.filter(({ lines }) => lines).map(({ id, name, position }) => beside(id, name, position)),
     ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
     ...targets.filter(({ action }) => action.type === 'rest').slice(0, 1).map(({ position }) => beside('bench', t('Ghế đá'), position)),
+    ...tasks.flatMap(({ id, title, at }) => at.map(([x, y, z], i) => ({ id: `${id}-${i}`, name: t('Việc: {0}, chỗ {1}', title, i + 1), position: [x, y, z + 1.1] as Spot['position'], yaw: 0 }))),
     ...sketches.map(({ id, title, stand, shot }) => ({ id, name: t('Góc vẽ: {0}', title), position: stand, yaw: shot.yaw })),
     ...targets.flatMap(({ id, action, position }) => (action.type === 'sail' ? [{ id, name: region().boat!.rail ? t('Ga: {0}', region().boat!.stops[action.stop]!.name) : t('Bến: {0}', region().boat!.stops[action.stop]!.name), position, yaw: 0 }] : [])),
     ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: t('Sân ga: {0}', id), position, yaw: 0 })),
@@ -47,6 +51,7 @@ function testSpots(): Spot[] {
 /** The part of the game that is ordinary web page, laid over the canvas. */
 export default function PlayInterface({ debug, arriving, onLeave }: { debug: boolean; arriving: boolean; onLeave: () => void }) {
   const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing, { riding, swimming, rowing, rescued, edge } = usePlayerStore()
+  const busy = useSkill((state) => state.skill !== null)
   const { spots, landmarks, foods, people, sketches, cable, boat, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
   const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
 
@@ -72,16 +77,17 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
       {(walking || aiming) && <TouchControls jump={walking && !aboard && !riding && !rowing} water={walking && swimming} />}
       {walking && (
         <>
-          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} fresh={fresh} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onMap={openMap} onPhoto={openPhotoMode} onBag={openBag} onPause={pause} />
-          {!aboard && !riding && !swimming && !rowing && <InteractPrompt onAct={act} />}
+          <PlayHud spots={spots} reachable={debug ? spots.map(({ id }) => id) : save.visitedSpotIds} extraSpots={extra} goal={goal(save)} favours={favours(save)} fresh={fresh} aboard={aboard} onVisit={visit} onJournal={() => openJournal()} onMap={openMap} onPhoto={openPhotoMode} onBag={openBag} onPause={pause} />
+          {!aboard && !riding && !swimming && !rowing && !busy && <InteractPrompt onAct={act} />}
+          <SkillPanel />
           <MovePanel />
           <FairPanel />
           {boat && <BoatPanel stops={boat.stops} rail={boat.rail} />}
           {cable && <RidePanel platforms={cable.platforms} />}
-          <News high />
+          {!busy && <News high />}
         </>
       )}
-      {aiming && <PhotoPanel sketches={sketches} message={<News />} onClose={resumeWalk} />}
+      {aiming && <PhotoPanel sketches={knownSketches(save)} message={<News />} onClose={resumeWalk} />}
       {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} here={here} />} onClose={resumeWalk} />}
       {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} onUse={takeOut} onClose={resumeWalk} />}
       {mode === 'map' && <MapSheet stampIds={save.stampIds} here={here} onPick={(id) => (id === here ? resumeWalk() : travelTo(id))} onClose={resumeWalk} />}
@@ -89,7 +95,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
       {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}
       {board && <LandmarkCard landmark={board} onClose={resumeWalk} />}
       {dish && <DishCard dish={dish} onClose={resumeWalk} />}
-      {person && person.lines && <Conversation key={person.id} name={person.name} lines={person.lines(save)} onEnd={() => endTalk(person.id)} />}
+      {person && person.lines && <Conversation key={person.id} name={person.name} lines={linesOf(person, save)} onEnd={() => endTalk(person.id)} />}
     </>
   )
 }

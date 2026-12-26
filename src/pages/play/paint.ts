@@ -1,4 +1,5 @@
 import { updateProgress, type SaveData } from '@/entities/progress'
+import { isStepDone } from '@/entities/task'
 import { t } from '@/shared/i18n'
 import { tell } from './model'
 import { region as currentRegion } from './region'
@@ -13,7 +14,8 @@ const ALL = 2400
 interface Deed { id: string; x: number; z: number; radius: number }
 
 /** What has been done here, and how far the colour runs from it. */
-export function deeds({ stampIds, wonderIds, completedSketchIds, discoveredLandmarkIds, tastedFoodIds, metNpcIds, visitedSpotIds }: SaveData): Deed[] {
+export function deeds(save: SaveData): Deed[] {
+  const { stampIds, wonderIds, completedSketchIds, discoveredLandmarkIds, tastedFoodIds, metNpcIds, visitedSpotIds } = save
   const found: Deed[] = [], add = (id: string, at: readonly number[], radius: number) => found.push({ id, x: at[0]!, z: at[2]!, radius })
   if (stampIds.includes(region.id) || wonderIds.includes(region.id)) add('all', region.spots[0]!.position, ALL)
   for (const { id, position } of region.spots) if (visitedSpotIds.includes(id)) add(`spot ${id}`, position, 62)
@@ -21,6 +23,7 @@ export function deeds({ stampIds, wonderIds, completedSketchIds, discoveredLandm
   for (const { id, bounds } of region.landmarks) if (discoveredLandmarkIds.includes(id)) add(`landmark ${id}`, bounds.center, 70)
   for (const { action, position } of region.targets) if (action.type === 'taste' && tastedFoodIds.includes(action.foodId)) add(`food ${action.foodId}`, position, 60)
   for (const { id, position } of region.people) if (metNpcIds.includes(id)) add(`npc ${id}`, position, 60)
+  for (const task of region.tasks) for (const [step, at] of task.at.entries()) if (isStepDone(task, step, save) && !save.completedSketchIds.includes(task.sketchId)) add(`work ${task.id} ${step}`, at, 58)
   return found
 }
 

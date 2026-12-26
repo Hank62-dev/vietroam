@@ -8,6 +8,7 @@ import { askToKeep, updateProgress, useProgress, type SaveData } from '@/entitie
 import { questStep } from '@/entities/quest'
 import { openJournal, openMap, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
 import { dayClock } from '@/entities/time-of-day'
+import { endSkill } from '@/features/do-task'
 import { FLOAT_HOURS, launch } from '@/features/float-lantern'
 import type { Shot } from '@/features/photo-mode'
 import { aboardBoat, boardBoat, endBoat } from '@/features/ride-boat'
@@ -20,6 +21,7 @@ import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
 import { beyond, type WorldShape } from '@/shared/lib/world'
 import { strikeGong } from '@/shared/lib/sound/gong'
+import { openSketches, settleTalk, taskLights, work, workTargets } from './favours'
 import { region as currentRegion } from './region'
 
 // This file is only fetched once the region is there.
@@ -48,17 +50,17 @@ export function bringJournal() {
 const { edge }: WorldShape = region.shape
 export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId !== region.id ? region.spots[0]! : region.lost(...place.position) || (edge && beyond(edge, place.position[0], place.position[2])) ? region.refuge(...place.position) : place)
 
-const openSketches = ({ completedSketchIds }: SaveData) => region.sketches.filter(({ id }) => !completedSketchIds.includes(id)).map(region.sketchSpot)
+const sketchSpots = (save: SaveData) => openSketches(save).map(region.sketchSpot)
 const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
 
 /** Things the player can use right now. */
-export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), ...(bike.position[1] > -20 ? [{ id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } } satisfies Interactable] : []), ...openSketches(save)]
+export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), ...(bike.position[1] > -20 ? [{ id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } } satisfies Interactable] : []), ...sketchSpots(save), ...workTargets(save)]
 
 /** Those worth a pillar of light: the next steps of the story. */
 export function guides(save: SaveData): Interactable[] {
   switch (questStep(region.quest, save)) {
     case 'meet-guide': case 'return': return [guide]
-    case 'sketches': return openSketches(save)
+    case 'sketches': return [...sketchSpots(save), ...taskLights(save)]
     case 'done': return []
   }
 }
@@ -68,7 +70,7 @@ export function goal(save: SaveData): string {
   const { sketches } = region
   switch (questStep(region.quest, save)) {
     case 'meet-guide': return region.goals.meet
-    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Đi theo những cột sáng để tìm góc vẽ của ông.', sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, sketches.length)
+    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Giúp người ở đây một tay, họ sẽ chỉ chỗ ông từng ngồi vẽ.', sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, sketches.length)
     case 'return': return region.goals.back
     case 'done': return region.goals.done
   }
@@ -79,6 +81,7 @@ export function act(action: Action) {
     case 'photo': return openPhotoMode()
     case 'read': return openSubject('reading', action.landmarkId)
     case 'talk': return openSubject('talking', action.npcId)
+    case 'work': return work(action.taskId, action.step, tell)
     case 'rest':
       playerView.seat = region.benches[action.seat]!
       return openRest()
@@ -219,7 +222,9 @@ export function endTalk(npcId: string) {
   resumeWalk()
   const { save } = useProgress.getState(), finished = npcId === region.quest.guideId && questStep(region.quest, save) === 'return'
   updateProgress(({ metNpcIds, stampIds }) => ({ metNpcIds: add(metNpcIds, npcId), stampIds: finished ? add(stampIds, region.id) : stampIds }))
-  if (finished) openJournal('map', region.id)
+  if (finished) return openJournal('map', region.id)
+  const news = settleTalk(npcId)
+  if (news) tell(news, true)
 }
 
 export function recordShot({ image, thumbnail, landmarkIds, sketchId }: Shot) {
@@ -251,7 +256,8 @@ export function endVisit() {
   endBoat()
   playerView.seat = playerView.swim = null
   playerView.riding = playerView.rowing = false
-  playerView.deed = null
+  playerView.deed = playerView.load = null
+  endSkill()
   playerView.freshUntil = 0
   coracle.position.y = -60
   clearCamp()
