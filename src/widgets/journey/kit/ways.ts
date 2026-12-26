@@ -15,10 +15,18 @@ export const slopes = (points: readonly Vec3[], wide: number): Block[] => legsOf
   const long = Math.hypot(flat, dy), back = dy / long
   return { shape: 'box', position: [(from[0] + to[0]) / 2 + (dx / flat) * back * 0.15, (from[1] + to[1]) / 2 - (flat / long) * 0.15 - 0.15 + 0.03, (from[2] + to[2]) / 2 + (dz / flat) * back * 0.15], size: [long, 0.3, wide], color: '#000000', hidden: true, rotation: [0, yaw, Math.atan2(dy, flat)] }
 })
+/** What is left of a strip from `from` to `to` once the steps down to the boats, `half` metres to both sides of each, are cut out. */
+export function stretches(from: number, to: number, stops: readonly number[], half = 2.05): [from: number, to: number][] {
+  const cuts = [from, ...stops.filter((x) => x > from && x < to).sort((a, b) => a - b).flatMap((x) => [x - half, x + half]), to]
+  return range(cuts.length / 2, (i) => [cuts[i * 2]!, cuts[i * 2 + 1]!])
+}
 /** Steps of stone along points, with level ground where two points are at the same height. */
 export function steps(points: readonly Vec3[], wide: number, color: string, { rail, surface = 'concrete' }: { rail?: string; surface?: Surface } = {}): BufferGeometry[] {
-  return legsOf(points).flatMap(({ from, to, dx, dy, dz, flat, yaw }) => {
-    if (Math.abs(dy) < 0.1) return [box(flat + wide * 0.9, 0.3, wide, color, { at: [(from[0] + to[0]) / 2, from[1] - 0.12, (from[2] + to[2]) / 2], turn: [0, yaw, 0], surface })]
+  const legs = legsOf(points)
+  // A landing reaches as far over its ends as the corner needs, and no farther: it would hang over the steps below.
+  const corner = (i: number, k: number) => { const a = legs[i]!, b = legs[k]; if (!b) return 0.1; const turn = Math.abs(Math.atan2(a.dx * b.dz - a.dz * b.dx, a.dx * b.dx + a.dz * b.dz)); return 0.12 + (wide / 2) * Math.tan(Math.min(turn, Math.PI / 2) / 2) }
+  return legs.flatMap(({ from, dx, dy, dz, flat, yaw }, i) => {
+    if (Math.abs(dy) < 0.1) { const start = corner(i, i - 1), end = corner(i, i + 1), share = (flat + end - start) / 2 / flat; return [box(flat + start + end, 0.3, wide, color, { at: [from[0] + dx * share, from[1] - 0.12, from[2] + dz * share], turn: [0, yaw, 0], surface })] }
     const count = Math.max(Math.round(Math.abs(dy) / 0.17), 1), side = (aside: number, t: number): Vec3 => [from[0] + dx * t - (dz / flat) * aside, from[1] + dy * t, from[2] + dz * t + (dx / flat) * aside]
     return [
       ...range(count, (i) => box(flat / count + 0.12, 0.34, wide, color, { at: [from[0] + (dx * (i + 0.5)) / count, from[1] + (dy * (i + 0.5)) / count - 0.13, from[2] + (dz * (i + 0.5)) / count], turn: [0, yaw, 0], surface })),

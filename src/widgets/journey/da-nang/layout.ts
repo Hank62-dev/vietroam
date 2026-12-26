@@ -18,7 +18,7 @@ import { hall, threeGates } from '@/shared/nature/models/temple'
 import type { Vessel } from '../kit/fleet'
 import type { Parked, Walk } from '../kit/plan'
 import { bend, type Road } from '../kit/roads'
-import { post, ribbon, slopes, solid, steps, wall } from '../kit/ways'
+import { post, ribbon, slopes, solid, steps, stretches, wall } from '../kit/ways'
 import { BEACH_ROAD, BRIDGE, CITY, CLIMB, DECK, EAST_ROAD, land, lawn, RAMP, RIVER, shoreZ, SIDE_STREET, SKYLIGHT, TERRACE, WEST_ROAD } from './land'
 import { basin, deck, dragon, ladyOfMercy, lion, PIERS, SMALL_PIERS, stoneLantern, TOUR_HALF, vase, watchtower, workshop } from './models'
 
@@ -71,7 +71,7 @@ export const BOARD_SPOTS: Record<string, { at: Vec3; turn: number }> = { 'cau-ro
 export const BENCHES = [{ at: [-44, UP, 64] as Vec3, yaw: 0 }, { at: [-8, UP, 64] as Vec3, yaw: 0, taken: true }, { at: [44, UP, 64] as Vec3, yaw: 0 }, { at: [8, UP, -121.4] as Vec3, yaw: 0 }, { at: [-44, UP, -121.4] as Vec3, yaw: 0, taken: true }, { at: [TERRACE.x + 7, TERRACE.y + 0.05, -71.5] as Vec3, yaw: Math.PI * 0.85 }]
 const PARASOLS: Vec3[] = [...range(9, (i) => onBeach(-2 + i * 8, -133.5 - (i % 2) * 1.6, -0.03)), ...range(4, (i) => onBeach(100 + i * 9, -134, -0.03))], TOWERS_: Vec3[] = [onBeach(-22, -134), onBeach(172, -134)]
 const BASKETS: Vec3[] = range(15, (i) => onBeach(-100 + i * 3.7 + chance(i) * 1.4, -131.5 - chance(i + 7) * 8, 0.02))
-const LIONS: Vec3[] = [[108.6, UP, -45.4], [115.4, UP, -45.4]], PAGODA: Vec3 = [TERRACE.x + 1, TERRACE.y, -83.2], GATE_AT: Vec3 = [112, Y, -48.4]
+const LIONS: Vec3[] = [[108.6, UP, -41.4], [115.4, UP, -41.4]], PAGODA: Vec3 = [TERRACE.x + 1, TERRACE.y, -83.2], GATE_AT: Vec3 = [112, Y, -44.2]
 /** What the masons have made, in rows in front of their sheds. */
 const WARES = range(26, (i) => ({ at: [80 + (i % 13) * 1.9 + (i > 12 ? 0.7 : 0), UP, -44.4 - Math.floor(i / 13) * 1.9] as Vec3, kind: i % 4 })), SHEDS: [Vec3, number][] = [[[81, Y, -50.8], 8], [[95.4, Y, -50.8], 7]]
 const ALTAR: Vec3 = [79.4, Y, -78]
@@ -82,7 +82,7 @@ const HALL = { w: 12, d: 6.4, base: 0.6 }
 export const BLOCKS: Block[] = [
   ...ROWS.flatMap(rowBlocks), ...skylineBlocks(HOTELS), ...skylineBlocks(FAR.filter(({ at }) => Math.hypot(at[0], at[2] + 40) < 350)), ...LANDS.flatMap(quay),
   // The bridge: deck, the dragon in the middle, railings with a gap at the stairs, piers
-  solid([0, DECK - 0.44, (BRIDGE.z0 + BRIDGE.z1) / 2], [BRIDGE.half * 2, 0.45, BRIDGE.z1 - BRIDGE.z0], '#b7b5ad', { hidden: true }), ...RAMPS.flatMap((ramp) => slopes(ramp, BRIDGE.half * 2)), wall([0, DECK, (BRIDGE.z0 + BRIDGE.z1) / 2], [3.4, 3.4, BRIDGE.z1 - BRIDGE.z0]), side(-1, BRIDGE.z0, BRIDGE.z1), side(1, BRIDGE.z0, -23), side(1, -19, 61), side(1, 65, BRIDGE.z1),
+  solid([0, DECK - 0.44, (BRIDGE.z0 + BRIDGE.z1) / 2], [BRIDGE.half * 2, 0.45, BRIDGE.z1 - BRIDGE.z0], '#b7b5ad', { hidden: true }), ...RAMPS.flatMap((ramp) => slopes(ramp, BRIDGE.half * 2)), wall([0, DECK, (BRIDGE.z0 + BRIDGE.z1) / 2], [4.6, 3.4, BRIDGE.z1 - BRIDGE.z0]), side(-1, BRIDGE.z0, BRIDGE.z1), side(1, BRIDGE.z0, -23), side(1, -19, 61), side(1, 65, BRIDGE.z1),
   ...RAMPS.flatMap(([low, high]) => range(6, (i) => { const f = (i + 0.5) / 6, z = low![2] + (high![2] - low![2]) * f; return [-1, 1].map((k) => wall([k * BRIDGE.half, Y, z], [0.4, (DECK - Y) * (i + 1) / 6 + 1.1, RAMP / 6])) }).flat()), ...PIERS.map((z) => wall([0, -4, z], [9, 11, 6])), ...SMALL_PIERS.flatMap((z) => [-5, 5].map((x) => post([x, Y, z], 1.6, 5))), wall([0, Y, BRIDGE.z1 + 0.5], [18, 5.2, 1]), wall([0, Y, BRIDGE.z0 - 0.5], [18, 5.2, 1]),
   ...STAIRS.flatMap((stair) => slopes(stair, 3)), ...LANDINGS.map(([x, y, z]) => solid([x, y - 0.4, z], [4.2, 0.42, 3.8], STONE, { hidden: true })), ...LANDINGS.map(([x, y, z]) => wall([x + 2, y, z], [0.2, 1.2, 3.8])), ...LANDINGS.map(([x, y, z]) => wall([x, y, z - Math.sign(z) * 1.8], [4, 1.2, 0.2])), ...LANDINGS.map(([x, , z]) => post([x + 1, Y - 2, z], 0.8, DECK - Y + 1.5)),
   // The mountain
@@ -95,7 +95,7 @@ export const BLOCKS: Block[] = [
 const flat = (x: number, z: number, w: number, d: number, color = PAVING, lift = 0.03) => box(w, 0.05, d, color, { at: [x, Y + lift - 0.025, z], surface: 'tiles' })
 const asphalt = (points: Vec3[], wide: number, lift: number) => ribbon(points, wide, '#4c4e50', 'asphalt', lift)
 const dashes = (points: readonly Vec3[], every = 7) => { const all = bend(points, every); return all.slice(1).map((to, i) => { const [x, y, z] = all[i]!; return box(2.4, 0.02, 0.12, '#e6e4dc', { at: [(x + to[0]) / 2, y + 0.052, (z + to[2]) / 2], turn: [0, Math.atan2(z - to[2], to[0] - x), 0] }) }) }
-const bank = (sideOf: 1 | -1, z: number) => [box(306, 4.6, 0.7, '#a39d90', { at: [0, Y - 2.28, z + sideOf * 0.55], surface: 'stone' }), box(306, 0.16, 1.1, '#c4bcab', { at: [0, Y + 0.02, z + sideOf * 0.75], surface: 'concrete' })]
+const bank = (sideOf: 1 | -1, z: number, stops: number[]) => [box(306, 3, 0.7, '#a39d90', { at: [0, Y - 3.06, z + sideOf * 0.55], surface: 'stone' }), ...stretches(-153, 153, stops).flatMap(([a, b]) => [box(b - a, 1.6, 0.7, '#a39d90', { at: [(a + b) / 2, Y - 0.78, z + sideOf * 0.55], surface: 'stone' }), box(b - a, 0.16, 1.1, '#c4bcab', { at: [(a + b) / 2, Y + 0.02, z + sideOf * 0.75], surface: 'concrete' })])]
 /** Railing of the promenade, open where one gets to a boat. */
 const guard = (z: number, gaps: number[]) => { const cuts = [-152, ...gaps.flatMap((x) => [x - 4.2, x + 4.2]), 152]; return range(cuts.length / 2, (i) => railing([cuts[i * 2]!, Y, z], [cuts[i * 2 + 1]!, Y, z], '#dfe2e0', 2.6)).flat() }
 const kitchen = ([x, , z]: Vec3, color: string) => [box(1.6, 0.86, 0.75, '#3f7f94', { at: [x, Y + 0.45, z], surface: 'planks' }), box(1.7, 0.05, 0.85, '#c4cacb', { at: [x, Y + 0.9, z], surface: 'steel' }), box(0.6, 0.5, 0.6, '#b9c0c2', { at: [x - 0.4, Y + 1.15, z], surface: 'steel' }), box(0.5, 0.02, 0.5, color, { at: [x - 0.4, Y + 1.41, z], surface: 'broth' }), ...range(5, (i) => box(0.16, 0.07, 0.16, '#f3f0e8', { at: [x + 0.4, Y + 0.96 + i * 0.05, z - 0.1] }))]
@@ -113,7 +113,7 @@ export const SCENERY: Part[] = [
   part('stone village', false, 170, () => [...SHEDS.flatMap(([at, w], i) => workshop(at, w, i * 20 + 3)), ...LIONS.flatMap((at) => lion(at)), ...WARES.flatMap(({ at, kind }, i) => (kind === 0 ? lion(at, 0, i % 3 ? '#e8e5dd' : '#cdb9a0') : kind === 1 ? vase(at, 0.8 + chance(i) * 0.6, i % 3 ? '#e8e5dd' : '#8fa394') : kind === 2 ? basin(at, i % 3 ? '#e8e5dd' : '#c9a99a') : stoneLantern(at)))]),
   part('beach things', false, 260, () => [...BASKETS.flatMap(basketBoat), ...range(4, (i) => move([box(0.05, 1.5, 0.05, '#8a6a48', { at: [0, 0.75, 0] }), box(0.05, 1.5, 0.05, '#8a6a48', { at: [4, 0.75, 0] }), box(4, 0.9, 0.05, '#3f7f56', { at: [2, 0.95, 0], turn: [0.1, 0, 0], surface: 'stripes' })], { at: onBeach(-98 + i * 11, -128.5) })).flat()]),
   part('parasols', true, 260, () => [...parasols(PARASOLS), ...TOWERS_.flatMap(watchtower)]),
-  part('banks', false, 620, () => [...bank(1, WEST), ...bank(-1, EAST), flat(0, 68.6, 400, 13), flat(0, 90, 400, 6.4), flat(0, -28, 400, 10.6), flat(-6, -44.6, 388, 3), flat(0, -122.4, 400, 6), flat(-73, -103, 266, 4.4), flat(98, -51, 41, 20, '#bdb7aa', 0.02), flat(87, -101, 13, 6, PAVING, 0.022), ...LANDS.slice(1, 2).map(({ x }) => flat(x, -32, 5, 4, PAVING, 0.026))]),
+  part('banks', false, 620, () => [...bank(1, WEST, [-36]), ...bank(-1, EAST, [-36, 118]), flat(0, (WEST + 3.6 + 75.1) / 2, 400, 71.5 - WEST), ...stretches(-200, 200, [-36]).map(([a, b]) => flat((a + b) / 2, WEST + 2.05, b - a, 3.1)), flat(0, 90, 400, 6.4), flat(0, (EAST - 3.6 - 33.3) / 2, 400, EAST + 29.7), ...stretches(-200, 200, [-36, 118]).map(([a, b]) => flat((a + b) / 2, EAST - 2.05, b - a, 3.1)), flat(-6, -44.6, 388, 3), flat(0, -122.4, 400, 6), flat(-73, -103, 266, 4.4), flat(98, -51, 41, 20, '#bdb7aa', 0.02), flat(87, -101, 13, 6, PAVING, 0.022), ...LANDS.slice(1, 2).map(({ x }) => flat(x, -32, 5, 4, PAVING, 0.026))]),
   part('roads', false, 620, () => [asphalt(bend(COAST_LINE, 5), 14.4, 0.02), asphalt([[-22, Y, BEACH_ROAD], [80, Y, BEACH_ROAD]], 14.4, 0.02), asphalt(bend(SOUTH_LINE.slice(0, -1), 3), 9, 0.024), asphalt([[34, Y, EAST_ROAD], [-200, Y, EAST_ROAD]], 9, 0.022), asphalt([[-200, Y, WEST_ROAD], [200, Y, WEST_ROAD]], 10, 0.022), asphalt([[0, Y, -106], [0, Y, BRIDGE.z0 - RAMP]], 15, 0.026), asphalt([[0, Y, BRIDGE.z1 + RAMP], [0, Y, 200]], 15, 0.026), ...dashes([[-198, Y, WEST_ROAD], [198, Y, WEST_ROAD]]), ...dashes([[-198, Y, EAST_ROAD], [30, Y, EAST_ROAD]]), ...dashes([[-198, Y, BEACH_ROAD], [198, Y, BEACH_ROAD]])]),
   part('guards', true, 260, () => [...guard(WEST + 0.9, [-36]), ...guard(EAST - 0.9, [-36, 118])]),
   ...ROWS.map((houses, i) => part(`street ${i}`, true, 130, () => drawRow(houses), () => drawRow(houses, true))), part('hotels', true, 9999, () => drawSkyline(HOTELS)), part('town', true, 9999, () => drawSkyline(FAR)),

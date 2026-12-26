@@ -100,8 +100,13 @@ export function row({ from: [x0, z0], to: [x1, z1], y, depth = 11, floors = [2, 
   })
 }
 export const drawRow = (houses: readonly Placed[], far = false): BufferGeometry[] => houses.flatMap(({ look, at, yaw }) => move((far ? plainHouse : house)(look), { at, turn: [0, yaw, 0] }))
-/** To bump into. One can step half a metre into a shop. */
-export const rowBlocks = (houses: readonly Placed[]): Block[] => houses.map(({ look: { w, d }, at: [x, y, z], yaw, high }): Block => { const back = d / 2 + 0.25; return { shape: 'box', position: [x - Math.sin(yaw) * back, y, z - Math.cos(yaw) * back], size: [w + 0.04, high, d - 0.5], color: '#000000', hidden: true, rotation: [0, yaw, 0] } })
+/** Goods that stand at the very front of a shop. */
+const IN_FRONT = new Set<Goods | null | undefined>(['fruit', 'flowers', 'sacks'])
+/** To bump into. One can step half a metre into a shop, but not into its crates. */
+export const rowBlocks = (houses: readonly Placed[]): Block[] => houses.flatMap(({ look: { w, d, goods }, at: [x, y, z], yaw, high }): Block[] => {
+  const behind = (back: number, size: Block['size']): Block => ({ shape: 'box', position: [x - Math.sin(yaw) * back, y, z - Math.cos(yaw) * back], size, color: '#000000', hidden: true, rotation: [0, yaw, 0] })
+  return [behind(d / 2 + 0.25, [w + 0.04, high, d - 0.5]), ...(IN_FRONT.has(goods) ? [behind(0.35, [w - 0.6, 0.9, 1])] : [])]
+})
 /** A place on the front of a house: metres to its right as seen from the street, up, and out. */
 export const before = ({ at: [x, y, z], yaw }: Pick<Placed, 'at' | 'yaw'>, aside: number, up: number, out: number): Vec3 => [x + Math.cos(yaw) * aside + Math.sin(yaw) * out, y + up, z - Math.sin(yaw) * aside + Math.cos(yaw) * out]
 
