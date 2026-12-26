@@ -6,7 +6,7 @@ import { startPlace } from './model'
 import { region } from './region'
 
 /** Whether the name of the game stands in the sky. */
-export const useArrival = create(() => ({ titled: false }))
+export const useArrival = create(() => ({ titled: false, drained: false }))
 
 const NEAR = 40
 

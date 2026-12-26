@@ -21,6 +21,7 @@ import { Arrival, stopTheme } from '@/widgets/intro'
 import { Journal } from '@/widgets/journal'
 import { PlayHud } from '@/widgets/play-hud'
 import { SettingsPanel } from '@/widgets/settings-panel'
+import { useSettings } from '@/entities/settings'
 import { MapSheet, VietnamMap } from '@/widgets/vietnam-map'
 import { favours, knownSketches, linesOf } from '../favours'
 import { HOME, region, travelTo } from '../region'
@@ -58,7 +59,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
   useEffect(keepPlace, [])
   useEffect(() => endVisit, [])
   useEffect(() => { bringJournal(); if (arriving) startArrival() }, [arriving])
-  const flying = mode === 'arriving', titled = useArrival((state) => state.titled), [fresh] = useState(arriving)
+  const flying = mode === 'arriving', { titled, drained } = useArrival(), living = useSettings((state) => state.living), [fresh] = useState(arriving)
   useEffect(() => { if (!flying) stopTheme() }, [flying])
   useEffect(() => { if (rescued) tellRescue() }, [rescued])
   useEffect(() => { if (edge) tellEdge() }, [edge])
@@ -73,7 +74,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
   const extra = useMemo(() => (debug ? testSpots() : []), [debug])
   return (
     <>
-      {flying && <Arrival titled={titled} place={here === HOME ? undefined : hereName} onSkip={land} />}
+      {flying && <Arrival titled={titled} drained={drained && living} place={here === HOME ? undefined : hereName} onSkip={land} />}
       {(walking || aiming) && <TouchControls jump={walking && !aboard && !riding && !rowing} water={walking && swimming} />}
       {walking && (
         <>

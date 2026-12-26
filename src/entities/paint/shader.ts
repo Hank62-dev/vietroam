@@ -57,8 +57,8 @@ export const SKETCHED = /* glsl */ `
     float graphite = clamp(line * 0.9 + hatch * 0.42, 0.0, 1.0) * grain * hand;
     vec3 paper = vec3(0.965, 0.935, 0.865) - 0.035 * noise(gl_FragCoord.xy * 0.5) - 0.03 * fbm(vUv * 5.0);
     vec3 page = mix(paper, vec3(0.2, 0.2, 0.23), graphite);
-    // By night one looks at the page in the dark.
-    page *= mix(vec3(0.2, 0.23, 0.36), vec3(1.0), uDay);
+    // By night one looks at the page in the dark, and at dawn and dusk in a low sun.
+    page *= mix(mix(vec3(0.2, 0.23, 0.36), vec3(1.0), uDay), vec3(1.02, 0.9, 0.76), 3.2 * uDay * (1.0 - uDay));
 
     // Between the two lies a wash of watercolour, with a darker rim where it dries.
     vec3 wash = page * clamp(mix(vec3(luma(real.rgb)), real.rgb, 1.35) * 1.12 + 0.06, 0.0, 1.15);

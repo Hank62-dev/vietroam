@@ -6,6 +6,7 @@ import { updateProgress, useProgress } from '@/entities/progress'
 import { useSession } from '@/entities/session'
 import { useSettings } from '@/entities/settings'
 import { gameClock } from '@/shared/lib/game-clock'
+import { useArrival } from '../arrival'
 import { deeds, NEAR_FEET, tellPainted } from '../paint'
 import { region } from '../region'
 
@@ -25,7 +26,8 @@ export function Painter() {
     usePainted.setState({ percent: Math.floor(page.share(isLand) * 100) })
     return () => { cover.current = world.cover = null; world.wanted = 0 }
   }, [])
-  useEffect(() => { world.wanted = living && edge ? 1 : 0 }, [living])
+  const shown = useSession(({ mode }) => mode === 'arriving'), drained = useArrival((state) => state.drained), drawn = !!edge && living && (!shown || drained)
+  useEffect(() => { world.wanted = drawn ? 1 : 0 }, [drawn])
 
   useFrame((_, delta) => {
     const page = cover.current, { mode } = useSession.getState()
