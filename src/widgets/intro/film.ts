@@ -11,10 +11,12 @@ void main() { vScreen = at * 0.5 + 0.5; gl_Position = vec4(at, 0.0, 1.0); }`
 const FRAGMENT = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vScreen; out vec4 outColor;
-uniform sampler2D uPicture, uDepth, uBefore, uBeforeDepth, uWiped;
+uniform sampler2D uPicture, uDepth, uBefore, uBeforeDepth, uWiped, uBlank, uOrder;
 /** Middle and size of the part of the picture that is seen, and the side step of the eye. */
 uniform vec4 uWindow, uBeforeWindow; uniform vec2 uStep, uBeforeStep;
 uniform float uMix, uTime, uDust, uGlow, uDark, uAspect;
+/** How far the ink has come, 0 to 1. Beyond 1 there is nothing to be written. uSweep is 1 where a brush goes across instead of a pen. */
+uniform float uInk, uSweep;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -48,6 +50,12 @@ float motes(vec2 at) {
 void main() {
   vec2 hit = meet(uDepth, uWindow, uStep);
   vec3 color = texture(uPicture, hit).rgb, light = textureLod(uPicture, hit, 5.0).rgb;
+  if (uInk <= 1.0) {
+    float order = uSweep > 0.5 ? 0.06 + 0.86 * vScreen.x + 0.16 * (noise(vScreen * vec2(5.0, 9.0)) - 0.5) + 0.05 * noise(vScreen * vec2(60.0, 34.0)) : texture(uOrder, hit).r, edge = uSweep > 0.5 ? 0.035 : 0.006;
+    float there = 1.0 - smoothstep(uInk - edge, uInk + edge, order);
+    // Colour is darker where it is still wet.
+    color = mix(texture(uBlank, hit).rgb, color, there) * (1.0 - 0.16 * uSweep * there * smoothstep(uInk - 0.09, uInk, order));
+  }
   if (uDust > 0.0) {
     float lying = uDust * (1.0 - texture(uWiped, hit).r) * (0.62 + 0.38 * noise(hit * vec2(90.0, 50.0)) + 0.25 * (noise(hit * vec2(620.0, 350.0)) - 0.5));
     color = mix(color, vec3(0.60, 0.50, 0.38) * (0.16 + 1.5 * dot(light, vec3(0.4))), clamp(lying, 0.0, 1.0) * 0.86);
@@ -58,6 +66,9 @@ void main() {
     light = mix(textureLod(uBefore, other, 5.0).rgb, light, uMix);
   }
   color += vec3(1.0, 0.82, 0.55) * motes(vScreen) * smoothstep(0.16, 0.6, dot(light, vec3(0.36))) * 0.6;
+  // Like film: a little grain, and light that is never quite still.
+  color *= 1.0 + 0.012 * sin(uTime * 7.3) * sin(uTime * 3.1);
+  color += (hash(vScreen * 913.7 + fract(uTime * 7.0)) - 0.5) * 0.028;
   color *= 1.0 - 0.34 * smoothstep(0.35, 0.95, length((vScreen - 0.5) * vec2(1.0, 0.85)) * 1.25);
   // At the end the red circle opens into the light over the sea.
   float open = uGlow * 1.9 - length((vScreen - 0.5) * vec2(uAspect, 1.0));
@@ -65,16 +76,31 @@ void main() {
   outColor = vec4(color * (1.0 - uDark), 1.0);
 }`
 
-interface Loaded { picture: WebGLTexture; depth: WebGLTexture }
+interface Loaded { picture: WebGLTexture; depth: WebGLTexture; blank: WebGLTexture; order: WebGLTexture; film: HTMLVideoElement | null; size: readonly [number, number]; playing: boolean }
 
 /** What one moment looks like. */
-export interface Moment { shot: number; /** Share of the shot that has passed. */ share: number; before: { shot: number; share: number } | null; mix: number; dust: number; glow: number; dark: number; calm: boolean }
+export interface Moment { shot: number; /** Share of the shot that has passed. */ share: number; before: { shot: number; share: number } | null; mix: number; /** Share of the ink that is on the page. */ ink: number; dust: number; glow: number; dark: number; calm: boolean }
 
 export type Film = Awaited<ReturnType<typeof createFilm>>
 
-/** Moves an eye through four still pictures that know how far away everything in them is. */
+const loadPicture = async (src: string) => { const image = new Image(); image.src = src; await image.decode(); return image }
+/** A moving picture, or nothing where the browser cannot play it: then the still one is shown. */
+const loadFilm = (src: string) => new Promise<HTMLVideoElement | null>((done) => {
+  const film = document.createElement('video')
+  Object.assign(film, { muted: true, playsInline: true, preload: 'auto', src })
+  if (!film.canPlayType('video/mp4; codecs="avc1.640028"')) return done(null)
+  film.addEventListener('canplaythrough', () => done(film), { once: true })
+  film.addEventListener('error', () => done(null), { once: true })
+  setTimeout(() => done(film.readyState >= 2 ? film : null), 8000)
+  film.load()
+})
+
+/** Shows moving pictures, and moves an eye through still ones that know how far away everything in them is. */
 export async function createFilm(canvas: HTMLCanvasElement, shots: readonly Shot[], signal: AbortSignal) {
-  const images = await Promise.all(shots.flatMap(({ picture, depth }) => [picture, depth]).map(async (src) => { const image = new Image(); image.src = src; await image.decode(); return image }))
+  const rolls = await Promise.all(shots.map(async ({ picture, depth, ink, film }) => {
+    const [image, far, blank, order, moving] = await Promise.all([loadPicture(picture), depth && loadPicture(depth), ink && loadPicture(ink.blank), ink?.order && loadPicture(ink.order), film ? loadFilm(film) : null])
+    return { image, far, blank, order, moving }
+  }))
   // The same canvas may be asked twice for a film. Only the last one may touch it.
   signal.throwIfAborted()
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
@@ -95,47 +121,64 @@ export async function createFilm(canvas: HTMLCanvasElement, shots: readonly Shot
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'at'), 2, gl.FLOAT, false, 0, 0)
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
 
-  const texture = (source: TexImageSource, small: boolean) => {
+  const texture = (source: TexImageSource | null, small: boolean) => {
     const made = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, made)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    if (source) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]))
     for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
     if (small) gl.generateMipmap(gl.TEXTURE_2D)
     return made
   }
-  const loaded = shots.map((_, i): Loaded => ({ picture: texture(images[i * 2]!, true), depth: texture(images[i * 2 + 1]!, false) }))
+  const white = texture(null, false)
+  const loaded = rolls.map(({ image, far, blank, order, moving }): Loaded => ({
+    picture: texture(image, true), depth: far ? texture(far, false) : white, blank: blank ? texture(blank, true) : white, order: order ? texture(order, false) : white, film: moving, size: [image.naturalWidth, image.naturalHeight], playing: false,
+  }))
   const cloth = document.createElement('canvas'), wipe = cloth.getContext('2d')!
   cloth.width = DUST_WIDTH; cloth.height = DUST_HEIGHT
   wipe.fillRect(0, 0, DUST_WIDTH, DUST_HEIGHT)
   const wiped = texture(cloth, false)
   let changed = false
-  const at = (name: string) => gl.getUniformLocation(program, name), places = Object.fromEntries(['uPicture', 'uDepth', 'uBefore', 'uBeforeDepth', 'uWiped', 'uWindow', 'uBeforeWindow', 'uStep', 'uBeforeStep', 'uMix', 'uTime', 'uDust', 'uGlow', 'uDark', 'uAspect'].map((name) => [name, at(name)]))
-  for (const [i, name] of ['uPicture', 'uDepth', 'uBefore', 'uBeforeDepth', 'uWiped'].entries()) gl.uniform1i(places[name]!, i)
+  const at = (name: string) => gl.getUniformLocation(program, name), places = Object.fromEntries(['uPicture', 'uDepth', 'uBefore', 'uBeforeDepth', 'uWiped', 'uBlank', 'uOrder', 'uWindow', 'uBeforeWindow', 'uStep', 'uBeforeStep', 'uMix', 'uTime', 'uDust', 'uGlow', 'uDark', 'uAspect', 'uInk', 'uSweep'].map((name) => [name, at(name)]))
+  for (const [i, name] of ['uPicture', 'uDepth', 'uBefore', 'uBeforeDepth', 'uWiped', 'uBlank', 'uOrder'].entries()) gl.uniform1i(places[name]!, i)
 
   /** The part of the picture that is seen: middle and size, as shares of the picture. */
   function frame(index: number, share: number, calm: boolean): [number, number, number, number] {
-    const { from, to, late } = shots[index]!, eased = share * share * (3 - 2 * share), soft = calm ? 1 : late ? eased * eased : eased, mixOf = (k: 0 | 1 | 2) => from[k] + (to[k] - from[k]) * soft
-    const picture = images[index * 2]!, wide = canvas.width / canvas.height / (picture.naturalWidth / picture.naturalHeight), zoom = mixOf(2)
-    const w = Math.min(wide, 1) / zoom, h = Math.min(1 / wide, 1) / zoom
+    const { size: [across, up] } = loaded[index]!, wide = canvas.width / canvas.height / (across / up)
+    const { tall, late } = shots[index]!, [from, to] = (wide < 0.45 && tall) || [shots[index]!.from, shots[index]!.to], eased = share * share * (3 - 2 * share), soft = calm ? 1 : late ? eased * eased : eased, mixOf = (k: 0 | 1 | 2) => from[k] + (to[k] - from[k]) * soft
+    const zoom = mixOf(2), w = Math.min(wide, 1) / zoom, h = Math.min(1 / wide, 1) / zoom
     return [clamp(mixOf(0), w / 2, 1 - w / 2), clamp(1 - mixOf(1), h / 2, 1 - h / 2), w, h]
   }
-  const step = (index: number, share: number, calm: boolean): [number, number] => { const [x, y] = shots[index]!.drift; return calm ? [0, 0] : [x * (share - 0.5), y * (share - 0.5)] }
+  const step = (index: number, share: number, calm: boolean): [number, number] => { const { drift: [x, y] = [0, 0], level } = shots[index]!, away = share - (level === 'start' ? 0 : level === 'end' ? 1 : 0.5); return calm ? [0, 0] : [x * away, y * away] }
   const bind = (unit: number, what: WebGLTexture) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, what) }
+  /** The frame of a moving picture that is on now. Its last one stays. */
+  function roll(one: Loaded) {
+    const { film } = one
+    if (!film) return
+    if (!one.playing) { one.playing = true; film.currentTime = 0; film.play().catch(() => { one.film = null }) }
+    if (film.readyState < 2) return
+    gl!.activeTexture(gl!.TEXTURE0)
+    gl!.bindTexture(gl!.TEXTURE_2D, one.picture)
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, film)
+    gl!.generateMipmap(gl!.TEXTURE_2D)
+  }
   let last: [number, number, number, number] = [0.5, 0.5, 1, 1]
 
   return {
-    draw({ shot, share, before, mix, dust, glow, dark, calm }: Moment, time: number) {
+    draw({ shot, share, before, mix, ink, dust, glow, dark, calm }: Moment, time: number) {
       const sharp = Math.min(devicePixelRatio, 1.5), width = Math.round(canvas.clientWidth * sharp), height = Math.round(canvas.clientHeight * sharp)
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
       gl.viewport(0, 0, width, height)
       const old = before ?? { shot, share }
-      bind(0, loaded[shot]!.picture); bind(1, loaded[shot]!.depth); bind(2, loaded[old.shot]!.picture); bind(3, loaded[old.shot]!.depth); bind(4, wiped)
-      if (changed) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cloth); changed = false }
+      const now = loaded[shot]!, { ink: written } = shots[shot]!
+      roll(now)
+      bind(0, now.picture); bind(1, now.depth); bind(5, now.blank); bind(6, now.order); bind(2, loaded[old.shot]!.picture); bind(3, loaded[old.shot]!.depth); bind(4, wiped)
+      if (changed) { bind(4, wiped); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cloth); changed = false }
       last = frame(shot, share, calm)
       gl.uniform4f(places.uWindow!, ...last); gl.uniform4f(places.uBeforeWindow!, ...frame(old.shot, old.share, calm))
       gl.uniform2f(places.uStep!, ...step(shot, share, calm)); gl.uniform2f(places.uBeforeStep!, ...step(old.shot, old.share, calm))
-      for (const [name, value] of [['uMix', before ? mix : 1], ['uTime', calm ? 0 : time], ['uDust', dust], ['uGlow', glow], ['uDark', dark], ['uAspect', width / height]] as const) gl.uniform1f(places[name]!, value)
+      for (const [name, value] of [['uMix', before ? mix : 1], ['uTime', calm ? 0 : time], ['uDust', dust], ['uGlow', glow], ['uDark', dark], ['uAspect', width / height], ['uInk', written ? ink : 2], ['uSweep', written && !written.order ? 1 : 0]] as const) gl.uniform1f(places[name]!, value)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     /** Wipes along a line between two points of the canvas, given as shares of it from the top left. */
@@ -155,6 +198,6 @@ export async function createFilm(canvas: HTMLCanvasElement, shots: readonly Shot
       for (let i = 0; i < data.length; i += 4) sum += data[i]!
       return sum / 255 / (data.length / 4)
     },
-    dispose() { for (const { picture, depth } of loaded) { gl.deleteTexture(picture); gl.deleteTexture(depth) } gl.deleteTexture(wiped); gl.deleteProgram(program) },
+    dispose() { for (const { picture, depth, blank, order, film } of loaded) { for (const one of [picture, depth, blank, order]) gl.deleteTexture(one); film?.pause(); film?.removeAttribute('src') } gl.deleteTexture(wiped); gl.deleteProgram(program) },
   }
 }

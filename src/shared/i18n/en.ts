@@ -924,6 +924,12 @@ const en: Dictionary = {
   'Chú Tâm': 'Chú Tâm',
   'Sáu vài mười hai nhịp, em đếm đủ chưa? Tối đèn cầu đổi màu, đếm lại còn khó hơn.': 'Six spans, twelve beats, have you counted them all? At night the lights change colour, and it only gets harder.',
 
+  // The opening film
+  'Mỗi trang là một nơi ông đã đi qua.': 'Every page is a place he had been to.',
+  'Ông chỉ để lại nét chì. Màu thì An phải tự đi mà tô.': 'He only left pencil lines. The colours are for An to bring, on foot.',
+  'Bàn vẽ của ông vẫn để y như cũ.': 'His drawing table is just as he left it.',
+  '“Tôi chưa đi hết. Mấy trang sau để trống.”': '“I have not been everywhere. The last pages are blank.”',
+  '“Điểm hẹn đầu tiên, nơi biển xanh gặp bầu trời.”': '“The first meeting place, where the blue sea meets the sky.”',
 
   // Đà Nẵng
   'Bến Bạch Đằng': 'Bạch Đằng landing',

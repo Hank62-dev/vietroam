@@ -1,38 +1,54 @@
-import { pluck, whenAudible, type Desk } from '@/shared/lib/sound'
+import { whenAudible } from '@/shared/lib/sound'
+import { playBeat, SEA_AT } from './score'
+import { BEAT, SHOTS } from './shots'
 
-const BEAT = 0.42
-/** Broken chords of a guitar: G, E minor, C, D, eight strings to the bar. */
-const CHORDS = [[43, 50, 55, 59, 62, 59, 55, 50], [40, 47, 52, 55, 59, 55, 52, 47], [48, 52, 55, 60, 64, 60, 55, 52], [50, 57, 62, 66, 69, 66, 62, 57]]
-/** The tune above it: bar, beat, note. It comes in with the second round. */
-const TUNE = [[4, 0, 74], [4, 3, 71], [4, 5, 69], [5, 0, 67], [5, 4, 64], [6, 0, 67], [6, 3, 69], [6, 5, 71], [7, 0, 69], [8, 0, 74], [8, 3, 76], [8, 5, 74], [9, 0, 71], [9, 4, 67], [10, 0, 69], [10, 3, 71], [10, 6, 74], [11, 0, 69], [11, 4, 66], [12, 0, 67]] as const
-const BARS = 16
+/** Eighth note on which every shot begins. */
+const STARTS = SHOTS.map((_, i) => SHOTS.slice(0, i).reduce((sum, { beats }) => sum + beats, 0))
+const BOOK = SHOTS.findIndex(({ id }) => id === 'book')
 
 let stop: (() => void) | null = null
+let next = 0
+/** When the next note is due, on the clock of the sound card. */
+let due = 0
+let now = () => 0
+/** Goes round here until the film goes on. */
+let round: readonly [number, number] | null = null
 
-/** A guitar for the opening of the story. Goes on from the loft to the beach, until somebody stops it. */
+/** The music belongs to a shot. Where somebody has gone ahead, it jumps there with the next beat. */
+export function follow(shot: number) {
+  const wanted = STARTS[shot] ?? SEA_AT
+  round = shot === BOOK ? [wanted, wanted + SHOTS[shot]!.beats] : null
+  if (!stop || Math.abs(next - wanted) <= 2) return
+  next = wanted
+  due = Math.max(now() + 0.05, due - BEAT)
+}
+
+/** Music for the opening of the story. Goes on from the loft to the beach, until somebody stops it. */
 export function startTheme() {
   if (stop) return
-  const silence = whenAudible((desk: Desk) => {
-    const out = desk.context.createGain(), body = desk.context.createBiquadFilter(), began = desk.context.currentTime + 0.6
-    // The wooden body takes the edge off the strings.
+  next = 0
+  const silence = whenAudible((desk) => {
+    const { context } = desk, out = context.createGain(), body = context.createBiquadFilter()
+    // The room takes the edge off everything.
     body.type = 'lowpass'
-    body.frequency.value = 2600
+    body.frequency.value = 7200
     out.connect(body).connect(desk.music)
-    let step = 0
+    now = () => context.currentTime
+    due = context.currentTime + 0.15
     const timer = setInterval(() => {
-      if (desk.context.state !== 'running') return
+      if (context.state !== 'running') return
+      if (due < context.currentTime) due = context.currentTime + 0.05
       // A little ahead of time, so that a busy frame cannot make it stumble.
-      while (began + step * BEAT < desk.context.currentTime + 0.5) {
-        const bar = Math.floor(step / 8) % BARS, beat = step % 8, after = Math.max(began + step * BEAT - desk.context.currentTime, 0) + Math.random() * 0.012, fade = Math.min(0.45 + step * 0.02, 1)
-        pluck(desk, out, CHORDS[bar % 4]![beat]!, after, (beat === 0 ? 0.5 : 0.24 + 0.05 * Math.random()) * fade)
-        for (const [b, at, note] of TUNE) if (b === bar && at === beat) pluck(desk, out, note, after, 0.36)
-        step++
+      while (due < context.currentTime + 0.35) {
+        next = playBeat(desk, out, next, Math.max(due - context.currentTime, 0), BEAT)
+        if (round && next >= round[1]) next = round[0]
+        due += BEAT
       }
-    }, 120)
+    }, 100)
     return () => {
       clearInterval(timer)
-      out.gain.setTargetAtTime(0, desk.context.currentTime, 0.9)
-      setTimeout(() => out.disconnect(), 5000)
+      out.gain.setTargetAtTime(0, context.currentTime, 1.1)
+      setTimeout(() => out.disconnect(), 6000)
     }
   })
   stop = () => { silence(); stop = null }

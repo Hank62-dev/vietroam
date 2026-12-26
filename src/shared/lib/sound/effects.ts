@@ -1,10 +1,10 @@
 import { currentDesk, type Desk } from './desk'
 import { pluck } from './string'
 
-interface Burst { after?: number; long: number; kind: BiquadFilterType; from: number; to?: number; q?: number; gain: number; soft?: number }
+export interface Burst { after?: number; long: number; kind: BiquadFilterType; from: number; to?: number; q?: number; gain: number; soft?: number }
 
 /** A short rush of filtered noise. */
-function burst({ context, sound, noise }: Desk, { after = 0, long, kind, from, to = from, q = 0.8, gain, soft = 0.004 }: Burst) {
+export function burst({ context, sound, noise }: Desk, { after = 0, long, kind, from, to = from, q = 0.8, gain, soft = 0.004 }: Burst) {
   const at = context.currentTime + after, source = context.createBufferSource(), filter = context.createBiquadFilter(), level = context.createGain()
   source.buffer = noise
   filter.type = kind
@@ -18,7 +18,7 @@ function burst({ context, sound, noise }: Desk, { after = 0, long, kind, from, t
   source.start(at, Math.random() * 3, long + 0.05)
 }
 
-function thump({ context, sound }: Desk, after: number, from: number, to: number, long: number, gain: number) {
+export function thump({ context, sound }: Desk, after: number, from: number, to: number, long: number, gain: number) {
   const at = context.currentTime + after, wave = context.createOscillator(), level = context.createGain()
   wave.frequency.setValueAtTime(from, at)
   wave.frequency.exponentialRampToValueAtTime(to, at + long)
@@ -42,7 +42,6 @@ const EFFECTS = {
   dig: (desk: Desk) => { burst(desk, { long: 0.22, kind: 'lowpass', from: 1700, to: 420, gain: 0.28, soft: 0.01 }); thump(desk, 0, 110, 55, 0.1, 0.16) },
   chop: (desk: Desk) => { burst(desk, { long: 0.06, kind: 'bandpass', from: 1500, to: 700, gain: 0.3 }); thump(desk, 0, 210, 90, 0.09, 0.3) },
   flick: (desk: Desk) => { burst(desk, { long: 0.03, kind: 'highpass', from: 4200, gain: 0.1 }); burst(desk, { after: 0.06, long: 0.4, kind: 'lowpass', from: 900, to: 300, gain: 0.1, soft: 0.05 }) },
-  sweep: (desk: Desk) => { for (const after of [0.3, 1.15, 2.05]) burst(desk, { after, long: 0.62, kind: 'bandpass', from: 2100, to: 4400, q: 0.5, gain: 0.07, soft: 0.24 }) },
   dust: (desk: Desk) => burst(desk, { long: 0.34, kind: 'bandpass', from: 1500, to: 2700, q: 0.4, gain: 0.055, soft: 0.1 }),
   dial: (desk: Desk) => burst(desk, { long: 0.014, kind: 'highpass', from: 3400, gain: 0.05 }),
   page: (desk: Desk) => { burst(desk, { long: 0.26, kind: 'bandpass', from: 1500, to: 4600, q: 0.6, gain: 0.11, soft: 0.09 }); burst(desk, { after: 0.2, long: 0.09, kind: 'lowpass', from: 900, gain: 0.08 }) },
