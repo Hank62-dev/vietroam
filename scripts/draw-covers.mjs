@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 
 /** Which of the three sketches of a place looks best across a whole screen. */
-const PAGE = { 'nha-trang': 0, 'ha-long': 0, 'trang-an': 0, 'ha-noi': 0, 'ha-giang': 0, 'sa-pa': 0, hue: 0, 'da-nang': 2, 'hoi-an': 1 }
+const PAGE = { 'nha-trang': 0, 'ha-long': 0, 'trang-an': 0, 'ha-noi': 0, 'ha-giang': 0, 'sa-pa': 0, hue: 0, 'da-nang': 2, 'hoi-an': 1, 'buon-ma-thuot': 1 }
 const WIDTH = 1440, HEIGHT = 810, OUT = new URL('../public/covers/', import.meta.url), wanted = process.argv.slice(2).filter((id) => !id.includes('=')), pick = Object.fromEntries(process.argv.slice(2).filter((id) => id.includes('=')).map((id) => id.split('=')))
 
 mkdirSync(OUT, { recursive: true })

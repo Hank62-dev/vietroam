@@ -15,6 +15,8 @@ export type Action =
   | { type: 'sail'; stop: number }
   /** Lets a paper lantern float away from there. */
   | { type: 'float'; at: readonly [x: number, z: number] }
+  /** Strikes the gongs. */
+  | { type: 'strike' }
   /** Takes some of each into the bag. */
   | { type: 'take'; itemIds: string[] }
 

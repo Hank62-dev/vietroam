@@ -18,6 +18,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { controls } from '@/shared/lib/controls'
 import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
+import { strikeGong } from '@/shared/lib/sound/gong'
 import { region as currentRegion } from './region'
 
 // This file is only fetched once the region is there.
@@ -87,6 +88,9 @@ export function act(action: Action) {
     case 'float':
       if (!isWithin(dayClock.hour, FLOAT_HOURS)) return tell(t('Chờ trời tối đã. Hoa đăng thả lúc lên đèn mới đẹp.'))
       return start('light', 'bat-lua', 2.6, () => { launch(...action.at); tell(t('Hoa đăng trôi xuôi dòng sông rồi. Nhớ ước một điều nhé.'), true) }, { effect: 'flick', at: [0.9, 1.7] })
+    case 'strike':
+      for (const [i, pitch] of [98, 147, 131, 196].entries()) strikeGong(pitch, i * 0.55)
+      return tell(t('Tiếng chiêng ngân dài, lan ra tới tận bìa rừng.'), true)
     case 'take': {
       const { bag } = useProgress.getState().save, wanted = action.itemIds as ItemId[]
       if (wanted.every((id) => change(bag, id, 1)[id] === bag[id])) return tell(t('Giỏ đồ đầy rồi, ăn uống bớt đã.'))
