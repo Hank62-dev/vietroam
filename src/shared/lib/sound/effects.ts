@@ -48,6 +48,17 @@ const EFFECTS = {
   page: (desk: Desk) => { burst(desk, { long: 0.26, kind: 'bandpass', from: 1500, to: 4600, q: 0.6, gain: 0.11, soft: 0.09 }); burst(desk, { after: 0.2, long: 0.09, kind: 'lowpass', from: 900, gain: 0.08 }) },
   /** The seal comes down one second after the map has opened. */
   stamp: (desk: Desk) => { thump(desk, 0.98, 120, 46, 0.28, 0.38); burst(desk, { after: 0.98, long: 0.09, kind: 'lowpass', from: 700, gain: 0.2 }); for (const [i, note] of [62, 67, 71, 74].entries()) pluck(desk, desk.sound, note, 1.3 + i * 0.13, 0.2) },
+  splash: (desk: Desk) => { burst(desk, { long: 0.28, kind: 'bandpass', from: 900, to: 2600, q: 0.9, gain: 0.16, soft: 0.01 }); thump(desk, 0.02, 260, 90, 0.12, 0.1) },
+  swing: (desk: Desk) => burst(desk, { after: 0.5, long: 0.26, kind: 'bandpass', from: 700, to: 3600, q: 1.8, gain: 0.09, soft: 0.1 }),
+  nibble: (desk: Desk) => thump(desk, 0, 520, 340, 0.07, 0.05),
+  reel: (desk: Desk) => burst(desk, { long: 0.018, kind: 'bandpass', from: 2900, q: 3, gain: 0.07, soft: 0.001 }),
+  snap: (desk: Desk) => { burst(desk, { long: 0.05, kind: 'highpass', from: 2200, gain: 0.2 }); thump(desk, 0, 700, 180, 0.09, 0.1) },
+  press: (desk: Desk) => { burst(desk, { long: 0.2, kind: 'lowpass', from: 800, to: 260, gain: 0.2, soft: 0.03 }); thump(desk, 0.03, 150, 70, 0.1, 0.08) },
+  rustle: (desk: Desk) => { for (const after of [0, 0.09]) burst(desk, { after, long: 0.12, kind: 'bandpass', from: 2600 + Math.random() * 900, to: 4200, q: 0.7, gain: 0.06, soft: 0.03 }) },
+  pour: (desk: Desk) => { for (let i = 0; i < 9; i++) burst(desk, { after: i * 0.21, long: 0.24, kind: 'bandpass', from: 2100 + Math.random() * 1300, q: 0.6, gain: 0.05, soft: 0.06 }) },
+  knock: (desk: Desk) => { burst(desk, { long: 0.03, kind: 'bandpass', from: 2300, to: 1500, q: 1.4, gain: 0.24 }); thump(desk, 0, 420, 210, 0.07, 0.16) },
+  sizzle: (desk: Desk) => burst(desk, { long: 0.5, kind: 'highpass', from: 3800, gain: 0.05, soft: 0.06 }),
+  bleat: ({ context, sound }: Desk) => { const at = context.currentTime, tone = context.createOscillator(), shake = context.createOscillator(), depth = context.createGain(), filter = context.createBiquadFilter(), level = context.createGain(); tone.type = 'sawtooth'; tone.frequency.setValueAtTime(410, at); tone.frequency.linearRampToValueAtTime(350, at + 0.7); shake.frequency.value = 13; depth.gain.value = 26; filter.type = 'bandpass'; filter.frequency.value = 1100; filter.Q.value = 1.6; level.gain.setValueAtTime(0, at); level.gain.linearRampToValueAtTime(0.12, at + 0.06); level.gain.exponentialRampToValueAtTime(0.0001, at + 0.75); shake.connect(depth).connect(tone.frequency); tone.connect(filter).connect(level).connect(sound); for (const wave of [tone, shake]) { wave.start(at); wave.stop(at + 0.8) } },
   match: (desk: Desk) => { for (const [i, note] of [67, 71, 74].entries()) pluck(desk, desk.sound, note, 0.15 + i * 0.11, 0.18) },
 } as const
 
