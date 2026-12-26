@@ -183,6 +183,25 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - Phố mang chữ Hàng: [Nhân Dân](https://nhandan.vn/ha-noi-con-bao-nhieu-pho-mang-chu-hang-post559547.html), [VnExpress](https://vnexpress.net/chuyen-pho-co-ha-noi-5122545.html).
 - Phở là di sản phi vật thể quốc gia năm 2024, gốc gác còn tranh luận: [Nhân Dân](https://nhandan.vn/post-823904.html). Bún chả: [VnExpress](https://vnexpress.net/bun-cha-ha-noi-huong-vi-xua-4594150.html).
 
+### M8b. Các nơi còn lại trên bản đồ
+- [x] Mã Pí Lèng: đường đèo có xe chạy, xóm nhà trình tường, ruộng tam giác mạch, lối ngoằn ngoèo xuống sông, thuyền qua hẻm Tu Sản; ba tranh, hai món, bốn bảng giới thiệu
+- [ ] Sa Pa
+- [ ] Huế
+- [ ] Đà Nẵng
+- [ ] Hội An
+- [ ] Buôn Ma Thuột
+- [ ] Đà Lạt
+- [ ] TP.HCM
+- [ ] Cái Răng
+- [ ] Phú Quốc
+
+Tư liệu cho Mã Pí Lèng (vực trong game chỉ cao 64 m để đi bộ xuống được, bảng giới thiệu có nói):
+
+- Đèo dài khoảng 20 km, hẻm Tu Sản sâu chừng 800 m, dài hơn 1,7 km: [Vietnam Tourism](https://www.vietnamtourism.com/vi/deo-ma-pi-leng-va-duong-mon-tren-khong-cam-nang-day-du-ve), [VnExpress](https://vnexpress.net/cam-nang-du-lich-meo-vac-4654320.html). Độ cao đỉnh đèo mỗi nơi ghi một khác, không đưa vào game.
+- Đường Hạnh Phúc 184 km, 1959 đến 1965, 11 tháng treo mình mở Mã Pí Lèng: [Pháp luật Việt Nam](https://baophapluat.vn/chuan-bi-11-co-ao-quan-truoc-khi-mo-duong-deo-ma-pi-leng-post193909.html), [Báo Mới](https://baomoi.com/Duong-hanh-phuc-ban-hung-ca-tuoi-tre-noi-cuc-bac-c55493219.epi). Số người tham gia các nguồn ghi khác nhau, không đưa vào game.
+- Nhà trình tường, hàng rào đá: [VietnamPlus](https://www.vietnamplus.vn/doc-dao-kien-truc-nha-trinh-tuong-cua-nguoi-mong-post169923.vnp), [Văn Hóa](https://baovanhoa.vn/nhung-hang-rao-da-luu-giu-nep-song-dong-bao-mong-noi-mien-bien-vien.html).
+- Cháo ấu tẩu: [VietnamPlus](https://www.vietnamplus.vn/4-mon-ngon-tieu-bieu-du-khach-khong-nen-bo-lo-khi-den-ha-giang-post906596.vnp). Thắng cố: [Tiền Phong](https://tienphong.vn/van-nghe/555140/Thang-co-mon-an-doc-dao-cua-nguoi-Mong-tpp.html). Mùa tam giác mạch: [VnExpress](https://vnexpress.net/nguoi-mong-thu-hoach-tam-giac-mach-3687343.html).
+
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
 
