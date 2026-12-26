@@ -26,4 +26,6 @@ export const openMap = () => useSession.setState({ mode: 'map' })
 /** The opening flight. */
 export const arrive = () => useSession.setState({ ...WALKING, mode: 'arriving' })
 export const pause = () => useSession.setState({ mode: 'paused' })
+/** Who is speaking just now, and since when. Read every frame by the bodies, which is why nothing is told about a change. */
+export const speech = { who: null as 'me' | 'them' | null, first: false, since: 0 }
 export const resetSession = () => useSession.setState(WALKING)

@@ -1,31 +1,40 @@
 import { useFrame } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
 import type { Group } from 'three'
-import { Person } from '@/entities/character'
+import { HAIL_SECONDS, Person, type Motion } from '@/entities/character'
 import { playerView } from '@/entities/player'
-import { useSession } from '@/entities/session'
+import { speech, useSession } from '@/entities/session'
 import { gameClock } from '@/shared/lib/game-clock'
 import { easeShare } from '@/shared/lib/math'
 import type { Npc } from '@/entities/npc'
 
-/** Those who have something to say or to sell. Whoever is being talked to turns to the player. */
-export function Talkers({ people }: { people: readonly Npc[] }) {
-  const groups = useRef<(Group | null)[]>([])
+/** Whoever comes this close is greeted with a raised hand, and again only after this many seconds out of sight. */
+const GREETING = { near: 7, again: 60 }
+
+function Talker({ person, i }: { person: Npc; i: number }) {
+  const group = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true, act: null, beat: 0 }), met = useRef({ hailed: -Infinity, seen: -Infinity }), { id, position, yaw, look } = person
   useFrame(() => {
-    const { mode, subject } = useSession.getState(), { x, z } = playerView.position
-    for (const [i, person] of people.entries()) {
-      const group = groups.current[i]
-      if (!group) continue
-      const [px, , pz] = person.position, near = Math.hypot(x - px, z - pz) < 4 || (mode === 'talking' && subject === person.id)
-      const turn = (near ? Math.atan2(px - x, pz - z) : person.yaw) - group.rotation.y
-      group.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(4, gameClock.delta)
+    if (!group.current) return
+    const { mode, subject } = useSession.getState(), { x, z } = playerView.position, [px, , pz] = position, away = Math.hypot(x - px, z - pz), talking = mode === 'talking' && subject === id, now = gameClock.elapsed, moves = motion.current
+    const turn = (away < GREETING.near || talking ? Math.atan2(px - x, pz - z) : yaw) - group.current.rotation.y
+    group.current.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(4, gameClock.delta)
+    if (away < GREETING.near) {
+      if (!talking && now - met.current.seen > GREETING.again) met.current.hailed = now
+      met.current.seen = now
+    }
+    const hailing = now - met.current.hailed
+    if (talking) {
+      moves.beat = now - speech.since
+      moves.act = speech.who !== 'them' ? 'listen' : speech.first && moves.beat < HAIL_SECONDS ? 'hail' : 'tell'
+    } else {
+      moves.act = hailing < HAIL_SECONDS ? 'hail' : null
+      moves.beat = hailing
     }
   })
-  return (
-    <>
-      {people.map(({ id, position, yaw, look }, i) => (
-        <group key={id} ref={(group) => { groups.current[i] = group }} position={position} rotation-y={yaw}><Suspense><Person look={look} offset={i * 1.3} /></Suspense></group>
-      ))}
-    </>
-  )
+  return <group ref={group} position={position} rotation-y={yaw}><Suspense><Person look={look} motion={motion} offset={i * 1.3} /></Suspense></group>
+}
+
+/** Those who have something to say or to sell. Whoever is being talked to turns to the player and speaks with the hands. */
+export function Talkers({ people }: { people: readonly Npc[] }) {
+  return people.map((person, i) => <Talker key={person.id} person={person} i={i} />)
 }
