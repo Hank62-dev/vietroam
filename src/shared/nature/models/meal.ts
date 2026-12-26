@@ -55,6 +55,19 @@ const mantis = () => [
   ...range(3, (i) => box(0.026, 0.008, 0.02, '#cf3f24', { at: [-0.05 + i * 0.018, 0.074, 0.035 + (i % 2) * 0.014], turn: [0.2, i, 0.1] })), ...range(14, (i) => rod(0.0025, 0.0025, 0.014, i % 3 ? '#4d8a34' : '#7fb04a', { at: [(chance(i + 400) - 0.5) * 0.12, 0.078, (chance(i + 430) - 0.5) * 0.12], turn: [1.5, chance(i) * 3, 0] }, 5)),
   ...move([plate(0.095), ...herbs(16, 0.12, 85)], { at: [0.02, 0, -0.23] }),
 ]
-const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes, 'cha-muc': cuttlefish, 'bun-be-be': mantis }
+/** A saucer of dip in front of the dish. */
+const dip = (broth: string, x = -0.12, z = 0.15) => move([...bowl(0.042, 0.034), turned([[0, 0.026], [0.036, 0.026]], broth, { surface: 'broth' }, 16), rod(0.005, 0.005, 0.002, '#d3382a', { at: [0.01, 0.028, 0.006] }, 8)], { at: [x, 0, z] })
+const side = (seed: number, z = -0.24) => move([plate(0.095), ...herbs(18, 0.12, seed)], { at: [0.02, 0, z] })
+/** Crusts of puffed rice, a bowl of goat stew to pour over them. */
+const riceCrust = () => [
+  plate(0.13), ...range(7, (i) => { const angle = i * 2.4, out = i ? 0.05 : 0; return [turned([[0, 0], [0.038, 0.002], [0.043, 0.008], [0.036, 0.015], [0, 0.013]], ['#e9b85c', '#dca04c', '#f0c878'][i % 3]!, { at: [Math.cos(angle) * out, 0.012 + i * 0.006, Math.sin(angle) * out], turn: [0.22 * Math.sin(i * 2), i, 0.22 * Math.cos(i)] }, 11), ...range(16, (k) => ball(0.0052, k % 3 ? '#f6dc9e' : '#e2ab55', { at: [Math.cos(angle) * out + (chance(i * 20 + k) - 0.5) * 0.06, 0.027 + i * 0.006, Math.sin(angle) * out + (chance(i * 31 + k) - 0.5) * 0.06] }, 5))] }).flat(),
+  ...move([...bowl(0.075, 0.058), turned([[0, 0.046], [0.066, 0.046]], '#8a4a1f', { surface: 'broth' }, 22), ...range(9, (i) => box(0.018, 0.012, 0.014, i % 3 ? '#74402a' : '#d9772f', { at: [Math.cos(i * 2.4) * 0.036, 0.049, Math.sin(i * 2.4) * 0.036], turn: [0.2, i, 0.2] })), ...range(8, (i) => rod(0.0028, 0.0028, 0.01, '#5da03c', { at: [(chance(i + 60) - 0.5) * 0.08, 0.052, (chance(i + 66) - 0.5) * 0.08], turn: [1.5, i, 0] }, 5))], { at: [0.03, 0, -0.23] }), ...side(105, 0.24),
+]
+/** Thin slices of goat with lime, sesame and lemon grass, leaves to roll them in, bean sauce. */
+const goat = () => [
+  plate(0.135), ...range(30, (i) => box(0.044, 0.0035, 0.026, ['#b5705a', '#c98a70', '#a45c48'][i % 3]!, { at: [(chance(i + 500) - 0.5) * 0.15, 0.016 + i * 0.0011, (chance(i + 540) - 0.5) * 0.13], turn: [(chance(i) - 0.5) * 0.7, i * 1.3, (chance(i + 5) - 0.5) * 0.7] })), ...range(40, (i) => ball(0.0028, '#f2e2b4', { at: [(chance(i + 600) - 0.5) * 0.15, 0.052, (chance(i + 640) - 0.5) * 0.13] }, 4)),
+  ...range(5, (i) => rod(0.017, 0.017, 0.003, '#a9c95a', { at: [0.1 * Math.cos(i * 1.25), 0.03, 0.1 * Math.sin(i * 1.25)], turn: [0.3, i, 0.3] }, 12)), ...range(9, (i) => rod(0.0025, 0.0025, 0.02, '#cf3f2c', { at: [(chance(i + 700) - 0.5) * 0.12, 0.054, (chance(i + 720) - 0.5) * 0.1], turn: [1.5, i, 0] }, 5)), ...side(125), ...dip('#7a4a1f'),
+]
+const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes, 'cha-muc': cuttlefish, 'bun-be-be': mantis, 'com-chay': riceCrust, 'de-nui': goat }
 /** A dish as it comes to the table, in front of someone who looks towards +x. */
 export const meal = (foodId: string) => (MEALS[foodId] ?? noodles)()
