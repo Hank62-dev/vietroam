@@ -221,3 +221,59 @@
 .intro-logo { animation: intro-logo 6.8s ease-in-out both; }
 @keyframes intro-logo { 0%, 100% { opacity: 0; } 0% { translate: 0 0.6rem; } 22%, 74% { opacity: 1; translate: 0; } }
 .intro-light { transition: opacity 1.6s ease-out; background: #fff4db; }
+
+/* Grandfather's notebook, lying open: a leather cover, sewn sheets that have turned yellow, tabs he cut himself, and a ribbon. */
+.notebook { background: none; box-shadow: none; overflow: visible; }
+.notebook-cover {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.28' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23875a36' surfaceScale='1.3'%3E%3CfeDistantLight azimuth='235' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23l)'/%3E%3C/svg%3E");
+  position: relative; padding: 0.5rem; background: linear-gradient(90deg, #0000 49%, #0007 49.6% 50.4%, #0000 51%), var(--grain) #6d4527;
+}
+.notebook-paper {
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .017' numOctaves='6' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .48 0 0 0 0 .3 0 0 0 0 .1 0 0 0 .3 -.1'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23p)'/%3E%3C/svg%3E");
+  position: relative; border-radius: 0.3rem; perspective: 150rem;
+  background: radial-gradient(circle at 9% 91%, #0000 3.1rem, #8a57221a 3.2rem 3.4rem, #0000 3.6rem), radial-gradient(ellipse at 50% 50%, #0000 62%, #8f621f38), var(--fibre), #f5ead0;
+  box-shadow: inset 0 0 1.6rem #9b6f2c40;
+}
+.notebook-spread { display: grid; gap: 1.75rem; }
+.notebook-tabs { display: flex; gap: 0.2rem; overflow-x: auto; padding: 0 0.25rem; scrollbar-width: none; }
+.notebook-tab { --tint: #e3cf9f; flex: 1 0 auto; min-height: 2.75rem; padding: 0 0.6rem; border-radius: 0.4rem 0.4rem 0 0; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #43290f; background: linear-gradient(0deg, #0003, #0000 40%), var(--tint); }
+.notebook-tab:nth-child(2) { --tint: #b9c69a; }
+.notebook-tab:nth-child(3) { --tint: #e8b27c; }
+.notebook-tab:nth-child(4) { --tint: #a9c4c2; }
+.notebook-tab:nth-child(5) { --tint: #dba596; }
+.notebook-tab:hover { filter: brightness(1.07); }
+.notebook-tab[aria-current] { background: #f5ead0; color: var(--color-seal); }
+.notebook :focus-visible { outline-color: var(--color-seal); outline-offset: 2px; }
+.notebook-tab:focus-visible { outline-offset: -4px; }
+.notebook-line { font-family: var(--font-hand); font-size: 0.95rem; line-height: 2; text-wrap: pretty; }
+.notebook-ruled { font-family: var(--font-hand); font-size: 1.05rem; line-height: 2.2rem; text-wrap: pretty; background: repeating-linear-gradient(#0000 0 2.1rem, #3f6f8a45 2.1rem 2.16rem, #0000 2.16rem 2.2rem); }
+.notebook-slip { padding: 0.9rem 1.1rem; background: linear-gradient(170deg, #fff3a9, #f7e07f); box-shadow: 0 0.3rem 0.6rem rgb(70 45 10 / 0.28); rotate: -0.7deg; }
+.notebook-print { position: relative; padding: 0.4rem; background: #fffdf6; box-shadow: 0 0.2rem 0.55rem rgb(60 35 10 / 0.38); }
+.notebook-taped { position: relative; box-shadow: 0 0 0 0.45rem #fffaf0, 0 0.35rem 0.9rem 0.45rem rgb(60 35 10 / 0.34); rotate: -0.5deg; margin-top: 0.6rem; }
+.notebook-taped::before, .notebook-taped::after, li:nth-child(odd) .notebook-print::before { content: ''; position: absolute; z-index: 1; top: -0.95rem; width: 4.6rem; height: 1.45rem; background: linear-gradient(90deg, #fff5, #e9dcae99 12% 88%, #fff5); box-shadow: 0 1px 2px #0002; pointer-events: none; }
+.notebook-taped::before { left: -1.7rem; rotate: -38deg; }
+.notebook-taped::after { right: -1.7rem; rotate: 38deg; }
+li:nth-child(odd) .notebook-print::before { left: calc(50% - 1.8rem); top: -0.6rem; width: 3.6rem; height: 1.1rem; rotate: -3deg; }
+.notebook-clip::after { content: ''; position: absolute; left: 1.4rem; top: -0.85rem; width: 0.8rem; height: 2.4rem; border: 0.14rem solid #7e878c; border-radius: 0.5rem; box-shadow: inset 0 0 0 0.12rem #fffdf6, inset 0 0 0 0.22rem #9aa3a8, 0 1px 2px #0005; }
+.notebook-socket { display: grid; place-items: center; width: 8.4rem; height: 8.4rem; padding: 1.1rem; border: 2px dashed #7b4d2480; border-radius: 50%; color: #6b4a26; font-size: 0.8rem; text-align: center; text-wrap: balance; }
+.notebook-seal { width: 9rem; color: var(--color-seal); rotate: -11deg; opacity: 0.86; mix-blend-mode: multiply; }
+.notebook-leaf { display: none; }
+
+@media (width >= 48rem) {
+  .notebook-cover { padding: 0.85rem 0 1rem 0.95rem; border-radius: 0.7rem; margin-right: 6.6rem; box-shadow: 0 1.8rem 4rem #000b, inset 0 0 0 1px #0006, inset 0 1px 0 0.05rem #d9a87055; }
+  .notebook-cover::before { content: ''; position: absolute; left: 47.5%; bottom: -1.7rem; width: 1.15rem; height: 4rem; background: linear-gradient(90deg, #7d1712, #c43a30 40%, #8f1d17); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%); }
+  .notebook-paper { margin-right: 0.95rem; box-shadow: inset 0 0 2.2rem #9b6f2c3d, 0.14rem 0.1rem 0 #e8d8b2, 0.2rem 0.16rem 0 #a88f63, 0.34rem 0.26rem 0 #efe0bc, 0.4rem 0.32rem 0 #a88f63, 0.54rem 0.42rem 0 #e8d8b2, -0.14rem 0.1rem 0 #e8d8b2, -0.2rem 0.16rem 0 #a88f63, -0.34rem 0.26rem 0 #efe0bc, -0.4rem 0.32rem 0 #a88f63; }
+  /* The fold, with the thread that holds the sheets. */
+  .notebook-paper::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #0000 0 2.6rem, #fff6de 2.6rem 4.6rem, #0000 4.6rem 7rem) 50% 0 / 0.13rem 100% no-repeat, linear-gradient(90deg, #0000 calc(50% - 4.2rem), #6b430f0f calc(50% - 2.4rem), #5a37106b calc(50% - 0.1rem), #3c230799 50%, #5a371059 calc(50% + 0.15rem), #fffbe94d calc(50% + 1.3rem), #0000 calc(50% + 4rem)); }
+  .notebook-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem 11%; }
+  .notebook-tabs { position: absolute; left: calc(100% - 0.5rem); top: 4.2rem; flex-direction: column; gap: 0.45rem; overflow: visible; padding: 0; }
+  .notebook-tab { flex: none; width: 6.4rem; min-height: 3rem; border-radius: 0 0.5rem 0.5rem 0; padding-left: 1.1rem; text-align: left; font-size: 0.95rem; background: linear-gradient(90deg, #0004, #0000 24%), var(--tint); box-shadow: 0 0.2rem 0.5rem #0006; transition: translate 0.15s ease-out; }
+  .notebook-tab:hover { translate: 0.2rem 0; }
+  .notebook-tab[aria-current] { translate: 0.2rem 0; background: linear-gradient(90deg, #0002, #0000 24%), #f5ead0; }
+  /* One sheet going over: seen from the front first, then from the back. */
+  .notebook-leaf { display: block; position: absolute; z-index: 2; inset: 0 0 0 50%; pointer-events: none; transform-origin: 0 50%; border-radius: 0 0.3rem 0.3rem 0; background: linear-gradient(90deg, #5a371059, #0000 14%, #0000 80%, #9b6f2c33), #f5ead0; box-shadow: 0 0 1.6rem #0005; animation: notebook-turn 0.62s cubic-bezier(0.45, 0.05, 0.35, 1) both; }
+  .notebook-leaf[data-back] { animation-name: notebook-turn-back; }
+}
+@keyframes notebook-turn { from { transform: rotateY(0); } 88% { opacity: 1; } to { transform: rotateY(-180deg); opacity: 0; } }
+@keyframes notebook-turn-back { from { transform: rotateY(-180deg); } 80% { transform: rotateY(0); opacity: 1; } to { transform: rotateY(0); opacity: 0; } }
+[data-calm] .notebook-leaf { display: none; }

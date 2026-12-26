@@ -111,7 +111,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
         </>
       )}
       {aiming && <PhotoPanel sketches={knownSketches(save)} message={<News />} onClose={resumeWalk} onWait={waitHere} />}
-      {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} colours={save.colours} fresh={revealing} here={here} />} onClose={resumeWalk} />}
+      {mode === 'journal' && <Journal place={hereName} stamped={save.stampIds.includes(here)} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} colours={save.colours} fresh={revealing} here={here} />} onClose={resumeWalk} />}
       {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} onUse={takeOut} onClose={resumeWalk} />}
       {mode === 'map' && !country && (
         <AreaMap name={hereName} pins={pinsOf(save, debug ? spots.map(({ id }) => id) : save.visitedSpotIds)} plan={planTo} onLead={(pin) => { choosePin(pin); closeMap() }} onTravel={(to) => { requestTravel(to); closeMap() }} onCountry={() => setCountry(true)} onClose={closeMap} />

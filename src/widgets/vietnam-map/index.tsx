@@ -43,10 +43,10 @@ function PlaceCard({ id, stampIds, colours, here, onPick }: { id: string } & Pro
 
 /** The chart with a card under it, as it lies in the journal. */
 export function VietnamMap(props: Props) {
-  const [chosen, setChosen] = useState(props.fresh ?? FIRST)
+  const [chosen, setChosen] = useState(props.fresh ?? props.here ?? FIRST)
   return (
-    <div className="mx-auto flex w-full max-w-[32rem] flex-col gap-4">
-      <Chart {...props} chosen={chosen} onChoose={setChosen} className="aspect-[540/628] w-full" />
+    <div className="notebook-spread items-start">
+      <Chart {...props} chosen={chosen} onChoose={setChosen} className="mx-auto aspect-[540/628] w-full md:max-w-[30rem]" />
       <PlaceCard {...props} id={chosen} />
     </div>
   )
