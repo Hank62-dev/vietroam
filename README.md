@@ -29,6 +29,6 @@ Kiểm tra trước khi đẩy code:
 
 ```bash
 pnpm lint && pnpm test && pnpm build && pnpm check:size
-# chạy trên bản build, dùng Chrome cài trên máy; Firefox và WebKit chỉ chạy trong CI, khi bấm tay: Actions > CI > Run workflow (tốn nhiều phút của tài khoản)
+# chạy trên bản build, dùng Chrome cài trên máy; Firefox và WebKit chỉ chạy trong CI, khi bấm tay: Actions > CI > Run workflow, tick ô browsers (tốn nhiều phút của tài khoản)
 pnpm test:e2e --project=desktop --project=mobile
 ```
