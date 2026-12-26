@@ -14,6 +14,8 @@ export interface PlaceSettings {
   half: number
   /** Metres from the shore into the water; negative on land. */
   offShore: (x: number, z: number) => number
+  /** Metres inside a river, where the sea is somewhere else and `offShore` only knows the sea. */
+  river?: (x: number, z: number) => number
   /** 0 a lawn, 1 scrub and woods. */
   wild: (x: number, z: number) => number
   /** 1 where no daylight comes, up to the height of `ceiling`. */
@@ -21,6 +23,8 @@ export interface PlaceSettings {
   ceiling?: number
   /** Whether waves run up on sand. */
   beach?: boolean
+  /** Bare ground takes the colour of the mesh. Otherwise a place with a beach has the same sand everywhere. */
+  painted?: boolean
   calm: number
   surf: number
   murk: number
@@ -35,9 +39,9 @@ export interface PlaceSettings {
 const vec = (values: readonly number[]) => `vec3(${values.map((value) => value.toFixed(5)).join(', ')})`
 
 /** Tells the shaders about the place. Has to run before the first picture; the pictures themselves follow with bakePlace(). */
-export function describePlace({ middle: [x, z], half, offShore, beach = false, ceiling = 0, calm, surf, murk, shallows, deep, haze, underWater, swallows = beach ? undefined : [0.62, 0.2, 0.42] }: PlaceSettings) {
+export function describePlace({ middle: [x, z], half, offShore, river, beach = false, painted = !beach, ceiling = 0, calm, surf, murk, shallows, deep, haze, underWater, swallows = beach ? undefined : [0.62, 0.2, 0.42] }: PlaceSettings) {
   setPlace({
-    calm, offShore, swallows, painted: !beach,
+    calm, offShore, swallows, painted,
     look: /* glsl */ `
   const vec3 HAZE = ${vec(haze)}, UNDER_WATER = ${vec(underWater)};
   uniform sampler2D uPlaceMap, uLampMap;
@@ -58,7 +62,7 @@ export function describePlace({ middle: [x, z], half, offShore, beach = false, c
   const vec3 SHALLOWS = ${vec(shallows)}, DEEP = ${vec(deep)};
   float offShore(vec2 p) { return placeMap(p).r; }
   float along(vec2 p) { return p.x + p.y * 0.6; }
-  float riverInside(vec2 p) { return -99.0; }
+  float riverInside(vec2 p) { return ${river ? 'placeMap(p).a' : '-99.0'}; }
   bool onBeachSide(vec3 at) { return ${beach}; }
   float wildAt(vec3 at) { return placeMap(at.xz).g; }
 `,
@@ -75,11 +79,11 @@ function picture(size: number, values: Float32Array) {
 }
 
 /** Draws both pictures. `ground` is the height on which lamps throw their light. */
-export function bakePlace({ middle: [mx, mz], half, offShore, wild, dark }: PlaceSettings, ground: (x: number, z: number) => number, lamps: readonly Lamp[], size = 512) {
+export function bakePlace({ middle: [mx, mz], half, offShore, river, wild, dark }: PlaceSettings, ground: (x: number, z: number) => number, lamps: readonly Lamp[], size = 512) {
   const step = (half * 2) / size, map = new Float32Array(size * size * 4), light = new Float32Array(size * size * 4)
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
     const x = mx - half + (i + 0.5) * step, z = mz - half + (j + 0.5) * step, k = (j * size + i) * 4
-    map[k] = clamp(offShore(x, z), -200, 600); map[k + 1] = wild(x, z); map[k + 2] = dark?.(x, z) ?? 0
+    map[k] = clamp(offShore(x, z), -200, 600); map[k + 1] = wild(x, z); map[k + 2] = dark?.(x, z) ?? 0; map[k + 3] = river ? clamp(river(x, z), -200, 600) : 0
   }
   const pixel = (value: number, from: number) => clamp(Math.round((value - from + half) / step - 0.5), 0, size - 1)
   for (const { at: [x, y, z], color = '#ffb266', power = 1, reach = 17 } of lamps) {

@@ -17,11 +17,14 @@ export interface LandPlan extends Omit<PlaceSettings, 'wild' | 'murk' | 'shallow
   bed: number
   paint: (x: number, y: number, z: number, off: number) => string | Color
   wild?: PlaceSettings['wild']
+  /** Height of land beyond the square, where the pictures only know open water. */
+  isles?: (x: number, z: number) => number
 }
 
 export interface Land {
   plan: LandPlan
   height: (x: number, z: number) => number
+  /** Of the sea or of a river, whichever is nearer. */
   offShore: (x: number, z: number) => number
   /** The mesh one walks on, and what surrounds it. `coarse` leaves out points. */
   near: (coarse?: number) => BufferGeometry
@@ -32,12 +35,14 @@ export interface Land {
 export function createLand(plan: LandPlan): Land {
   const { middle: [mx, mz], half, bed, bank, beach, far, cell } = plan, edge = half - 2, wild = plan.wild ?? (() => 0)
   // Shaders read the shore from a picture, which goes on as it is at its edge.
-  const offShore = (x: number, z: number) => plan.offShore(clamp(x, mx - edge, mx + edge), clamp(z, mz - edge, mz + edge))
-  const settings: PlaceSettings = { murk: 0.5, shallows: [0.05, 0.085, 0.045], deep: [0.03, 0.055, 0.032], haze: [0.0006, 0.0007, 0.00088], underWater: [0.03, 0.09, 0.06], ...plan, offShore, wild }
+  const kept = (read: (x: number, z: number) => number) => (x: number, z: number) => read(clamp(x, mx - edge, mx + edge), clamp(z, mz - edge, mz + edge))
+  const sea = kept(plan.offShore), river = plan.river && kept(plan.river), offShore = river ? (x: number, z: number) => Math.max(sea(x, z), river(x, z)) : sea
+  const settings: PlaceSettings = { murk: 0.5, shallows: [0.05, 0.085, 0.045], deep: [0.03, 0.055, 0.032], haze: [0.0006, 0.0007, 0.00088], underWater: [0.03, 0.09, 0.06], ...plan, offShore: sea, river, wild }
   describePlace(settings)
   const height = (x: number, z: number) => {
-    const off = offShore(x, z)
-    if (off > 0) return -bed * (beach ? clamp((off * 0.09) / bed, 0, 1) : smoothstep(0, bed * 1.6, off))
+    const off = offShore(x, z), isle = plan.isles?.(x, z) ?? 0
+    if (isle > 0) return Math.max(isle, off > 0 ? 0 : plan.dry(x, z))
+    if (off > 0) return -bed * (beach && sea(x, z) > 0 ? clamp((off * 0.09) / bed, 0, 1) : smoothstep(0, bed * 1.6, off))
     return plan.dry(x, z) * clamp(-off / bank, 0, 1) ** 0.6
   }
   const finish = (geometry: BufferGeometry, sunk: (i: number) => number = () => 0) => {
