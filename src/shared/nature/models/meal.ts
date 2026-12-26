@@ -89,6 +89,16 @@ const stew = () => [
   ...bowl(0.12, 0.08, '#7a4a2a'), turned([[0, 0.064], [0.107, 0.064]], '#8f5528', { surface: 'broth' }, 28), ...range(16, (i) => soft(0.034, 0.018, 0.026, ['#7a4630', '#9a6448', '#b98a6c', '#693a28'][i % 4]!, { at: [Math.cos(i * 2.4) * 0.085 * Math.sqrt((i + 1) / 17), 0.068 + chance(i) * 0.008, Math.sin(i * 2.4) * 0.085 * Math.sqrt((i + 1) / 17)], turn: [chance(i), i, chance(i + 3)] })), ...herbs(9, 0.12, 260).map((piece) => piece.translate(0, 0.055, 0)),
   ...move([...bowl(0.08, 0.05), ...range(60, (i) => ball(0.007, i % 3 ? '#efcf72' : '#e2b850', { at: [(chance(i + 500) - 0.5) * 0.12, 0.046 + chance(i + 530) * 0.022, (chance(i + 560) - 0.5) * 0.12] }, 5))], { at: [0.02, 0, -0.24] }), ...dip('#7a1f14', -0.1, 0.18),
 ]
-const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes, 'cha-muc': cuttlefish, 'bun-be-be': mantis, 'com-chay': riceCrust, 'de-nui': goat, 'pho-bo': beefNoodles, 'bun-cha': grilledPork, 'chao-au-tau': porridge, 'thang-co': stew }
+/** Sticky rice baked in bamboo, meat on sticks, and salt with sesame. */
+const bambooRice = () => [
+  plate(0.15), ...range(3, (i) => move([rod(0.019, 0.019, 0.2, '#f6f1e2', { turn: [Math.PI / 2, 0, 0] }, 12), rod(0.026, 0.026, 0.11, i % 2 ? '#8f9a50' : '#a8965a', { at: [0, 0, -0.06], turn: [Math.PI / 2, 0, 0], surface: 'trunk' }, 12)], { at: [-0.06 + i * 0.058, 0.042, 0], turn: [0, 0.1 - i * 0.08, 0] })).flat(),
+  ...move([plate(0.12), ...range(4, (i) => [rod(0.003, 0.003, 0.22, '#c9a56a', { at: [-0.05 + i * 0.034, 0.034, 0], turn: [Math.PI / 2, 0, 0] }, 5), ...range(5, (k) => soft(0.026, 0.02, 0.026, (i + k) % 2 ? '#8f4a28' : '#b0683a', { at: [-0.05 + i * 0.034, 0.034, -0.06 + k * 0.03] }))]).flat()], { at: [0.02, 0, -0.26] }), ...move([...bowl(0.04, 0.025), turned([[0, 0.02], [0.034, 0.02]], '#cdb98c', { surface: 'concrete' }, 14)], { at: [-0.13, 0, 0.17] }), ...side(262, 0.25),
+]
+/** A pot over a flame, slices of salmon and greens next to it. */
+const salmonPot = () => [
+  rod(0.075, 0.09, 0.05, '#3a3f42', { at: [0, 0.025, 0] }, 16), rod(0.05, 0.05, 0.012, '#ff8a3a', { at: [0, 0.055, 0], surface: 'lamp' }, 12), turned([[0.09, 0.07], [0.14, 0.08], [0.15, 0.16], [0.142, 0.16], [0.13, 0.09], [0, 0.088]], '#b9c0c2', { surface: 'steel' }, 28), turned([[0, 0.142], [0.14, 0.142]], '#c9652a', { surface: 'broth' }, 28), ...range(9, (i) => soft(0.032, 0.012, 0.024, i % 3 ? '#e59468' : '#f2ede0', { at: [Math.cos(i * 2.4) * 0.08, 0.146, Math.sin(i * 2.4) * 0.08], turn: [0.1, i, 0] })), ...herbs(9, 0.16, 280).map((piece) => piece.translate(0, 0.13, 0)),
+  ...move([plate(0.11), ...range(9, (i) => soft(0.075, 0.008, 0.03, i % 2 ? '#f08a5a' : '#f7a274', { at: [0.05 * Math.cos(i * 0.7), 0.024 + i * 0.002, 0.05 * Math.sin(i * 0.7)], turn: [0.12, -i * 0.7, 0.1] }))], { at: [0.03, 0, -0.27] }), ...side(290, 0.27),
+]
+const MEALS: Record<string, () => BufferGeometry[]> = { 'bun-cha-ca': noodles, 'nem-nuong': sausages, 'banh-can': cakes, 'cha-muc': cuttlefish, 'bun-be-be': mantis, 'com-chay': riceCrust, 'de-nui': goat, 'pho-bo': beefNoodles, 'bun-cha': grilledPork, 'chao-au-tau': porridge, 'thang-co': stew, 'com-lam': bambooRice, 'ca-hoi': salmonPot }
 /** A dish as it comes to the table, in front of someone who looks towards +x. */
 export const meal = (foodId: string) => (MEALS[foodId] ?? noodles)()
