@@ -39,7 +39,7 @@ Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()`
 
 ### Đoạn mở đầu
 
-`widgets/intro` có ba phần. `Loft` chiếu bốn bức tranh vẽ sẵn bằng Blender, có kèm bản đồ độ sâu nên nhìn như máy quay đang di chuyển; người chơi tự phủi bụi bìa sổ. `pages/play/ui/ArrivalCamera` bay qua cảnh thật theo `arrival` của vùng, trong lúc An đọc rồi gấp bản đồ. `Arrival` là logo trên trời và nút bỏ qua. Người đã chơi rồi xem lại được từ màn đầu. Thêm `?debug` vào địa chỉ thì bỏ qua đoạn này, `?debug&intro` thì chiếu.
+`widgets/intro` có ba phần. `Loft` chiếu mười một cảnh ghi trong `shots.ts`: hai đoạn phim và các bức tranh dựng sẵn bằng Blender (`scripts/assets/intro.py`, đóng gói bằng `build-intro.mjs`), tranh có kèm bản đồ độ sâu nên nhìn như máy quay đang di chuyển, chữ của ông hiện ra theo thứ tự nét viết. Mỗi cảnh dài một số nốt móc đơn để chỗ cắt rơi đúng nhịp nhạc (`score.ts`). Máy không phát được phim thì hiện khung cuối của nó; điện thoại dọc có khung nhìn riêng (`tall`). Người chơi tự phủi bụi bìa sổ. `pages/play/ui/ArrivalCamera` bay qua cảnh thật theo `arrival` của vùng, trong lúc An đọc rồi gấp bản đồ; nửa đầu có đủ màu, rồi màu rút đi và chỉ còn nét chì. `Arrival` là logo trên trời và nút bỏ qua. Người đã chơi rồi xem lại được từ màn đầu. Thêm `?debug` vào địa chỉ thì bỏ qua đoạn này, `?debug&intro` thì chiếu.
 
 Từ điểm đến khác bay sang thì cũng có đoạn bay này, với tên nơi vừa tới thay cho logo.
 

@@ -159,6 +159,7 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [x] Máy quay bay dọc bờ biển rồi hạ xuống sau lưng An, logo hiện trên trời, không cắt cảnh
 - [x] Gợi ý phím hiện lúc mới vào rồi tự ẩn; có nút bỏ qua và xem lại
 - [x] Mỗi điểm đến trên bản đồ có hai câu ông viết, làm gợi ý cho chặng sau
+- [x] Dựng lại đoạn mở đầu: An bước vào căn gác, bàn vẽ, vali, phủi bụi, sổ tự lật trang, chữ ông hiện từng nét, tranh lên màu, bước chân tới Nha Trang; nhạc viết riêng, cắt cảnh theo nhịp; bay vào vịnh đủ màu rồi màu rút đi
 
 ### M8. Pack 1: Miền Bắc
 - [x] Hạ Long: đảo Ti Tốp leo được tới đỉnh, hang Sửng Sốt ba ngăn đi xuyên qua được, làng chài nổi, hòn Trống Mái
