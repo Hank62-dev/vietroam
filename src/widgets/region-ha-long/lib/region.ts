@@ -29,7 +29,7 @@ const boats = STOPS.map(({ ashore }, i): Interactable => ({ id: `boat-${i}`, pos
 export const haLongData = {
   id: 'ha-long', name: t('Hạ Long'), view: t('Vịnh Hạ Long, thuyền buồm nâu giữa những đảo đá'), title: { home: [12, 4.6, 24] as Vec3, look: [-6, 9, -80] as Vec3 },
   goals: {
-    meet: t('Ra cầu tàu Ti Tốp tìm chú Hải, người lái chiếc thuyền buồm nâu.'), back: t('Ba tranh đã đủ màu. Về cầu tàu Ti Tốp gặp chú Hải.'), done: t('Đã nhận con dấu Hạ Long. Lên thuyền dạo thêm một vòng vịnh nhé.'),
+    meet: t('Ra cầu tàu Ti Tốp tìm chú Hải, người chở nắng bằng chiếc thuyền buồm nâu.'), back: t('Ba trang đã đủ màu biển, màu đá, màu chiều. Về cầu tàu Ti Tốp, chú Hải đang đợi.'), done: t('Dấu Hạ Long đã in, còn vị mặn của biển. Lên thuyền thêm một vòng, để những hòn đảo gọi tên mình nhé.'),
   },
   /** Between the towers, past Hòn Trống Mái and the boats, and down to the beach. */
   arrival: { seconds: 24, path: [[[176, 40, -330], [120, 8, -240]], [[92, 26, -246], [30, 14, -130]], [[34, 24, -176], [-10, 14, -60]], [[-40, 28, -92], [4, 26, 50]], [[-20, 12, -20], [10, 10, -100]], [[3, 4.6, 30.5], [0, 6, -120]]] as [Vec3, Vec3][] },

@@ -41,8 +41,8 @@ const rides: Interactable[] = [
 export const nhaTrangData = {
   id: 'nha-trang', name: 'Nha Trang', view: t('Vịnh Nha Trang buổi sớm'), title: { home: [-9, 4.2, 17] as Vec3, look: [8, 6, -60] as Vec3 },
   goals: {
-    meet: t('Mở Sổ Tay Di Sản xem ông để lại gì, rồi tìm bác Tư bên mấy chiếc thuyền gỗ.'),
-    back: t('Ba tranh đã đủ màu. Quay lại bãi biển gặp bác Tư.'), done: t('Đã nhận con dấu Nha Trang. Ghé Viện Hải dương học, hay đi cáp treo sang đảo nhé.'),
+    meet: t('Mở Sổ Tay Di Sản xem ông để lại những lời gì, rồi tìm bác Tư, người bạn cũ của biển, bên mấy chiếc thuyền gỗ.'),
+    back: t('Ba trang đã đầy màu biển. Quay lại bãi, bác Tư đang ngồi đợi cùng sóng.'), done: t('Dấu Nha Trang đã in, mặn như một nụ hôn của biển. Ghé Viện Hải dương học, hay đi cáp treo bay sang đảo nhé.'),
   },
   /** In over the bay, past the wooden boats and the palms, and down behind An. */
   arrival: { seconds: 24, path: [[[-230, 66, -190], [30, 2, 10]], [[-120, 46, -140], [70, 6, 0]], [[-22, 30, -84], [96, 8, -10]], [[40, 19, -34], [120, 10, -160]], [[46, 11, 22], [44, 8, -260]], [[12, 5, 33], [8, 6, -160]]] as [Vec3, Vec3][] },

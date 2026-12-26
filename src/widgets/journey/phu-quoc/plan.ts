@@ -52,24 +52,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'mat-troi-moc-tu-bien', destinationId: 'phu-quoc', title: t('Trang trắng thứ nhất'), place: t('Bãi Hàm Ninh, bên phải chân cầu'),
-    note: t('Để trống. Nghe nói ở đảo này mặt trời mọc lên từ biển mà lặn cũng xuống biển. Ai thấy được lúc nó mọc thì vẽ vào đây.'), back: t('Vẽ xong nhớ ghi giờ. Tôi muốn biết phải dậy sớm tới cỡ nào.'),
+    note: t('Để trống. Nghe nói ở đảo này mặt trời mọc lên từ biển mà lặn cũng xuống biển, cả một ngày nằm gọn trong lòng sóng. Ai thấy được lúc nó mọc thì vẽ vào đây.'), back: t('Vẽ xong nhớ ghi giờ. Tôi muốn biết phải dậy sớm tới cỡ nào mới gặp được mặt trời lúc còn thơ.'),
     hours: [5, 8], drawnAt: 5.9, blank: 1.3, ...from(onSand(20, -100.6), Math.atan2(20 - PIER.x, -100.6 + 170), 0.0, 58),
   },
   {
     id: 'hang-thung-go', destinationId: 'phu-quoc', title: t('Trang trắng thứ hai'), place: t('Cửa tây nhà thùng nước mắm'),
-    note: t('Để trống. Nhà tôi bữa cơm nào cũng có chén nước mắm Phú Quốc, vậy mà chưa từng thấy chỗ người ta làm ra nó.'), back: t('Vết ố ở góc là nước mắm thiệt, do tôi vừa ăn vừa viết. Bà nó la tôi quá trời.'),
+    note: t('Để trống. Nhà tôi bữa cơm nào cũng có chén nước mắm Phú Quốc, vậy mà chưa từng thấy nơi biển được ủ thành hương.'), back: t('Vết ố ở góc là nước mắm thiệt, do tôi vừa ăn vừa viết. Bà nó la tôi quá trời, mà la cũng thương.'),
     hours: [7, 17], drawnAt: 9, blank: 1.3, ...from([VATS.x - VATS.w / 2 - 1.6, UP, VATS.z], -Math.PI / 2, -0.03, 66),
   },
   {
     id: 'mat-troi-lan-xuong-bien', destinationId: 'phu-quoc', title: t('Trang trắng cuối cùng'), place: t('Bãi cát bên Dinh Cậu'),
-    note: t('Để trống. Trang cuối thì để dành cho hoàng hôn. Tôi không vội, người tới sau cũng đừng vội.'), back: t('Đi hết cuốn sổ rồi thì về nhà, kể tôi nghe. Kể chậm thôi, tôi thích nghe chuyện dài.'),
+    note: t('Để trống. Trang cuối thì để dành cho hoàng hôn. Tôi không vội, người tới sau cũng đừng vội. Mặt trời còn biết đi chậm mà.'), back: t('Đi hết cuốn sổ rồi thì về nhà, kể tôi nghe. Kể chậm thôi, tôi thích nghe chuyện dài, nhất là chuyện của người mình thương.'),
     hours: [16.6, 18.6], drawnAt: 17.6, blank: 1.3, ...from(onSand(-55, 52), Math.atan2(-55 - SHRINE.x + 5, 52 - 88), -0.1, 56),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'phu-quoc', name: t('Phú Quốc'), view: t('Đảo Phú Quốc, giữa hai bờ biển'), title: { home: [-34, 6, 60], look: [-70, 6, 92] },
-  goals: { meet: t('Tìm cô Bảy Ngân trên bờ biển phía tây.'), back: t('Ba trang trắng đã có màu. Về gặp cô Bảy Ngân.'), done: t('Đã nhận con dấu Phú Quốc. Cuốn sổ không còn trang trắng nào ở đảo này nữa.') },
+  goals: { meet: t('Tìm cô Bảy Ngân, người chờ một lá thư đã mấy mươi năm trên bờ biển phía tây.'), back: t('Ba trang trắng đã thức dậy trong màu. Về bờ biển, cô Bảy Ngân đang đợi.'), done: t('Dấu Phú Quốc đã in. Trên đảo này, cuốn sổ không còn trang nào phải đợi nữa.') },
   arrival: { seconds: 28, path: [[[60, 60, 260], [0, 10, 40]], [[20, 40, 196], [-20, 8, 40]], [[-30, 18, 130], [-64, 7, 86]], [[-46, 9, 92], [-72, 7, 84]], [[-34, 6, 66], [-60, 5, 60]], [[-24, 5, 52], [-34, 3, 36]]] },
   stage: {
     mist: (hour) => (hour > 4 && hour < 7.5 ? 0.0016 * Math.sin(((hour - 4) / 3.5) * Math.PI) : 0),
@@ -86,12 +86,12 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'bun-quay', name: t('Bún quậy'), description: t('Bún tươi ép ra tới đâu trụng tới đó, ăn với mực trứng, chả cá, chả tôm trong nước luộc bún. Cái tên từ chén nước chấm mà ra: tự pha đường, muối, tắc, ớt rồi quậy chừng năm phút cho sánh lại.'),
       sources: ['https://vnexpress.net/bun-quay-phu-quoc-4066543.html'],
-      parts: [{ icon: 'noodles', name: t('Bún tươi') }, { icon: 'squid', name: t('Mực trứng') }, { icon: 'fishcake', name: t('Chả cá, chả tôm') }, { icon: 'lime', name: t('Tắc, ớt xay') }], serving: t('Chén nước chấm phải tự quậy nghen, không ai quậy giùm đâu! Quậy tới khi nào mỏi tay là vừa.'),
+      parts: [{ icon: 'noodles', name: t('Bún tươi') }, { icon: 'squid', name: t('Mực trứng') }, { icon: 'fishcake', name: t('Chả cá, chả tôm') }, { icon: 'lime', name: t('Tắc, ớt xay') }], serving: t('Chén nước chấm phải tự quậy nghen, không ai quậy giùm đâu! Quậy tới khi nào mỏi tay là vừa, ngọt bùi gì cũng phải tự tay mình.'),
     },
     {
       ...here, id: 'goi-ca-trich', name: t('Gỏi cá trích'), description: t('Cá trích thật tươi lóc lấy hai miếng thịt, ướp lạnh rồi trộn hành tím, rau răm, ớt. Gắp cá đặt lên bánh tráng nhúng nước cốt dừa, thêm dừa nạo với rau sống, cuốn lại rồi chấm.'),
       sources: ['https://vnexpress.net/goi-ca-trich-phu-quoc-2823685.html'],
-      parts: [{ icon: 'fish', name: t('Cá trích tươi') }, { icon: 'rice-paper', name: t('Bánh tráng') }, { icon: 'herbs', name: t('Dừa nạo, rau sống') }, { icon: 'sauce', name: t('Nước chấm') }], serving: t('Cá mới lên hồi sáng. Cuốn nhỏ thôi, cho nhiều dừa vô, vậy mới đúng kiểu đảo.'),
+      parts: [{ icon: 'fish', name: t('Cá trích tươi') }, { icon: 'rice-paper', name: t('Bánh tráng') }, { icon: 'herbs', name: t('Dừa nạo, rau sống') }, { icon: 'sauce', name: t('Nước chấm') }], serving: t('Cá mới lên hồi sáng, còn nhớ biển. Cuốn nhỏ thôi, cho nhiều dừa vô, vậy mới đúng kiểu đảo.'),
     },
   ],
   counters: [
@@ -100,27 +100,27 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'co-bay-ngan', name: t('Cô Bảy Ngân'), position: [-40, UP, 40.4], yaw: -0.9, look: { body: 'female-adult-03', shirt: '#3f7f8a', trousers: '#2a2c34', tan: 0.5 } },
     hints: {
-      'mat-troi-moc-tu-bien': t('Trang bình minh thì phải qua bờ đông, xuống bãi Hàm Ninh trước sáu giờ. Đứng bên phải chân cầu mà nhìn ra.'), 'hang-thung-go': t('Nhà thùng ở giữa đảo, bên phải con đường băng qua bờ đông. Đứng ngay cửa phía tây mà nhìn suốt vô.'), 'mat-troi-lan-xuong-bien': t('Trang cuối thì khỏi đi đâu xa. Chiều xuống, ra bãi cát cạnh Dinh Cậu mà chờ.'),
+      'mat-troi-moc-tu-bien': t('Trang bình minh thì phải qua bờ đông, xuống bãi Hàm Ninh trước sáu giờ. Đứng bên phải chân cầu mà nhìn ra, đợi biển mở mắt.'), 'hang-thung-go': t('Nhà thùng ở giữa đảo, bên phải con đường băng qua bờ đông. Đứng ngay cửa phía tây mà nhìn suốt vô, thấy cả năm tháng xếp hàng.'), 'mat-troi-lan-xuong-bien': t('Trang cuối thì khỏi đi đâu xa. Chiều xuống, ra bãi cát cạnh Dinh Cậu mà chờ. Hoàng hôn ở đây chưa lỡ hẹn với ai bao giờ.'),
     },
     first: [
-      them(t('Con đi đâu mà ôm cuốn sổ cũ dữ vậy? Khoan... cho cô coi nét chữ này được hông?')),
+      them(t('Con đi đâu mà ôm cuốn sổ cũ dữ vậy? Khoan... cho cô coi nét chữ này được hông? Cô thương nét chữ này từ nhỏ.')),
       {
         ...me('...'), choices: [
-          { text: t('Dạ, sổ của ông nội con. Trang Phú Quốc ông để trắng hết.'), then: [them(t('Để trắng thiệt hả... Vậy là ông giữ lời. Hồi cô học lớp ba, cả lớp viết thư mời một ông họa sĩ trong đất liền ra vẽ đảo. Ổng trả lời thư này nè, cô còn giữ.'))] },
-          { text: t('Cô biết ông nội con sao?'), then: [them(t('Chưa gặp bao giờ. Mà hồi cô học lớp ba, cả lớp viết thư mời ổng ra vẽ đảo. Ổng trả lời bằng đúng nét chữ này, cô giữ tới giờ.'))] },
+          { text: t('Dạ, sổ của ông nội con. Trang Phú Quốc ông để trắng hết.'), then: [them(t('Để trắng thiệt hả... Vậy là ông giữ lời. Hồi cô học lớp ba, cả lớp viết thư mời một ông họa sĩ trong đất liền ra vẽ đảo. Ổng trả lời thư này nè, cô còn giữ, giấy vàng mà lời còn xanh.'))] },
+          { text: t('Cô biết ông nội con sao?'), then: [them(t('Chưa gặp bao giờ. Mà hồi cô học lớp ba, cả lớp viết thư mời ổng ra vẽ đảo. Ổng trả lời bằng đúng nét chữ này, cô giữ tới giờ như giữ một vỏ ốc còn tiếng sóng.'))] },
         ],
       },
-      them(t('Trong thư ổng viết: “Tôi chưa ra được. Trang Phú Quốc tôi để trống, đứa nào lớn lên thì vẽ giùm.” Cô lớn lên đi dạy học, dạy vẽ luôn, mà có biết cuốn sổ ở đâu đâu.')),
+      them(t('Trong thư ổng viết: “Tôi chưa ra được. Trang Phú Quốc tôi để trống, đứa nào lớn lên thì vẽ giùm.” Cô lớn lên đi dạy học, dạy vẽ luôn, mà có biết cuốn sổ ở phương trời nào đâu.')),
       me(t('Vậy giờ mình vẽ, cô ha.')),
     ],
-    after: [them(t('Ba trang trắng, không có nét chì nào để dò theo. Mà không sao, người trên đảo sẽ chỉ con chỗ đứng.')), them(t('Đảo có hai bờ. Bờ đông coi mặt trời mọc, bờ tây coi mặt trời lặn. Một ngày là đủ cả hai.'))],
-    finish: [them(t('Đưa cô coi... Đẹp quá con ơi. Ba mươi mấy đứa lớp ba năm đó mà thấy được trang này thì khóc hết.')), them(t('Con dấu này lớp cô khắc hồi đó, bằng ván thùng nước mắm cũ. Khắc sẵn để chờ ổng ra đóng. Giờ con đóng đi.')), me(t('Ông ơi, trang trắng có màu rồi nha.'))],
-    later: [them(t('Hôm nào con ghé lớp cô chơi. Tụi nhỏ bây giờ cũng muốn viết thư mời một người lạ ra vẽ đảo.'))],
+    after: [them(t('Ba trang trắng, không có nét chì nào để dò theo. Mà không sao, người trên đảo sẽ chỉ con chỗ đứng, còn biển sẽ cầm tay con vẽ.')), them(t('Đảo có hai bờ. Bờ đông coi mặt trời mọc, bờ tây coi mặt trời lặn. Một ngày là đi trọn một đời nắng.'))],
+    finish: [them(t('Đưa cô coi... Đẹp quá con ơi. Ba mươi mấy đứa lớp ba năm đó mà thấy được trang này, chắc biển phải mặn thêm một chút.')), them(t('Con dấu này lớp cô khắc hồi đó, bằng ván thùng nước mắm cũ. Khắc sẵn để chờ ổng ra đóng. Chờ tới tóc bạc rồi, giờ con đóng đi.')), me(t('Ông ơi, trang trắng có màu rồi nha. Màu của biển, của nắng, của mấy chục năm người ta đợi ông.'))],
+    later: [them(t('Hôm nào con ghé lớp cô chơi. Tụi nhỏ bây giờ cũng muốn viết thư mời một người lạ ra vẽ đảo. Thư hay thì không bao giờ cũ.'))],
   },
   people: [
-    { id: 'chi-lanh', name: t('Chị Lành'), position: [2.6, onSand(2.6, -100.6)[1], -100.6], yaw: 1.2, look: { body: 'local-ba-ba', shirt: '#c06a4a', trousers: '#23252c', tan: 0.65, hat: true }, lines: () => [them(t('Ghẹ Hàm Ninh nhỏ con mà chắc thịt. Luộc lên chấm muối tiêu, tiêu đảo luôn.')), them(t('Sáng nào mặt trời cũng lên ngay đầu cầu. Nhìn hoài mà sáng nào cũng đứng lại một chút.'))] },
-    { id: 'ong-tam-thung', name: t('Ông Tám Thùng'), position: [VATS.x - 17.6, UP, VATS.z + 1.6], yaw: 1.3, look: { body: 'male-adult-14', shirt: '#7a6a54', trousers: '#2a2c30', tan: 0.6 }, lines: () => [them(t('Mỗi thùng một tánh. Thùng cũ mới quý, gỗ nó thấm mấy chục năm rồi.')), them(t('Xác cá bón cho vườn tiêu bên kia đường. Trên đảo này cái gì cũng dính tới con cá.'))] },
-    { id: 'anh-khoi', name: t('Anh Khơi'), position: [JETTY.x - 1, QUAY, 100.6], yaw: -0.4, look: { body: 'male-adult-09', shirt: '#2f5f8a', trousers: '#2a3a4a', tan: 0.7 }, lines: () => [them(t('Tối bạn nhìn ra khơi sẽ thấy một hàng đèn. Đó là tụi tui, đừng tưởng thành phố nghen.')), them(t('Trước mỗi chuyến đi biển tui ghé Dinh Cậu. Không cầu nhiều, cầu yên là đủ.'))] },
+    { id: 'chi-lanh', name: t('Chị Lành'), position: [2.6, onSand(2.6, -100.6)[1], -100.6], yaw: 1.2, look: { body: 'local-ba-ba', shirt: '#c06a4a', trousers: '#23252c', tan: 0.65, hat: true }, lines: () => [them(t('Ghẹ Hàm Ninh nhỏ con mà chắc thịt. Luộc lên chấm muối tiêu, tiêu đảo luôn, cắn một cái là nghe biển.')), them(t('Sáng nào mặt trời cũng lên ngay đầu cầu. Nhìn hoài mà sáng nào cũng đứng lại một chút, như lần đầu.'))] },
+    { id: 'ong-tam-thung', name: t('Ông Tám Thùng'), position: [VATS.x - 17.6, UP, VATS.z + 1.6], yaw: 1.3, look: { body: 'male-adult-14', shirt: '#7a6a54', trousers: '#2a2c30', tan: 0.6 }, lines: () => [them(t('Mỗi thùng một tánh. Thùng cũ mới quý, gỗ nó thấm mấy chục năm biển rồi.')), them(t('Xác cá bón cho vườn tiêu bên kia đường. Trên đảo này cái gì cũng nợ con cá một chút tình.'))] },
+    { id: 'anh-khoi', name: t('Anh Khơi'), position: [JETTY.x - 1, QUAY, 100.6], yaw: -0.4, look: { body: 'male-adult-09', shirt: '#2f5f8a', trousers: '#2a3a4a', tan: 0.7 }, lines: () => [them(t('Tối bạn nhìn ra khơi sẽ thấy một hàng đèn. Đó là tụi tui đang thắp sao trên biển, đừng tưởng thành phố nghen.')), them(t('Trước mỗi chuyến đi biển tui ghé Dinh Cậu. Không cầu nhiều, cầu biển hiền, cầu người về, vậy là đủ.'))] },
     { id: 'chi-tham', name: t('Chị Thắm'), position: [made.COUNTERS.bun[0], UP, made.COUNTERS.bun[2] + 1.1], yaw: 0, look: { body: 'female-adult-09', shirt: '#2f7d6a', tan: 0.5 } }, { id: 'anh-ty', name: t('Anh Tỵ'), position: [made.COUNTERS.goi[0], FLOOR, made.COUNTERS.goi[2] + 1.05], yaw: 0, look: { body: 'male-adult-01', shirt: '#b5653a', tan: 0.6 } }, { id: 'be-na', name: t('Chị Na'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-12', shirt: '#d9a63a', tan: 0.5, hat: true } },
   ],
   lost: (x, _, z) => Math.hypot(x, z + 20) > 340,

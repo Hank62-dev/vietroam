@@ -49,24 +49,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'dam-nuoc-som', destinationId: 'trang-an', title: t('Đầm nước lúc sớm'), place: t('Bờ đá bên bến thuyền, nhìn sang dãy núi'),
-    note: t('Nước lặng tới mức núi có hai cái, một cái đứng, một cái nằm. Con thuyền rẽ qua, cái nằm vỡ ra rồi lại liền.'), back: t('Người đàn bà chèo thuyền hỏi vẽ làm gì, núi còn đó chứ có đi đâu. Tôi không biết trả lời sao.'),
+    note: t('Nước lặng tới mức núi có hai cái, một cái đứng, một cái nằm mơ. Con thuyền rẽ qua, giấc mơ vỡ ra rồi lại liền.'), back: t('Người đàn bà chèo thuyền hỏi vẽ làm gì, núi còn đó chứ có đi đâu. Tôi không biết trả lời sao, rằng núi thì ở lại, chỉ tôi là đi.'),
     hours: [5.6, 9.5], drawnAt: 7, ...from([-24, 1.22, 109.4], 0.32, 0.07, 56),
   },
   {
     id: 'phu-duoi-nui', destinationId: 'trang-an', title: t('Ngôi phủ dưới chân núi'), place: t('Sân gạch Phủ Khống, đứng gần cổng nhìn vào'),
-    note: t('Mái phủ thấp, núi cao, vậy mà mắt cứ dừng ở mái. Ông từ quét lá, quét xong lại rụng, lại quét.'), back: t('Chờ mãi mới có vạt nắng xuống tới sân. Vẽ vội, sợ nắng đi mất.'),
+    note: t('Mái phủ thấp, núi cao, vậy mà mắt cứ dừng ở mái. Ông từ quét lá, quét xong lại rụng, lại quét, như người chép mãi một câu kinh.'), back: t('Chờ mãi mới có vạt nắng xuống tới sân. Vẽ vội, sợ nắng đi mất, như sợ một người khách quý chưa kịp uống nước.'),
     hours: [8, 16.5], drawnAt: 11, ...from([TEMPLE[0] + 5.4, TEMPLE[1] + 0.06, TEMPLE[2] + 11], 0.30, -0.08, 62),
   },
   {
     id: 'song-nhin-tu-dinh', destinationId: 'trang-an', title: t('Dòng sông nhìn từ đỉnh núi'), place: t('Trên đỉnh Hang Múa, cạnh con rồng đá'),
-    note: t('Bám theo lối dê đi mà lên. Từ trên này con sông mảnh như nét bút, ai vẽ sẵn giữa những khối đá.'), back: t('Xuống núi thì tối. Có người đốt đuốc ra đón, chẳng hỏi tôi là ai.'),
+    note: t('Bám theo lối dê đi mà lên. Từ trên này con sông mảnh như nét bút, ai vẽ sẵn giữa những khối đá, chỉ chờ tôi chép lại.'), back: t('Xuống núi thì tối. Có người đốt đuốc ra đón, chẳng hỏi tôi là ai. Ngọn lửa ấy tôi giữ tới giờ.'),
     hours: [14.5, 18], drawnAt: 16.6, ...from([PEAK[0] - 3.8, PEAK[1], PEAK[2] - 0.6], 0.95, 0.3, 62),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'trang-an', name: t('Tràng An'), view: t('Tràng An, thuyền chèo tay giữa núi đá vôi'), title: { home: [-16, 6.4, 122], look: [-30, 9, 40] },
-  goals: { meet: t('Ra bến thuyền tìm cô Ngần, người chèo thuyền.'), back: t('Ba tranh đã đủ màu. Về bến thuyền gặp cô Ngần.'), done: t('Đã nhận con dấu Tràng An. Lên thuyền chui hang thêm một vòng nhé.') },
+  goals: { meet: t('Ra bến thuyền tìm cô Ngần, người chèo thuyền qua những giấc mơ của núi.'), back: t('Ba trang đã đủ màu nước, màu mái, màu mây. Về bến, cô Ngần đang gác chèo đợi.'), done: t('Dấu Tràng An đã in, lặng như mặt nước không gió. Lên thuyền thêm một vòng, nghe hang đá thầm thì nhé.') },
   arrival: { seconds: 24, path: [[[150, 92, -190], [20, 10, -60]], [[128, 56, -96], [40, 8, -40]], [[96, 22, -40], [20, 12, 10]], [[86, 15, 26], [10, 12, 40]], [[40, 13, 74], [-40, 9, 60]], [[4, 6, 116], [-30, 8, 40]]] },
   stage: {
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, karst: { near: NEAR, far: FAR }, woods: [made.WOOD_ON_HILL, made.FLATWOOD], tables: made.TABLES, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, signs: SIGNS, Old: Caves,
@@ -82,35 +82,35 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'com-chay', name: t('Cơm cháy'), description: t('Cơm nấu bằng gạo tẻ thơm, lấy lớp cháy vàng, phơi thật khô rồi chiên cho phồng. Người Ninh Bình chan sốt thịt dê và rau củ lên trên, ăn ngay khi miếng cháy còn kêu lách tách.'),
       sources: ['https://mia.vn/cam-nang-du-lich/thit-de-com-chay-mon-an-gay-nho-thuong-cua-co-do-ninh-binh-3152', 'https://vietnamnet.vn/dac-san-ninh-binh-khong-chi-co-com-chay-va-de-khach-say-me-thuong-thuc-2094242.html'],
-      parts: [{ icon: 'rice', name: t('Gạo tẻ thơm') }, { icon: 'crust', name: t('Cháy chiên phồng') }, { icon: 'meat', name: t('Sốt thịt dê') }, { icon: 'herbs', name: t('Rau củ') }], serving: t('Chan sốt rồi thì ăn luôn cháu nhé, để lâu nó mềm mất.'),
+      parts: [{ icon: 'rice', name: t('Gạo tẻ thơm') }, { icon: 'crust', name: t('Cháy chiên phồng') }, { icon: 'meat', name: t('Sốt thịt dê') }, { icon: 'herbs', name: t('Rau củ') }], serving: t('Chan sốt rồi thì ăn luôn cháu nhé, nghe nó reo lách tách kìa. Để lâu là nó hết hát.'),
     },
     {
       ...here, id: 'de-nui', name: t('Dê núi tái chanh'), description: t('Dê ở đây thả rông trên núi đá vôi nên thịt săn. Thịt thui sơ, thái mỏng rồi bóp với nước cốt chanh, gừng, sả, ớt. Cuốn cùng lá thơm rồi chấm tương.'),
       sources: ['https://vnexpress.net/dac-san-de-tai-chanh-ninh-binh-2307750.html', 'https://mia.vn/cam-nang-du-lich/dac-san-de-ninh-binh-20969'],
-      parts: [{ icon: 'meat', name: t('Thịt dê núi') }, { icon: 'lime', name: t('Nước cốt chanh') }, { icon: 'chilli', name: t('Gừng, sả, ớt') }, { icon: 'herbs', name: t('Lá thơm') }], serving: t('Dê sáng nay còn đứng trên mỏm đá kia kìa. Chấm đẫm tương vào cho ngon.'),
+      parts: [{ icon: 'meat', name: t('Thịt dê núi') }, { icon: 'lime', name: t('Nước cốt chanh') }, { icon: 'chilli', name: t('Gừng, sả, ớt') }, { icon: 'herbs', name: t('Lá thơm') }], serving: t('Dê sáng nay còn đứng ngắm mây trên mỏm đá kia kìa. Chấm đẫm tương vào cho ngon.'),
     },
   ],
   counters: [counter('com-chay', [made.HOUSE[0] - 3.4, made.HOUSE[1] + 0.4, made.HOUSE[2] + 3], t('Gọi một đĩa cơm cháy')), counter('de-nui', [made.HOUSE[0] + 3.6, made.HOUSE[1] + 0.4, made.HOUSE[2] + 3], t('Gọi một đĩa dê tái chanh')), { id: 'drinks', position: [made.STALL[0], made.STALL[1], made.STALL[2] - 1.2], radius: 2.6, prompt: t('Mua dừa, nước suối'), action: { type: 'take', itemIds: ['dua', 'nuoc-suoi'] } }],
   guide: {
     npc: { id: 'co-ngan', name: t('Cô Ngần'), position: [-5, 1.96, 112.6], yaw: 2.9, look: { body: 'female-adult-12', shirt: '#7a4f86', trousers: '#2b2f36', tan: 0.7, hat: true } },
     hints: {
-      'dam-nuoc-som': t('Tấm mặt nước thì gần đây thôi, ra mép bờ đá phía bên trái bến. Đi sớm, nắng lên cao là nước hết trong.'),
-      'phu-duoi-nui': t('Tấm có mái phủ là Phủ Khống. Phải ngồi thuyền, chui qua một cái hang mới tới. Vào sân, đứng gần cổng mà nhìn.'),
-      'song-nhin-tu-dinh': t('Tấm con sông mảnh như sợi chỉ thì phải leo Hang Múa, đi hết con đường lát đá bên kia. Chiều xuống hẵng lên, sáng ra là chói.'),
+      'dam-nuoc-som': t('Tấm mặt nước thì gần đây thôi, ra mép bờ đá phía bên trái bến. Đi sớm, lúc nước còn giữ nguyên núi trong lòng. Nắng lên cao là nước hết trong.'),
+      'phu-duoi-nui': t('Tấm có mái phủ là Phủ Khống. Phải ngồi thuyền, chui qua một cái hang tối như mực mới tới. Vào sân, đứng gần cổng mà nhìn.'),
+      'song-nhin-tu-dinh': t('Tấm con sông mảnh như sợi chỉ thì phải leo Hang Múa, đi hết con đường lát đá bên kia. Chiều xuống hẵng lên, sáng ra là chói. Leo mệt, nhưng gió trên ấy biết đền ơn.'),
     },
     first: [
-      them(t('Đi thuyền không cháu? Thuyền cô chở bốn người, cháu đi một mình cô cũng chèo.')),
+      them(t('Đi thuyền không cháu? Thuyền cô chở bốn người, cháu đi một mình cô cũng chèo. Một mình thì chở thêm mây.')),
       {
         ...me('...'), choices: [
-          { text: t('Cô có nhớ một ông họa sĩ từng tới đây không ạ?'), then: [them(t('Hồi ấy cô mới mười tuổi, mà nhớ chứ. Mẹ cô chở ông ấy, về nhà cứ cười: ông khách đi thuyền mà chẳng chịu ngồi yên.'))] },
-          { text: t('Cháu đang tìm chỗ ông cháu vẽ mấy tấm này.'), then: [them(t('Đưa cô xem. Ôi, nét này mẹ cô còn giữ một tấm trong buồng. Vẽ cái nón của bà ấy.'))] },
+          { text: t('Cô có nhớ một ông họa sĩ từng tới đây không ạ?'), then: [them(t('Hồi ấy cô mới mười tuổi, mà nhớ chứ. Mẹ cô chở ông ấy, về nhà cứ cười: ông khách đi thuyền mà cứ nhoài ra, như muốn ôm hết núi vào lòng.'))] },
+          { text: t('Cháu đang tìm chỗ ông cháu vẽ mấy tấm này.'), then: [them(t('Đưa cô xem. Ôi, nét này mẹ cô còn giữ một tấm trong buồng. Vẽ cái nón của bà ấy, nghiêng nghiêng như vầng trăng non.'))] },
         ],
       },
-      them(t('Ngày xưa làm gì có bến. Khách tới thì gọi vọng sang, ai rảnh thì chống thuyền ra đón.')),
+      them(t('Ngày xưa làm gì có bến. Khách tới thì gọi vọng sang, tiếng gọi chạm núi rồi vọng lại, ai rảnh thì chống thuyền ra đón.')),
     ],
-    after: [them(t('Thuyền buộc ở cầu gỗ, cháu cứ ra đó. Vào hang nhớ cúi đầu.')), them(t('Đủ ba tấm thì về đây với cô. Mẹ cô có gửi lại một thứ.'))],
-    finish: [them(t('Đủ rồi đấy à? Để cô xem... Đúng cái sân gạch ấy, đúng cả con sông.')), them(t('Con dấu này ông cháu để quên trên thuyền. Mẹ cô giữ, dặn bao giờ có người cầm cuốn sổ quay lại thì đưa.')), me(t('Cháu cảm ơn cô, và cả bà nữa ạ.'))],
-    later: [them(t('Mùa nào nước cũng khác. Tháng lúa chín cháu về, cô chở đi xem lúa vàng.'))],
+    after: [them(t('Thuyền buộc ở cầu gỗ, cháu cứ ra đó. Vào hang nhớ cúi đầu, như chào một cụ già.')), them(t('Đủ ba tấm thì về đây với cô. Mẹ cô có gửi lại một thứ, gửi từ thời tóc còn đen.'))],
+    finish: [them(t('Đủ rồi đấy à? Để cô xem... Đúng cái sân gạch ấy, đúng cả con sông. Cứ như nước chưa từng trôi.')), them(t('Con dấu này ông cháu để quên trên thuyền. Mẹ cô giữ như giữ một câu hò dở, dặn bao giờ có người cầm cuốn sổ quay lại thì đưa.')), me(t('Cháu cảm ơn cô, và cảm ơn cả bà, người đã giữ hộ cháu một mùa xưa ạ.'))],
+    later: [them(t('Mùa nào nước cũng khác. Tháng lúa chín cháu về, cô chở đi giữa hai bờ vàng rực.'))],
   },
   people: [
     ...HELPERS,

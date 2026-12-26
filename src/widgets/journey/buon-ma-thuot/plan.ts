@@ -58,24 +58,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'nha-dai-nhu-thuyen', destinationId: 'buon-ma-thuot', title: t('Căn nhà dài như chiếc thuyền'), place: t('Đầu buôn, trên con đường đất đỏ'),
-    note: t('Chưa tới. Vẽ theo lời ông bạn bán cà phê: nhà dài bằng một tiếng chiêng ngân, nóc vểnh hai đầu như thuyền mắc cạn trên núi.'), back: t('Hỏi: dài vậy để làm gì? Ông cười: có con gái lấy chồng thì nối thêm một khúc.'),
+    note: t('Chưa tới. Vẽ theo lời ông bạn bán cà phê: nhà dài bằng một tiếng chiêng ngân, nóc vểnh hai đầu như thuyền mắc cạn trên núi, còn mơ về biển.'), back: t('Hỏi: dài vậy để làm gì? Ông cười: có con gái lấy chồng thì nối thêm một khúc. Thì ra ở đó người ta đo hạnh phúc bằng gian nhà.'),
     hours: [6, 11], drawnAt: 8.4, ...from([33, UP, 3.4], Math.atan2(33 - 0, 3.4 + 12), -0.07, 60),
   },
   {
     id: 'thac-khoi', destinationId: 'buon-ma-thuot', title: t('Thác khói'), place: t('Mỏm đá dưới chân thác Dray Nur'),
-    note: t('Ông bạn tả thác bằng hai tay, làm đổ cả ly cà phê. Vẽ theo vết cà phê trên bàn.'), back: t('Ông dặn vẽ thêm khói. Tôi hỏi khói gì. Ông nói khói của nước.'),
+    note: t('Ông bạn tả thác bằng hai tay, làm đổ cả ly cà phê. Vẽ theo vết cà phê trên bàn, nghe thơm cả một dòng sông.'), back: t('Ông dặn vẽ thêm khói. Tôi hỏi khói gì. Ông nói khói của nước, lúc nước nhớ trời.'),
     hours: [9, 15], drawnAt: 11, ...from([VIEW.x + 2.6, VIEW.y, VIEW.z - 2], Math.atan2(VIEW.x + 2.6 - 88, VIEW.z - 2 + 120), -0.12, 66),
   },
   {
     id: 'cau-treo-ben-voi', destinationId: 'buon-ma-thuot', title: t('Cầu treo bến voi'), place: t('Bãi sông, phía dưới cầu treo'),
-    note: t('Con voi tắm sông xong thì tự về nhà, không cần ai dắt. Nghe kể vậy, tôi tin.'), back: t('Vẽ voi khó nhất là cái tai. Ông bạn chê: tai này là tai voi ở vườn thú.'),
+    note: t('Con voi tắm sông xong thì tự về nhà, không cần ai dắt. Nghe kể vậy, tôi tin. Thương nhau thì cần gì dây.'), back: t('Vẽ voi khó nhất là cái tai. Ông bạn chê: tai này là tai voi ở vườn thú, chưa nghe gió rừng bao giờ.'),
     hours: [14.5, 18], drawnAt: 16.4, ...from([SHORE.x + 1, SHORE.y, SHORE.z], Math.atan2(SHORE.x + 1 - 93, SHORE.z - 41), 0.02, 62),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'buon-ma-thuot', name: t('Buôn Ma Thuột'), view: t('Buôn Ma Thuột, buôn làng giữa rẫy cà phê'), title: { home: [38, 13, 14], look: [-10, 8, -10] },
-  goals: { meet: t('Tìm Amí H’Linh đang pha cà phê trước nhà dài.'), back: t('Ba tranh đã đủ màu. Về buôn gặp Amí H’Linh.'), done: t('Đã nhận con dấu Buôn Ma Thuột. Tối nay ở lại nghe chiêng bên bếp lửa nhé.') },
+  goals: { meet: t('Tìm Amí H’Linh, người đang ủ hương cà phê trước nhà dài.'), back: t('Ba trang đã thấm màu đất đỏ. Về buôn, Amí H’Linh đang pha phin mới.'), done: t('Dấu Buôn Ma Thuột đã in, đỏ như đất, thơm như cà phê. Tối nay ở lại nghe chiêng kể chuyện bên bếp lửa nhé.') },
   arrival: { seconds: 26, path: [[[70, 44, -10], [84, 16, -110]], [[74, 26, -48], [84, 12, -118]], [[60, 20, -40], [30, 8, -10]], [[40, 22, -6], [-30, 8, -40]], [[-10, 24, 20], [-60, 8, -20]], [[20, 15, 14], [-10, 8, -14]], [[38, 10, 4], [22, 8, -8]]] },
   stage: {
     mist: (hour) => 0.012 * smoothstep(3, 5.5, hour) * (1 - smoothstep(6.6, 8.6, hour)),
@@ -91,17 +91,17 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'ca-phe-phin', name: t('Cà phê phin'), description: t('Bột robusta rang đậm, chế nước sôi rồi để nhỏ giọt xuống ly. Muốn uống phải chờ, mà ở đây chẳng ai coi chuyện chờ là mất thời gian.'),
       sources: ['https://vnexpress.net/noi-luu-giu-dau-an-thu-phu-ca-phe-4243288.html', 'https://vnexpress.net/cam-nang-du-lich-dak-lak-4453797.html'],
-      parts: [{ icon: 'coffee', name: t('Cà phê rang xay') }, { icon: 'milk', name: t('Sữa đặc') }], serving: t('Đừng lắc phin. Cứ để nó nhỏ. Hết giọt cuối thì câu chuyện cũng vừa tới đoạn hay.'),
+      parts: [{ icon: 'coffee', name: t('Cà phê rang xay') }, { icon: 'milk', name: t('Sữa đặc') }], serving: t('Đừng lắc phin. Cứ để nó nhỏ, từng giọt như từng lời. Hết giọt cuối thì câu chuyện cũng vừa tới đoạn hay.'),
     },
     {
       ...here, id: 'ga-nuong', name: t('Gà nướng, cơm lam'), description: t('Gà mổ phanh, ướp muối ớt với nước sả và chút mật ong rồi nướng than. Ăn cùng cơm nếp nướng trong ống tre, chấm muối lá é cay nồng.'),
       sources: ['https://daidoanket.vn/ga-nuong-ban-don-10171446.html', 'https://daidoanket.vn/com-lam-ga-nuong-buon-don-10172600.html', 'https://baovanhoa.vn/am-thuc/ga-nuong-com-lam-dac-san-dan-da-cua-nui-rung-tay-nguyen-30570.html'],
-      parts: [{ icon: 'meat', name: t('Gà nướng than') }, { icon: 'rice', name: t('Cơm lam') }, { icon: 'herbs', name: t('Muối lá é') }], serving: t('Xé bằng tay cho ngon, chấm muối lá é này. Cay thì uống nước, đừng chê.'),
+      parts: [{ icon: 'meat', name: t('Gà nướng than') }, { icon: 'rice', name: t('Cơm lam') }, { icon: 'herbs', name: t('Muối lá é') }], serving: t('Xé bằng tay cho ngon, chấm muối lá é này. Cay thì uống nước, cay mới nhớ lâu.'),
     },
     {
       ...here, id: 'bun-do', name: t('Bún đỏ'), description: t('Bún sợi to trụng trong nước màu hạt điều nên đỏ au. Trong tô có chả viên, trứng cút, riêu cua. Người ở đây hay ăn từ chiều tới khuya.'),
       sources: ['https://daidoanket.vn/bun-do-cao-nguyen-10097432.html', 'https://mia.vn/cam-nang-du-lich/dac-san-bun-do-dak-lak-14200'],
-      parts: [{ icon: 'noodles', name: t('Bún sợi to') }, { icon: 'egg', name: t('Trứng cút') }, { icon: 'crab', name: t('Riêu cua') }, { icon: 'meat', name: t('Chả viên') }], serving: t('Màu đỏ là màu hạt điều thôi, không cay đâu. Muốn cay thì có ớt đây.'),
+      parts: [{ icon: 'noodles', name: t('Bún sợi to') }, { icon: 'egg', name: t('Trứng cút') }, { icon: 'crab', name: t('Riêu cua') }, { icon: 'meat', name: t('Chả viên') }], serving: t('Màu đỏ là màu hạt điều thôi, không cay đâu, đỏ như nắng chiều rớt vô tô. Muốn cay thì có ớt đây.'),
     },
   ],
   counters: [
@@ -111,26 +111,26 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'ami-h-linh', name: t('Amí H’Linh'), position: [29.4, UP, -13.1], yaw: Math.PI, look: { body: 'local-ede', shirt: '#17181d', trousers: '#17181d', tan: 0.65 } },
     hints: {
-      'nha-dai-nhu-thuyen': t('Căn nhà dài thì ở ngay đây. Ra giữa đường, lùi về phía bờ sông một chút mà nhìn vô buôn, buổi sáng nắng xiên đẹp lắm.'), 'thac-khoi': t('Thác khói là Dray Nur. Đi hết đường buôn, rẽ trái men theo sông. Giữa trưa nắng rọi thẳng vô vách nước.'), 'cau-treo-ben-voi': t('Cầu treo thì xuống bến nước, đi tiếp ra bờ sông. Đứng dưới bãi mà nhìn lên cầu. Chiều voi hay xuống tắm.'),
+      'nha-dai-nhu-thuyen': t('Căn nhà dài thì ở ngay đây. Ra giữa đường, lùi về phía bờ sông một chút mà nhìn vô buôn. Buổi sáng nắng xiên, mái nhà như đang chèo đi.'), 'thac-khoi': t('Thác khói là Dray Nur. Đi hết đường buôn, rẽ trái men theo sông, cứ theo tiếng nước gọi. Giữa trưa nắng rọi thẳng vô vách nước.'), 'cau-treo-ben-voi': t('Cầu treo thì xuống bến nước, đi tiếp ra bờ sông. Đứng dưới bãi mà nhìn lên cầu. Chiều voi hay xuống tắm, tắm luôn cả ráng đỏ.'),
     },
     first: [
-      them(t('Con tìm ai? Ngồi xuống đã. Phin mới chế, chờ một chút là uống được.')),
+      them(t('Con tìm ai? Ngồi xuống đã. Phin mới chế, chờ một chút là uống được. Chờ cũng là một vị của cà phê đó.')),
       {
         ...me('...'), choices: [
-          { text: t('Dạ con mang theo gói cà phê này. Có người tặng ông nội con hồi xưa.'), then: [them(t('Trời đất, giấy gói này là của ama tui, là cha tui đó! Ông gùi cà phê xuống biển bán, gặp một ông thầy ngồi vẽ, thương quá mới cho.'))] },
+          { text: t('Dạ con mang theo gói cà phê này. Có người tặng ông nội con hồi xưa.'), then: [them(t('Trời đất, giấy gói này là của ama tui, là cha tui đó! Ông gùi cà phê xuống biển bán, gặp một ông thầy ngồi vẽ sóng, thương quá mới cho.'))] },
           { text: t('Sao gọi là Amí hả cô?'), then: [them(t('Amí là mẹ. Tui có con gái đầu tên H’Linh nên cả buôn gọi là mẹ của H’Linh. Cũng như Buôn Ma Thuột là buôn của Ama Thuột, cha của Thuột vậy.'))] },
         ],
       },
-      them(t('Ama kể hoài: ông thầy hỏi đủ thứ, nhà ra sao, thác ra sao, voi ra sao. Hẹn lên uống cà phê mà rồi không thấy lên.')),
+      them(t('Ama kể hoài: ông thầy hỏi đủ thứ, nhà ra sao, thác ra sao, voi ra sao, mắt sáng như bếp than. Hẹn lên uống cà phê mà rồi không thấy lên.')),
     ],
-    after: [them(t('Thì ra ổng vẽ hết theo lời kể. Con đi coi thử ama tui kể có đúng không.')), them(t('Nhà dài kia cứ lên chơi, đi cầu thang cái, khách quý mới được đi đó. Đủ ba tấm thì về đây, tui pha phin mới.'))],
-    finish: [them(t('Để coi... Nhà đúng, thác đúng. Tai voi thì ama tui đã chê rồi, giờ con tô lại mới giống.')), them(t('Con dấu này ama đẽo bằng gốc cà phê già, để dành cho ông thầy ngày ổng lên. Con lên là coi như ổng lên rồi.')), me(t('Vậy con xin uống ly này thay ông.'))],
-    later: [them(t('Tối nay buôn đốt lửa đánh chiêng. Ở lại đi, cà phê còn nhiều.'))],
+    after: [them(t('Thì ra ổng vẽ hết theo lời kể, lên đây bằng cây bút trước rồi. Con đi coi thử ama tui kể có đúng không.')), them(t('Nhà dài kia cứ lên chơi, đi cầu thang cái, khách quý mới được đi đó. Đủ ba tấm thì về đây, tui pha phin mới, đậm như tình buôn làng.'))],
+    finish: [them(t('Để coi... Nhà đúng, thác đúng. Tai voi thì ama tui đã chê rồi, giờ con tô lại, nó nghe được gió rừng rồi đó.')), them(t('Con dấu này ama đẽo bằng gốc cà phê già, để dành cho ông thầy ngày ổng lên. Lời hẹn cũng có rễ. Con lên là coi như ổng lên rồi.')), me(t('Vậy con xin uống ly này thay ông, uống cho trọn một lời hẹn.'))],
+    later: [them(t('Tối nay buôn đốt lửa đánh chiêng. Ở lại đi, cà phê còn nhiều, sao cũng còn nhiều.'))],
   },
   people: [
     { id: 'anh-y-khoa', name: t('Anh Y Khoa'), position: [made.COUNTERS.ga[0], UP, made.COUNTERS.ga[2] + 1.2], yaw: 0, look: { body: 'male-adult-09', shirt: '#7a2620', trousers: '#1d2233', tan: 0.7 } }, { id: 'chi-tam', name: t('Chị Tâm'), position: [made.COUNTERS.bun[0], UP, made.COUNTERS.bun[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#a9452a', tan: 0.4 } }, { id: 'chu-binh', name: t('Chú Bình'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#3a5a68', tan: 0.5 } },
-    { id: 'aduon', name: t('Aduôn H’Bia'), position: [made.MAIN.x - 0.9, FLOOR + 1.32, made.MAIN.z - 14.6], yaw: Math.PI, look: { body: 'local-ede', shirt: '#17181d', trousers: '#17181d', tan: 0.7 }, lines: () => [them(t('Vô đi con, bếp đang ấm. Bộ chiêng treo bên vách đó, gõ thử một tiếng cho nhà vui.')), them(t('Tấm ghế dài kia đẽo từ một thân cây, nghệ nhân ngồi đánh chiêng trên đó. Dài bao nhiêu là khách ngồi được bấy nhiêu.'))] },
-    { id: 'nai-voi', name: t('Ama Kông Lai'), position: [GROVE.x - 9.6, GROVE.y + 0.02, GROVE.z - 7], yaw: -1.2, look: { body: 'male-adult-14', shirt: '#4a5a3a', trousers: '#2a2a26', tan: 0.8, hat: true }, lines: () => [them(t('Voi nghỉ chở khách rồi. Giờ sáng vô rừng ăn, chiều xuống sông tắm, tối về ngủ.')), them(t('Đứng đây coi thôi nghe, đừng lại gần voi con. Mẹ nó để ý lắm đó.'))] },
+    { id: 'aduon', name: t('Aduôn H’Bia'), position: [made.MAIN.x - 0.9, FLOOR + 1.32, made.MAIN.z - 14.6], yaw: Math.PI, look: { body: 'local-ede', shirt: '#17181d', trousers: '#17181d', tan: 0.7 }, lines: () => [them(t('Vô đi con, bếp đang ấm. Bộ chiêng treo bên vách đó, gõ thử một tiếng cho nhà vui.')), them(t('Tấm ghế dài kia đẽo từ một thân cây, nghệ nhân ngồi đánh chiêng trên đó. Cây nằm xuống rồi mà vẫn còn nghe nhạc.'))] },
+    { id: 'nai-voi', name: t('Ama Kông Lai'), position: [GROVE.x - 9.6, GROVE.y + 0.02, GROVE.z - 7], yaw: -1.2, look: { body: 'male-adult-14', shirt: '#4a5a3a', trousers: '#2a2a26', tan: 0.8, hat: true }, lines: () => [them(t('Voi nghỉ chở khách rồi. Giờ sáng vô rừng ăn, chiều xuống sông tắm, tối về ngủ. Đời voi vậy là thơ rồi.')), them(t('Đứng đây coi thôi nghe, đừng lại gần voi con. Thương thì đứng xa mà thương, mẹ nó để ý lắm đó.'))] },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 300,
   sounds: { sea: (x, y, z) => { const falls = Math.hypot(x - POOL.x, z - (POOL.z - 14)); return Math.min(0.75 * Math.exp(-Math.max(falls - 26, 0) / 42) + 0.14 * Math.exp(-Math.max(-offShore(x, z), 0) / 14) * Math.exp(-Math.max(y - 5, 0) / 10), 0.8) }, ground: (x, y, z) => (y < 0.05 && offShore(x, z) > 0 ? 'water' : made.grass(x, z) || (z < -36 && x < 30) ? 'grass' : 'hard') },

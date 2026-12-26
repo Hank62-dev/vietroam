@@ -53,24 +53,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'cho-tren-ngon-sao', destinationId: 'cai-rang', title: t('Cái chợ treo trên ngọn sào'), place: t('Bè nổi giữa chợ, góc phía đông'),
-    note: t('Chưa đi. Ông lái ghe kể: chợ không có bảng hiệu, muốn mua gì cứ ngó lên ngọn sào. Tôi vẽ theo lời ông, sào nào cũng cao quá trang giấy.'), back: t('Hỏi: vậy treo lá dừa là bán lá dừa sao? Ông cười ngất: không, là bán luôn chiếc ghe.'),
+    note: t('Chưa đi. Ông lái ghe kể: chợ không có bảng hiệu, muốn mua gì cứ ngó lên ngọn sào. Tôi vẽ theo lời ông, sào nào cũng cao quá trang giấy, chạm tới mây.'), back: t('Hỏi: vậy treo lá dừa là bán lá dừa sao? Ông cười ngất: không, là bán luôn chiếc ghe, bán luôn một đời lênh đênh.'),
     hours: [5.4, 9.5], drawnAt: 6.6, ...from([39.6, FLOOR, -9.8], Math.atan2(39.6 - 74, -9.8 - 1.5), -0.08, 46),
   },
   {
     id: 'san-phoi-trang', destinationId: 'cai-rang', title: t('Sân phơi trắng'), place: t('Đầu sân lò hủ tiếu, phía bến'),
-    note: t('Ông lái nói sáng nào ngang qua lò hủ tiếu cũng tưởng nhà ai phơi trăng rằm. Vẽ thử một sân đầy trăng.'), back: t('Muốn ngon phải có nắng. Trời mưa ba bữa là cả xóm ngồi ngó trời.'),
+    note: t('Ông lái nói sáng nào ngang qua lò hủ tiếu cũng tưởng nhà ai phơi trăng rằm. Vẽ thử một sân đầy trăng.'), back: t('Muốn ngon phải có nắng. Trời mưa ba bữa là cả xóm ngồi ngó trời, ngóng nắng như ngóng người thương.'),
     hours: [7, 15.5], drawnAt: 9, ...from([102.4, UP, 50.6], Math.atan2(102.4 - 107.4, 50.6 - 62), -0.16, 62),
   },
   {
     id: 'nha-hai-mat', destinationId: 'cai-rang', title: t('Ngôi nhà hai mặt'), place: t('Trước cổng nhà cổ Bình Thủy'),
-    note: t('Có ngôi nhà ngoài Tây trong Ta. Ông lái ghe chỉ đứng ngoài cổng, nên bên trong tôi để trắng.'), back: t('Người nào tới được thì vô thắp giùm ông bà người ta một nén nhang, rồi vẽ nốt.'),
+    note: t('Có ngôi nhà ngoài Tây trong Ta. Ông lái ghe chỉ đứng ngoài cổng, nên bên trong tôi để trắng, như để dành một căn phòng cho giấc mơ.'), back: t('Người nào tới được thì vô thắp giùm ông bà người ta một nén nhang, rồi vẽ nốt. Vẽ nhẹ tay, kẻo động người xưa.'),
     hours: [14, 18], drawnAt: 16, ...from([-30, UP, 66.4], Math.PI, -0.06, 56),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'cai-rang', name: t('Cái Răng'), view: t('Cái Răng, chợ nổi trên sông Cần Thơ'), title: { home: [14, 6, -22], look: [66, 2, 2] },
-  goals: { meet: t('Tìm dì Tư Ghe trên bến Ninh Kiều.'), back: t('Ba tranh đã đủ màu. Về bến Ninh Kiều gặp dì Tư Ghe.'), done: t('Đã nhận con dấu Cái Răng. Mai dậy sớm ra bè ăn thêm tô hủ tiếu nhé.') },
+  goals: { meet: t('Tìm dì Tư Ghe, người lớn lên trên sóng, ở bến Ninh Kiều.'), back: t('Ba trang đã đủ màu phù sa. Về bến Ninh Kiều, dì Tư Ghe đang cắm sào đợi.'), done: t('Dấu Cái Răng đã in, còn chòng chành theo con nước. Mai dậy sớm ra bè, ăn tô hủ tiếu giữa một sông sương nhé.') },
   arrival: { seconds: 26, path: [[[196, 34, 34], [120, 4, 4]], [[140, 22, 26], [70, 3, 0]], [[104, 12, 18], [40, 3, -4]], [[52, 8, -20], [-10, 3, 0]], [[0, 7, -18], [-60, 4, -20]], [[-54, 8, -22], [-110, 5, -60]], [[-88, 7, -34], [-106, 3, -56]]] },
   stage: {
     // Fog on the river before the sun is up
@@ -95,12 +95,12 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'hu-tieu-ghe', name: t('Hủ tiếu trên ghe'), description: t('Ghe nhỏ chở nguyên nồi nước dùng, chèo tới sát mạn rồi móc vào thuyền khách. Sợi hủ tiếu dai, nước ngọt xương, thêm thịt, tôm và rau sống. Vừa ăn vừa chòng chành theo sóng.'),
       sources: ['https://vnexpress.net/bua-sang-tren-song-4050576.html', 'https://vnexpress.net/lo-hu-tieu-ba-doi-o-can-tho-3983123.html'],
-      parts: [{ icon: 'noodles', name: t('Sợi hủ tiếu') }, { icon: 'meat', name: t('Thịt bằm') }, { icon: 'shrimp', name: t('Tôm') }, { icon: 'herbs', name: t('Hẹ, xà lách') }], serving: t('Bưng cho vững nghen, ghe lớn chạy ngang là nước sánh ra liền. Ăn lúc còn khói mới đã.'),
+      parts: [{ icon: 'noodles', name: t('Sợi hủ tiếu') }, { icon: 'meat', name: t('Thịt bằm') }, { icon: 'shrimp', name: t('Tôm') }, { icon: 'herbs', name: t('Hẹ, xà lách') }], serving: t('Bưng cho vững nghen, ghe lớn chạy ngang là nước sánh ra liền. Ăn lúc còn khói, khói tô với khói sông nó quyện vô nhau mới đã.'),
     },
     {
       ...here, id: 'banh-cong', name: t('Bánh cống'), description: t('Bột gạo, đậu xanh, thịt bằm và một con tôm nguyên trên mặt, chiên ngập dầu trong cái khuôn sâu lòng gọi là cái cống. Món gốc của người Khmer miền Tây, cuốn rau sống chấm nước mắm chua ngọt.'),
       sources: ['https://vnexpress.net/banh-cong-dac-san-cua-nguoi-khmer-o-soc-trang-4523101.html', 'https://vnexpress.net/thuong-thuc-food-tour-can-tho-voi-200-000-dong-4929713.html'],
-      parts: [{ icon: 'mould', name: t('Bột gạo, đậu xanh') }, { icon: 'shrimp', name: t('Tôm nguyên con') }, { icon: 'herbs', name: t('Rau sống') }, { icon: 'sauce', name: t('Nước mắm chua ngọt') }], serving: t('Cắn một miếng nghe cái rộp là đúng điệu. Cuốn thêm lá cải với rau thơm cho đỡ ngán.'),
+      parts: [{ icon: 'mould', name: t('Bột gạo, đậu xanh') }, { icon: 'shrimp', name: t('Tôm nguyên con') }, { icon: 'herbs', name: t('Rau sống') }, { icon: 'sauce', name: t('Nước mắm chua ngọt') }], serving: t('Cắn một miếng nghe cái rộp là đúng điệu. Cuốn thêm lá cải với rau thơm, cuốn luôn miếng gió vườn.'),
     },
   ],
   counters: [
@@ -111,26 +111,26 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'di-tu-ghe', name: t('Dì Tư Ghe'), position: [-101.4, UP, -46], yaw: 0.5, look: { body: 'local-ba-ba', shirt: '#7a4a6a', trousers: '#2a2430', tan: 0.65, hat: true } },
     hints: {
-      'cho-tren-ngon-sao': t('Chợ thì xuống bến lên ghe, ra bè nổi giữa sông. Đứng góc bè phía đông mà ngó, đi trước khi nắng lên cao.'), 'san-phoi-trang': t('Sân phơi là lò hủ tiếu bên bờ nam. Lên bến rồi đứng ngay đầu sân mà nhìn vô, nắng sáng là đẹp nhất.'), 'nha-hai-mat': t('Ngôi nhà ngoài Tây trong Ta là nhà cổ Bình Thủy. Từ lò hủ tiếu đi đường vườn, qua cầu khỉ. Chiều nắng rọi mặt tiền mới đẹp.'),
+      'cho-tren-ngon-sao': t('Chợ thì xuống bến lên ghe, ra bè nổi giữa sông. Đứng góc bè phía đông mà ngó, đi trước khi nắng lên cao, lúc sông còn chưa chải tóc.'), 'san-phoi-trang': t('Sân phơi là lò hủ tiếu bên bờ nam. Lên bến rồi đứng ngay đầu sân mà nhìn vô, nắng sáng rải trăng đầy sân là đẹp nhất.'), 'nha-hai-mat': t('Ngôi nhà ngoài Tây trong Ta là nhà cổ Bình Thủy. Từ lò hủ tiếu đi đường vườn, qua cầu khỉ. Chiều nắng rọi mặt tiền, vàng như trang thư cũ.'),
     },
     first: [
       them(t('Xuống ghe không con? Mà sớm bửng vầy, chắc nghe ai dặn phải đi trước mặt trời hả?')),
       {
         ...me('...'), choices: [
-          { text: t('Dạ, ông con ghi vậy trong sổ. Mà ông chưa tới đây lần nào.'), then: [them(t('Khoan, đưa dì coi... “Ông lái ghe khóm, bến kênh Tàu Hủ”. Trời đất, tía dì chớ ai! Tía kể hoài, có ông thầy mua một trái khóm mà hỏi chuyện hết nửa ngày.'))] },
-          { text: t('Dì sống trên ghe thiệt hả dì?'), then: [them(t('Đẻ trên ghe luôn đó con! Tía má dì chở khóm lên Sài Gòn bán, dì ngủ trên đống khóm mà lớn. Tía hay kể có ông thầy ngồi vẽ chiếc ghe nhà dì, ổng hẹn xuống chơi mà chờ hoài.'))] },
+          { text: t('Dạ, ông con ghi vậy trong sổ. Mà ông chưa tới đây lần nào, chỉ tới bằng lời kể.'), then: [them(t('Khoan, đưa dì coi... “Ông lái ghe khóm, bến kênh Tàu Hủ”. Trời đất, tía dì chớ ai! Tía kể hoài, có ông thầy mua một trái khóm mà hỏi chuyện hết nửa ngày, hỏi tới cạn con nước.'))] },
+          { text: t('Dì sống trên ghe thiệt hả dì?'), then: [them(t('Đẻ trên ghe luôn đó con! Tía má dì chở khóm lên Sài Gòn bán, dì ngủ trên đống khóm, sóng ru mà lớn. Tía hay kể có ông thầy ngồi vẽ chiếc ghe nhà dì, ổng hẹn xuống chơi mà chờ hoài.'))] },
         ],
       },
-      them(t('Tía dặn: chừng nào ổng xuống thì chở ổng ra chợ trước khi mặt trời lên. Tía mất rồi, giờ dì chở con thế cho ổng.')),
+      them(t('Tía dặn: chừng nào ổng xuống thì chở ổng ra chợ trước khi mặt trời lên. Tía theo con nước đi rồi, giờ dì chở con thế cho ổng.')),
     ],
-    after: [them(t('Ghe dưới bến đó, con cứ xuống. Đói bụng thì ngoắc ghe hủ tiếu, nó chèo tới liền.')), them(t('Đủ ba tấm thì về bến này. Dì còn giữ một món tía để lại.'))],
-    finish: [them(t('Đâu, dì coi... Ừ, sào nào cũng cao vậy đó. Ngôi nhà ổng để trắng bên trong, giờ con vẽ nốt được rồi ha.')), them(t('Con dấu này tía dì khắc bằng gỗ mũi ghe cũ. Ghe bán rồi, treo lá dừa có một bữa là có người mua, tía giữ lại đúng miếng này.')), me(t('Con đóng dấu thay ông con, mà cũng là thay ông Tư nữa.'))],
-    later: [them(t('Mai con dậy sớm không? Dì chờ dưới bến, trời chưa sáng là đi.'))],
+    after: [them(t('Ghe dưới bến đó, con cứ xuống. Đói bụng thì ngoắc ghe hủ tiếu, nó rẽ sương chèo tới liền.')), them(t('Đủ ba tấm thì về bến này. Dì còn giữ một món tía để lại, thơm mùi gỗ với mùi sông.'))],
+    finish: [them(t('Đâu, dì coi... Ừ, sào nào cũng cao vậy đó. Ngôi nhà ổng để trắng bên trong, giờ con thắp đèn cho nó rồi ha.')), them(t('Con dấu này tía dì khắc bằng gỗ mũi ghe cũ. Ghe bán rồi, treo lá dừa có một bữa là có người mua. Tía giữ lại đúng miếng này, chỗ con mắt ghe ngó đường về.')), me(t('Con đóng dấu thay ông con, mà cũng là thay ông Tư nữa. Hai ông gặp lại nhau trên trang này rồi.'))],
+    later: [them(t('Mai con dậy sớm không? Dì chờ dưới bến, trời chưa sáng là đi, đi đón mặt trời.'))],
   },
   people: [
-    { id: 'ut-ghe', name: t('Út Ghe'), position: [20.6, FLOOR, -8.4], yaw: 0.3, look: { body: 'male-adult-09', shirt: '#c98a2f', trousers: '#2a3a4a', tan: 0.7 }, lines: () => [them(t('Ngó cây bẹo đoán coi ghe bán gì? Cái treo tàu lá dừa kia là bán luôn chiếc ghe đó!')), them(t('Quần áo phơi trên ghe thì đừng hỏi giá nghen, đồ của người ta mặc.'))] },
-    { id: 'chu-chin-lo', name: t('Chú Chín Lò'), position: [105, UP, 70.6], yaw: 0.6, look: { body: 'local-ba-ba-man', shirt: '#4a4550', trousers: '#2a2c30', tan: 0.6 }, lines: () => [them(t('Bánh một hai con nắng là vừa. Nắng gắt quá bánh giòn, cắt nó gãy hết.')), them(t('Trấu đốt xong còn tro bón vườn. Ở đây không bỏ thứ gì hết.'))] },
-    { id: 'ba-ba-vuon', name: t('Bà Ba Vườn'), position: [7.4, UP, 68.6], yaw: Math.PI, look: { body: 'local-ba-ba', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.55, hat: true }, lines: () => [them(t('Vườn này ngày xưa đi bằng xuồng không hà. Cầu khỉ mới bắc sau này đó con.')), them(t('Nhà cổ đằng kia còn con cháu ở, vô thì đi nhẹ nói khẽ, thưa một tiếng.'))] },
+    { id: 'ut-ghe', name: t('Út Ghe'), position: [20.6, FLOOR, -8.4], yaw: 0.3, look: { body: 'male-adult-09', shirt: '#c98a2f', trousers: '#2a3a4a', tan: 0.7 }, lines: () => [them(t('Ngó cây bẹo đoán coi ghe bán gì? Cái treo tàu lá dừa kia là bán luôn chiếc ghe, bán mà lòng còn neo lại đó!')), them(t('Quần áo phơi trên ghe thì đừng hỏi giá nghen, đồ của người ta mặc, phơi nhờ chút gió sông.'))] },
+    { id: 'chu-chin-lo', name: t('Chú Chín Lò'), position: [105, UP, 70.6], yaw: 0.6, look: { body: 'local-ba-ba-man', shirt: '#4a4550', trousers: '#2a2c30', tan: 0.6 }, lines: () => [them(t('Bánh một hai con nắng là vừa. Nắng gắt quá bánh giòn, cắt nó gãy hết. Nắng cũng phải biết thương tay.')), them(t('Trấu đốt xong còn tro bón vườn. Ở đây không bỏ thứ gì hết, tới nắng cũng xài cho hết buổi.'))] },
+    { id: 'ba-ba-vuon', name: t('Bà Ba Vườn'), position: [7.4, UP, 68.6], yaw: Math.PI, look: { body: 'local-ba-ba', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.55, hat: true }, lines: () => [them(t('Vườn này ngày xưa đi bằng xuồng không hà. Cầu khỉ mới bắc sau này đó con, bước lên là nghe tim mình đập.')), them(t('Nhà cổ đằng kia còn con cháu ở, vô thì đi nhẹ nói khẽ, thưa một tiếng, cho người xưa cũng nghe.'))] },
     { id: 'chi-lua', name: t('Chị Lụa'), position: [made.COUNTERS.hu[0], FLOOR, made.COUNTERS.hu[2] + 1.05], yaw: 0, look: { body: 'female-adult-03', shirt: '#2f7d6a', tan: 0.5 } }, { id: 'co-hai-cong', name: t('Cô Hai'), position: [made.COUNTERS.cong[0], UP, made.COUNTERS.cong[2] + 1.1], yaw: 0, look: { body: 'local-ba-ba', shirt: '#b5653a', trousers: '#23252c', tan: 0.5 } }, { id: 'anh-tam', name: t('Anh Tám'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#4a6a8a', tan: 0.6 } },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 330,
