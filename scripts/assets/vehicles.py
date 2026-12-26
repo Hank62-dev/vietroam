@@ -206,6 +206,14 @@ def join(name):
 both = (-1, 1)
 
 # ---------------------------------------------------------------- scooter
+turning = []
+
+
+def steered(obj):
+    """What turns with the bar becomes a model of its own."""
+    made.remove(obj); turning.append(obj)
+
+
 AXLE, WHEEL = 0.63, 0.285
 finish(loft('body', [(0.03, 0.47, 0.085, 0.15), (-0.06, 0.50, 0.125, 0.19), (-0.25, 0.555, 0.148, 0.17), (-0.45, 0.62, 0.145, 0.125), (-0.65, 0.685, 0.118, 0.085), (-0.80, 0.735, 0.07, 0.05), (-0.86, 0.75, 0.03, 0.025)], 24, 4), None, LACQUER, PAINT)
 finish(loft('seat', [(0.075, 0.70, 0.05, 0.02), (0.05, 0.725, 0.09, 0.04), (-0.08, 0.742, 0.122, 0.045), (-0.27, 0.752, 0.145, 0.048), (-0.40, 0.775, 0.142, 0.052), (-0.50, 0.80, 0.135, 0.05), (-0.68, 0.815, 0.115, 0.04), (-0.77, 0.812, 0.075, 0.025), (-0.79, 0.81, 0.04, 0.012)], 20, 3, 2.8), BLACK, VINYL)
@@ -216,18 +224,18 @@ finish(loft('belly', [(0.34, 0.27, 0.06, 0.04), (0.2, 0.225, 0.13, 0.045), (-0.0
 finish(loft('shield', [(0.31, 0.375, 0.165, 0.022), (0.42, 0.425, 0.198, 0.026), (0.56, 0.44, 0.208, 0.03), (0.70, 0.425, 0.182, 0.034), (0.82, 0.395, 0.125, 0.036), (0.90, 0.365, 0.08, 0.034)], 24, 4, 2.6, 'z', 2.6), None, LACQUER, PAINT)
 finish(loft('inner', [(0.33, 0.345, 0.15, 0.02), (0.45, 0.382, 0.178, 0.022), (0.60, 0.392, 0.182, 0.026), (0.74, 0.375, 0.15, 0.03), (0.85, 0.345, 0.095, 0.03), (0.93, 0.33, 0.06, 0.028)], 20, 3, 2.6, 'z', 2.6), GREY, PLASTIC)
 finish(loft('nose', [(0.40, 0.455, 0.045, 0.02), (0.50, 0.478, 0.082, 0.03), (0.64, 0.475, 0.098, 0.036), (0.78, 0.445, 0.084, 0.036), (0.88, 0.41, 0.05, 0.026)], 18, 3, 2.4, 'z', 3), GREY, PLASTIC)
-finish(loft('cowl', [(0.25, 0.99, 0.055, 0.03), (0.31, 0.995, 0.125, 0.05), (0.39, 0.99, 0.142, 0.062), (0.45, 0.975, 0.118, 0.058), (0.485, 0.965, 0.07, 0.035)], 20, 4), None, LACQUER, PAINT)
-finish(ball('lamp', (0.092, 0.05, 0.043), (0, 0.447, 0.965), (-0.25, 0, 0)), WHITE, LAMP, HEAD)
-finish(block('dial', (0.15, 0.075, 0.02), (0, 0.29, 1.036), (0.5, 0, 0), 0.008), BLACK, GLASS)
+steered(finish(loft('cowl', [(0.25, 0.99, 0.055, 0.03), (0.31, 0.995, 0.125, 0.05), (0.39, 0.99, 0.142, 0.062), (0.45, 0.975, 0.118, 0.058), (0.485, 0.965, 0.07, 0.035)], 20, 4), None, LACQUER, PAINT))
+steered(finish(ball('lamp', (0.092, 0.05, 0.043), (0, 0.447, 0.965), (-0.25, 0, 0)), WHITE, LAMP, HEAD))
+steered(finish(block('dial', (0.15, 0.075, 0.02), (0, 0.29, 1.036), (0.5, 0, 0), 0.008), BLACK, GLASS))
 for s in both:
     finish(ball('blink', (0.034, 0.018, 0.022), (s * 0.135, 0.425, 0.745), (0, 0, -s * 0.6), 10), ORANGE, LAMP)
-    finish(tube('bar', [(s * 0.06, 0.34, 0.995), (s * 0.17, 0.33, 1.0), (s * 0.26, 0.285, 1.005), (s * 0.35, 0.25, 1.0)], 0.011, 8), SILVER, ALLOY)
-    finish(tube('grip', [(s * 0.235, 0.296, 1.005), (s * 0.30, 0.268, 1.004), (s * 0.352, 0.249, 1.0)], 0.0175, 10, 2), BLACK, RUBBER)
-    finish(tube('lever', [(s * 0.18, 0.34, 0.995), (s * 0.25, 0.345, 0.992), (s * 0.33, 0.31, 0.988)], 0.0055, 5, 2), SILVER, ALLOY)
-    finish(tube('stalk', [(s * 0.17, 0.33, 1.01), (s * 0.20, 0.345, 1.10), (s * 0.25, 0.33, 1.17)], 0.0055, 6, 3), BLACK, PLASTIC)
-    finish(ball('mirror', (0.062, 0.018, 0.043), (s * 0.285, 0.325, 1.20), (0, s * 0.2, -s * 0.15), 14), BLACK, PLASTIC)
-    finish(ball('mirror glass', (0.054, 0.004, 0.036), (s * 0.284, 0.309, 1.20), (0, s * 0.2, -s * 0.15), 12), (0.35, 0.4, 0.44), (0.04, 0.95))
-    finish(tube('fork', [(s * 0.062, 0.44, 0.50), (s * 0.068, AXLE, WHEEL)], 0.0175, 8), SILVER, ALLOY)
+    steered(finish(tube('bar', [(s * 0.06, 0.34, 0.995), (s * 0.17, 0.33, 1.0), (s * 0.26, 0.285, 1.005), (s * 0.35, 0.25, 1.0)], 0.011, 8), SILVER, ALLOY))
+    steered(finish(tube('grip', [(s * 0.235, 0.296, 1.005), (s * 0.30, 0.268, 1.004), (s * 0.352, 0.249, 1.0)], 0.0175, 10, 2), BLACK, RUBBER))
+    steered(finish(tube('lever', [(s * 0.18, 0.34, 0.995), (s * 0.25, 0.345, 0.992), (s * 0.33, 0.31, 0.988)], 0.0055, 5, 2), SILVER, ALLOY))
+    steered(finish(tube('stalk', [(s * 0.17, 0.33, 1.01), (s * 0.20, 0.345, 1.10), (s * 0.25, 0.33, 1.17)], 0.0055, 6, 3), BLACK, PLASTIC))
+    steered(finish(ball('mirror', (0.062, 0.018, 0.043), (s * 0.285, 0.325, 1.20), (0, s * 0.2, -s * 0.15), 14), BLACK, PLASTIC))
+    steered(finish(ball('mirror glass', (0.054, 0.004, 0.036), (s * 0.284, 0.309, 1.20), (0, s * 0.2, -s * 0.15), 12), (0.35, 0.4, 0.44), (0.04, 0.95)))
+    steered(finish(tube('fork', [(s * 0.062, 0.44, 0.50), (s * 0.068, AXLE, WHEEL)], 0.0175, 8), SILVER, ALLOY))
     finish(tube('rail', [(s * 0.115, -0.52, 0.76), (s * 0.135, -0.68, 0.80), (s * 0.10, -0.85, 0.845), (0, -0.89, 0.855)], 0.0095, 6, 4), GREY, PLASTIC)
     finish(tube('peg', [(s * 0.10, -0.30, 0.31), (s * 0.23, -0.31, 0.30)], 0.013, 6), BLACK, RUBBER)
     finish(ball('tail blink', (0.032, 0.02, 0.02), (s * 0.085, -0.80, 0.70), (0, 0, s * 0.5), 10), ORANGE, LAMP)
@@ -242,7 +250,9 @@ for y0, start, end, name in ((AXLE, 12, 148, 'front'), (-AXLE, 55, 185, 'rear'))
         faces += [(i * 5 + k, i * 5 + k + 1, (i + 1) * 5 + k + 1, (i + 1) * 5 + k) for k in range(4)]
     mesh = bpy.data.meshes.new(name); mesh.from_pydata(verts, [], faces); mesh.update(); guard = link(mesh, name)
     solid = guard.modifiers.new('t', 'SOLIDIFY'); solid.thickness = 0.005
-    finish(guard, BLACK, LACQUER if name == 'front' else PLASTIC, PAINT if name == 'front' else FIXED)
+    guard = finish(guard, BLACK, LACQUER if name == 'front' else PLASTIC, PAINT if name == 'front' else FIXED)
+    if name == 'front':
+        steered(guard)
 finish(loft('case', [(-0.10, 0.29, 0.03, 0.05), (-0.18, 0.29, 0.045, 0.085), (-0.40, 0.29, 0.042, 0.075), (-0.62, 0.285, 0.045, 0.085), (-0.72, 0.285, 0.03, 0.05)], 16, 3, 3, x=-0.115), GREY, ALLOY)
 finish(block('engine', (0.17, 0.24, 0.15), (0.01, -0.22, 0.30), round_=0.03), (0.16, 0.165, 0.17), ALLOY)
 for k in range(4):
@@ -258,6 +268,8 @@ finish(block('plate', (0.19, 0.006, 0.14), (0, -0.90, 0.575), (-0.32, 0, 0), 0.0
 for z, w in ((0.60, 0.11), (0.55, 0.15)):
     finish(block('number', (w, 0.004, 0.034), (0, -0.9045 + (z - 0.575) * 0.33, z), (-0.32, 0, 0), 0), BLACK, PLASTIC, smooth=False)
 bike = join('bike')
+made = turning
+bike_front = join('bike-front')
 
 finish(ring('tyre', WHEEL - 0.043, 0.043, sides=10), BLACK, RUBBER)
 rim = disc('rim', WHEEL - 0.072, 0.062, (0, 0, 0), 32); finish(rim, SILVER, ALLOY)
@@ -367,7 +379,7 @@ helmet = join('helmet')
 # ---------------------------------------------------------------- shade in the corners, lighter versions, export
 scene.render.engine = 'CYCLES'; scene.cycles.samples = 24; scene.cycles.device = 'CPU'
 world = bpy.data.worlds.new('w'); scene.world = world; world.light_settings.distance = 0.35
-models = [bike, bike_wheel, bus, bus_wheel, car, car_wheel, helmet]
+models = [bike, bike_front, bike_wheel, bus, bus_wheel, car, car_wheel, helmet]
 for obj in models:
     mesh = obj.data
     for other in models:
@@ -399,7 +411,7 @@ if rest:
         for y in axles:
             for s in both:
                 put(wheel, (s * x, y, z))
-    groups = ([bike, bike_wheel, copies[0]], [bus, bus_wheel, *copies[1:5]], [car, car_wheel, *copies[5:9]])
+    groups = ([bike, bike_front, bike_wheel, copies[0]], [bus, bus_wheel, *copies[1:5]], [car, car_wheel, *copies[5:9]])
     world.use_nodes = True; world.node_tree.nodes['Background'].inputs[0].default_value = (0.62, 0.74, 0.88, 1)
     bpy.ops.mesh.primitive_plane_add(size=60); floor = bpy.context.object
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); sun.data.energy = 3.5; sun.rotation_euler = (0.7, 0.35, 0.6); bpy.context.collection.objects.link(sun)
@@ -425,12 +437,12 @@ def lighter(obj, ratio, name):
     return copy
 
 for obj, ratio, wheel, places in ((bike, 0.10, bike_wheel, [(0, y, WHEEL) for y in (AXLE, -AXLE)]), (bus, 0.12, bus_wheel, [(s * 1.05, y, 0.48) for s in both for y in BUS_AXLES]), (car, 0.13, car_wheel, [(s * 0.77, y, 0.32) for s in both for y in CAR_AXLES])):
-    made = [lighter(obj, ratio, 'far')]
+    made = [lighter(obj, ratio, 'far')] + ([lighter(bike_front, 0.10, 'far')] if obj is bike else [])
     for at in places:
         one = lighter(wheel, 0.09, 'one'); one.data.transform(Matrix.Translation(at)); made.append(one)
     models.append(join(f'{obj.name}-far'))
     print('FAR', obj.name, sum(len(p.vertices) - 2 for p in models[-1].data.polygons))
-for obj, ratio in ((bike, 0.6), (bike_wheel, 0.6), (bus_wheel, 0.4), (car_wheel, 0.4)):
+for obj, ratio in ((bike, 0.6), (bike_front, 0.6), (bike_wheel, 0.6), (bus_wheel, 0.4), (car_wheel, 0.4)):
     bpy.context.view_layer.objects.active = obj
     less = obj.modifiers.new('d', 'DECIMATE'); less.ratio = ratio; bpy.ops.object.modifier_apply(modifier='d')
 bpy.ops.object.select_all(action='DESELECT')
