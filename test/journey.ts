@@ -9,6 +9,8 @@ import { courseOf } from '@/widgets/journey/kit/fleet'
 import type { PlacePlan } from '@/widgets/journey/kit/plan'
 import { createRegion, shapeOf } from '@/widgets/journey/kit/region'
 import { expectDrawing } from './drawing'
+import { sinkings } from './firm-ground'
+import { expectWays, goalsOf } from './way-there'
 
 type Route = [name: string, from: Vec3, points: [x: number, z: number][], /** Height at the end. */ end?: number]
 const STILL = { x: 0, z: 0, run: false, jump: false }
@@ -35,6 +37,7 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
   }
 
   describe(`${plan.name} on foot`, () => {
+    it('carries the feet on every floor that one sees', () => expect(sinkings(world, shapeOf(stage), stage.parts, spots.map(({ position }) => position))).toEqual([]), 60_000)
     it.each([...spots.map(({ name, position }) => [name, position] as const), ...stops.map(({ name, ashore }) => [`landing ${name}`, ashore.position] as const), ...sketches.map(({ title, stand }) => [title, stand] as const)])('has firm ground at %s', (name, at) => stands(name, at))
     it('keeps everyone on solid ground', () => { for (const { at } of (stage.standers ?? []).filter(({ act }) => !['eat', 'table', 'sit'].includes(act))) stands(`somebody at ${at.map((v) => v.toFixed(1))}`, at); for (const { name, position } of region.people) stands(name, position) }, 60_000)
     it('is a drawing on arrival', () => expectDrawing(shapeOf(stage), spots as [Spot, ...Spot[]], region.isLand))
@@ -59,6 +62,7 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
       }
       expect(sunk.slice(0, 5)).toEqual([])
     }, 60_000)
+    it('shows the way to everything', () => expectWays(region, world, spots[0]!.position, goalsOf(region)), 60_000)
     it('ends where the page ends', () => {
       const { edge } = shapeOf(stage), feet: Vec3 = [edge!.x[1] - 1, 60, (edge!.z[0] + edge!.z[1]) / 2]
       for (let i = 0; i < 90; i++) world.move(feet, [0.2, 0, 0])

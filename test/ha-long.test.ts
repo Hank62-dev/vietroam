@@ -13,6 +13,9 @@ import { STOPS, WAY } from '@/widgets/region-ha-long/lib/route'
 import { CLIMB, PEAK } from '@/widgets/region-ha-long/lib/terrain'
 import { createLand } from '@/widgets/region-ha-long/lib/world-shape'
 import { karst } from '@/shared/nature/models/karst'
+import { pavedShape } from '@/widgets/region-ha-long/lib/paved'
+import { SCENERY } from '@/widgets/region-ha-long/lib/scenery'
+import { sinkings } from './firm-ground'
 
 let world: CharacterWorld
 beforeAll(async () => {
@@ -112,3 +115,5 @@ describe('Hạ Long', () => {
     for (const [x, z] of [[20, 0], [100, -160], [-196, -105], [100, -262]] as const) expect(haLongData.lost(x, -1, z), `${x}, ${z}`).toBe(false)
   })
 })
+
+it('carries the feet on every floor that one sees', () => expect(sinkings(createCharacterWorld(pavedShape), pavedShape, SCENERY, SPOTS.map(({ position }) => position))).toEqual([]), 60_000)

@@ -4,6 +4,9 @@ import { createWalker, type Walker } from '@/features/move-player/lib/walker'
 import type { Vec3 } from '@/shared/lib/world'
 import { SPOTS } from '@/widgets/region-nha-trang/lib/layout'
 import { createLand } from '@/widgets/region-nha-trang/lib/world-shape'
+import { pavedShape } from '@/widgets/region-nha-trang/lib/paved'
+import { SCENERY } from '@/widgets/region-nha-trang/lib/scenery'
+import { sinkings } from './firm-ground'
 
 let world: CharacterWorld
 beforeAll(async () => {
@@ -71,3 +74,5 @@ describe('Nha Trang on foot', () => {
     }
   })
 })
+
+it('carries the feet on every floor that one sees', () => expect(sinkings(createCharacterWorld(pavedShape), pavedShape, SCENERY, SPOTS.map(({ position }) => position))).toEqual([]), 60_000)
