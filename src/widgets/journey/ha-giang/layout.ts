@@ -68,7 +68,7 @@ const flowers = range(1250, (i): Vec3 => [FIELD.x + ((i * 0.61803) % 1 - 0.5) * 
 export const LEAVES: PlantSpot[] = flowers.filter((_, i) => i % 2 === 0).map((at, i) => ({ at, turn: i * 2.3, scale: 0.3 + chance(i) * 0.12 }))
 const deck = ([x, y, z]: Vec3, deep: number) => [box(6, 0.14, deep, DECK, { at: [x - 1.2, y + 0.13, z], surface: 'planks' }), ...[-1, 1].flatMap((s) => [-3.8, 1.4].map((a) => rod(0.1, 0.12, 3.6, '#5d4a38', { at: [x + a, 0, z + s * (deep / 2 - 0.1)], surface: 'bark' }, 8)))]
 const pan = ([x, y, z]: Vec3, broth: string) => [box(0.8, 0.85, 1.7, '#8f8b80', { at: [x - 0.7, y + 0.42, z], surface: 'stone' }), rod(0.52, 0.36, 0.3, '#2c2b2a', { at: [x - 0.7, y + 1, z] }, 20), rod(0.48, 0.48, 0.02, broth, { at: [x - 0.7, y + 1.13, z], surface: 'broth' }, 20), rod(0.02, 0.02, 0.8, '#8a6a44', { at: [x - 0.7, y + 1.35, z + 0.2], turn: [0.5, 0, 0] }, 6), box(0.3, 0.12, 0.6, '#ff6a2a', { at: [x - 0.32, y + 0.14, z], surface: 'lamp' })]
-const LAMP_POSTS: Vec3[] = [[-82.4, TOP, -29], [-82.4, TOP, -15], [LOOKOUT.x - 5.6, TOP, -33.6]]
+const LAMP_POSTS: Vec3[] = [[-82.4, TOP, -29], [-82.4, TOP, -15], [LOOKOUT.x - 5.6, TOP, -33.6], [LOOKOUT.x + 5.8, TOP, -28.2], [LOOKOUT.x + 5.8, TOP, -11.8]]
 
 export const SCENERY: Part[] = [
   part('road', false, 420, () => [ribbon(ROAD.slice(0, -1), 6.6, '#55575a', 'asphalt', 0.02), ...ROAD.slice(0, -1).filter((_, i) => i % 1 === 0).map(([x, y, z]) => box(0.12, 0.012, 1.8, '#e8e4d6', { at: [x, y + 0.03, z], turn: [0, along(z), 0] }))]),
@@ -94,7 +94,7 @@ export const WOOD = scatter(900, 3, [-186, -20], [-186, 186], height, (y, x, z) 
 export const grass = (x: number, z: number) => offShore(x, z) < -4 && x < -14 && Math.abs(x - roadX(z)) > 4.6 && trailAt(x, z).away > 1.8 && climbAt(x, z).away > 1.6 && !inLevel(YARD, x, z) && !inLevel(LOOKOUT, x, z) && !inLevel(FIELD, x, z) && !inLevel(LANDING, x, z) && !inLevel(BEACH, x, z) && steep(x, z) < 1.15
 
 export const LAMPS: Lamp[] = [...LAMP_POSTS.map(([x, y, z]): Lamp => ({ at: [x, y + 3.3, z], reach: 16 })), ...HOUSES.map(({ at: [x, y, z] }): Lamp => ({ at: [x + 4.4, y + 2.6, z], power: 0.9, reach: 12, color: '#ffb765' }))]
-export const POOLS: Pool[] = HOUSES.map(({ at: [x, y, z] }) => ({ at: [x + 6, y + 3, z] as Vec3, power: 30, reach: 20, color: '#ffb765' }))
+export const POOLS: Pool[] = [...LAMP_POSTS.slice(3).map(([x, y, z]): Pool => ({ at: [x - 0.5, y + 3.2, z], power: 22, reach: 15, color: '#ffd49a' })), ...HOUSES.map(({ at: [x, y, z] }) => ({ at: [x + 6, y + 3, z] as Vec3, power: 30, reach: 20, color: '#ffb765' }))]
 export const ROADS: Road[] = [{ points: ROAD.slice(0, -1), bikes: 9, cars: 2, lanes: { bike: 1.9, car: 1.5 }, pace: 0.8 }]
 export const PARKED: Parked[] = range(4, (i): Parked => ({ at: [LOOKOUT.x - 4.4, TOP + 0.03, -30 + i * 1.1], yaw: -Math.PI / 2, paint: ['#a8322a', '#2c4a6e', '#2a2c2e', '#c9992f'][i]! }))
 export const canDrive = (x: number, z: number) => Math.abs(x - roadX(z)) < 3.5 || trailAt(x, z).away < 1.2 || inLevel(YARD, x, z, 4) || inLevel(LOOKOUT, x, z, 1)
