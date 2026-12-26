@@ -5,7 +5,7 @@ import { START_BAG, type SaveData } from '@/shared/config/save'
 const FIRST_HOUR = 5.6
 
 export const emptySave = (): SaveData => ({
-  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], painted: {}, wonderIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
+  version: 2, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], tasks: {}, doneTaskIds: [], painted: {}, wonderIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
 })
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
@@ -35,6 +35,8 @@ export function readSave(stored: unknown): SaveData {
     metNpcIds: strings(stored.metNpcIds),
     tastedFoodIds: strings(stored.tastedFoodIds),
     stampIds: strings(stored.stampIds),
+    tasks: isRecord(stored.tasks) ? Object.fromEntries(Object.entries(stored.tasks).filter((entry): entry is [string, number] => Number.isInteger(entry[1]) && (entry[1] as number) >= 0)) : {},
+    doneTaskIds: strings(stored.doneTaskIds),
     painted: isRecord(stored.painted) ? Object.fromEntries(Object.entries(stored.painted).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length < 1000)) : {},
     wonderIds: strings(stored.wonderIds),
     visitedSpotIds: strings(stored.visitedSpotIds),

@@ -10,6 +10,9 @@ export interface SaveData {
   tastedFoodIds: string[]
   /** Destinations whose story is finished. */
   stampIds: string[]
+  /** Favours that are under way: one bit for each place that has been seen to. */
+  tasks: Record<string, number>
+  doneTaskIds: string[]
   /** Which parts of each destination have their colours back, one bit for each square. */
   painted: Record<string, string>
   /** Destinations without a single spot of pencil left. */

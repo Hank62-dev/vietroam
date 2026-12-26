@@ -1,14 +1,9 @@
+import type { Line } from '@/shared/config/line'
 import type { Look } from '@/shared/config/look'
 import type { SaveData } from '@/shared/config/save'
 import type { Vec3 } from '@/shared/lib/world'
 
-export interface Line {
-  /** 'me' is the player. */
-  from: 'them' | 'me'
-  text: string
-  /** Answers to pick from. What follows depends on the one chosen. */
-  choices?: { text: string; then: Line[] }[]
-}
+export type { Line }
 
 export interface Npc {
   id: string

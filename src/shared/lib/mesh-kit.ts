@@ -9,7 +9,7 @@ import type { Vec3 } from './world'
 export const SURFACE = { plain: 0, brick: 1, planks: 2, paving: 3, facade: 4, plaster: 5, roof: 6, lamp: 7, asphalt: 8, leaves: 9, stripes: 10, glass: 11, steel: 12, broth: 13, bark: 14, trunk: 15, concrete: 16, floodlit: 17, pane: 18, tiles: 19, stone: 20, pool: 21, dome: 22, rice: 23, paddy: 24 } as const
 export type Surface = keyof typeof SURFACE
 
-interface Place {
+export interface Place {
   at?: Vec3
   turn?: Vec3
   scale?: Vec3 | number

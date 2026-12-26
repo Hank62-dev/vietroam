@@ -7,6 +7,8 @@ export type Action =
   | { type: 'talk'; npcId: string }
   | { type: 'taste'; foodId: string }
   | { type: 'rest'; seat: number }
+  /** Helps somebody with something, at one of its places. */
+  | { type: 'work'; taskId: string; step: number }
   | { type: 'board'; station: 0 | 1 }
   | { type: 'ride' }
   | { type: 'hammock' }
