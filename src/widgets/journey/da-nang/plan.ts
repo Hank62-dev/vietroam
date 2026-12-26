@@ -54,24 +54,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'nui-dung-gan-bien', destinationId: 'da-nang', title: t('Mấy ngọn núi đứng gần biển'), place: t('Trên cát, nhìn vào Ngũ Hành Sơn'),
-    note: t('Vẽ theo lời bác thợ đá. Bác bảo: năm ngọn, đứng rời nhau, như ai bỏ quên. Tôi vẽ, bác lắc đầu, tôi vẽ lại.'), back: t('Bác nói trong núi có hang, trưa nắng rọi thẳng xuống như có người thả thang. Chưa thấy mà tin liền.'),
+    note: t('Vẽ theo lời bác thợ đá. Bác bảo: năm ngọn, đứng rời nhau, như năm người thương lạc nhau giữa đồng. Tôi vẽ, bác lắc đầu, tôi vẽ lại.'), back: t('Bác nói trong núi có hang, trưa nắng rọi xuống như ai thả chiếc thang từ trời. Chưa thấy mà lòng đã leo lên rồi.'),
     hours: [6, 11], drawnAt: 8, ...from(onBeach(72, -142), -2.36, -0.16, 62),
   },
   {
     id: 'thuyen-thung-ve', destinationId: 'da-nang', title: t('Thuyền thúng về'), place: t('Bãi Mỹ Khê, nhìn ra Sơn Trà'),
-    note: t('Thuyền ở đó tròn như cái rổ. Hỏi chèo sao cho khỏi quay vòng, bác cười: thì cứ quay, miễn là quay về.'), back: t('Sáng sớm cả nhà ra bãi đứng đợi. Chưa thấy người đã nghe tiếng gọi nhau.'),
+    note: t('Thuyền ở đó tròn như cái rổ, như một vầng trăng đan bằng tre. Hỏi chèo sao cho khỏi quay vòng, bác cười: thì cứ quay, miễn là quay về.'), back: t('Sáng sớm cả nhà ra bãi đứng đợi. Chưa thấy người đã nghe tiếng gọi nhau, sóng cũng phải nhường lời.'),
     hours: [5, 9.5], drawnAt: 6.2, ...from(onBeach(-50, -129.5), 1.12, -0.04, 64),
   },
   {
     id: 'khoang-trong-giua-song', destinationId: 'da-nang', title: t('Khoảng trống giữa sông'), place: t('Bờ tây sông Hàn, bến Bạch Đằng'),
-    note: t('Bác kể ngày nào cũng đứng chờ đò, và ngày nào cũng mơ một cây cầu. Tôi không biết cầu ấy ra sao, nên chừa trống.'), back: t('Ai tới sau thì vẽ tiếp giùm tôi chỗ này.'),
+    note: t('Bác kể ngày nào cũng đứng chờ đò, và ngày nào cũng mơ một cây cầu. Tôi không biết giấc mơ ấy hình gì, nên chừa trống.'), back: t('Ai tới sau thì vẽ tiếp giùm tôi chỗ này. Giấc mơ nào cũng cần thêm một bàn tay.'),
     hours: [16, 22], drawnAt: 17.6, ...from([-52, UP, 64.2], -0.86, -0.1, 62),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'da-nang', name: t('Đà Nẵng'), view: t('Đà Nẵng, sông Hàn và biển Mỹ Khê'), title: { home: [-58, 8, 58], look: [4, 12, 8] },
-  goals: { meet: t('Tìm bác Thạch, người thợ đá ngồi bên bờ sông Hàn.'), back: t('Ba tranh đã đủ màu. Về bờ sông gặp bác Thạch.'), done: t('Đã nhận con dấu Đà Nẵng. Ở lại tới tối xem rồng phun lửa nhé.') },
+  goals: { meet: t('Tìm bác Thạch, người thợ đá ngồi nghe sông Hàn kể chuyện.'), back: t('Ba trang đã đủ màu núi, màu biển, màu mơ. Về bờ sông, bác Thạch đang ngóng.'), done: t('Dấu Đà Nẵng đã in, chắc như đá, xanh như biển. Ở lại tới tối, xem rồng thở lửa lên trời nhé.') },
   arrival: { seconds: 26, path: [[[150, 60, -260], [120, 10, -80]], [[60, 30, -210], [40, 6, -110]], [[-30, 20, -176], [-60, 4, -120]], [[-70, 34, -120], [0, 10, -20]], [[-60, 26, -40], [0, 12, 10]], [[-70, 15, 30], [0, 12, 20]], [[-46, 7, 72], [0, 11, 22]]] },
   stage: {
     Old: Cave, Modern: DragonShow, land, blocks: made.BLOCKS, parts: made.SCENERY, karst: { near: NEAR, far: FAR }, grounds: () => [groundOf(caveRock())], woods: [made.WOOD], grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
@@ -87,12 +87,12 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'mi-quang', name: t('Mì Quảng'), description: t('Sợi mì gạo bản rộng chừng một phân, chan rất ít nước, ăn với gà, tôm, thịt hay cá, thêm đậu phộng, rau sống và bánh tráng nướng. Tri thức nấu mì Quảng là di sản phi vật thể quốc gia từ tháng 8 năm 2024.'),
       sources: ['https://www.vietnamplus.vn/my-quang-duoc-cong-nhan-la-di-san-van-hoa-phi-vat-the-quoc-gia-post970227.vnp', 'https://www.sggp.org.vn/my-quang-tro-thanh-di-san-van-hoa-phi-vat-the-quoc-gia-post753709.html'],
-      parts: [{ icon: 'noodles', name: t('Sợi mì gạo bản rộng') }, { icon: 'shrimp', name: t('Tôm, thịt, gà') }, { icon: 'herbs', name: t('Rau sống') }, { icon: 'crust', name: t('Bánh tráng nướng') }], serving: t('Nước ít rứa mới đúng nghe con. Bẻ bánh tráng vô, trộn lên rồi hãy ăn.'),
+      parts: [{ icon: 'noodles', name: t('Sợi mì gạo bản rộng') }, { icon: 'shrimp', name: t('Tôm, thịt, gà') }, { icon: 'herbs', name: t('Rau sống') }, { icon: 'crust', name: t('Bánh tráng nướng') }], serving: t('Nước ít rứa mới đúng nghe con. Bẻ bánh tráng vô, nghe cái rốp vui tai rồi hãy ăn.'),
     },
     {
       ...here, id: 'banh-trang-cuon', name: t('Bánh tráng cuốn thịt heo'), description: t('Thịt heo luộc thái mỏng, lát nào cũng có da ở hai đầu, cuốn với rau sống trong bánh tráng mềm rồi chấm mắm nêm. Mắm nêm làm từ cá cơm ủ, pha thêm tỏi, ớt và dứa.'),
       sources: ['https://vnexpress.net/dam-da-banh-trang-cuon-thit-heo-2321825.html', 'https://danangfantasticity.com/eat-drink/banh-trang-cuon-thit-heo-or-pork-rice-paper-roll'],
-      parts: [{ icon: 'meat', name: t('Thịt heo hai đầu da') }, { icon: 'rice-paper', name: t('Bánh tráng mềm') }, { icon: 'herbs', name: t('Rau sống') }, { icon: 'sauce', name: t('Mắm nêm') }], serving: t('Rau nhiều vô, cuốn chặt tay, chấm ngập mắm. Rớt cũng không ai cười mô.'),
+      parts: [{ icon: 'meat', name: t('Thịt heo hai đầu da') }, { icon: 'rice-paper', name: t('Bánh tráng mềm') }, { icon: 'herbs', name: t('Rau sống') }, { icon: 'sauce', name: t('Mắm nêm') }], serving: t('Rau nhiều vô, cuốn chặt tay như giữ người thương, chấm ngập mắm. Rớt cũng không ai cười mô.'),
     },
   ],
   counters: [
@@ -102,26 +102,26 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'bac-thach', name: t('Bác Thạch'), position: [-38.6, UP, 66.4], yaw: -0.9, look: { body: 'male-adult-14', shirt: '#7d8a8f', trousers: '#3a3f45', tan: 0.7 } },
     hints: {
-      'nui-dung-gan-bien': t('Tấm có núi là quê bác, làng Non Nước. Con đi đò xuống dưới, băng ra tới cát rồi quay lưng lại biển mà nhìn. Buổi sáng nắng rọi thẳng vô núi.'), 'thuyen-thung-ve': t('Thuyền thúng thì qua cầu, đi thẳng ra biển Mỹ Khê, dậy sớm mới gặp. Đứng trên cát ngó về phía Sơn Trà.'), 'khoang-trong-giua-song': t('Còn tấm vẽ dở... con đứng ngay bờ sông ni, đợi chiều xuống. Rồi con sẽ biết ông chừa chỗ đó cho cái chi.'),
+      'nui-dung-gan-bien': t('Tấm có núi là quê bác, làng Non Nước. Con đi đò xuống dưới, băng ra tới cát rồi quay lưng lại biển mà nhìn. Buổi sáng nắng hôn thẳng vô núi.'), 'thuyen-thung-ve': t('Thuyền thúng thì qua cầu, đi thẳng ra biển Mỹ Khê, dậy sớm mới gặp. Đứng trên cát ngó về phía Sơn Trà, chờ mấy vầng trăng tre trôi vô bờ.'), 'khoang-trong-giua-song': t('Còn tấm vẽ dở... con đứng ngay bờ sông ni, đợi chiều xuống. Rồi con sẽ biết ông chừa chỗ đó cho giấc mơ mô.'),
     },
     first: [
-      them(t('Con coi cái sổ chi mà bác thấy quen quen rứa? Đưa bác mượn chút.')),
+      them(t('Con coi cái sổ chi mà bác thấy quen quen rứa? Đưa bác mượn chút, tay bác tự nhiên run.')),
       {
         ...me('...'), choices: [
-          { text: t('Ông nội con viết là chưa ghé Đà Nẵng, mà sao có tới ba tấm ạ?'), then: [them(t('Bác kể cho ổng vẽ đó! Hồi nớ hai người ngồi chung toa tàu, đêm dài quá, bác kể chuyện làng đá, ổng cầm bút vẽ theo.'))] },
-          { text: t('Bác từng gặp ông nội con hả bác?'), then: [them(t('Một đêm trên tàu thôi, mà nhớ hoài. Bác nói núi, ổng vẽ núi. Bác nói biển, ổng vẽ biển. Sáng ra tàu tới ga, bác xuống, ổng đi tiếp.'))] },
+          { text: t('Ông nội con viết là chưa ghé Đà Nẵng, mà sao có tới ba tấm ạ?'), then: [them(t('Bác kể cho ổng vẽ đó! Hồi nớ hai người ngồi chung toa tàu, đêm dài như một câu hò. Bác kể chuyện làng đá, ổng cầm bút vẽ theo lời.'))] },
+          { text: t('Bác từng gặp ông nội con hả bác?'), then: [them(t('Một đêm trên tàu thôi, mà nhớ hoài. Bác nói núi, ổng vẽ núi. Bác nói biển, trong toa nghe có tiếng sóng. Sáng ra tàu tới ga, bác xuống, ổng đi tiếp.'))] },
         ],
       },
-      them(t('Ổng dặn: khi mô rảnh tôi ghé, coi thử vẽ rứa có đúng không. Bác đợi miết, tới chừ mới có con tới.')),
+      them(t('Ổng dặn: khi mô rảnh tôi ghé, coi thử vẽ rứa có đúng không. Bác đợi mòn cả đá, tới chừ mới có con tới.')),
     ],
-    after: [them(t('Con đi coi giùm ổng một vòng hỉ. Cầu thì đi bộ lên được, cầu thang ở sát bờ sông đó.')), them(t('Đủ ba tấm thì về đây. Bác có đục sẵn một thứ cho ổng.'))],
-    finish: [them(t('Đưa bác coi... Núi đúng rồi, thuyền cũng đúng rồi. Còn chỗ trống ni, chừ có nguyên một con rồng nằm ngang!')), them(t('Đây, con dấu bằng đá Non Nước, bác đục từ năm nớ, để dành ngày ổng ghé. Con cầm về cho ổng.')), me(t('Ông vẽ không sai chút nào hết, bác ơi. Con cảm ơn bác.'))],
-    later: [them(t('Tối con ra bờ sông đứng coi rồng phun lửa. Nhớ đứng xa xa, lát nữa nó phun nước ướt hết đó.'))],
+    after: [them(t('Con đi coi giùm ổng một vòng hỉ, coi bằng cả hai đôi mắt. Cầu thì đi bộ lên được, cầu thang ở sát bờ sông đó.')), them(t('Đủ ba tấm thì về đây. Bác có đục sẵn một thứ cho ổng, đục từ hồi tóc còn xanh.'))],
+    finish: [them(t('Đưa bác coi... Núi đúng rồi, thuyền cũng đúng rồi. Còn chỗ trống ni, chừ có nguyên một con rồng nằm mơ vắt ngang sông!')), them(t('Đây, con dấu bằng đá Non Nước, bác đục từ năm nớ, để dành ngày ổng ghé. Đá thì nặng, mà lời hẹn còn nặng hơn. Con cầm về cho ổng.')), me(t('Ông vẽ không sai một nét nào hết, bác ơi. Ông vẽ bằng lòng tin.'))],
+    later: [them(t('Tối con ra bờ sông đứng coi rồng thở lửa. Nhớ đứng xa xa, lát nữa nó khóc vì vui, phun nước ướt hết đó.'))],
   },
   people: [
     { id: 'co-sau', name: t('Cô Sáu'), position: [made.COUNTERS.quang[0], UP, made.COUNTERS.quang[2] + 1.1], yaw: 0, look: { body: 'female-adult-03', shirt: '#c9862f', tan: 0.4 } }, { id: 'chi-ngan', name: t('Chị Ngân'), position: [made.COUNTERS.cuon[0], UP, made.COUNTERS.cuon[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#2f7d8a', tan: 0.4 } },
-    { id: 'anh-phuc', name: t('Anh Phúc'), position: [98.6, UP, -47.6], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#8a8f94', tan: 0.6 }, lines: () => [them(t('Đục con sư tử ni mất cả tháng đó em. Mà coi chừng, bụi đá bay vô mắt.')), them(t('Hang ở ngay sau lưng anh, đi xuyên qua được. Trưa nắng rọi xuống giữa hang, đẹp lắm.'))] },
-    { id: 'chu-bay', name: t('Chú Bảy'), position: onBeach(-56, -133), yaw: Math.PI * 0.8, look: { body: 'male-adult-14', shirt: '#4a6a8a', tan: 0.8, hat: true }, lines: () => [them(t('Thúng ni đan bằng tre, trét dầu rái, đi mấy chục năm còn tốt. Chèo thì phải lắc, chớ bơi thẳng là nó quay vòng vòng.'))] },
+    { id: 'anh-phuc', name: t('Anh Phúc'), position: [98.6, UP, -47.6], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#8a8f94', tan: 0.6 }, lines: () => [them(t('Đục con sư tử ni mất cả tháng đó em. Ngày mô cũng gõ, gõ riết rồi nghe đá thở.')), them(t('Hang ở ngay sau lưng anh, đi xuyên qua được. Trưa nắng rọi xuống giữa hang, đẹp như trời hé cửa nhìn mình.'))] },
+    { id: 'chu-bay', name: t('Chú Bảy'), position: onBeach(-56, -133), yaw: Math.PI * 0.8, look: { body: 'male-adult-14', shirt: '#4a6a8a', tan: 0.8, hat: true }, lines: () => [them(t('Thúng ni đan bằng tre, trét dầu rái, mấy chục năm rồi vẫn thương biển. Chèo thì phải lắc, chớ bơi thẳng là nó quay vòng vòng.'))] },
     { id: 'co-hoa', name: t('Cô Hoa'), position: [made.BEACH_STALL[0], UP, made.BEACH_STALL[2] + 1.1], yaw: 0, look: { body: 'female-adult-12', shirt: '#c24a5a', tan: 0.5, hat: true } }, { id: 'anh-tu', name: t('Anh Tú'), position: [made.STALL[0], UP, made.STALL[2] + 1.1], yaw: 0, look: { body: 'male-adult-01', shirt: '#2f5d6a', tan: 0.4 } },
   ],
   onSand: (x, z) => sandy(x, z) && z > shoreZ(x) + 2, lost: (x, _, z) => Math.hypot(x, z + 40) > 330,

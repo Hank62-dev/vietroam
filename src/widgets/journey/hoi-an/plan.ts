@@ -52,24 +52,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'cay-cau-co-mai', destinationId: 'hoi-an', title: t('Cây cầu có mái'), place: t('Bờ sông, chỗ con lạch chảy ra'),
-    note: t('Cầu mà có mái, có cửa, có cả miếu thờ. Đi qua thấy như vừa ghé nhà ai.'), back: t('Mưa một chút, cả chục người đứng chung dưới mái cầu. Hết mưa mà chẳng ai vội đi.'),
+    note: t('Cầu mà có mái, có cửa, có cả miếu thờ. Đi qua thấy như vừa ghé nhà ai, uống chung với người ta một ngụm năm tháng.'), back: t('Mưa một chút, cả chục người lạ đứng chung dưới mái cầu. Hết mưa mà chẳng ai vội đi, như thể đã quen nhau từ kiếp nào.'),
     hours: [14, 18], drawnAt: 16.2, ...from([-69.5, UP, -29.5], Math.atan2(10.5, 27.5) - 0.02, -0.05, 58),
   },
   {
     id: 'pho-den-dau', destinationId: 'hoi-an', title: t('Phố đèn dầu'), place: t('Giữa đường, nhìn dọc dãy nhà cổ'),
-    note: t('Đêm qua mất điện, đứng ngó đèn dầu tới quên vẽ. Sáng nay vẽ lại theo trí nhớ, chỗ nào quên thì hỏi con bé hàng xóm.'), back: t('Con bé nói: nhà bà Tư đèn vàng, nhà ông Sáu đèn đỏ vì bóng đèn ám khói. Nhớ giỏi hơn tôi.'),
+    note: t('Đêm qua mất điện, phố thắp đèn dầu, tôi đứng ngó tới quên vẽ. Sáng nay vẽ lại theo trí nhớ, chỗ nào quên thì hỏi con bé hàng xóm.'), back: t('Con bé nói: nhà bà Tư đèn vàng, nhà ông Sáu đèn đỏ vì bóng ám khói. Mắt trẻ con giữ ánh sáng giỏi hơn giấy của tôi.'),
     hours: [17.8, 22.5], drawnAt: 18.3, ...from([-58, UP, MAIN_STREET + 1.6], -Math.PI / 2 + 0.05, -0.08, 62),
   },
   {
     id: 'lach-dua-nuoc', destinationId: 'hoi-an', title: t('Lạch dừa nước'), place: t('Bến rừng dừa Cẩm Thanh'),
-    note: t('Lá dừa cao quá đầu, ghe vô trong là mất hút. Chỉ nghe tiếng mái chèo và tiếng cười.'), back: t('Người ta cắt lá dừa về lợp nhà, chừa lại đọt non. Năm sau lại có lá mà cắt.'),
+    note: t('Lá dừa cao quá đầu, ghe vô trong là mất hút như vô một giấc mơ xanh. Chỉ còn tiếng mái chèo và tiếng ai cười.'), back: t('Người ta cắt lá về lợp nhà, chừa lại đọt non. Thương thì phải biết chừa, năm sau mới còn mà thương.'),
     hours: [6, 11], drawnAt: 8, ...from([143.4, 0.93, 13.6], 0.08, -0.05, 62),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'hoi-an', name: t('Hội An'), view: t('Hội An, sông Hoài và phố cổ'), title: { home: [34, 7, 14], look: [-34, 5, -22] },
-  goals: { meet: t('Tìm cô Liễu, người làm đèn lồng bên bờ sông Hoài.'), back: t('Ba tranh đã đủ màu. Về bờ sông gặp cô Liễu.'), done: t('Đã nhận con dấu Hội An. Tối nay ra bến thả hoa đăng nhé.') },
+  goals: { meet: t('Tìm cô Liễu, người gom từng vạt nắng chiều vô lồng đèn bên bờ sông Hoài.'), back: t('Ba trang đã sáng đủ màu đèn. Về bờ sông, cô Liễu đang chờ.'), done: t('Dấu Hội An đã sáng lên trong sổ như một ngọn đèn nhỏ. Tối nay ra bến, thả một điều ước xuống sông nhé.') },
   arrival: { seconds: 26, path: [[[214, 46, -30], [120, 6, 10]], [[168, 20, 12], [96, 4, 0]], [[96, 9, 4], [20, 5, -6]], [[24, 8, 6], [-40, 5, -20]], [[-30, 13, 12], [-76, 4, -50]], [[-56, 8, -26], [-80, 4, -57]], [[-30, 7, -8], [6, 4, -28]]] },
   stage: {
     Modern: DriftingLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.3 }), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
@@ -85,12 +85,12 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'cao-lau', name: t('Cao lầu'), description: t('Sợi mì gạo dày, màu nâu nhạt vì gạo ngâm nước tro. Chan rất ít nước, ăn với xá xíu, tóp mỡ hoặc da heo giòn và rau Trà Quế. Người ta kể mì phải làm bằng nước giếng Bá Lễ mới đúng.'),
       sources: ['https://vnexpress.net/dac-san-cao-lau-hoi-an-2307645.html', 'https://danangfantasticity.com/en/am-thuc-dia-phuong/cao-lau-hoi-an'],
-      parts: [{ icon: 'noodles', name: t('Sợi mì ngâm tro') }, { icon: 'meat', name: t('Xá xíu') }, { icon: 'crust', name: t('Da heo giòn') }, { icon: 'herbs', name: t('Rau Trà Quế') }], serving: t('Trộn cho đều từ dưới lên con nghe. Cao lầu là ăn khô, đừng đòi thêm nước.'),
+      parts: [{ icon: 'noodles', name: t('Sợi mì ngâm tro') }, { icon: 'meat', name: t('Xá xíu') }, { icon: 'crust', name: t('Da heo giòn') }, { icon: 'herbs', name: t('Rau Trà Quế') }], serving: t('Trộn cho đều từ dưới lên con nghe. Cao lầu là món khô, để nước cho giếng nó nhớ.'),
     },
     {
       ...here, id: 'com-ga', name: t('Cơm gà Hội An'), description: t('Cơm nấu bằng nước luộc gà pha nghệ nên vàng ươm. Gà xé tay, trộn hành tây với rau răm, ăn cùng đu đủ bào chua ngọt và chén nước dùng.'),
       sources: ['https://www.vietnamtourism.com/vi/com-ga-hoi-an-com-ga-nghe-xu-hoi-an-va-noi-thuong-thuc', 'https://vnexpress.net/lam-com-ga-hoi-an-nuc-tieng-4606352.html'],
-      parts: [{ icon: 'rice', name: t('Cơm nghệ') }, { icon: 'meat', name: t('Gà xé') }, { icon: 'herbs', name: t('Rau răm, hành tây') }, { icon: 'chilli', name: t('Tương ớt') }], serving: t('Gà xé bằng tay mới ngấm. Con múc cơm kèm miếng gà, thêm chút tương ớt là vừa.'),
+      parts: [{ icon: 'rice', name: t('Cơm nghệ') }, { icon: 'meat', name: t('Gà xé') }, { icon: 'herbs', name: t('Rau răm, hành tây') }, { icon: 'chilli', name: t('Tương ớt') }], serving: t('Gà phải xé bằng tay mới ngấm. Món ngon nào cũng cần một bàn tay ấm.'),
     },
   ],
   counters: [
@@ -100,26 +100,26 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'co-lieu', name: t('Cô Liễu'), position: [-3.4, UP, -28.8], yaw: Math.PI, look: { body: 'local-ao-dai', shirt: '#8a2f4a', trousers: '#ece6d8', tan: 0.4 } },
     hints: {
-      'cay-cau-co-mai': t('Cây cầu có mái thì con men theo bờ sông, đi ngược nước tới chỗ con lạch. Chiều nắng chiếu thẳng vô, đẹp nhất.'), 'pho-den-dau': t('Phố đèn dầu là đường Trần Phú, ngay sau dãy nhà này. Phải chờ trời tối, đứng đầu đường phía Chùa Cầu mà nhìn dọc xuống.'), 'lach-dua-nuoc': t('Còn dừa nước thì lên ghe dưới bến, xuôi xuống Cẩm Thanh. Đi buổi sáng cho mát.'),
+      'cay-cau-co-mai': t('Cây cầu có mái thì con men theo bờ sông, đi ngược nước tới chỗ con lạch. Chiều nắng xiên vô, cầu đỏ lên như má người đang thương.'), 'pho-den-dau': t('Phố đèn dầu là đường Trần Phú, ngay sau dãy nhà này. Chờ trời tối, đứng đầu đường phía Chùa Cầu mà nhìn dọc xuống, như nhìn dọc một đời người.'), 'lach-dua-nuoc': t('Còn dừa nước thì lên ghe dưới bến, xuôi xuống Cẩm Thanh. Đi buổi sáng, lúc lá còn ngậm sương.'),
     },
     first: [
-      them(t('Ghé coi đèn đi con. Mà khoan, cuốn sổ con cầm... cho cô coi cái trang phố đêm đó được không?')),
+      them(t('Ghé coi đèn đi con. Mà khoan, cuốn sổ con cầm... cho cô coi trang phố đêm đó được không? Tim cô tự nhiên đập như hồi mười tuổi.')),
       {
         ...me('...'), choices: [
-          { text: t('Cô biết bức này ạ? Ông nội con vẽ đó.'), then: [them(t('Biết chớ. Con bé hàng xóm ổng ghi trong này là cô nè! Hồi đó cô mới mười tuổi, bưng cây đèn dầu đứng cho ổng coi.'))] },
-          { text: t('Sao ông con ghi là đẹp tới mức quên vẽ vậy cô?'), then: [them(t('Thì ổng đứng giữa đường, cây bút cầm ngược mà không hay. Cô cười quá trời. Sáng ra ổng mới qua hỏi lại từng nhà.'))] },
+          { text: t('Cô biết bức này ạ? Ông nội con vẽ đó.'), then: [them(t('Biết chớ. Con bé hàng xóm ổng ghi trong này là cô nè! Hồi đó cô mới mười tuổi, bưng cây đèn dầu, thấy mình như đang bưng cả một vì sao.'))] },
+          { text: t('Sao ông con ghi là đẹp tới mức quên vẽ vậy cô?'), then: [them(t('Thì ổng đứng giữa đường, cây bút cầm ngược mà không hay, y như người bị phố hớp hồn. Sáng ra ổng mới qua hỏi lại từng nhà.'))] },
         ],
       },
-      them(t('Đêm đó cả phố chỉ có đèn dầu thôi. Lớn lên cô làm đèn lồng, chắc cũng tại nhớ cái đêm đó.')),
+      them(t('Đêm đó cả phố chỉ có đèn dầu thôi. Lớn lên cô làm đèn lồng, chắc cũng tại đi tìm lại cái đêm đó.')),
     ],
-    after: [them(t('Con đi một vòng đi. Xe máy không vô phố đâu, cứ thả bộ cho thong thả.')), them(t('Tối nhớ ra bến kế bên thả một cái hoa đăng. Đủ ba tấm thì về đây với cô.'))],
-    finish: [them(t('Để cô coi... Đúng rồi, nhà bà Tư đèn vàng, nhà ông Sáu đèn đỏ. Ổng nhớ hết!')), them(t('Con dấu này ổng nhờ cô giữ, nói khi nào phố sáng đèn lại thì đóng vô trang đó. Giờ phố sáng rồi, con đóng đi.')), me(t('Con cảm ơn cô. Phố bây giờ chắc ông cũng quên vẽ nữa quá.'))],
-    later: [them(t('Đêm nào phố cũng lên đèn. Con cứ ở chơi, đi đâu mà vội.'))],
+    after: [them(t('Con đi một vòng đi. Xe máy không vô phố đâu, cứ thả bộ. Phố này chỉ kể chuyện cho người đi chậm.')), them(t('Tối nhớ ra bến kế bên, thả một cái hoa đăng, gởi theo một lời thương. Đủ ba tấm thì về đây với cô.'))],
+    finish: [them(t('Để cô coi... Đúng rồi, nhà bà Tư đèn vàng, nhà ông Sáu đèn đỏ. Trời ơi, ổng giữ giùm cô nguyên một tuổi thơ!')), them(t('Con dấu này ổng nhờ cô giữ, nói khi nào phố sáng đèn lại thì đóng vô trang đó. Giờ phố sáng rồi, sáng như lời hẹn. Con đóng đi.')), me(t('Con cảm ơn cô. Phố bây giờ, chắc ông con cũng lại đứng ngó tới quên vẽ.'))],
+    later: [them(t('Đêm nào phố cũng lên đèn, đêm nào sông cũng chở mấy trăm lời ước. Con cứ ở chơi, đi đâu mà vội.'))],
   },
   people: [
     { id: 'di-nam', name: t('Dì Năm'), position: [made.COUNTERS.cao[0], UP, made.COUNTERS.cao[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#5a6f3a', tan: 0.5 } }, { id: 'chi-thao', name: t('Chị Thảo'), position: [made.COUNTERS.ga[0], UP, made.COUNTERS.ga[2] + 1.1], yaw: 0, look: { body: 'female-adult-03', shirt: '#c9862f', tan: 0.4 } },
-    { id: 'ba-sau', name: t('Bà Sáu'), position: [-19.4, 0.92, -18.6], yaw: -Math.PI / 2, look: { body: 'local-ba-ba', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.5, hat: true }, lines: () => [them(t('Hoa đăng gấp bằng giấy, thắp cây nến nhỏ. Trời tối hãy thả, con đứng ngay mép bến đó.')), them(t('Hồi xưa thả để cầu cho người đi sông đi biển được bình an.'))] },
-    { id: 'anh-hai', name: t('Anh Hải'), position: [142, LOW, 24.6], yaw: 0.3, look: { body: 'male-adult-09', shirt: '#2f6d6a', tan: 0.8, hat: true }, lines: () => [them(t('Mấy người quay thúng ngoài kia là bạn em đó. Quay cả ngày mà không chóng mặt mới tài.')), them(t('Muốn chèo thử thì có thúng chai trong giỏ đồ, ra chỗ nước sâu mà thả xuống.'))] },
+    { id: 'ba-sau', name: t('Bà Sáu'), position: [-19.4, 0.92, -18.6], yaw: -Math.PI / 2, look: { body: 'local-ba-ba', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.5, hat: true }, lines: () => [them(t('Hoa đăng gấp bằng giấy, thắp cây nến nhỏ, đựng vừa một điều ước. Trời tối hãy thả, con đứng ngay mép bến đó.')), them(t('Hồi xưa thả để cầu cho người đi sông đi biển bình an. Giờ người ta thả cho người mình thương, chắc cũng vậy thôi.'))] },
+    { id: 'anh-hai', name: t('Anh Hải'), position: [142, LOW, 24.6], yaw: 0.3, look: { body: 'male-adult-09', shirt: '#2f6d6a', tan: 0.8, hat: true }, lines: () => [them(t('Mấy người quay thúng ngoài kia là bạn em đó. Quay cả ngày mà không chóng mặt, chắc tại say sông sẵn rồi.')), them(t('Muốn chèo thử thì có thúng chai trong giỏ đồ, ra chỗ nước sâu mà thả xuống, rồi để con nước dắt đi.'))] },
     { id: 'co-ut', name: t('Cô Út'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#b54a5a', tan: 0.5 } },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 330,

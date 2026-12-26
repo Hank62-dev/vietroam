@@ -27,7 +27,7 @@ const LANDMARKS: Landmark[] = [
     ...here, id: 'thien-mu', name: t('Chùa Thiên Mụ'),
     description: t('Chúa Nguyễn Hoàng cho dựng chùa năm 1601 trên đồi Hà Khê. Tháp Phước Duyên hình bát giác, bảy tầng, cao 21 m, dựng từ năm 1844 dưới thời Thiệu Trị. Ngoài đời chùa cách kinh thành một quãng sông.'),
     sources: ['https://whc.unesco.org/en/activities/322/', 'https://vnexpress.net/chua-hon-400-nam-tuoi-o-hue-luu-giu-hai-bao-vat-quoc-gia-5151342.html'],
-    figure: { kind: 'count', shape: 'storey', count: 7, caption: t('Bảy tầng tháp, càng lên càng nhỏ lại.') },
+    figure: { kind: 'count', shape: 'storey', count: 7, caption: t('Bảy tầng tháp nối nhau lên trời, càng cao càng nhỏ, như một tiếng chuông ngân xa dần.') },
     view: { from: [HILL.x + 30, 16, -28], look: [HILL.x, 17, -74] }, bounds: { center: [HILL.x, 19, -74], size: [13, 23, 13] },
   },
   {
@@ -48,24 +48,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'cong-sau-mua', destinationId: 'hue', title: t('Cổng thành sau mưa'), place: t('Trước cầu đá bắc qua hồ sen, nhìn vào Ngọ Môn'),
-    note: t('Ngày thứ tư trời tạnh. Mái ngói còn nhỏ nước, sen dưới hồ ngẩng lên hết. Hóa ra đợi cũng là một cách vẽ.'), back: t('Có người quét lá trước cổng, quét rất chậm. Hỏi thì cười: thành còn đó, vội chi.'),
+    note: t('Ngày thứ tư trời tạnh. Mái ngói còn nhỏ từng giọt, sen dưới hồ đã ngẩng lên hết. Hóa ra đợi cũng là một cách vẽ, và nhớ cũng là một thứ màu.'), back: t('Có người quét lá trước cổng, quét chậm như sợ làm đau mùa thu. Hỏi thì cười: thành còn đó, vội chi.'),
     hours: [6.5, 11], drawnAt: 8.4, ...from([3.2, UP, -90.5], 0.06, -0.13, 62),
   },
   {
     id: 'sau-vai-muoi-hai-nhip', destinationId: 'hue', title: t('Sáu vài mười hai nhịp'), place: t('Bờ nam sông Hương, nhìn về phía cầu'),
-    note: t('Đếm đi đếm lại chỉ thấy sáu nhịp. Người ta bảo: câu hát thì phải có mười hai, chứ cầu thì sáu thôi.'), back: t('Chiều tan trường, áo trắng đầy cầu. Vẽ không kịp, đành chấm mấy chấm trắng.'),
+    note: t('Đếm đi đếm lại chỉ thấy sáu nhịp. Người ta bảo: cầu thì sáu, còn thương nhau thì đi mãi thành mười hai.'), back: t('Chiều tan trường, áo trắng đầy cầu, gió sông Hương lật từng tà như lật trang thơ. Vẽ không kịp, đành chấm mấy chấm trắng.'),
     hours: [15.5, 18.4], drawnAt: 17, ...from([56, UP, 43], -0.86, -0.03, 60),
   },
   {
     id: 'thap-ben-song', destinationId: 'hue', title: t('Ngôi tháp bên sông'), place: t('Chân bậc đá lên chùa Thiên Mụ'),
-    note: t('Đếm bảy tầng rồi đếm bậc đá, tới đâu cũng quên. Chuông đánh một tiếng, nghe tới tận bên kia sông.'), back: t('Chú tiểu cho mượn cái dù. Trả lại, chú bảo cứ cầm đi, mưa còn dài.'),
+    note: t('Đếm bảy tầng tháp rồi đếm bậc đá, tới đâu cũng quên. Chuông buông một tiếng, mặt sông rùng mình, bờ bên kia cũng lặng theo.'), back: t('Chú tiểu cho mượn cái dù. Đem trả, chú bảo cứ cầm đi: mưa Huế còn dài, mà đường về còn xa.'),
     hours: [13, 18], drawnAt: 15.6, ...from([HILL.x + 9, UP, -45], 0.34, -0.36, 66),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'hue', name: t('Huế'), view: t('Huế, sông Hương và Kinh thành'), title: { home: [44, 9, 58], look: [0, 9, -60] },
-  goals: { meet: t('Tìm mệ Hường ngồi ở bến thuyền bờ nam.'), back: t('Ba tranh đã đủ màu. Về bến thuyền gặp mệ Hường.'), done: t('Đã nhận con dấu Huế. Tối nay nghe hò trên sông Hương nhé.') },
+  goals: { meet: t('Tìm mệ Hường ngồi bên bến thuyền bờ nam, nơi sông Hương chảy chậm như một lời ru.'), back: t('Ba trang đã thắm màu mưa nắng Huế. Về bến thuyền, mệ Hường đang đợi.'), done: t('Dấu Huế đã nằm trong sổ, như giọt mưa nằm lại trên lá sen. Tối nay ở lại nghe câu hò trên sông Hương nhé.') },
   arrival: { seconds: 26, path: [[[-210, 60, 30], [-120, 14, -60]], [[-168, 34, 14], [-136, 16, -72]], [[-92, 24, 8], [-10, 10, -80]], [[-30, 30, -20], [0, 8, -130]], [[40, 26, 10], [60, 6, -40]], [[52, 14, 48], [110, 6, 0]], [[16, 8, 60], [0, 6, 0]]] },
   stage: {
     Modern: BridgeLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, AO_DAI), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
@@ -93,26 +93,26 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'me-huong', name: t('Mệ Hường'), position: [-4.4, UP, 45.4], yaw: -2.6, look: { body: 'local-ao-dai', shirt: '#6a3f86', trousers: '#ece6d8', tan: 0.4, hat: true } },
     hints: {
-      'cong-sau-mua': t('Tấm có hồ sen là Ngọ Môn. Con qua bến bên kia, đi qua cổng thành, đứng trước cầu đá mà nhìn. Buổi sáng nghe con.'), 'sau-vai-muoi-hai-nhip': t('Cây cầu thì khỏi đi xa, con men theo bờ sông về phía cầu là thấy. Chờ xế chiều hãy vẽ.'), 'thap-ben-song': t('Tháp thì phải lên thuyền, ngược sông tới chân chùa. Đứng dưới bậc đá ngước lên, buổi chiều nắng đẹp.'),
+      'cong-sau-mua': t('Tấm có hồ sen là Ngọ Môn. Con qua bến bên kia, đi qua cổng thành, đứng trước cầu đá mà nhìn. Đi buổi sáng nghe, khi sương còn chưa kịp rời cánh sen.'), 'sau-vai-muoi-hai-nhip': t('Cây cầu thì khỏi đi xa, con men theo bờ sông về phía cầu là thấy. Chờ xế chiều hãy vẽ, lúc nắng nghiêng qua sáu vài như nghiêng qua một nỗi nhớ.'), 'thap-ben-song': t('Tháp thì phải lên thuyền, ngược sông tới chân chùa. Đứng dưới bậc đá ngước lên, buổi chiều nắng rọi, tháp như đang nhớ ai.'),
     },
     first: [
-      them(t('Ngồi xuống đây con. Trời ni chưa mưa mô, mà mệ cứ đem dù theo cho chắc.')),
+      them(t('Ngồi xuống đây con. Trời ni chưa mưa mô, mà mệ cứ đem dù theo. Ở Huế, mưa hay ghé bất chợt như người thương cũ.')),
       {
         ...me('...'), choices: [
-          { text: t('Mệ ơi, ngày xưa có ông họa sĩ nào đợi mưa ở đây không ạ?'), then: [them(t('Có chớ! Mưa ba ngày, ổng ngồi trong khoang đò của mệ ba ngày. Giấy trắng nguyên, mà trà thì hết hai ấm lớn.'))] },
-          { text: t('Con tìm ba chỗ trong cuốn sổ này ạ.'), then: [them(t('Đưa mệ coi. Cái cầu, cái tháp, cái cổng thành. Ổng vẽ chậm mà vẽ đúng, giống người Huế.'))] },
+          { text: t('Mệ ơi, ngày xưa có ông họa sĩ nào đợi mưa ở đây không ạ?'), then: [them(t('Có chớ! Mưa ba ngày, ổng ngồi trong khoang đò của mệ ba ngày. Giấy trắng nguyên, trà cạn hai ấm, mà mắt thì cứ ở ngoài sông.'))] },
+          { text: t('Con đi tìm ba chỗ ông con để lại trong cuốn sổ này ạ.'), then: [them(t('Đưa mệ coi. Cái cầu, cái tháp, cái cổng thành. Ổng vẽ chậm như người ta thương nhau, chậm mà không sai nét mô.'))] },
         ],
       },
-      them(t('Ở Huế, chuyện chi cũng phải đợi một chút. Đợi mưa tạnh, đợi trà ngấm, đợi người ta kể.')),
+      them(t('Ở Huế, chuyện chi đẹp cũng bắt mình đợi một chút. Đợi mưa tạnh, đợi trà ngấm, đợi người ta chịu mở lòng.')),
     ],
-    after: [them(t('Thuyền rồng đậu dưới bến đó con, đi một vòng là qua thành, lên chùa rồi về lại đây.')), them(t('Đủ ba tấm thì về với mệ. Có cái ni mệ giữ lâu rồi.'))],
-    finish: [them(t('Rứa là đủ ba tấm. Đưa mệ coi... đúng cái cổng bữa trời tạnh.')), them(t('Con dấu ni ổng gửi lại thay tiền đò. Mệ không lấy tiền, ổng không chịu, nói đưa cái ni cho mệ có cớ mà đợi.')), me(t('Vậy là mệ đợi tới hôm nay ạ? Con cảm ơn mệ.'))],
-    later: [them(t('Tối con ra đây, nghe người ta hò trên sông. Nghe xong rồi hãy đi, đừng vội hỉ.'))],
+    after: [them(t('Thuyền rồng đậu dưới bến đó con. Đi một vòng là qua thành, lên chùa, rồi con nước lại đưa về đây.')), them(t('Đủ ba tấm thì về với mệ. Có một thứ mệ cất kỹ lắm, cất từ hồi tóc mệ còn xanh.'))],
+    finish: [them(t('Rứa là đủ ba tấm rồi. Đưa mệ coi... trời ơi, đúng cái cổng bữa trời tạnh. Mệ còn nghe được cả mùi mưa.')), them(t('Con dấu ni ổng gửi lại thay tiền đò. Mệ không lấy, ổng cười: để mệ có cớ mà đợi một người quay lại.')), me(t('Vậy là mệ đợi suốt ngần ấy năm sao ạ? Con thay ông con, cảm ơn mệ.'))],
+    later: [them(t('Tối con ra đây, nghe câu hò rơi xuống nước. Nghe cho hết rồi hãy đi. Huế không giữ ai, chỉ làm người ta nhớ.'))],
   },
   people: [
     ...HELPERS,
     { id: 'o-lan', name: t('O Lan'), position: [made.COUNTERS.bo[0], UP, made.COUNTERS.bo[2] + 1.1], yaw: 0, look: { body: 'female-adult-03', shirt: '#a8425a', tan: 0.4 } }, { id: 'o-be', name: t('O Bê'), position: [made.COUNTERS.hen[0], UP, made.COUNTERS.hen[2] + 1.1], yaw: 0, look: { body: 'female-adult-09', shirt: '#3f7a6a', tan: 0.5 } },
-    { id: 'chu-tam', name: t('Chú Tâm'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#4a6a9a', tan: 0.5 }, lines: () => [them(t('Sáu vài mười hai nhịp, em đếm đủ chưa? Tối đèn cầu đổi màu, đếm lại còn khó hơn.'))] },
+    { id: 'chu-tam', name: t('Chú Tâm'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#4a6a9a', tan: 0.5 }, lines: () => [them(t('Sáu vài mười hai nhịp, em đếm đủ chưa? Tối cầu đổi màu, đếm lại càng khó, chắc phải đếm cùng một người nữa.'))] },
   ],
   lost: (x, _, z) => Math.hypot(x, z + 40) > 330,
   sounds: { sea: (x, _, z) => 0.14 * Math.exp(-Math.max(-offShore(x, z), 0) / 10), ground: (x, y, z) => (y < 0.05 && offShore(x, z) > 0 ? 'water' : made.grass(x, z) ? 'grass' : 'hard') },

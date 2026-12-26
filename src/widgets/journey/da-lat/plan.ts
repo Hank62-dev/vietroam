@@ -59,24 +59,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'ho-trong-suong', destinationId: 'da-lat', title: t('Hồ trong sương'), place: t('Đồi thông phía nam hồ Xuân Hương'),
-    note: t('Thông reo suốt đêm. Sáng ra giấy vẽ ẩm, màu tự loang thành sương. Tôi để yên, không sửa.'), back: t('Lạnh cứng tay. Cô đan len ngoài chợ cho mượn cái khăn, dặn mai trả. Mai tôi đi mất rồi.'),
+    note: t('Thông reo suốt đêm như ai đọc thư tình. Sáng ra giấy vẽ ẩm, màu tự loang thành sương. Tôi để yên, không sửa.'), back: t('Lạnh cứng tay. Cô đan len ngoài chợ cho mượn cái khăn, dặn mai trả. Mai tôi đi mất rồi, mà hơi ấm còn theo mãi.'),
     hours: [5, 7.6], drawnAt: 6.2, ...from([LOOKOUT.x - 1, LOOKOUT.y + 0.05, LOOKOUT.z - 2.4], 0.42, 0.03, 66),
   },
   {
     id: 'con-ga-tren-thap', destinationId: 'da-lat', title: t('Con gà trên tháp'), place: t('Bờ hồ, dưới chân dốc nhà thờ'),
-    note: t('Con gà quay theo gió. Bà cụ bán bắp nói: hôm nào nó quay lưng lại thì mang áo mưa.'), back: t('Vẽ xong tháp thì hết giấy. Con gà phải vẽ nhỏ lại, đậu sát mép.'),
+    note: t('Con gà quay theo gió. Bà cụ bán bắp nói: hôm nào nó quay lưng lại với mình thì mang áo mưa, y như người ta giận nhau.'), back: t('Vẽ xong tháp thì hết giấy. Con gà phải vẽ nhỏ lại, đậu sát mép, như sắp bay sang trang sau.'),
     hours: [8, 11.5], drawnAt: 9.4, ...from([-37, LAKESIDE + 0.03, 48], Math.atan2(25, -40), -0.3, 66),
   },
   {
     id: 'san-ga-vang', destinationId: 'da-lat', title: t('Sân ga vắng'), place: t('Trước cửa ga Đà Lạt'),
-    note: t('Ga vẫn mở cửa mà tàu nghỉ chạy lâu rồi. Bác gác ga sáng nào cũng quét lá thông trên sân.'), back: t('Tôi hỏi bác quét cho ai. Bác nói: lỡ bữa nào có tàu về.'),
+    note: t('Ga vẫn mở cửa mà tàu nghỉ chạy lâu rồi. Bác gác ga sáng nào cũng quét lá thông trên sân, quét như chải tóc cho một người đang ngủ.'), back: t('Tôi hỏi bác quét cho ai. Bác nói: lỡ bữa nào có tàu về. Thì ra người ta sống được bằng một chữ lỡ.'),
     hours: [13.5, 17.2], drawnAt: 15.4, ...from([114.6, STATION.y + 0.03, 42], Math.atan2(-20, 20), -0.1, 70),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'da-lat', name: t('Đà Lạt'), view: t('Đà Lạt, thành phố trong rừng thông'), title: { home: [46, 17, 74], look: [-24, 4, -30] },
-  goals: { meet: t('Tìm cô Mận bán áo len ở chợ Đà Lạt.'), back: t('Ba tranh đã đủ màu. Về chợ gặp cô Mận.'), done: t('Đã nhận con dấu Đà Lạt. Quàng khăn vào rồi lên tàu đi Trại Mát chơi.') },
+  goals: { meet: t('Tìm cô Mận, người bán những chiếc áo len dệt bằng hơi ấm ở chợ Đà Lạt.'), back: t('Ba trang đã ướp đủ màu sương. Về chợ, cô Mận đang đan nốt một chiều.'), done: t('Dấu Đà Lạt đã nằm trong sổ, thơm mùi nhựa thông. Quàng khăn vào rồi lên chuyến tàu đi Trại Mát, nghe rừng hát nhé.') },
   arrival: { seconds: 26, path: [[[60, 60, 150], [-20, 40, -300]], [[46, 34, 90], [-20, 8, -40]], [[20, 14, 34], [-30, 3, -10]], [[-20, 7, 12], [-90, 6, -30]], [[-74, 12, -2], [-128, 8, -70]], [[-104, 13, -36], [-130, 6, -66]], [[-114, 7, -50], [-122, 5, -62]]] },
   stage: {
     mist: (hour) => 0.016 * smoothstep(3, 5, hour) * (1 - smoothstep(6.4, 9, hour)) + 0.0035 * smoothstep(16.5, 19, hour),
@@ -93,17 +93,17 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'sua-dau-nanh', name: t('Sữa đậu nành nóng'), description: t('Đậu nành xay, nấu sôi, uống nóng với chút đường hay sữa đặc. Trời đêm se lạnh, cầm ly sữa ấm tay, ăn kèm bánh su kem.'),
       sources: ['https://mia.vn/cam-nang-du-lich/thuong-thuc-sua-dau-nanh-nong-thom-giua-tiet-troi-da-lat-se-lanh-1299', 'https://znews.vn/10-mon-ngon-da-lat-o-cho-dem-nhat-dinh-phai-thu-post529505.html'],
-      parts: [{ icon: 'milk', name: t('Sữa đậu nành') }, { icon: 'bread', name: t('Bánh su kem') }], serving: t('Cầm hai tay cho ấm đã rồi hãy uống. Mới sôi đó con.'),
+      parts: [{ icon: 'milk', name: t('Sữa đậu nành') }, { icon: 'bread', name: t('Bánh su kem') }], serving: t('Cầm hai tay cho ấm đã rồi hãy uống. Đà Lạt lạnh là để người ta có cớ mà ấm.'),
     },
     {
       ...here, id: 'banh-can-xiu-mai', name: t('Bánh căn xíu mại'), description: t('Bột gạo đổ khuôn đất, đập thêm trứng, nướng trên than. Ở Đà Lạt người ta chấm với nước xíu mại nóng có mỡ hành, ăn buổi sáng lạnh là hết ý.'),
       sources: ['https://vietnamnet.vn/en/da-lats-banh-can-creamy-goodness-612311.html', 'https://mia.vn/cam-nang-du-lich/banh-can-da-lat-top-nhung-quan-ngon-nhat-tai-thanh-pho-suong-mu-1343'],
-      parts: [{ icon: 'mould', name: t('Bánh nướng khuôn đất') }, { icon: 'egg', name: t('Trứng') }, { icon: 'meat', name: t('Xíu mại') }, { icon: 'herbs', name: t('Mỡ hành') }], serving: t('Bỏ nguyên cái bánh vô chén nước xíu mại, để nó thấm rồi ăn một miếng luôn.'),
+      parts: [{ icon: 'mould', name: t('Bánh nướng khuôn đất') }, { icon: 'egg', name: t('Trứng') }, { icon: 'meat', name: t('Xíu mại') }, { icon: 'herbs', name: t('Mỡ hành') }], serving: t('Bỏ nguyên cái bánh vô chén nước xíu mại, để nó thấm, rồi ăn một miếng cho hết cả buổi sáng.'),
     },
     {
       ...here, id: 'banh-trang-nuong', name: t('Bánh tráng nướng'), description: t('Bánh tráng mỏng đặt trên than hồng, tán trứng với hành lá, thêm bò khô, tương ớt. Nướng phải xoay liền tay, chậm một chút là cháy.'),
       sources: ['https://vietnamnet.vn/banh-trang-nuong-mong-tang-mon-an-choi-pho-nui-da-lat-299210.html', 'https://www.vietnamtourism.com/vi/banh-trang-nuong-pizza-viet-nam-an-o-dau-va-gia-bao-nhieu'],
-      parts: [{ icon: 'rice-paper', name: t('Bánh tráng') }, { icon: 'egg', name: t('Trứng') }, { icon: 'herbs', name: t('Hành lá') }, { icon: 'chilli', name: t('Tương ớt') }], serving: t('Ăn liền cho giòn nghe. Để nguội là nó dai nhách à.'),
+      parts: [{ icon: 'rice-paper', name: t('Bánh tráng') }, { icon: 'egg', name: t('Trứng') }, { icon: 'herbs', name: t('Hành lá') }, { icon: 'chilli', name: t('Tương ớt') }], serving: t('Ăn liền cho giòn nghe. Món này cũng như tuổi trẻ, để nguội là dai nhách à.'),
     },
   ],
   counters: [
@@ -113,27 +113,27 @@ export const PLAN: PlacePlan = {
   guide: {
     npc: { id: 'co-man', name: t('Cô Mận'), position: [made.WOOL[0] - 2.2, M, made.WOOL[2] + 0.9], yaw: S, look: { body: 'female-adult-09', shirt: '#8a3a4a', trousers: '#2c3440', tan: 0.3 } },
     hints: {
-      'ho-trong-suong': t('Hồ có sương là phải dậy sớm, năm sáu giờ sáng. Con lên đồi thông phía nam hồ mà nhìn xuống, trễ chút là nắng lên tan hết.'), 'con-ga-tren-thap': t('Con gà thì ở trên nóc nhà thờ. Buổi sáng, đứng ở bờ hồ ngay dưới chân dốc nhìn lên là thấy.'), 'san-ga-vang': t('Ga xe lửa ở phía đông hồ. Xế chiều nắng chiếu ngay mặt tiền, ba cái chóp vàng ươm.'),
+      'ho-trong-suong': t('Hồ có sương là phải dậy sớm, năm sáu giờ sáng. Con lên đồi thông phía nam hồ mà nhìn xuống. Trễ chút là nắng lên, sương tan như chưa từng hò hẹn.'), 'con-ga-tren-thap': t('Con gà thì ở trên nóc nhà thờ, đứng hứng gió cho cả thành phố. Buổi sáng, đứng ở bờ hồ ngay dưới chân dốc nhìn lên là thấy.'), 'san-ga-vang': t('Ga xe lửa ở phía đông hồ. Xế chiều nắng rót ngay mặt tiền, ba cái chóp vàng ươm như ba ly mật.'),
     },
     first: [
-      them(t('Mua cái khăn len đi con, khuya lạnh lắm đó. Ủa, mà con tìm ai?')),
+      them(t('Mua cái khăn len đi con, khuya lạnh lắm đó, sương ở đây hay hôn trộm người ta. Ủa, mà con tìm ai?')),
       {
         ...me('...'), choices: [
-          { text: t('Trong sổ của ông con có kẹp một sợi len đỏ, ghi là mượn ở chợ này.'), then: [them(t('Khăn đỏ! Má tui đan đó. Má kể hoài, có ông thầy ngồi vẽ run cầm cập, má cho mượn cái khăn, sáng ra ổng đi mất tiêu.'))] },
-          { text: t('Cô bán ở đây lâu chưa ạ?'), then: [them(t('Từ hồi còn ngồi trong gánh len của má. Má đan, tui cuộn len. Người ta lên đây chơi quên mang áo ấm là má bán được hàng.'))] },
+          { text: t('Trong sổ của ông con có kẹp một sợi len đỏ, ghi là mượn ở chợ này.'), then: [them(t('Khăn đỏ! Má tui đan đó. Má kể hoài, có ông thầy ngồi vẽ sương mà run cầm cập, má cho mượn cái khăn, sáng ra ổng tan theo sương luôn.'))] },
+          { text: t('Cô bán ở đây lâu chưa ạ?'), then: [them(t('Từ hồi còn ngồi trong gánh len của má. Má đan, tui cuộn, hai má con cuộn luôn cả mùa đông vô trong đó.'))] },
         ],
       },
-      them(t('Má dặn hễ có người tới trả khăn thì đừng lấy tiền. Mà con đâu có mang khăn, phải không?')), me(t('Dạ không, con chỉ mang cuốn sổ.')),
+      them(t('Má dặn hễ có người tới trả khăn thì đừng lấy tiền, vì hơi ấm đâu có bán. Mà con đâu có mang khăn, phải không?')), me(t('Dạ không, con chỉ mang cuốn sổ.')),
     ],
-    after: [them(t('Vậy thì trả bằng tranh. Con tô cho xong ba tấm này rồi đem lại đây cho tui coi.')), them(t('Đi bộ một vòng hồ cũng được, mà mỏi chân thì có xe máy. Lên ga nhớ đi thử chuyến tàu.'))],
-    finish: [them(t('Trời ơi, đúng là hồ lúc má dọn hàng đây mà. Sương bay ngang như vầy nè.')), them(t('Con dấu này má khắc từ gốc thông già đổ sau nhà, có trái thông nhỏ xíu. Tặng con. Còn cái khăn, coi như má cho ông luôn.')), me(t('Con cảm ơn cô. Ông mà biết chắc ông mừng lắm.'))],
-    later: [them(t('Quàng khăn vô chưa? Tàu đi Trại Mát còn chuyến đó, ngồi bên trái ngó vườn hoa đẹp lắm.'))],
+    after: [them(t('Vậy thì trả bằng tranh. Con tô cho xong ba tấm này rồi đem lại đây, cho tui coi ổng đã nhìn thấy gì mà quên cả lạnh.')), them(t('Đi bộ một vòng hồ cũng được, mà mỏi chân thì có xe máy. Lên ga nhớ đi thử chuyến tàu, nó chạy chậm cho người ta kịp thương.'))],
+    finish: [them(t('Trời ơi, đúng là hồ lúc má dọn hàng đây mà. Sương bay ngang như vầy nè, như má vừa đi ngang.')), them(t('Con dấu này má khắc từ gốc thông già đổ sau nhà, có trái thông nhỏ xíu. Tặng con. Còn cái khăn, coi như má quàng cho ông tới tận bây giờ.')), me(t('Con cảm ơn cô. Ông mà biết, chắc ông hết lạnh từ lâu rồi.'))],
+    later: [them(t('Quàng khăn vô chưa? Tàu đi Trại Mát còn chuyến đó, ngồi bên trái, ngó vườn hoa trôi ngang như một dải lụa.'))],
   },
   people: [
     ...HELPERS,
     { id: 'di-tam', name: t('Dì Tám'), position: [made.COUNTERS.sua[0], M, made.COUNTERS.sua[2] + 1.1], yaw: 0, look: { body: 'female-adult-12', shirt: '#4a6a7a', tan: 0.35 } }, { id: 'chi-suong', name: t('Chị Sương'), position: [made.COUNTERS.can[0], M, made.COUNTERS.can[2] + 1.2], yaw: 0, look: { body: 'female-adult-03', shirt: '#7a4a6a', tan: 0.3 } }, { id: 'anh-lam', name: t('Anh Lâm'), position: [made.COUNTERS.trang[0], M, made.COUNTERS.trang[2] + 1.2], yaw: 0, look: { body: 'male-adult-09', shirt: '#3a5a4a', tan: 0.4 } }, { id: 'anh-tho', name: t('Anh Thọ'), position: [made.STALL[0], M, made.STALL[2] - 1.2], yaw: S, look: { body: 'male-adult-01', shirt: '#5a4a3a', tan: 0.4 } },
-    { id: 'bac-ga', name: t('Bác Chuông'), position: [123.6, STATION.y + 0.06, 19], yaw: S / 2, look: { body: 'male-adult-14', shirt: '#2c3e55', trousers: '#2c3e55', tan: 0.4 }, lines: () => [them(t('Ba tui gác ga này. Hồi hết tàu, sáng nào ông cũng quét sân, nói lỡ bữa nào có tàu về.')), them(t('Giờ có tàu rồi đó. Đi xuyên qua sảnh, ra sân ga là lên được, chạy tới Trại Mát rồi quay về.'))] },
-    { id: 'chu-vuon', name: t('Chú Đông'), position: [47.6, GARDEN.y + 0.03, -70.4], yaw: S, look: { body: 'male-adult-14', shirt: '#6a7a4a', trousers: '#3a3a32', tan: 0.55, hat: true }, lines: () => [them(t('Mấy luống tím xanh kia là cẩm tú cầu. Đất chua thì ra bông xanh, bớt chua thì ngả hồng.')), them(t('Nhà vòm che mưa thôi, chứ hoa đẹp là nhờ trời lạnh.'))] },
+    { id: 'bac-ga', name: t('Bác Chuông'), position: [123.6, STATION.y + 0.06, 19], yaw: S / 2, look: { body: 'male-adult-14', shirt: '#2c3e55', trousers: '#2c3e55', tan: 0.4 }, lines: () => [them(t('Ba tui gác ga này. Hồi hết tàu, sáng nào ông cũng quét sân, nói lỡ bữa nào có tàu về. Ông thương cái ga như thương một người đi xa.')), them(t('Giờ có tàu rồi đó. Đi xuyên qua sảnh, ra sân ga là lên được, chạy tới Trại Mát rồi quay về, như một lời hứa.'))] },
+    { id: 'chu-vuon', name: t('Chú Đông'), position: [47.6, GARDEN.y + 0.03, -70.4], yaw: S, look: { body: 'male-adult-14', shirt: '#6a7a4a', trousers: '#3a3a32', tan: 0.55, hat: true }, lines: () => [them(t('Mấy luống tím xanh kia là cẩm tú cầu. Đất chua thì ra bông xanh, bớt chua thì ngả hồng. Đất nghĩ gì, hoa nói hết ra.')), them(t('Nhà vòm che mưa thôi, chứ hoa đẹp là nhờ trời lạnh, nhờ mấy đêm sương thức cùng.'))] },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 300,
   sounds: { sea: (x, y, z) => 0.1 * Math.exp(-Math.max(-offShore(x, z), 0) / 12) * Math.exp(-Math.max(y - 3, 0) / 10), ground: (x, y, z) => (y < 0.05 && offShore(x, z) > 0 ? 'water' : made.grass(x, z) || (offShore(x, z) < -20 && y < land.height(x, z) + 0.07) ? 'grass' : 'hard') },

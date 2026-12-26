@@ -48,24 +48,24 @@ const LANDMARKS: Landmark[] = [
 const SKETCHES: Sketch[] = [
   {
     id: 'thap-giua-ho', destinationId: 'ha-noi', title: t('Cái tháp giữa hồ'), place: t('Lối đi ven hồ, bên gánh nước chè'),
-    note: t('Sương chưa tan hết. Cái tháp như ai để quên giữa hồ, cả thành phố đi vòng quanh mà chẳng ai lấy lại.'), back: t('Bà bán chè nói ngồi đây ba mươi năm rồi, chưa bữa nào thấy nó giống bữa nào.'),
+    note: t('Sương chưa tan hết. Cái tháp như lá thư ai để quên giữa hồ, cả thành phố đi vòng quanh mà chẳng ai nỡ mở ra đọc.'), back: t('Bà bán chè ngồi đây ba mươi năm, bảo chưa sớm nào hồ giống sớm nào. Thế mới là yêu, tôi nghĩ.'),
     hours: [5.4, 9.5], drawnAt: 7, ...from([-50, UP, 46], -1.5, -0.02, 29),
   },
   {
     id: 'cau-do', destinationId: 'ha-noi', title: t('Cây cầu đỏ'), place: t('Mép hồ phía đông, chếch về bên phải đầu cầu'),
-    note: t('Cong như lưng con tôm luộc. Tôi vẽ xong mới nhớ ra mình chưa ăn sáng.'), back: t('Có cặp vợ chồng già dắt nhau qua cầu, tới giữa thì đứng lại, chẳng để làm gì.'),
+    note: t('Cong như một nét mày. Tôi vẽ xong mới nhớ ra mình chưa ăn sáng, chỉ mới uống no một hồ nắng.'), back: t('Có đôi vợ chồng già dắt nhau qua cầu, tới giữa thì đứng lại, chẳng để làm gì. Chỉ để đứng cạnh nhau.'),
     hours: [6, 17], drawnAt: 8.6, ...from([46.5, UP, -42.5], 0.98, 0.02, 58),
   },
   {
     id: 'gac-tam-mai', destinationId: 'ha-noi', title: t('Gác tám mái'), place: t('Văn Miếu, đứng cạnh giếng Thiên Quang nhìn lại'),
-    note: t('Bốn cái trụ gạch thô thế mà đỡ được một thứ nhẹ như lồng đèn. Người xưa biết để trống chỗ cần trống.'), back: t('Ông thủ từ cho tôi nán lại sau giờ đóng cửa. Lúc ra, ông hỏi tôi học hành tới đâu. Tôi nói đang học vẽ.'),
+    note: t('Bốn trụ gạch thô thế mà nâng được một thứ nhẹ như lồng đèn, nhẹ như một câu thơ. Người xưa biết để trống chỗ cần trống, cho trăng vào.'), back: t('Ông thủ từ cho tôi nán lại sau giờ đóng cửa. Lúc ra, ông hỏi tôi học hành tới đâu. Tôi thưa: cháu đang học nhìn.'),
     hours: [7, 17.5], drawnAt: 15, ...from([px + 9.8, UP, 9.6], Math.PI - 0.67, -0.25, 62),
   },
 ]
 
 export const PLAN: PlacePlan = {
   id: 'ha-noi', name: t('Hà Nội'), view: t('Hồ Hoàn Kiếm, Tháp Rùa giữa mặt nước xanh'), title: { home: [-30, 5.4, 62], look: [6, 4.4, 28] },
-  goals: { meet: t('Tìm cô Nhàn bán nước chè bên bờ hồ.'), back: t('Ba tranh đã đủ màu. Về bờ hồ gặp cô Nhàn.'), done: t('Đã nhận con dấu Hà Nội. Đi một vòng hồ lúc phố lên đèn nhé.') },
+  goals: { meet: t('Tìm cô Nhàn, người rót từng chén nước chè bên bờ hồ còn vương sương.'), back: t('Ba trang đã thắm màu Hà Nội. Về bờ hồ, cô Nhàn đang ủ ấm một chén chè đợi cháu.'), done: t('Dấu Hà Nội đã son trên giấy. Đi một vòng hồ lúc phố lên đèn nhé, nghe thành phố thì thầm với nước.') },
   arrival: { seconds: 24, path: [[[150, 74, 150], [0, 6, 0]], [[70, 44, 100], [0, 6, 20]], [[34, 20, 84], [2, 5, 30]], [[6, 9, 74], [6, 4, 20]], [[-22, 6, 62], [10, 3.4, 10]], [[-44, 4, 52], [0, 3.4, 40]]] },
   stage: {
     Modern: GoldenTurtle, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.2 }), walks: made.WALKS,
@@ -81,45 +81,45 @@ export const PLAN: PlacePlan = {
     {
       ...here, id: 'pho-bo', name: t('Phở bò'), description: t('Bánh phở mềm, thịt bò thái mỏng, nước dùng ninh từ xương. Chưa ai chắc phở ra đời từ món nào, nhưng những người gánh phở từ Nam Định lên đã góp phần làm nên phở Hà Nội. Năm 2024 phở Hà Nội thành di sản văn hóa phi vật thể quốc gia.'),
       sources: ['https://nhandan.vn/post-823904.html', 'https://nongnghiepmoitruong.vn/tri-thuc-nong-dan/pho-ha-noi-va-pho-nam-dinh-trong-mien-tri-thuc-dan-gian-d396738.html'],
-      parts: [{ icon: 'noodles', name: t('Bánh phở') }, { icon: 'meat', name: t('Thịt bò') }, { icon: 'herbs', name: t('Hành lá') }, { icon: 'lime', name: t('Chanh, ớt') }], serving: t('Nếm nước trước đã rồi hẵng vắt chanh nhé.'),
+      parts: [{ icon: 'noodles', name: t('Bánh phở') }, { icon: 'meat', name: t('Thịt bò') }, { icon: 'herbs', name: t('Hành lá') }, { icon: 'lime', name: t('Chanh, ớt') }], serving: t('Nếm nước trước đã rồi hẵng vắt chanh nhé. Phở ngon như người Hà Nội, phải làm quen từ từ.'),
     },
     {
       ...here, id: 'bun-cha', name: t('Bún chả'), description: t('Thịt ba chỉ và chả viên nướng trên than hoa, thả vào bát nước chấm chua ngọt có đu đủ xanh, cà rốt. Bún và rau để riêng, ăn tới đâu gắp tới đó.'),
       sources: ['https://vnexpress.net/bun-cha-ha-noi-huong-vi-xua-4594150.html', 'https://www.vtcnews.vn/bun-cha-xung-dang-duoc-goi-la-nghe-thuat-va-nguoi-lam-ra-mon-an-nay-la-1-nghe-si-ar617425.html'],
-      parts: [{ icon: 'skewer', name: t('Thịt nướng than') }, { icon: 'noodles', name: t('Bún rối') }, { icon: 'sauce', name: t('Nước chấm đu đủ') }, { icon: 'herbs', name: t('Rau sống') }], serving: t('Quạt than nãy giờ cay cả mắt đây. Ăn lúc còn xèo xèo nhé.'),
+      parts: [{ icon: 'skewer', name: t('Thịt nướng than') }, { icon: 'noodles', name: t('Bún rối') }, { icon: 'sauce', name: t('Nước chấm đu đủ') }, { icon: 'herbs', name: t('Rau sống') }], serving: t('Quạt than nãy giờ cay cả mắt đây. Ăn lúc còn xèo xèo nhé, khói là phần thơ của bún chả đấy.'),
     },
   ],
   counters: [counter('pho-bo', made.COUNTERS.pho, t('Gọi một bát phở bò')), counter('bun-cha', made.COUNTERS.cha, t('Gọi một suất bún chả')), { id: 'egg-coffee', position: made.EGG, radius: 2.4, prompt: t('Mua cà phê, bánh mì'), action: { type: 'take', itemIds: ['ca-phe', 'banh-mi'] } }],
   guide: {
     npc: { id: 'co-nhan', name: t('Cô Nhàn'), position: [made.TEA[0] - 0.9, CITY, made.TEA[2] + 0.5], yaw: -Math.PI / 2, look: { body: 'female-adult-09', shirt: '#6a5a7a', trousers: '#2b2f36', tan: 0.45 } },
     hints: {
-      'thap-giua-ho': t('Tấm cái tháp thì ông vẽ ngay chỗ này này, ra lối đi sát hồ là thấy. Ra sớm, lúc sương còn vương mặt nước.'),
-      'cau-do': t('Cầu đỏ ở bờ bên kia. Đừng đứng ngay đầu cầu, đi chếch sang phải một đoạn, sát mép nước, mới thấy nó cong.'),
-      'gac-tam-mai': t('Tấm gác nhiều mái là Khuê Văn Các trong Văn Miếu, theo con phố phía tây. Đi qua gác, tới cạnh giếng rồi ngoảnh lại mà nhìn.'),
+      'thap-giua-ho': t('Tấm cái tháp thì ông vẽ ngay chỗ này này, ra lối đi sát hồ là thấy. Ra sớm nhé, lúc sương còn ngủ trên mặt nước.'),
+      'cau-do': t('Cầu đỏ ở bờ bên kia. Đừng đứng ngay đầu cầu, đi chếch sang phải một đoạn, sát mép nước, mới thấy nó cong như môi người đang cười.'),
+      'gac-tam-mai': t('Tấm gác nhiều mái là Khuê Văn Các trong Văn Miếu, theo con phố phía tây. Đi qua gác, tới cạnh giếng rồi ngoảnh lại mà nhìn. Cái đẹp hay đứng sau lưng mình.'),
     },
     first: [
-      them(t('Ngồi xuống làm cốc chè đi cháu. Đi quanh hồ mấy vòng rồi, cô thấy hết.')),
+      them(t('Ngồi xuống làm chén chè đi cháu. Thấy cháu đi quanh hồ mấy vòng rồi, như đi tìm một câu thơ đánh rơi.')),
       {
         ...me('...'), choices: [
-          { text: t('Cháu tìm mấy chỗ ông cháu từng vẽ ạ.'), then: [them(t('Ông họa sĩ đi cái xe đạp kêu cót két chứ gì? Sáng nào cũng ghé hàng mẹ cô, uống một cốc mà ngồi hết buổi.'))] },
-          { text: t('Cô bán ở đây lâu chưa ạ?'), then: [them(t('Mẹ cô bán trước, giờ tới cô. Cái ấm giỏ này còn nhiều tuổi hơn cháu đấy.'))] },
+          { text: t('Cháu tìm mấy chỗ ông cháu từng vẽ ạ.'), then: [them(t('Ông họa sĩ đi cái xe đạp kêu cót két chứ gì? Sáng nào cũng ghé hàng mẹ cô, uống một chén chè mà say cả một hồ nước.'))] },
+          { text: t('Cô bán ở đây lâu chưa ạ?'), then: [them(t('Mẹ cô rót trước, giờ tới cô rót. Cái ấm giỏ này còn nhiều tuổi hơn cháu, ủ cả một thời con gái đấy.'))] },
         ],
       },
-      them(t('Hồi ấy phố toàn xe đạp với tàu điện leng keng. Giờ xe máy đông, sang đường cứ đi đều chân, đừng chạy.')),
+      them(t('Hồi ấy phố toàn xe đạp với tàu điện leng keng, tiếng chuông rơi đầy đường. Giờ xe đông, sang đường cứ đi đều chân, đừng chạy.')),
     ],
     after: [
-      them(t('Khoan đi đã. Nhìn ra phía tháp đi, thỉnh thoảng có cái mai vàng vàng nổi lên đấy.')),
-      them(t('Cụ Rùa thật thì mất năm 2016, dài hơn hai mét, giờ nằm trong đền Ngọc Sơn. Còn cái cụ cô thấy ban đêm sáng rực, miệng ngậm gươm, thì cô kể chẳng ai tin.')),
-      them(t('Muốn đi nhanh thì lấy cái xe máy dựng bên đường kia mà đi.')), them(t('Đủ ba tấm thì ghé lại, cô có cái này gửi cháu.'))],
-    finish: [them(t('Đâu, cô xem nào... Trời, cái tháp vẫn y như thế, chỉ có người ngồi vẽ là khác.')), them(t('Ông cháu có lần quên ví, để lại con dấu này làm tin. Mẹ cô cất mãi, bảo nợ một cốc chè thôi mà, ai lại đi đòi.')), me(t('Vậy hôm nay cháu xin trả cốc chè đó ạ.'))],
-    later: [them(t('Tối nay ra đây mà xem, Rùa Vàng ngậm gươm bơi quanh tháp. Ngày xưa vua Lê Lợi trả gươm cho cụ ở chính hồ này, người ta kể thế.')), them(t('Rảnh thì ra ngồi với cô. Hồ này ngồi cả đời chưa chán.'))],
+      them(t('Khoan đi đã. Nhìn ra phía tháp mà xem, thỉnh thoảng có cái mai vàng nổi lên, như mặt trăng quên lặn.')),
+      them(t('Cụ Rùa thật thì mất năm 2016, dài hơn hai mét, giờ nằm trong đền Ngọc Sơn. Còn cụ mà cô thấy ban đêm, sáng rực, miệng ngậm gươm, thì chỉ ai còn biết mơ mới gặp.')),
+      them(t('Muốn đi nhanh thì lấy cái xe máy dựng bên đường kia. Nhưng phố này đẹp nhất là lúc đi chậm.')), them(t('Đủ ba tấm thì ghé lại, cô có cái này gửi cháu. Nó đợi cháu lâu hơn cả cô.'))],
+    finish: [them(t('Đâu, cô xem nào... Trời, cái tháp vẫn y như thế, hồ vẫn xanh như thế, chỉ người ngồi vẽ là đã hóa thành người khác.')), them(t('Ông cháu có lần quên ví, để lại con dấu này làm tin. Mẹ cô cất mãi, bảo: nợ một chén chè thôi, mà nợ cả một đời thương nhớ.')), me(t('Vậy hôm nay cháu xin trả chén chè đó, trả bằng cả ba bức tranh ạ.'))],
+    later: [them(t('Tối nay ra đây mà xem, Rùa Vàng ngậm gươm bơi quanh tháp, trăng tan trên lưng. Ngày xưa vua Lê Lợi trả gươm cho cụ ở chính hồ này, người ta kể thế.')), them(t('Rảnh thì ra ngồi với cô. Hồ này ngồi cả đời chưa chán, vì mỗi ngày nó soi một mình khác.'))],
   },
   people: [
     ...HELPERS,
     { id: 'bac-vinh', name: t('Bác Vinh'), position: [made.COUNTERS.pho[0], UP, made.COUNTERS.pho[2] - 1.12], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#e8e4da', tan: 0.4 } }, { id: 'chi-thoa', name: t('Chị Thoa'), position: [made.COUNTERS.cha[0], UP, made.COUNTERS.cha[2] - 1.12], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#b8606a', tan: 0.4 } }, { id: 'anh-dung', name: t('Anh Dũng'), position: [made.EGG[0], UP, made.EGG[2] - 0.75], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#4f6a5a', tan: 0.35 } },
     {
       id: 'ong-do-tuong', name: t('Ông đồ Tường'), position: [made.INK[0], CITY, made.INK[2] - 0.58], yaw: Math.PI, look: { body: 'local-ao-dai-man', shirt: '#2a2f3a', trousers: '#e8e4da', tan: 0.35 },
-      lines: () => [them(t('Xin chữ gì nào? Người đi thi xin chữ Đỗ, người đi xa thì nên xin chữ An.')), me(t('Cháu tên An ạ.')), them(t('Thế thì có sẵn rồi, xin làm gì nữa. Đi đi, chữ nằm trong chân cháu đấy.'))],
+      lines: () => [them(t('Xin chữ gì nào? Người đi thi xin chữ Đỗ, người đang yêu xin chữ Duyên, người đi xa thì nên xin chữ An.')), me(t('Cháu tên An ạ.')), them(t('Thế thì có sẵn rồi, xin làm gì nữa. Đi đi, chữ nằm trong từng bước chân cháu đấy.'))],
     },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 330,
