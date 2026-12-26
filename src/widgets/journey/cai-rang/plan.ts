@@ -1,5 +1,6 @@
 import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
+import { BA_BA, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
 import { BOAT_HALF, rowingBoat } from '@/shared/nature/models/boats'
@@ -74,7 +75,7 @@ export const PLAN: PlacePlan = {
   stage: {
     // Fog on the river before the sun is up
     mist: (hour) => 0.009 * smoothstep(3, 5, hour) * (1 - smoothstep(6.2, 8, hour)),
-    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
+    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, BA_BA), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: floating, spots: made.HYACINTHS }],
     boats: {
       old: true,
@@ -108,7 +109,7 @@ export const PLAN: PlacePlan = {
     { id: 'coffee-boat', position: [39.8, FLOOR, -5.4], radius: 2, prompt: t('Gọi ghe cà phê'), action: { type: 'take', itemIds: ['ca-phe'] } },
   ],
   guide: {
-    npc: { id: 'di-tu-ghe', name: t('Dì Tư Ghe'), position: [-101.4, UP, -46], yaw: 0.5, look: { body: 'female-adult-12', shirt: '#7a4a6a', trousers: '#2a2430', tan: 0.65, hat: true } },
+    npc: { id: 'di-tu-ghe', name: t('Dì Tư Ghe'), position: [-101.4, UP, -46], yaw: 0.5, look: { body: 'local-ba-ba', shirt: '#7a4a6a', trousers: '#2a2430', tan: 0.65, hat: true } },
     hints: {
       'cho-tren-ngon-sao': t('Chợ thì xuống bến lên ghe, ra bè nổi giữa sông. Đứng góc bè phía đông mà ngó, đi trước khi nắng lên cao.'), 'san-phoi-trang': t('Sân phơi là lò hủ tiếu bên bờ nam. Lên bến rồi đứng ngay đầu sân mà nhìn vô, nắng sáng là đẹp nhất.'), 'nha-hai-mat': t('Ngôi nhà ngoài Tây trong Ta là nhà cổ Bình Thủy. Từ lò hủ tiếu đi đường vườn, qua cầu khỉ. Chiều nắng rọi mặt tiền mới đẹp.'),
     },
@@ -128,9 +129,9 @@ export const PLAN: PlacePlan = {
   },
   people: [
     { id: 'ut-ghe', name: t('Út Ghe'), position: [20.6, FLOOR, -8.4], yaw: 0.3, look: { body: 'male-adult-09', shirt: '#c98a2f', trousers: '#2a3a4a', tan: 0.7 }, lines: () => [them(t('Ngó cây bẹo đoán coi ghe bán gì? Cái treo tàu lá dừa kia là bán luôn chiếc ghe đó!')), them(t('Quần áo phơi trên ghe thì đừng hỏi giá nghen, đồ của người ta mặc.'))] },
-    { id: 'chu-chin-lo', name: t('Chú Chín Lò'), position: [105, UP, 70.6], yaw: 0.6, look: { body: 'male-adult-14', shirt: '#8a9aa0', trousers: '#2a2c30', tan: 0.6 }, lines: () => [them(t('Bánh một hai con nắng là vừa. Nắng gắt quá bánh giòn, cắt nó gãy hết.')), them(t('Trấu đốt xong còn tro bón vườn. Ở đây không bỏ thứ gì hết.'))] },
-    { id: 'ba-ba-vuon', name: t('Bà Ba Vườn'), position: [7.4, UP, 68.6], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.55, hat: true }, lines: () => [them(t('Vườn này ngày xưa đi bằng xuồng không hà. Cầu khỉ mới bắc sau này đó con.')), them(t('Nhà cổ đằng kia còn con cháu ở, vô thì đi nhẹ nói khẽ, thưa một tiếng.'))] },
-    { id: 'chi-lua', name: t('Chị Lụa'), position: [made.COUNTERS.hu[0], FLOOR, made.COUNTERS.hu[2] + 1.05], yaw: 0, look: { body: 'female-adult-03', shirt: '#2f7d6a', tan: 0.5 } }, { id: 'co-hai-cong', name: t('Cô Hai'), position: [made.COUNTERS.cong[0], UP, made.COUNTERS.cong[2] + 1.1], yaw: 0, look: { body: 'female-adult-09', shirt: '#b5653a', tan: 0.5 } }, { id: 'anh-tam', name: t('Anh Tám'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#4a6a8a', tan: 0.6 } },
+    { id: 'chu-chin-lo', name: t('Chú Chín Lò'), position: [105, UP, 70.6], yaw: 0.6, look: { body: 'local-ba-ba-man', shirt: '#4a4550', trousers: '#2a2c30', tan: 0.6 }, lines: () => [them(t('Bánh một hai con nắng là vừa. Nắng gắt quá bánh giòn, cắt nó gãy hết.')), them(t('Trấu đốt xong còn tro bón vườn. Ở đây không bỏ thứ gì hết.'))] },
+    { id: 'ba-ba-vuon', name: t('Bà Ba Vườn'), position: [7.4, UP, 68.6], yaw: Math.PI, look: { body: 'local-ba-ba', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.55, hat: true }, lines: () => [them(t('Vườn này ngày xưa đi bằng xuồng không hà. Cầu khỉ mới bắc sau này đó con.')), them(t('Nhà cổ đằng kia còn con cháu ở, vô thì đi nhẹ nói khẽ, thưa một tiếng.'))] },
+    { id: 'chi-lua', name: t('Chị Lụa'), position: [made.COUNTERS.hu[0], FLOOR, made.COUNTERS.hu[2] + 1.05], yaw: 0, look: { body: 'female-adult-03', shirt: '#2f7d6a', tan: 0.5 } }, { id: 'co-hai-cong', name: t('Cô Hai'), position: [made.COUNTERS.cong[0], UP, made.COUNTERS.cong[2] + 1.1], yaw: 0, look: { body: 'local-ba-ba', shirt: '#b5653a', trousers: '#23252c', tan: 0.5 } }, { id: 'anh-tam', name: t('Anh Tám'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#4a6a8a', tan: 0.6 } },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 330,
   sounds: {

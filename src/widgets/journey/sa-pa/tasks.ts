@@ -3,7 +3,7 @@ import type { Task } from '@/entities/task'
 import { t } from '@/shared/i18n'
 import { me, them } from '../kit/region'
 
-export const HELPERS: Npc[] = [{ id: 'chi-sung', name: t('Chị Sủng'), position: [7, 3.2, -8.8], yaw: 0.6, look: { body: 'female-adult-12', shirt: '#27324f', trousers: '#1f2430', tan: 0.8, hat: true }, lines: () => [them(t('Ruộng này ông bà mình đắp từng bậc. Mình chỉ giữ cho nước đừng chảy đi mất.'))] }]
+export const HELPERS: Npc[] = [{ id: 'chi-sung', name: t('Chị Sủng'), position: [7, 3.2, -8.8], yaw: 0.6, look: { body: 'local-hmong', shirt: '#27324f', trousers: '#1f2430', tan: 0.8 }, lines: () => [them(t('Ruộng này ông bà mình đắp từng bậc. Mình chỉ giữ cho nước đừng chảy đi mất.'))] }]
 
 /** What people here need a hand with. All of it is fiction. */
 export const TASKS: Task[] = [

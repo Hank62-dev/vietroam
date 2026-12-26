@@ -1,6 +1,6 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { EDE, inDress, chairAt, someone } from '@/features/locals'
 import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
@@ -132,7 +132,8 @@ const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stand
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [6.5, 21], meal } }
 export const STANDERS: Stander[] = [
   // Around the fire, where the gongs are played at night
-  ...range(7, (i): Stander => { const a = (i / 7) * Math.PI * 2 + 0.3, at: Vec3 = [FIRE[0] + Math.cos(a) * 4.4, Y, FIRE[2] + Math.sin(a) * 4.4]; return { at, yaw: facing(at, FIRE), look: { ...someone(2200 + i), shirt: i % 2 ? '#1d2233' : '#7a2620', hat: false }, act: i % 3 === 0 ? 'talk' : 'breathe', hours: NIGHT } }),
+  // The women around the fire wear what their mothers wove.
+  ...inDress(range(7, (i): Stander => { const a = (i / 7) * Math.PI * 2 + 0.3, at: Vec3 = [FIRE[0] + Math.cos(a) * 4.4, Y, FIRE[2] + Math.sin(a) * 4.4]; return { at, yaw: facing(at, FIRE), look: { ...someone(2200 + i), shirt: i % 2 ? '#1d2233' : '#7a2620', hat: false }, act: i % 3 === 0 ? 'talk' : 'breathe', hours: NIGHT } }), EDE),
   ...group([-70, Y, 3], 3, 1), ...group([28, Y, 2], 2, 2), ...group([-96, Y, -3], 2, 3), ...group([GROVE.x - 11, GROVE.y + 0.02, GROVE.z - 2], 3, 5), ...group([-70, FLOOR + 0.1, 98.4], 3, 6), ...group([-10, FLOOR + 0.1, 110.6], 2, 7), { at: [VIEW.x + 3, VIEW.y, VIEW.z - 2.4], yaw: -0.6, look: someone(2150, 'woman'), act: 'picture', hours: DAY }, { at: [7, Y, 23], yaw: 0, look: { ...someone(2154, 'man'), hat: true }, act: 'work', hours: [6, 17.5] },
   { at: [GROVE.x - 7, GROVE.y + 0.02, GROVE.z - 6], yaw: -S / 2, look: someone(2158, 'man'), act: 'picture', hours: DAY }, { at: [2, FLOOR, 6], yaw: 0, look: someone(2161, 'woman'), act: 'sit', hours: DAY }, guest(1, 1, 2170, 'eat', 'ga-nuong'), guest(1, -1, 2173, 'table', 'ga-nuong'), guest(3, 1, 2176, 'table', 'ca-phe-phin'), guest(3, -1, 2179, 'eat', 'ca-phe-phin'), guest(5, 1, 2182, 'eat', 'bun-do'), guest(5, -1, 2185, 'eat', 'bun-do'), guest(6, 1, 2188, 'table', 'bun-do'),
 ]

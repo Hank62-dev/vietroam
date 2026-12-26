@@ -5,7 +5,7 @@ import { me, them } from '../kit/region'
 
 export const HELPERS: Npc[] = [
   { id: 'chu-phuoc', name: t('Chú Phước'), position: [8.4, 2.06, -90.8], yaw: 1.2, look: { body: 'male-adult-09', shirt: '#5a6f86', tan: 0.6, hat: true }, lines: () => [them(t('Mưa Huế dai lắm, mà tạnh một cái là cây cỏ như mới.'))] },
-  { id: 'di-thao', name: t('Dì Thảo'), position: [-123.5, 2.06, -45.4], yaw: 1.2, look: { body: 'female-adult-12', shirt: '#7a6a8a', tan: 0.5, hat: true }, lines: () => [them(t('Chiều nghe chuông chùa vọng qua sông, đi mô cũng nhớ.'))] },
+  { id: 'di-thao', name: t('Dì Thảo'), position: [-123.5, 2.06, -45.4], yaw: 1.2, look: { body: 'local-ba-ba', shirt: '#7a6a8a', trousers: '#23252c', tan: 0.5, hat: true }, lines: () => [them(t('Chiều nghe chuông chùa vọng qua sông, đi mô cũng nhớ.'))] },
 ]
 
 /** What people here need a hand with. All of it is fiction. */

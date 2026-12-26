@@ -87,7 +87,7 @@ export const PLAN: PlacePlan = {
   ],
   counters: [counter('chao-au-tau', made.COUNTERS.chao, t('Gọi một bát cháo ấu tẩu')), counter('thang-co', made.COUNTERS.co, t('Gọi một bát thắng cố')), { id: 'pass-stall', position: [made.STALL[0] + 1.2, TOP, made.STALL[2]], radius: 2.4, prompt: t('Mua nước, bánh mì'), action: { type: 'take', itemIds: ['nuoc-suoi', 'banh-mi'] } }],
   guide: {
-    npc: { id: 'chu-sinh', name: t('Chú Sính'), position: [LOOKOUT.x + 2.6, TOP + 0.02, -27.4], yaw: 0.9, look: { body: 'male-adult-14', shirt: '#23283a', trousers: '#1f2229', tan: 0.7 } },
+    npc: { id: 'chu-sinh', name: t('Chú Sính'), position: [LOOKOUT.x + 2.6, TOP + 0.02, -27.4], yaw: 0.9, look: { body: 'local-hmong-man', shirt: '#23283a', trousers: '#1f2229', tan: 0.7 } },
     hints: {
       'soi-nuoc-xanh': t('Tấm sợi nước xanh thì đứng ngay lan can này mà nhìn chếch xuống. Đừng nhoài ra quá.'), 'vach-da': t('Hai vách đá là hẻm Tu Sản. Theo lối ngoằn ngoèo phía nam xuống bến, lên thuyền tới bãi đá, rồi ngửa cổ lên.'), 'duong-lung-nui': t('Con đường thì phải nhìn từ trên. Sau nhà có bậc đá lên mỏm, chờ xế chiều nắng xiên mới thấy hết khúc cua.'),
     },
@@ -107,7 +107,7 @@ export const PLAN: PlacePlan = {
   },
   people: [
     ...HELPERS,
-    { id: 'chi-my', name: t('Chị Mỷ'), position: [made.COUNTERS.chao[0] - 1.6, TOP + 0.3, made.COUNTERS.chao[2]], yaw: -Math.PI / 2, look: { body: 'female-adult-03', shirt: '#8a2f5a', trousers: '#23283a', tan: 0.55 } }, { id: 'bac-pao', name: t('Bác Páo'), position: [made.COUNTERS.co[0] - 1.6, TOP, made.COUNTERS.co[2]], yaw: -Math.PI / 2, look: { body: 'male-adult-09', shirt: '#1f2433', trousers: '#1f2229', tan: 0.7 } },
+    { id: 'chi-my', name: t('Chị Mỷ'), position: [made.COUNTERS.chao[0] - 1.6, TOP + 0.3, made.COUNTERS.chao[2]], yaw: -Math.PI / 2, look: { body: 'female-adult-03', shirt: '#8a2f5a', trousers: '#23283a', tan: 0.55 } }, { id: 'bac-pao', name: t('Bác Páo'), position: [made.COUNTERS.co[0] - 1.6, TOP, made.COUNTERS.co[2]], yaw: -Math.PI / 2, look: { body: 'local-hmong-man', shirt: '#1f2433', trousers: '#1f2229', tan: 0.7 } },
     { id: 'em-dinh', name: t('Dính'), position: [made.STALL[0] - 0.95, TOP, made.STALL[2]], yaw: -Math.PI / 2, look: { body: 'female-adult-09', shirt: '#3f6a8a', trousers: '#23283a', tan: 0.55 }, lines: () => [them(t('Bạn đi từ xa tới à? Chạy xe trên đèo nhớ đi sát vào vách, nhường bên vực cho gió.'))] },
   ],
   lost: (x, y, z) => Math.hypot(x, z) > 330 || y < -8,

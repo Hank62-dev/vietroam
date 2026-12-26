@@ -109,7 +109,7 @@ export const PLAN: PlacePlan = {
     { id: 'gongs', position: made.GONGS, radius: 1.9, prompt: t('Gõ chiêng'), action: { type: 'strike' } },
   ],
   guide: {
-    npc: { id: 'ami-h-linh', name: t('Amí H’Linh'), position: [29.4, UP, -13.1], yaw: Math.PI, look: { body: 'female-adult-12', shirt: '#1d2233', trousers: '#7a2620', tan: 0.65 } },
+    npc: { id: 'ami-h-linh', name: t('Amí H’Linh'), position: [29.4, UP, -13.1], yaw: Math.PI, look: { body: 'local-ede', shirt: '#17181d', trousers: '#17181d', tan: 0.65 } },
     hints: {
       'nha-dai-nhu-thuyen': t('Căn nhà dài thì ở ngay đây. Ra giữa đường, lùi về phía bờ sông một chút mà nhìn vô buôn, buổi sáng nắng xiên đẹp lắm.'), 'thac-khoi': t('Thác khói là Dray Nur. Đi hết đường buôn, rẽ trái men theo sông. Giữa trưa nắng rọi thẳng vô vách nước.'), 'cau-treo-ben-voi': t('Cầu treo thì xuống bến nước, đi tiếp ra bờ sông. Đứng dưới bãi mà nhìn lên cầu. Chiều voi hay xuống tắm.'),
     },
@@ -129,7 +129,7 @@ export const PLAN: PlacePlan = {
   },
   people: [
     { id: 'anh-y-khoa', name: t('Anh Y Khoa'), position: [made.COUNTERS.ga[0], UP, made.COUNTERS.ga[2] + 1.2], yaw: 0, look: { body: 'male-adult-09', shirt: '#7a2620', trousers: '#1d2233', tan: 0.7 } }, { id: 'chi-tam', name: t('Chị Tâm'), position: [made.COUNTERS.bun[0], UP, made.COUNTERS.bun[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#a9452a', tan: 0.4 } }, { id: 'chu-binh', name: t('Chú Bình'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#3a5a68', tan: 0.5 } },
-    { id: 'aduon', name: t('Aduôn H’Bia'), position: [made.MAIN.x - 0.9, FLOOR + 1.32, made.MAIN.z - 14.6], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#1d2233', trousers: '#1d2233', tan: 0.7 }, lines: () => [them(t('Vô đi con, bếp đang ấm. Bộ chiêng treo bên vách đó, gõ thử một tiếng cho nhà vui.')), them(t('Tấm ghế dài kia đẽo từ một thân cây, nghệ nhân ngồi đánh chiêng trên đó. Dài bao nhiêu là khách ngồi được bấy nhiêu.'))] },
+    { id: 'aduon', name: t('Aduôn H’Bia'), position: [made.MAIN.x - 0.9, FLOOR + 1.32, made.MAIN.z - 14.6], yaw: Math.PI, look: { body: 'local-ede', shirt: '#17181d', trousers: '#17181d', tan: 0.7 }, lines: () => [them(t('Vô đi con, bếp đang ấm. Bộ chiêng treo bên vách đó, gõ thử một tiếng cho nhà vui.')), them(t('Tấm ghế dài kia đẽo từ một thân cây, nghệ nhân ngồi đánh chiêng trên đó. Dài bao nhiêu là khách ngồi được bấy nhiêu.'))] },
     { id: 'nai-voi', name: t('Ama Kông Lai'), position: [GROVE.x - 9.6, GROVE.y + 0.02, GROVE.z - 7], yaw: -1.2, look: { body: 'male-adult-14', shirt: '#4a5a3a', trousers: '#2a2a26', tan: 0.8, hat: true }, lines: () => [them(t('Voi nghỉ chở khách rồi. Giờ sáng vô rừng ăn, chiều xuống sông tắm, tối về ngủ.')), them(t('Đứng đây coi thôi nghe, đừng lại gần voi con. Mẹ nó để ý lắm đó.'))] },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 300,

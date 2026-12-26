@@ -1,5 +1,6 @@
 import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
+import { AO_DAI, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { rowingBoat } from '@/shared/nature/models/boats'
 import { bush, frangipani, shadeTree } from '@/shared/nature/models/foliage'
@@ -67,7 +68,7 @@ export const PLAN: PlacePlan = {
   goals: { meet: t('Tìm mệ Hường ngồi ở bến thuyền bờ nam.'), back: t('Ba tranh đã đủ màu. Về bến thuyền gặp mệ Hường.'), done: t('Đã nhận con dấu Huế. Tối nay nghe hò trên sông Hương nhé.') },
   arrival: { seconds: 26, path: [[[-210, 60, 30], [-120, 14, -60]], [[-168, 34, 14], [-136, 16, -72]], [[-92, 24, 8], [-10, 10, -80]], [[-30, 30, -20], [0, 8, -130]], [[40, 26, 10], [60, 6, -40]], [[52, 14, 48], [110, 6, 0]], [[16, 8, 60], [0, 6, 0]]] },
   stage: {
-    Modern: BridgeLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
+    Modern: BridgeLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, AO_DAI), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: tree, spots: made.TREES }, { make: temple, spots: made.FRANGIPANIS }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
     boats: { models: { dragon: dragonBoat, boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'dragon', half: DRAGON_HALF, seat: [2.2, 0.5, 0.62], pace: 4.2, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#3a3f57', trousers: '#1f2229', tan: 0.6 }, act: 'scull' } } },
   },
@@ -90,7 +91,7 @@ export const PLAN: PlacePlan = {
   ],
   counters: [counter('bun-bo', made.COUNTERS.bo, t('Gọi một tô bún bò')), counter('com-hen', made.COUNTERS.hen, t('Gọi một bát cơm hến')), { id: 'market-stall', position: [made.STALL[0], UP, made.STALL[2] + 1], radius: 2.4, prompt: t('Mua cà phê, nước suối'), action: { type: 'take', itemIds: ['ca-phe', 'nuoc-suoi'] } }],
   guide: {
-    npc: { id: 'me-huong', name: t('Mệ Hường'), position: [-4.4, UP, 45.4], yaw: -2.6, look: { body: 'female-adult-12', shirt: '#6a3f86', trousers: '#ece6d8', tan: 0.4, hat: true } },
+    npc: { id: 'me-huong', name: t('Mệ Hường'), position: [-4.4, UP, 45.4], yaw: -2.6, look: { body: 'local-ao-dai', shirt: '#6a3f86', trousers: '#ece6d8', tan: 0.4, hat: true } },
     hints: {
       'cong-sau-mua': t('Tấm có hồ sen là Ngọ Môn. Con qua bến bên kia, đi qua cổng thành, đứng trước cầu đá mà nhìn. Buổi sáng nghe con.'), 'sau-vai-muoi-hai-nhip': t('Cây cầu thì khỏi đi xa, con men theo bờ sông về phía cầu là thấy. Chờ xế chiều hãy vẽ.'), 'thap-ben-song': t('Tháp thì phải lên thuyền, ngược sông tới chân chùa. Đứng dưới bậc đá ngước lên, buổi chiều nắng đẹp.'),
     },

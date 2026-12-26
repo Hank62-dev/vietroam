@@ -1,5 +1,6 @@
 import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
+import { AO_DAI, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { BOAT_HALF, coracle, ghe, rowingBoat } from '@/shared/nature/models/boats'
 import { bush, coconutPalm, nipaPalm, shadeTree } from '@/shared/nature/models/foliage'
@@ -71,7 +72,7 @@ export const PLAN: PlacePlan = {
   goals: { meet: t('Tìm cô Liễu, người làm đèn lồng bên bờ sông Hoài.'), back: t('Ba tranh đã đủ màu. Về bờ sông gặp cô Liễu.'), done: t('Đã nhận con dấu Hội An. Tối nay ra bến thả hoa đăng nhé.') },
   arrival: { seconds: 26, path: [[[214, 46, -30], [120, 6, 10]], [[168, 20, 12], [96, 4, 0]], [[96, 9, 4], [20, 5, -6]], [[24, 8, 6], [-40, 5, -20]], [[-30, 13, 12], [-76, 4, -50]], [[-56, 8, -26], [-80, 4, -57]], [[-30, 7, -8], [6, 4, -28]]] },
   stage: {
-    Modern: DriftingLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
+    Modern: DriftingLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.3 }), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
     boats: { models: { boat: rowingBoat, ghe: greenGhe, coracle }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [0.5, 0.42, 0], pace: 3.8, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-12', shirt: '#7a4a6a', trousers: '#2a2c34', tan: 0.6, hat: true }, act: 'scull' } } },
   },
@@ -97,7 +98,7 @@ export const PLAN: PlacePlan = {
     { id: 'float-lantern', position: made.RELEASE.stand, radius: 2, prompt: t('Thả hoa đăng'), action: { type: 'float', at: made.RELEASE.water } },
   ],
   guide: {
-    npc: { id: 'co-lieu', name: t('Cô Liễu'), position: [-3.4, UP, -28.8], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#8a2f4a', trousers: '#2a2430', tan: 0.4 } },
+    npc: { id: 'co-lieu', name: t('Cô Liễu'), position: [-3.4, UP, -28.8], yaw: Math.PI, look: { body: 'local-ao-dai', shirt: '#8a2f4a', trousers: '#ece6d8', tan: 0.4 } },
     hints: {
       'cay-cau-co-mai': t('Cây cầu có mái thì con men theo bờ sông, đi ngược nước tới chỗ con lạch. Chiều nắng chiếu thẳng vô, đẹp nhất.'), 'pho-den-dau': t('Phố đèn dầu là đường Trần Phú, ngay sau dãy nhà này. Phải chờ trời tối, đứng đầu đường phía Chùa Cầu mà nhìn dọc xuống.'), 'lach-dua-nuoc': t('Còn dừa nước thì lên ghe dưới bến, xuôi xuống Cẩm Thanh. Đi buổi sáng cho mát.'),
     },
@@ -117,7 +118,7 @@ export const PLAN: PlacePlan = {
   },
   people: [
     { id: 'di-nam', name: t('Dì Năm'), position: [made.COUNTERS.cao[0], UP, made.COUNTERS.cao[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#5a6f3a', tan: 0.5 } }, { id: 'chi-thao', name: t('Chị Thảo'), position: [made.COUNTERS.ga[0], UP, made.COUNTERS.ga[2] + 1.1], yaw: 0, look: { body: 'female-adult-03', shirt: '#c9862f', tan: 0.4 } },
-    { id: 'ba-sau', name: t('Bà Sáu'), position: [-19.4, 0.92, -18.6], yaw: -Math.PI / 2, look: { body: 'female-adult-12', shirt: '#6a5a7a', tan: 0.5, hat: true }, lines: () => [them(t('Hoa đăng gấp bằng giấy, thắp cây nến nhỏ. Trời tối hãy thả, con đứng ngay mép bến đó.')), them(t('Hồi xưa thả để cầu cho người đi sông đi biển được bình an.'))] },
+    { id: 'ba-sau', name: t('Bà Sáu'), position: [-19.4, 0.92, -18.6], yaw: -Math.PI / 2, look: { body: 'local-ba-ba', shirt: '#6a5a7a', trousers: '#23252c', tan: 0.5, hat: true }, lines: () => [them(t('Hoa đăng gấp bằng giấy, thắp cây nến nhỏ. Trời tối hãy thả, con đứng ngay mép bến đó.')), them(t('Hồi xưa thả để cầu cho người đi sông đi biển được bình an.'))] },
     { id: 'anh-hai', name: t('Anh Hải'), position: [142, LOW, 24.6], yaw: 0.3, look: { body: 'male-adult-09', shirt: '#2f6d6a', tan: 0.8, hat: true }, lines: () => [them(t('Mấy người quay thúng ngoài kia là bạn em đó. Quay cả ngày mà không chóng mặt mới tài.')), them(t('Muốn chèo thử thì có thúng chai trong giỏ đồ, ra chỗ nước sâu mà thả xuống.'))] },
     { id: 'co-ut', name: t('Cô Út'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#b54a5a', tan: 0.5 } },
   ],

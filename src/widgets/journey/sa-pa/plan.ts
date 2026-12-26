@@ -1,5 +1,6 @@
 import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
+import { HMONG, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
 import { bush, fern, frangipani, shadeTree } from '@/shared/nature/models/foliage'
@@ -66,7 +67,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 24, path: [[[-150, 110, 60], [0, 30, -60]], [[-100, 80, 80], [0, 26, -50]], [[-56, 58, 92], [0, 22, -40]], [[-20, 46, 100], [-4, 24, -20]], [[2, 38, 102], [-2, 28, 20]], [[8, 34, 98], [0, 28, 60]]] },
   stage: {
     // Thick at dawn, gone by the time the tea is
-    mist: (hour) => 0.004 + 0.075 * smoothstep(4, 5.5, hour) * (1 - smoothstep(6.6, 9.6, hour)) + 0.03 * smoothstep(17.5, 20, hour), land, grounds: terraceGround, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, blades: made.blades, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: [], parked: made.PARKED }, Old: Wheel,
+    mist: (hour) => 0.004 + 0.075 * smoothstep(4, 5.5, hour) * (1 - smoothstep(6.6, 9.6, hour)) + 0.03 * smoothstep(17.5, 20, hour), land, grounds: terraceGround, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, blades: made.blades, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: inDress(made.STANDERS, HMONG, false), walks: made.WALKS, traffic: { roads: [], parked: made.PARKED }, Old: Wheel,
     plants: [{ make: tree, spots: made.TREES }, { make: peach, spots: made.PEACH }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
   },
   spots: [
@@ -88,7 +89,7 @@ export const PLAN: PlacePlan = {
   ],
   counters: [counter('com-lam', made.COUNTERS.lam, t('Gọi cơm lam, thịt nướng')), counter('ca-hoi', made.COUNTERS.hoi, t('Gọi một nồi lẩu cá hồi')), { id: 'market-stall', position: [made.STALLS[0]![0], 30.02, made.STALLS[0]![2] + 1], radius: 2.4, prompt: t('Mua nước, bánh mì'), action: { type: 'take', itemIds: ['nuoc-suoi', 'banh-mi'] } }],
   guide: {
-    npc: { id: 'co-do', name: t('Cô Dợ'), position: [made.LOOM[0] + 3.4, VIEW.y, made.LOOM[2] - 0.9], yaw: -1.2, look: { body: 'female-adult-09', shirt: '#22315c', trousers: '#1b2238', tan: 0.55 } },
+    npc: { id: 'co-do', name: t('Cô Dợ'), position: [made.LOOM[0] + 3.4, VIEW.y, made.LOOM[2] - 0.9], yaw: -1.2, look: { body: 'local-hmong', shirt: '#1f2a4a', trousers: '#1b2238', tan: 0.55 } },
     hints: {
       'ruong-trong-suong': t('Tấm ruộng thì ra sát hàng rào kia mà nhìn sang. Đi sớm, lúc sương còn nằm dưới suối.'), 'cau-qua-suoi': t('Cái cầu ông vẽ từ bên kia. Theo lối đá xuống suối, qua cầu, rẽ trái một đoạn rồi ngoảnh lại.'), 'nha-tho-tren-doc': t('Nhà thờ thì leo ngược lên thị trấn. Đứng giữa quảng trường, buổi sáng nắng mới chiếu vào mặt tháp.'),
     },
@@ -108,7 +109,7 @@ export const PLAN: PlacePlan = {
   },
   people: [
     ...HELPERS,
-    { id: 'anh-pho', name: t('Anh Phó'), position: [made.COUNTERS.lam[0] - 1, 30.02, made.COUNTERS.lam[2]], yaw: -Math.PI / 2, look: { body: 'male-adult-09', shirt: '#2a3350', trousers: '#1f2229', tan: 0.6 } }, { id: 'chi-lien', name: t('Chị Liên'), position: [made.COUNTERS.hoi[0] + 1, 30.02, made.COUNTERS.hoi[2]], yaw: Math.PI / 2, look: { body: 'female-adult-03', shirt: '#7a4a5a', tan: 0.4 } },
+    { id: 'anh-pho', name: t('Anh Phó'), position: [made.COUNTERS.lam[0] - 1, 30.02, made.COUNTERS.lam[2]], yaw: -Math.PI / 2, look: { body: 'local-hmong-man', shirt: '#2a3350', trousers: '#1f2229', tan: 0.6 } }, { id: 'chi-lien', name: t('Chị Liên'), position: [made.COUNTERS.hoi[0] + 1, 30.02, made.COUNTERS.hoi[2]], yaw: Math.PI / 2, look: { body: 'female-adult-03', shirt: '#7a4a5a', tan: 0.4 } },
     { id: 'chi-may', name: t('Chị Mẩy'), position: [made.STALLS[0]![0], 30.02, made.STALLS[0]![2] - 1], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#a8322a', trousers: '#1b2238', tan: 0.5 }, lines: () => [them(t('Người Dao mình thêu mặt trái mà hoa hiện mặt phải. Em nhìn kỹ xem có tin không?'))] },
   ],
   lost: (x, _, z) => Math.hypot(x, z) > 300,

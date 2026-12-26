@@ -109,7 +109,7 @@ export const PLAN: PlacePlan = {
     { id: 'market-stall', position: [made.STALL[0], UP, made.STALL[2]], radius: 2.4, prompt: t('Mua cà phê, nước, bánh mì'), action: { type: 'take', itemIds: ['ca-phe', 'nuoc-suoi', 'banh-mi'] } },
   ],
   guide: {
-    npc: { id: 'co-sau-vai', name: t('Cô Sáu Vải'), position: [made.CLOTH[0] - 1.1, UP, made.CLOTH[2]], yaw: -S / 2, look: { body: 'female-adult-12', shirt: '#2f6d6a', trousers: '#22282b', tan: 0.35 } },
+    npc: { id: 'co-sau-vai', name: t('Cô Sáu Vải'), position: [made.CLOTH[0] - 1.1, UP, made.CLOTH[2]], yaw: -S / 2, look: { body: 'local-ba-ba', shirt: '#2f6d6a', trousers: '#22282b', tan: 0.35 } },
     hints: {
       'nua-cai-cho': t('Muốn vẽ cái đồng hồ thì ra bãi trước cửa Nam. Buổi sáng, tám chín giờ, đứng xéo xéo cho thấy cái tháp.'), 'thu-gui-ve-nha': t('Bưu điện ở kế bên nhà thờ. Vô hẳn trong sảnh, đứng giữa mà nhìn thẳng vô cuối phòng, đầu giờ chiều nắng rọi xuống đẹp lắm.'), 'mai-nha-rong': t('Nhà Rồng thì qua Cầu Mống mà đi bộ, không thì ra Bạch Đằng ngồi buýt sông. Tới đó chừng bốn năm giờ chiều.'),
     },
