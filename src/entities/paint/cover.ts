@@ -5,7 +5,7 @@ import type { Edge } from '@/shared/lib/world'
 export const CELLS = 128
 const KEPT = 64, STEP = CELLS / KEPT
 /** Metres over which the colour thins out. */
-const SOFT = 16
+const SOFT = 26
 /** Metres per second at which it runs. */
 const FLOW = 26
 

@@ -133,7 +133,7 @@ const en: Dictionary = {
   'Đi rồi, còn chỗ chưa ghé': 'Visited, with places left to see',
   'Đi bộ, giúp người, vẽ xong trang sổ: mỗi việc làm một góc bản đồ lên màu.': 'Walking, helping people, finishing a page of the journal: each brings colour back to a corner of the map.',
   'Cả trang đã lên màu. Không sót chỗ nào!': 'The whole page has its colours back. Not a spot is missing!',
-  'Chỗ chưa tới là tranh chì': 'Places not reached yet are pencil drawings',
+  'Chỗ chưa tới là tranh vẽ': 'Places not reached yet are pencil drawings',
   'Đi tới đâu, làm được gì thì màu loang ra tới đó. Tắt đi thì mọi thứ có màu sẵn.': 'Colour spreads to wherever you go and from whatever you do there. Turned off, everything has its colours from the start.',
 
   // Hours and resting
@@ -925,6 +925,7 @@ const en: Dictionary = {
   'Sáu vài mười hai nhịp, em đếm đủ chưa? Tối đèn cầu đổi màu, đếm lại còn khó hơn.': 'Six spans, twelve beats, have you counted them all? At night the lights change colour, and it only gets harder.',
 
   // The opening film
+  'Bạn đang ở trong trang vẽ của ông nội. Đi tới đâu, chỗ đó thành thật tới đó.': 'You are inside a page your grandfather drew. Wherever you walk, it becomes real.',
   'Mỗi trang là một nơi ông đã đi qua.': 'Every page is a place he had been to.',
   'Ông chỉ để lại nét chì. Màu thì An phải tự đi mà tô.': 'He only left pencil lines. The colours are for An to bring, on foot.',
   'Bàn vẽ của ông vẫn để y như cũ.': 'His drawing table is just as he left it.',

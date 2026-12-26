@@ -27,6 +27,8 @@ export function deeds(save: SaveData): Deed[] {
   return found
 }
 
+export const tellPage = () => tell(t('Bạn đang ở trong trang vẽ của ông nội. Đi tới đâu, chỗ đó thành thật tới đó.'))
+
 export function tellPainted() {
   updateProgress(({ wonderIds }) => ({ wonderIds: [...wonderIds, region.id] }))
   tell(t('Cả trang đã lên màu. Không sót chỗ nào!'), true)

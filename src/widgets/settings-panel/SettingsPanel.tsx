@@ -54,7 +54,7 @@ export function SettingsPanel({ onClose, onLeave, onLoaded }: Props) {
         <>
           <Row><Choice label={t('Đồ họa')} name="quality" options={QUALITIES} value={quality} onChange={(value) => changeSettings({ quality: value })} /><Hint>{t('Tự chọn sẽ xem máy của bạn rồi quyết định. Game giật thì chọn Nhẹ máy.')}</Hint></Row>
           <Row><Choice label={t('Cỡ chữ')} name="text-size" options={TEXT_SIZES.map((value, i) => ({ value: value as number, name: SIZE_NAMES[i]! }))} value={textSize} onChange={(value) => changeSettings({ textSize: value })} /></Row>
-          <Row><Switch label={t('Chỗ chưa tới là tranh chì')} checked={living} onChange={(checked) => changeSettings({ living: checked })} /><Hint>{t('Đi tới đâu, làm được gì thì màu loang ra tới đó. Tắt đi thì mọi thứ có màu sẵn.')}</Hint></Row>
+          <Row><Switch label={t('Chỗ chưa tới là tranh vẽ')} checked={living} onChange={(checked) => changeSettings({ living: checked })} /><Hint>{t('Đi tới đâu, làm được gì thì màu loang ra tới đó. Tắt đi thì mọi thứ có màu sẵn.')}</Hint></Row>
           <Row><Switch label={t('Bớt chuyển động trên màn hình')} checked={calm} onChange={(checked) => changeSettings({ calm: checked })} /></Row>
         </>
       ),

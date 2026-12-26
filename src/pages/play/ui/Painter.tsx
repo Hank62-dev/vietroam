@@ -7,7 +7,7 @@ import { useSession } from '@/entities/session'
 import { useSettings } from '@/entities/settings'
 import { gameClock } from '@/shared/lib/game-clock'
 import { useArrival } from '../arrival'
-import { deeds, NEAR_FEET, tellPainted } from '../paint'
+import { deeds, NEAR_FEET, tellPage, tellPainted } from '../paint'
 import { region } from '../region'
 
 const { id, shape: { edge }, isLand } = region()
@@ -28,6 +28,13 @@ export function Painter() {
   }, [])
   const shown = useSession(({ mode }) => mode === 'arriving'), drained = useArrival((state) => state.drained), drawn = !!edge && living && (!shown || drained)
   useEffect(() => { world.wanted = drawn ? 1 : 0 }, [drawn])
+  // A world that is half a drawing needs a word of explanation at every new place.
+  const walking = useSession(({ mode }) => mode === 'walk'), told = useRef(false)
+  useEffect(() => {
+    if (!drawn || !walking || told.current || Object.keys(useProgress.getState().save.colours).includes(id)) return
+    const soon = setTimeout(() => { told.current = true; tellPage() }, 2500)
+    return () => clearTimeout(soon)
+  }, [drawn, walking])
 
   useFrame((_, delta) => {
     const page = cover.current, { mode } = useSession.getState()
