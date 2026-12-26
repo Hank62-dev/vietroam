@@ -76,3 +76,7 @@ export const sampan = (): BufferGeometry[] => {
   const side = (grow: number) => ribs.map(([x, half, keel, rim]): Vec3[] => [[x, rim, half + grow], [x, (keel + rim) / 2, half * 0.92 + grow], [x, keel, half * 0.55], [x, keel, -half * 0.55], [x, (keel + rim) / 2, -half * 0.92 - grow], [x, rim, -half - grow]])
   return [loft(side(0), '#2f2a24'), loft(side(-0.03).map((rib) => rib.reverse()), '#8a6a42', { surface: 'planks' }), box(0.24, 0.04, 1.2, '#8a6a42', { at: [-0.6, 0.3, 0] }), box(0.24, 0.04, 1.15, '#8a6a42', { at: [0.9, 0.3, 0] }), ...[-1, 1].map((z) => rod(0.02, 0.025, 2.4, '#b98a5a', { at: [0.25, 0.45, z * 1.15], turn: [z * 1.15, 0, 0.1] }, 6)), ...[-1, 1].map((z) => soft(0.16, 0.5, 0.03, '#b98a5a', { at: [0.32, 0, z * 2.25], turn: [z * 1.15, 0, 0] }))]
 }
+
+/** Flat boats of the river, 6.9 m long, with boards to sit on. */
+export const rowingBoat = (): BufferGeometry[] => [...move(sampan(), { scale: [1.5, 1.35, 1.45] }), ...[1.9, 0.5, -0.9].map((x) => box(0.42, 0.05, 1.5, '#a98a5c', { at: [x, 0.42, 0], surface: 'planks' })), ...[1.9, 0.5].flatMap((x) => [-0.4, 0.4].map((z) => soft(0.34, 0.3, 0.12, '#e7772c', { at: [x - 0.3, 0.52, z] })))]
+export const BOAT_HALF = [3.45, 0.98] as const

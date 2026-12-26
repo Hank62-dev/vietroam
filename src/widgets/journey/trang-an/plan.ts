@@ -5,6 +5,7 @@ import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
 import { climbAt, FAR, ISLET, land, NEAR, PEAK, TEMPLE, TUNNELS, WAY } from './land'
 import * as made from './layout'
+import { BOAT_HALF, rowingBoat } from '@/shared/nature/models/boats'
 import { bush, fern, frangipani, shadeTree } from '@/shared/nature/models/foliage'
 import { insideTunnel } from '@/shared/nature/models/tunnel'
 import { Caves } from './Caves'
@@ -69,7 +70,7 @@ export const PLAN: PlacePlan = {
   stage: {
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, karst: { near: NEAR, far: FAR }, woods: [made.WOOD_ON_HILL, made.FLATWOOD], tables: made.TABLES, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, signs: SIGNS, Old: Caves,
     plants: [{ make: tree, spots: made.TREES }, { make: temple, spots: made.FRANGIPANIS }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
-    boats: { models: { boat: made.rowingBoat }, fleet: made.FLEET, ferry: { way: WAY, stops: made.STOPS, kind: 'boat', half: made.BOAT_HALF, seat: [1.75, 0.06, 0], pace: 3.4, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-09', shirt: '#7a4f86', trousers: '#2b2f36', tan: 0.7, hat: true }, act: 'work' } } },
+    boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 3.4, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-09', shirt: '#7a4f86', trousers: '#2b2f36', tan: 0.7, hat: true }, act: 'work' } } },
   },
   spots: [
     { id: 'ben-thuyen', name: t('Bến thuyền Tràng An'), position: [-8, FLAT, 116], yaw: 0 }, { id: 'phu-khong', name: t('Sân Phủ Khống'), position: [TEMPLE[0], TEMPLE[1] + 0.06, TEMPLE[2] + 11], yaw: 0 }, { id: 'dinh-giua-ho', name: t('Đình giữa hồ'), position: [ISLET[0], ISLET[1] + 0.6, ISLET[2] + 1], yaw: 0.8 },

@@ -4,7 +4,7 @@ import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
 import { chairAt, someone } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
-import { ball, box, move, rod, soft, turned } from '@/shared/lib/mesh-kit'
+import { ball, box, move, rod, turned } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import { t } from '@/shared/i18n'
 import type { Block, Vec3 } from '@/shared/lib/world'
@@ -13,7 +13,7 @@ import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
 import { scatter } from '@/shared/nature/lib/scatter'
 import { bench, stall } from '@/shared/nature/models/beach'
-import { sampan } from '@/shared/nature/models/boats'
+import { BOAT_HALF } from '@/shared/nature/models/boats'
 import { beam, chance, infoBoards, railing, range } from '@/shared/nature/models/build'
 import { table } from '@/shared/nature/models/meal'
 import { curvedRoof, hall, LIME, threeGates, twoRoofs } from '@/shared/nature/models/temple'
@@ -72,10 +72,6 @@ export const BLOCKS: Block[] = [
   // Something to hold on to on the summit
   ...range(7, (i) => { const angle = -0.5 + i * 0.42; return wall([PEAK[0] - Math.cos(angle) * 5.2, PEAK[1], PEAK[2] - Math.sin(angle) * 5.2], [0.2, 1, 2.3], -angle) }),
 ]
-
-/** Flat boats of the river, 6.9 m long, with boards to sit on. */
-export const rowingBoat = (): BufferGeometry[] => [...move(sampan(), { scale: [1.5, 1.35, 1.45] }), ...[1.9, 0.5, -0.9].map((x) => box(0.42, 0.05, 1.5, '#a98a5c', { at: [x, 0.42, 0], surface: 'planks' })), ...[1.9, 0.5].flatMap((x) => [-0.4, 0.4].map((z) => soft(0.34, 0.3, 0.12, '#e7772c', { at: [x - 0.3, 0.52, z] })))]
-export const BOAT_HALF = [3.45, 0.98] as const
 
 /** A dragon of stone along the ridge: a body in waves, a head with horns and a beard. */
 function dragon(): BufferGeometry[] {
