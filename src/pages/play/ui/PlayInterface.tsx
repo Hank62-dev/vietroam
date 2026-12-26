@@ -92,6 +92,12 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
   const marks = useMemo(() => steps.filter(({ id }) => id !== tracked).flatMap(({ targets }) => targets.slice(0, 1).map(({ position: [x, , z] }) => ({ x, z }))), [steps, tracked])
 
   function closeMap() { setCountry(false); resumeWalk() }
+  /** Back to the nearest place with firm ground and room around it. */
+  function getFree() {
+    const { x, z } = playerView.position, away = ({ position: [px, , pz] }: (typeof spots)[number]) => Math.hypot(px - x, pz - z), [first, ...rest] = spots
+    requestTravel(rest.reduce((best, spot) => (away(spot) < away(best) ? spot : best), first!))
+    land()
+  }
   function land() { playerView.deed = null; resumeWalk() }
   const extra = useMemo(() => (debug ? testSpots() : []), [debug])
   return (
@@ -117,7 +123,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
         <AreaMap name={hereName} pins={pinsOf(save, debug ? spots.map(({ id }) => id) : save.visitedSpotIds)} plan={planTo} onLead={(pin) => { choosePin(pin); closeMap() }} onTravel={(to) => { requestTravel(to); closeMap() }} onCountry={() => setCountry(true)} onClose={closeMap} />
       )}
       {mode === 'map' && country && <MapSheet stampIds={save.stampIds} colours={save.colours} here={here} onPick={(id) => (id === here ? setCountry(false) : travelTo(id))} onClose={closeMap} />}
-      {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
+      {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} onFree={aboard ? undefined : getFree} />}
       {mode === 'resting' && <RestMenu drawnAt={lightToCome(save)} onClose={rested} onStandUp={standUp} />}
       {board && <LandmarkCard landmark={board} onClose={resumeWalk} />}
       {dish && <DishCard dish={dish} onClose={resumeWalk} />}

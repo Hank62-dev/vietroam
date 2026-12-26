@@ -34,11 +34,13 @@ interface Props {
   onClose: () => void
   /** During the game: back to the title screen. */
   onLeave?: () => void
+  /** Takes the player out of wherever they are stuck. */
+  onFree?: () => void
   /** On the title screen: another journey has been opened from a file. */
   onLoaded?: () => void
 }
 
-export function SettingsPanel({ onClose, onLeave, onLoaded }: Props) {
+export function SettingsPanel({ onClose, onLeave, onFree, onLoaded }: Props) {
   const { quality, sound, music, textSize, calm, living, lookSpeed, invertLook } = useSettings(), list = useRef<HTMLDivElement>(null)
   const pages: { id: string; name: string; icon: IconName; hidden?: string; show: () => ReactNode }[] = [
     {
@@ -93,6 +95,7 @@ export function SettingsPanel({ onClose, onLeave, onLoaded }: Props) {
         </section>
         <footer className="flex flex-wrap items-center justify-end gap-3 px-5 pt-3 pb-[max(1.1rem,env(safe-area-inset-bottom))] sm:col-start-2 sm:px-8">
           {onLeave && <button type="button" onClick={onLeave} className="plate small mr-auto"><Icon name="back" />{t('Về màn đầu')}</button>}
+          {onFree && <button type="button" onClick={onFree} title={t('Đưa bạn về chỗ quen gần nhất')} className="plate small"><Icon name="here" />{t('Gỡ kẹt')}</button>}
           <button type="button" onClick={onClose} className="plate main small"><Icon name={onLeave ? 'play' : 'close'} />{onLeave ? t('Chơi tiếp') : t('Xong')}</button>
         </footer>
         <div className="console-tabs max-sm:hidden sm:col-start-1 sm:row-start-3" />

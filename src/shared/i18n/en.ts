@@ -38,6 +38,8 @@ const en: Dictionary = {
 
   // Settings
   'Tạm dừng': 'Pause',
+  'Gỡ kẹt': 'Get unstuck',
+  'Đưa bạn về chỗ quen gần nhất': 'Takes you to the nearest familiar spot',
   'Về màn đầu': 'Title screen',
   'Chơi tiếp': 'Continue',
   'Xong': 'Done',
