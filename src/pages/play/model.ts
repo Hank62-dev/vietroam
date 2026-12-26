@@ -8,6 +8,7 @@ import { askToKeep, updateProgress, useProgress, type SaveData } from '@/entitie
 import { questStep } from '@/entities/quest'
 import { openJournal, openMap, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
 import { dayClock } from '@/entities/time-of-day'
+import { FLOAT_HOURS, launch } from '@/features/float-lantern'
 import type { Shot } from '@/features/photo-mode'
 import { aboardBoat, boardBoat, endBoat } from '@/features/ride-boat'
 import { endFair, startFair, useFair } from '@/features/ride-fair'
@@ -83,6 +84,9 @@ export function act(action: Action) {
     case 'hammock': return lieDown()
     case 'fair': return startFair(action.ride)
     case 'sail': return boardBoat(action.stop, region.boat!.stops.length)
+    case 'float':
+      if (!isWithin(dayClock.hour, FLOAT_HOURS)) return tell(t('Chờ trời tối đã. Hoa đăng thả lúc lên đèn mới đẹp.'))
+      return start('light', 'bat-lua', 2.6, () => { launch(...action.at); tell(t('Hoa đăng trôi xuôi dòng sông rồi. Nhớ ước một điều nhé.'), true) }, { effect: 'flick', at: [0.9, 1.7] })
     case 'take': {
       const { bag } = useProgress.getState().save, wanted = action.itemIds as ItemId[]
       if (wanted.every((id) => change(bag, id, 1)[id] === bag[id])) return tell(t('Giỏ đồ đầy rồi, ăn uống bớt đã.'))

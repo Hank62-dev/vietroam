@@ -13,6 +13,8 @@ export type Action =
   | { type: 'fair'; ride: 'horse' | 'wheel' }
   /** Boards the sailing boat at one of its stops. */
   | { type: 'sail'; stop: number }
+  /** Lets a paper lantern float away from there. */
+  | { type: 'float'; at: readonly [x: number, z: number] }
   /** Takes some of each into the bag. */
   | { type: 'take'; itemIds: string[] }
 
