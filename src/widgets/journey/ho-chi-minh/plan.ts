@@ -84,7 +84,7 @@ export const PLAN: PlacePlan = {
     boats: { models: { waterbus, barge, ghe: () => ghe('#2f6f8d'), sampan }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'waterbus', half: WATERBUS_HALF, seat: [0.2, 0.7, 0.85], pace: 6, guests: [{ at: [-2.9, 0.7, 0.85], turn: 0 }, { at: [-2.9, 0.7, -0.85], turn: 0 }, { at: [-1.4, 0.7, -0.85], turn: 0 }] } },
   },
   spots: [
-    { id: 'cho-ben-thanh', name: t('Chợ Bến Thành'), position: [-48, UP, 88], yaw: S / 2 }, { id: 'nguyen-hue', name: t('Phố đi bộ Nguyễn Huệ'), position: [-6, UP, 4], yaw: S / 2 }, { id: 'nha-tho', name: t('Nhà thờ Đức Bà và Bưu điện'), position: [-80.4, UP, -72], yaw: 1.2 },
+    { id: 'cho-ben-thanh', name: t('Chợ Bến Thành'), position: [-48, UP, 88], yaw: S / 2 }, { id: 'nguyen-hue', name: t('Phố đi bộ Nguyễn Huệ'), position: [-6, UP, 4], yaw: S / 2 }, { id: 'nha-tho', name: t('Nhà thờ Đức Bà và Bưu điện'), position: [-85.4, UP, -70.4], yaw: 0.75 },
     { id: 'hem', name: t('Trong hẻm'), position: [12, UP, -38], yaw: -S / 2 }, { id: 'bach-dang', name: t('Bến Bạch Đằng'), position: [94, UP, 4], yaw: -S / 2 }, { id: 'nha-rong', name: t('Bến Nhà Rồng'), position: [93, UP, 146], yaw: 2 },
   ],
   landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,

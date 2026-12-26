@@ -8,7 +8,8 @@ const WHITE = '#f1eadb', TILE = '#a04a34', DARK = '#22282b', STEEL = '#aab2b5', 
 
 /** A window with a round top; its sill is at y. Sees to +z. */
 const arched = (x: number, y: number, z: number, w: number, h: number, { frame = WHITE, lit = false, thick = 0.13 } = {}): BufferGeometry[] => [
-  box(w, h, 0.08, lit ? '#f0c47a' : '#1c2429', { at: [x, y + h / 2, z + 0.008], surface: lit ? 'pane' : 'glass' }), rod(w / 2, w / 2, 0.08, lit ? '#f0c47a' : '#1c2429', { at: [x, y + h, z + 0.008], turn: [Math.PI / 2, 0, 0], surface: lit ? 'pane' : 'glass' }, 18),
+  // One pane with a round head: a box and a disc in one plane would show as a circle in the glass
+  slab([[-w / 2, 0], [w / 2, 0], ...range(13, (i): [number, number] => { const a = (i / 12) * Math.PI; return [Math.cos(a) * w / 2, h + Math.sin(a) * w / 2] })], 0.08, lit ? '#f0c47a' : '#1c2429', { at: [x, y, z + 0.008], surface: lit ? 'pane' : 'glass' }),
   ring(w / 2 + thick / 2, thick / 2, frame, { at: [x, y + h, z + 0.05] }, 14, Math.PI), ...[-1, 1].map((k) => box(thick, h, 0.18, frame, { at: [x + k * (w / 2 + thick / 2), y + h / 2, z + 0.05] })), box(w + 0.5, 0.13, 0.3, frame, { at: [x, y - 0.06, z + 0.1] }), box(0.06, h + w / 2, 0.12, frame, { at: [x, y + (h + w / 2) / 2, z + 0.02] }), box(w, 0.06, 0.12, frame, { at: [x, y + h, z + 0.02] }),
 ]
 /** An arcade of open arches between pillars, `count` of them over the width w. Sees to +z. */
@@ -94,7 +95,10 @@ export function cathedral(): BufferGeometry[] {
   ]
 }
 /** A white figure in a long cloak on a pedestal, from afar, in front of the cathedral. Looks to +z. */
-export const statue = (): BufferGeometry[] => [rod(3.4, 3.6, 0.4, '#a39a88', { at: [0, 0.2, 0], surface: 'stone' }, 28), squared([[1, 0.4], [0.85, 0.9], [0.7, 1], [0.7, 3], [0.9, 3.2], [0.9, 3.4]], '#c9b8a8', { surface: 'stone' }), turned([[0.62, 3.4], [0.56, 3.9], [0.46, 5.2], [0.5, 6], [0.36, 6.45], [0.17, 6.7]], '#f1eee6', { surface: 'plaster' }, 20), ball(0.25, '#f1eee6', { at: [0, 6.95, 0.05] }, 14), turned([[0.42, 6.2], [0.33, 6.75], [0.27, 7.1], [0.12, 7.26]], '#f1eee6', { at: [0, 0, -0.07] }, 18), ...range(5, (i) => capsule(0.05, 2, '#e2ddd2', { at: [-0.34 + i * 0.17, 4.6, 0.46 - Math.abs(i - 2) * 0.05] })), ball(0.17, '#d9d4c8', { at: [0, 5.75, 0.56] }, 12), ...range(26, (i) => ball(0.2, i % 2 ? '#d8433c' : '#f2c33c', { at: [Math.cos(i * 0.2417) * 2.9, 0.55, Math.sin(i * 0.2417) * 2.9] }, 7))]
+export const statue = (): BufferGeometry[] => [rod(3.4, 3.6, 0.4, '#a39a88', { at: [0, 0.2, 0], surface: 'stone' }, 28), squared([[1, 0.4], [0.85, 0.9], [0.7, 1], [0.7, 3], [0.9, 3.2], [0.9, 3.4]], '#c9b8a8', { surface: 'stone' }), turned([[0.62, 3.4], [0.56, 3.9], [0.46, 5.2], [0.5, 6], [0.36, 6.45], [0.17, 6.7]], '#f1eee6', { surface: 'plaster' }, 20), ball(0.25, '#f1eee6', { at: [0, 6.95, 0.05] }, 14), turned([[0.42, 6.2], [0.33, 6.75], [0.27, 7.1], [0.12, 7.26]], '#f1eee6', { at: [0, 0, -0.07] }, 18), ...range(5, (i) => capsule(0.05, 2, '#e2ddd2', { at: [-0.34 + i * 0.17, 4.6, 0.46 - Math.abs(i - 2) * 0.05] })), ball(0.17, '#d9d4c8', { at: [0, 5.75, 0.56] }, 12), 
+  // A wreath of low plants around the foot, yellow inside and red outside. The flowers sit on the rounding of the leaves.
+  ring(2.75, 0.3, '#3f6b30', { at: [0, 0.4, 0], turn: [Math.PI / 2, 0, 0], scale: [1, 1, 0.8], surface: 'leaves' }, 40),
+  ...range(520, (i) => { const leaf = i % 3 === 0, outer = i % 2, a = i * 0.01208 + chance(i) * 0.06, off = leaf ? (chance(i + 50) - 0.5) * 0.56 : (outer ? 0.13 : -0.13) + (chance(i + 50) - 0.5) * 0.24, y = 0.4 + 0.24 * Math.sqrt(Math.max(1 - (off / 0.3) ** 2, 0)); return ball(leaf ? 0.07 : 0.034 + chance(i + 9) * 0.016, leaf ? ['#4d7a34', '#5c8a3e', '#456f30'][i % 9 / 3]! : outer ? '#c8423a' : '#e8b83c', { at: [Math.cos(a) * (2.75 + off), y + 0.012, Math.sin(a) * (2.75 + off)], scale: leaf ? [1.2, 0.5, 0.8] : [1.2, 0.65, 1.2], turn: [0, i * 1.3, 0] }, 5) })]
 
 // ——— The city hall ———
 export const TOWN_HALL = { w: 54, d: 20 }

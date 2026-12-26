@@ -89,7 +89,7 @@ export const PLAN: PlacePlan = {
   },
   spots: [
     { id: 'ninh-kieu', name: t('Bến Ninh Kiều'), position: [-104, UP, -49], yaw: 2.4 }, { id: 'cho-noi', name: t('Bè nổi giữa chợ'), position: [24, FLOOR, -9], yaw: -1.8 }, { id: 'nha-long', name: t('Trước nhà lồng chợ'), position: [-104, UP, -54.6], yaw: 0.3 },
-    { id: 'lo-hu-tieu', name: t('Lò hủ tiếu'), position: [96, UP, 52], yaw: Math.PI }, { id: 'cau-khi', name: t('Đầu cầu khỉ'), position: [51, UP, 64], yaw: Math.PI / 2 }, { id: 'nha-co', name: t('Sân nhà cổ Bình Thủy'), position: [-30, UP, 84], yaw: Math.PI },
+    { id: 'lo-hu-tieu', name: t('Lò hủ tiếu'), position: [97.6, UP, 53.4], yaw: Math.PI }, { id: 'cau-khi', name: t('Đầu cầu khỉ'), position: [51, UP, 64], yaw: Math.PI / 2 }, { id: 'nha-co', name: t('Sân nhà cổ Bình Thủy'), position: [-30, UP, 84], yaw: Math.PI },
   ],
   landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
