@@ -10,7 +10,7 @@ import url from '../assets/things/carousel.glb?url'
 import { someone } from '@/features/locals'
 import { CAROUSEL, CAROUSEL_FENCE, inPark } from '../lib/park'
 import { bulbPoints, createSparkle, sizeSparkle, type Bulb } from '@/shared/nature/shaders/sparkle'
-import { createVehicleMaterial } from '../shaders/vehicle'
+import { createVehicleMaterial } from '@/shared/nature/vehicles/material'
 
 const TAU = Math.PI * 2, SLICES = 12
 /** Radians a second at full speed, and how fast it gets there. */

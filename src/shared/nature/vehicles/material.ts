@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, ShaderMaterial, AdditiveBlending } from 'three'
-import { bayUniforms, commonGlsl, outdoorsGlsl } from '@/shared/nature/shaders/common'
+import { bayUniforms, commonGlsl, outdoorsGlsl } from '../shaders/common'
 
 /** Lacquer, rubber, chrome, glass and lamps in one material: vehicles.py wrote into each point what it is. The colour of an instance is its coat. */
 export function createVehicleMaterial() {
