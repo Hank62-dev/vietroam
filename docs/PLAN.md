@@ -193,7 +193,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Đà Lạt: hồ Xuân Hương với hàng mai anh đào và thiên nga đạp nước, ga ba chóp có tàu hơi nước chở khách qua lại Trại Mát, nhà thờ Con Gà trên đồi, chợ lầu với cầu và cầu thang lên khu Hòa Bình, chợ đêm, vườn hoa nhà vòm, sương sớm trên hồ; ba tranh, ba món, sáu bảng giới thiệu
 - [x] TP.HCM: chợ Bến Thành đi vào được với các sạp hàng, bưu điện có sảnh mái vòm, nhà thờ, trụ sở Ủy ban nhìn xuống phố đi bộ, hẻm có cà phê vợt, cơm tấm, hủ tiếu gõ, buýt sông từ Bạch Đằng qua Nhà Rồng, Cầu Mống, xe chạy khắp phố. Tranh của ông chỉ có nửa cái chợ, nửa kia để trắng.
 - [x] Cái Răng: bến Ninh Kiều và nhà lồng chợ, chợ nổi giữa sông với ghe hàng treo cây bẹo, bè nổi ăn hủ tiếu, lò tráng bánh có sân phơi, vườn chôm chôm qua cầu khỉ, nhà cổ Bình Thủy bước lên hiên được, cầu lớn bắc qua sông, sương sớm. Ông chưa tới, vẽ theo lời kể của ông lái ghe; người dẫn đường là con gái ông lái
-- [ ] Phú Quốc
+- [x] Phú Quốc: dải đảo có biển ở cả hai phía, mặt trời mọc ở làng chài Hàm Ninh và lặn cạnh Dinh Cậu; nhà thùng nước mắm đi vào được, vườn tiêu, cầu gỗ dài ra nhà bè, cầu cảng với ghe câu mực, đêm có hàng đèn ngoài khơi. Ba trang sổ để trắng, không có nét chì để dò theo: người trên đảo chỉ chỗ đứng
 
 Tư liệu cho Mã Pí Lèng (vực trong game chỉ cao 64 m để đi bộ xuống được, bảng giới thiệu có nói):
 
@@ -273,6 +273,14 @@ Tư liệu cho Cái Răng (chợ, lò hủ tiếu và nhà cổ được kéo l�
 - Nhà cổ Bình Thủy: [VnExpress](https://vnexpress.net/ngoi-nha-co-dep-nhat-mien-tay-3103185.html), [Văn Hóa](https://baovanhoa.vn/du-lich/theo-dau-chan-nguoi-tinh-o-xu-tay-do-74400.html).
 - Hủ tiếu trên ghe: [VnExpress](https://vnexpress.net/bua-sang-tren-song-4050576.html). Bánh cống: [VnExpress](https://vnexpress.net/banh-cong-dac-san-cua-nguoi-khmer-o-soc-trang-4523101.html), [food tour Cần Thơ](https://vnexpress.net/thuong-thuc-food-tour-can-tho-voi-200-000-dong-4929713.html).
 
+Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùng tên khu du lịch nào):
+
+- Dinh Cậu, 29 bậc, dựng lại 1937, năm lập miếu không rõ: [Việt Nam News](https://vietnamnews.vn/sunday/features/1800513/dinh-cau-phu-quoc-s-sunset-landmark.html), [bài thứ hai](https://vietnamnews.vn/travel/570433/300-year-old-temple-on-phu-quoc-protects-fishermen.html).
+- Nước mắm: [PLO](https://plo.vn/nghe-lam-nuoc-mam-phu-quoc-duoc-cong-nhan-la-di-san-van-hoa-phi-vat-the-post712479.html), [Pháp luật Việt Nam](https://baophapluat.vn/chuyen-ve-nhung-nha-thung-khong-lo-lam-nen-thuong-hieu-nuoc-mam-phu-quoc-tru-danh-post404319.html).
+- Hồ tiêu: [Thế giới và Việt Nam](https://baoquocte.vn/check-in-mo-vang-den-o-dao-ngoc-phu-quoc-293255.html), [Tạp chí Công Thương](https://tapchicongthuong.vn/magazine/ho-tieu-san-vat-tren-dao-ngoc-phu-quoc-127768.htm).
+- Hàm Ninh: [Đại Đoàn Kết](https://daidoanket.vn/lang-chai-co-ham-ninh-10054589.html). Câu mực đêm: [Việt Nam News](https://vietnamnews.vn/life-style/1728611/24-hours-as-a-fisherman-in-phu-quoc-beneath-the-stars-and-waves.html).
+- Bún quậy: [VnExpress](https://vnexpress.net/bun-quay-phu-quoc-4066543.html). Gỏi cá trích: [VnExpress](https://vnexpress.net/goi-ca-trich-phu-quoc-2823685.html).
+
 ### M9. Giúp người, tô màu, và soát lại toàn bộ game
 
 **Điểm nhấn của game:** thế giới là một trang ký họa. Chỗ chưa tới chỉ có nét chì, và màu loang ra từ chính việc mình làm cho nơi đó: đi tới, nói chuyện, ăn một món, giúp một người, tìm ra góc vẽ. Người chơi luôn thấy phía trước còn chỗ chưa có màu, nên luôn có lý do đi tiếp.
@@ -280,10 +288,9 @@ Tư liệu cho Cái Răng (chợ, lò hủ tiếu và nhà cổ được kéo l�
 **Vòng chơi:** gặp người hướng dẫn → được chỉ tới ba người đang cần giúp → làm việc thật bằng tay → họ chỉ chỗ ông từng ngồi vẽ → chụp cho khớp → màu loang ra → con dấu.
 
 - [x] Thế giới tô màu, phần trăm đã lên màu cho mỗi nơi
-- [x] 39 việc ở 13 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
+- [x] 42 việc ở 14 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, gỡ ghẹ, đảo thùng nước mắm, câu mực, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
 - [x] Câu cá có bốn bước: quăng, chờ phao chìm, giật đúng lúc, thu dây mà không để đứt; việc gõ nhịp canh kim vào giữa
 - [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
-- [ ] Việc cho Phú Quốc
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
 
 ## 5. Rủi ro chính
