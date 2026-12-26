@@ -88,7 +88,7 @@ const beach: Block[] = [wall([STALL[0], STALL[1], STALL[2]], [2.8, 2.6, 1.1]), .
 
 /** Boards that tell about a place: a post with a panel on it. */
 export const BOARD_SPOTS: Record<string, { at: Vec3; turn: number }> = {
-  'dao-ti-top': { at: [6.4, FLAT, 28.6], turn: 0.25 }, 'vinh-ha-long': { at: [-3.2, PEAK.y, 71.4], turn: 0 }, 'hang-sung-sot': { at: [-131.6, MOUTHS[0].at[1], -136.4], turn: Math.PI / 2 },
+  'dao-ti-top': { at: [6.4, FLAT, 28.6], turn: 0.25 }, 'vinh-ha-long': { at: [-3.2, PEAK.y, 71.4], turn: 0 }, 'hang-sung-sot': { at: [-136.7, MOUTHS[0].at[1], -136.6], turn: -Math.PI / 2 },
   'lang-chai': { at: [VILLAGE.x - 8.6, VILLAGE.y, VILLAGE.z - 5.4], turn: 0 }, 'hon-trong-mai': { at: [VILLAGE.x - 12.4, VILLAGE.y, VILLAGE.z - 21.2], turn: 0 },
 }
 const boards = Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4]))

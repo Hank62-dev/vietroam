@@ -36,6 +36,7 @@ export const SKETCHED = /* glsl */ `
     vec2 cloth = sky ? way.xz * 9.0 / (0.35 + abs(way.y)) + way.y * 3.0 : spot.xz * 0.16 + spot.y * 0.11;
     wet = clamp(wet + (fbm(cloth) - 0.47) * 1.1 * smoothstep(0.0, 0.25, wet) * smoothstep(1.0, 0.75, wet), 0.0, 1.0);
     wet = uEye.y < 0.0 ? 1.0 : mix(1.0, wet, uInk);               // nobody draws under water
+    wet = max(wet, smoothstep(0.15, 0.6, 1.0 - at(tColor, vUv).a)); // what shows the way keeps its colour: it leaves a hole in the alpha
     if (wet > 0.985) { gl_FragColor = real; return; }
 
     // Outlines, by a hand that is not quite steady
