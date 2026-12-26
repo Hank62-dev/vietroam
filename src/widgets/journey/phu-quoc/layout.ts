@@ -62,7 +62,9 @@ const PEPPER_ROWS = range(16, (i) => PEPPER.z0 + i * 3), HALVES: [number, number
 const top = SHRINE.y, mid = (SHRINE.head + SHRINE.back) / 2, deep = SHRINE.back - SHRINE.head
 const rail = (x: number, y: number, z: number, w: number, d: number) => wall([x, y, z], [w, 1, d])
 const edge = { x0: DECK.x - DECK.w / 2, x1: DECK.x + DECK.w / 2, z0: DECK.z - DECK.d / 2, z1: DECK.z + DECK.d / 2 }
+const LAMP_POSTS: Vec3[] = [...range(19, (i): Vec3 => [-186 + i * 16, Y, 32.2]), [13.4, Y, -6], [13.4, Y, -50], [26.6, Y, -28], [27, Y, -74], [-14, Y, -94.6], [-52, Y, -94.6], [44, Y, -94.6], [80, Y, -94.6]]
 export const BLOCKS: Block[] = [
+  ...LAMP_POSTS.map((at) => post(at, 0.24, 4)),
   ...ROWS.flatMap(rowBlocks),
   // Walkway, steps and top of the shrine
   solid([SHRINE.x, SHRINE.low - 1.6, (SHRINE.z0 + SHRINE.foot) / 2], [3.4, 1.6, SHRINE.foot - SHRINE.z0 + 0.4], STONE, { surface: 'concrete' }), ...slopes([[SHRINE.x, SHRINE.low, SHRINE.foot], [SHRINE.x, top, SHRINE.head]], 3), ...[-1, 1].flatMap((k) => slopes([[SHRINE.x + k * 1.75, SHRINE.low + 1.3, SHRINE.foot], [SHRINE.x + k * 1.75, top + 1.3, SHRINE.head]], 0.24).map((block): Block => ({ ...block, size: [block.size[0], 2.4, 0.24] }))),
@@ -80,7 +82,6 @@ export const BLOCKS: Block[] = [
 // ——— What one sees ———
 const flat = (x0: number, x1: number, z0: number, z1: number, color = '#c4b69c', up = 0.03) => box(x1 - x0, 0.05, z1 - z0, color, { at: [(x0 + x1) / 2, Y + up - 0.025, (z0 + z1) / 2], surface: 'tiles' })
 const kitchen = ([x, y, z]: Vec3, color: string) => [box(1.6, 0.86, 0.75, '#3f6f7a', { at: [x, y + 0.42, z], surface: 'planks' }), box(1.7, 0.05, 0.85, '#c4cacb', { at: [x, y + 0.87, z], surface: 'steel' }), box(0.55, 0.45, 0.55, '#b9c0c2', { at: [x - 0.45, y + 1.1, z], surface: 'steel' }), box(0.46, 0.02, 0.46, color, { at: [x - 0.45, y + 1.33, z], surface: 'broth' }), ...range(5, (i) => box(0.16, 0.07, 0.16, '#f3f0e8', { at: [x + 0.4, y + 0.93 + i * 0.05, z - 0.1] }))]
-const LAMP_POSTS: Vec3[] = [...range(19, (i): Vec3 => [-186 + i * 16, Y, 32.2]), [13.4, Y, -6], [13.4, Y, -50], [26.6, Y, -28], [27, Y, -74], [-14, Y, -94.6], [-52, Y, -94.6], [44, Y, -94.6], [80, Y, -94.6]]
 const TOP: Vec3[] = [[SHRINE.x - SHRINE.half, top, SHRINE.head], [SHRINE.x - SHRINE.half, top, SHRINE.back], [SHRINE.x + SHRINE.half, top, SHRINE.back], [SHRINE.x + SHRINE.half, top, SHRINE.head]]
 export const SCENERY: Part[] = [
   part('ground', false, 520, () => [flat(-198, 111, 15.6, 20.6), flat(-198, 111, 31.4, 42.8), box(309, 0.5, 0.4, STONE, { at: [-43.5, Y - 0.12, 42.9], surface: 'concrete' }), flat(ACROSS + 5, VATS.x + 24, -39.4, -16.6, '#b5a68c'), flat(-80, 110, -95, -94, '#b5a68c')]),

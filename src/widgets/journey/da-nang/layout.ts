@@ -79,7 +79,10 @@ const ALTAR: Vec3 = [79.4, Y, -78]
 const gateLeg = (x: number, w: number): Block => wall([GATE_AT[0] + x, Y, GATE_AT[2]], [w, 5, 1.8])
 const side = (k: number, z0: number, z1: number) => wall([k * BRIDGE.half, DECK, (z0 + z1) / 2], [0.3, 1.3, Math.abs(z1 - z0)])
 const HALL = { w: 12, d: 6.4, base: 0.6 }
+const LAMP_POSTS: Vec3[] = [...range(19, (i): Vec3 => [-180 + i * 20, Y, 75.6]).filter(([x]) => Math.abs(x) > 13), ...range(19, (i): Vec3 => [-180 + i * 20, Y, -33]).filter(([x]) => Math.abs(x) > 13 && x !== 40), ...range(19, (i): Vec3 => [-180 + i * 20, Y, -119.6])]
+const DECK_LAMPS: Vec3[] = range(7, (i) => [-8.6, 8.6].map((x): Vec3 => [x, DECK, -40 + i * 20])).flat()
 export const BLOCKS: Block[] = [
+  ...[...LAMP_POSTS, ...DECK_LAMPS].map((at) => post(at, 0.24, 4)),
   ...ROWS.flatMap(rowBlocks), ...skylineBlocks(HOTELS), ...skylineBlocks(FAR.filter(({ at }) => Math.hypot(at[0], at[2] + 40) < 350)), ...LANDS.flatMap(quay),
   // The bridge: deck, the dragon in the middle, railings with a gap at the stairs, piers
   solid([0, DECK - 0.44, (BRIDGE.z0 + BRIDGE.z1) / 2], [BRIDGE.half * 2, 0.45, BRIDGE.z1 - BRIDGE.z0], '#b7b5ad', { hidden: true }), ...RAMPS.flatMap((ramp) => slopes(ramp, BRIDGE.half * 2)), wall([0, DECK, (BRIDGE.z0 + BRIDGE.z1) / 2], [4.6, 3.4, BRIDGE.z1 - BRIDGE.z0]), side(-1, BRIDGE.z0, BRIDGE.z1), side(1, BRIDGE.z0, -23), side(1, -19, 61), side(1, 65, BRIDGE.z1),
@@ -99,8 +102,6 @@ const bank = (sideOf: 1 | -1, z: number, stops: number[]) => [box(306, 3, 0.7, '
 /** Railing of the promenade, open where one gets to a boat. */
 const guard = (z: number, gaps: number[]) => { const cuts = [-152, ...gaps.flatMap((x) => [x - 4.2, x + 4.2]), 152]; return range(cuts.length / 2, (i) => railing([cuts[i * 2]!, Y, z], [cuts[i * 2 + 1]!, Y, z], '#dfe2e0', 2.6)).flat() }
 const kitchen = ([x, , z]: Vec3, color: string) => [box(1.6, 0.86, 0.75, '#3f7f94', { at: [x, Y + 0.45, z], surface: 'planks' }), box(1.7, 0.05, 0.85, '#c4cacb', { at: [x, Y + 0.9, z], surface: 'steel' }), box(0.6, 0.5, 0.6, '#b9c0c2', { at: [x - 0.4, Y + 1.15, z], surface: 'steel' }), box(0.5, 0.02, 0.5, color, { at: [x - 0.4, Y + 1.41, z], surface: 'broth' }), ...range(5, (i) => box(0.16, 0.07, 0.16, '#f3f0e8', { at: [x + 0.4, Y + 0.96 + i * 0.05, z - 0.1] }))]
-const LAMP_POSTS: Vec3[] = [...range(19, (i): Vec3 => [-180 + i * 20, Y, 75.6]).filter(([x]) => Math.abs(x) > 13), ...range(19, (i): Vec3 => [-180 + i * 20, Y, -33]).filter(([x]) => Math.abs(x) > 13 && x !== 40), ...range(19, (i): Vec3 => [-180 + i * 20, Y, -119.6])]
-const DECK_LAMPS: Vec3[] = range(7, (i) => [-8.6, 8.6].map((x): Vec3 => [x, DECK, -40 + i * 20])).flat()
 const STATUE_AT: Vec3 = [-300, height(-300, -285) - 5, -285]
 export const SCENERY: Part[] = [
   part('dragon', true, 9999, dragon), part('bridge', true, 9999, () => [...deck(), ...[[-1, BRIDGE.z0, BRIDGE.z1], [1, BRIDGE.z0, -23], [1, -19, 61], [1, 65, BRIDGE.z1]].flatMap(([k, a, b]) => railing([k! * 8.85, DECK, a!], [k! * 8.85, DECK, b!], '#e4e6e4', 2.4))]),
