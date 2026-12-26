@@ -1,0 +1,52 @@
+VietRoam: Dấu Chân Việt
+Copyright (c) 2026 Hank62-dev. All rights reserved. Bảo lưu mọi quyền.
+
+TIẾNG VIỆT
+
+Mã nguồn, cốt truyện, nhân vật, lời thoại, hình vẽ, mô hình, âm thanh, logo và
+tên "VietRoam", "Dấu Chân Việt" trong kho này thuộc về chủ dự án, trừ những phần
+của bên thứ ba nêu bên dưới.
+
+Bạn được:
+  - xem mã nguồn và fork trên GitHub, trong phạm vi điều khoản của GitHub;
+  - tải về và chạy trên máy mình để học hỏi, không vì mục đích thương mại;
+  - chơi game, chụp ảnh, quay phim, phát trực tiếp và chia sẻ, kể cả trên kênh có
+    kiếm tiền, miễn là ghi tên game.
+
+Khi chưa có đồng ý bằng văn bản của chủ dự án, bạn không được:
+  - đăng lại, phát hành hoặc bán game này hay bản sửa đổi của nó;
+  - lấy mã nguồn, cốt truyện, nhân vật, hình ảnh hoặc âm thanh đưa vào sản phẩm
+    khác;
+  - dùng tên hay logo của game khiến người khác tưởng là bản chính thức.
+
+Phần của bên thứ ba giữ nguyên giấy phép gốc và không bị giới hạn bởi các điều
+trên. Xem public/licenses.txt, assets-src/README.md và giấy phép của từng gói
+trong package.json.
+
+Phần mềm được cung cấp "nguyên trạng", không kèm bảo đảm nào. Trong phạm vi pháp
+luật cho phép, chủ dự án không chịu trách nhiệm về thiệt hại phát sinh từ việc sử
+dụng.
+
+ENGLISH
+
+The source code, story, characters, dialogue, drawings, models, sounds, logo and
+the names "VietRoam" and "Dấu Chân Việt" in this repository belong to the project
+owner, except for the third-party parts named below.
+
+You may view the source and fork it on GitHub as GitHub's terms allow, run it on
+your own machine to learn from it, non-commercially, and play, photograph, record,
+stream and share the game, including on monetised channels, if you name the game.
+
+Without the owner's written permission you may not republish, distribute or sell
+this game or a modified version of it, use its code, story, characters, images or
+sounds in another product, or use its name or logo in a way that suggests an
+official version.
+
+Third-party parts keep their own licences and are not restricted by the terms
+above. See public/licenses.txt, assets-src/README.md and the licences of the
+packages in package.json.
+
+The software is provided "as is", without warranty of any kind. To the extent
+permitted by law, the owner is not liable for damages arising from its use.
+
+The Vietnamese text prevails if the two differ.
