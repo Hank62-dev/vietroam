@@ -9,7 +9,7 @@ import { language, t } from '@/shared/i18n'
 import type { Edge, Ground, SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
 import { swellAt } from '@/shared/nature/lib/swell'
 import { karst } from '@/shared/nature/models/karst'
-import { groundOf, pavingOf } from './land'
+import { groundOf, pavingOf } from '@/shared/nature/lib/paving'
 import type { Guide, PlacePlan, Stage } from './plan'
 
 /** “Chú Hải” becomes “chú Hải” inside a sentence. */
