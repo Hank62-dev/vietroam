@@ -19,8 +19,8 @@ export async function enter(page: Page, button = 'Bắt đầu hành trình') {
   const start = page.getByRole('button', { name: button })
   await expect(start).toBeEnabled({ timeout: PATIENCE })
   await start.click()
-  // Standing on the sand means physics has loaded.
-  await expect.poll(async () => (await place(page)).y, { timeout: PATIENCE }).toBeGreaterThan(1.5)
+  // Standing on the ground means physics has loaded. The lowest place to start from is Hà Nội, at 1.3 m.
+  await expect.poll(async () => (await place(page)).y, { timeout: PATIENCE }).toBeGreaterThan(1)
 }
 
 /** Listens to someone to the end, and always picks the first answer. */

@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test'
+import { enter, listen, PATIENCE, travel } from './game'
+
+test.describe.configure({ timeout: 150_000 + PATIENCE * 2 })
+
+/** Every place built from a plan: whoever knows grandfather can be found, and there is something to eat. */
+const PLACES = [
+  { id: 'ha-noi', guide: 'Cô Nhàn', order: 'Gọi một bát phở bò', dish: 'Phở bò' },
+  { id: 'ha-giang', guide: 'Chú Sính', order: 'Gọi một bát thắng cố', dish: 'Thắng cố' },
+]
+for (const { id, guide, order, dish } of PLACES) test(`meets someone and eats in ${id}`, async ({ page }, { project }) => {
+  test.skip(project.name === 'mobile', 'the same on a phone')
+  const errors: string[] = [], called = guide[0]!.toLowerCase() + guide.slice(1)
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript((region) => localStorage.setItem('vietroam.region', region), id)
+  await enter(page)
+  await expect(page.getByText(called)).toBeVisible()
+
+  await travel(page, guide)
+  await expect(page.getByRole('button', { name: `Nói chuyện với ${called}` })).toBeVisible({ timeout: PATIENCE })
+  await page.keyboard.press('KeyE')
+  await listen(page, guide)
+  await expect(page.getByText('Đã tô màu 0/3 trang')).toBeVisible()
+
+  await travel(page, order)
+  await expect(page.getByRole('button', { name: order })).toBeVisible({ timeout: PATIENCE })
+  await page.keyboard.press('KeyE')
+  await page.getByRole('dialog', { name: dish }).getByRole('button', { name: 'Ngon quá' }).click()
+  expect(errors).toEqual([])
+})
