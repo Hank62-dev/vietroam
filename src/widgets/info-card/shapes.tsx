@@ -105,3 +105,18 @@ export const Raft = () => (
 )
 /** A few steps of stone. */
 export const Step = () => <path d="M.6 9.4V7.4H3.4V5.2H6.2V3H9.4V9.4ZM3.4 7.4V9.4M6.2 5.2V9.4" className="fill-[#c9bfa6]" />
+/** A stone with names on the back of a tortoise. */
+export const Stele = () => (
+  <g>
+    <path d="M2.6 7V2.8Q2.6.6 5 .6 7.4.6 7.4 2.8V7Z" className="fill-[#a9a496]" /><path d="M3.6 3H6.4M3.6 4.2H6.4M3.6 5.4H6.4" fill="none" />
+    <path d="M1.2 9.2Q1.2 6.8 5 6.8 8.4 6.8 8.6 8.6L9.7 7.8Q10.2 8.8 9 9.2Z" className="fill-[#8d8a6e]" />
+  </g>
+)
+/** Tháp Rùa, one unit high. */
+export const TurtleTower = () => (
+  <g>
+    <path d="M-.46 0H.46V.06H-.46ZM-.36 .06H.36V.42H-.36ZM-.39 .42H.39V.45H-.39ZM-.27 .45H.27V.71H-.27ZM-.3 .71H.3V.74H-.3ZM-.17 .74H.17V.88H-.17ZM-.23 .88Q-.1 .9 0 1 .1 .9 .23 .88Z" className="fill-[#cfc6ac]" />
+    <path d="M-.29 .06V.26Q-.23 .34 -.17 .26V.06ZM-.06 .06V.26Q0 .34 .06 .26V.06ZM.17 .06V.26Q.23 .34 .29 .26V.06ZM-.21 .47V.6Q-.165 .66 -.12 .6V.47ZM-.045 .47V.6Q0 .66 .045 .6V.47ZM.12 .47V.6Q.165 .66 .21 .6V.47Z" className="fill-ink/80" />
+    <circle cx="0" cy=".81" r=".035" className="fill-ink/80" />
+  </g>
+)

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import type { Figure } from '@/entities/landmark'
 import { t } from '@/shared/i18n'
-import { Bridge, Chamber, ChamTower, Island, Islet, Jar, Person, Petal, Pylon, Raft, Roosters, Step, Whale } from './shapes'
+import { Bridge, Chamber, ChamTower, Island, Islet, Jar, Person, Petal, Pylon, Raft, Roosters, Stele, Step, TurtleTower, Whale } from './shapes'
 
 type Scale = Extract<Figure, { kind: 'scale' }>
-const SHAPES: Record<Scale['shape'], () => ReactNode> = { 'cham-tower': ChamTower, whale: Whale, island: Island, bridge: Bridge, pylon: Pylon, roosters: Roosters }
-const COUNTED = { petal: Petal, jar: Jar, islet: Islet, chamber: Chamber, raft: Raft, step: Step }
+const SHAPES: Record<Scale['shape'], () => ReactNode> = { 'cham-tower': ChamTower, whale: Whale, island: Island, bridge: Bridge, pylon: Pylon, roosters: Roosters, 'turtle-tower': TurtleTower }
+const COUNTED = { petal: Petal, jar: Jar, islet: Islet, chamber: Chamber, raft: Raft, step: Step, stele: Stele }
 /** Drawn along the paper instead of up. */
 const LYING = new Set<Scale['shape']>(['whale', 'bridge'])
 const NEIGHBOUR = { person: { shape: Person, metres: 1.7 }, 'cham-tower': { shape: ChamTower, metres: 23 } }

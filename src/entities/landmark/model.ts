@@ -3,9 +3,9 @@ import type { Vec3 } from '@/shared/lib/world'
 /** What its board draws. Every number needs a source, as the text does. */
 export type Figure =
   /** Drawn to scale next to something everybody knows the size of. `square` is how many metres one square of the paper stands for. */
-  | { kind: 'scale'; shape: 'cham-tower' | 'whale' | 'island' | 'bridge' | 'pylon' | 'roosters'; metres: number; beside: 'person' | 'cham-tower'; square: number; caption: string }
+  | { kind: 'scale'; shape: 'cham-tower' | 'whale' | 'island' | 'bridge' | 'pylon' | 'roosters' | 'turtle-tower'; metres: number; beside: 'person' | 'cham-tower'; square: number; caption: string }
   /** One little drawing for each, or for each thousand. */
-  | { kind: 'count'; shape: 'petal' | 'jar' | 'islet' | 'chamber' | 'raft' | 'step'; count: number; caption: string }
+  | { kind: 'count'; shape: 'petal' | 'jar' | 'islet' | 'chamber' | 'raft' | 'step' | 'stele'; count: number; caption: string }
 
 export interface Landmark {
   id: string
