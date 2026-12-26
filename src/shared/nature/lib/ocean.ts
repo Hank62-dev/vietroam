@@ -52,6 +52,7 @@ export function createOcean(slopeSize: number) {
   const heights = createPass(uniforms, defines + HEIGHTS), slopes = createPass(uniforms, defines + SLOPES)
   const tiles = TILES.map((tile, i) => ({ size: tile.size, waves: wavesOf(tile, 77 + i * 1311), height: i < 2 ? mapped(64, false) : null, slope: mapped(slopeSize, true) }))
   const foam = mapped(512, true)
+  const bubbles = createPass({}, BUBBLES)
   let drawn = false, frame = 0
 
   bayUniforms.uWaves.value = tiles.flatMap(({ height }) => (height ? [height.texture] : []))
@@ -59,13 +60,12 @@ export function createOcean(slopeSize: number) {
   bayUniforms.uFoam.value = foam.texture
 
   return {
+    ask(gl: WebGLRenderer) { for (const pass of [heights, slopes, bubbles]) pass.ask(gl) },
     update(gl: WebGLRenderer) {
       const before = gl.getRenderTarget()
       if (!drawn) {
-        const bubbles = createPass({}, BUBBLES)
         gl.setRenderTarget(foam)
         bubbles.draw(gl)
-        bubbles.dispose()
         drawn = true
       }
       frame++
@@ -79,7 +79,7 @@ export function createOcean(slopeSize: number) {
       }
       gl.setRenderTarget(before)
     },
-    dispose() { for (const thing of [heights, slopes, foam, ...tiles.flatMap(({ height, slope }) => (height ? [height, slope] : [slope]))]) thing.dispose() },
+    dispose() { for (const thing of [heights, slopes, bubbles, foam, ...tiles.flatMap(({ height, slope }) => (height ? [height, slope] : [slope]))]) thing.dispose() },
   }
 }
 export type Ocean = ReturnType<typeof createOcean>

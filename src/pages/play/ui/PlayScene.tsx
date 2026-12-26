@@ -20,7 +20,8 @@ import { region } from '../region'
 
 const here = region()
 
-export { loadPhysics }
+/** Physics, and the ground and walls of this place in it. */
+export const loadWorld = () => loadPhysics().then(() => { worldOf(here.shape) })
 export const loadTraveller = () => loadPerson(outfitOf(useProgress.getState().save.outfit).look)
 
 /** The part of the game that lives inside the canvas. */

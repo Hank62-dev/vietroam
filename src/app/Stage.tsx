@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useState } from 'react'
+import { startTransition, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { NoToneMapping } from 'three'
 import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
@@ -9,6 +9,8 @@ import { PlayInterface, PlayScene, preloadPlay, region, Studio } from '@/pages/p
 import { DEBUG, FULL_DPR } from '@/shared/config/debug'
 import { gameClock } from '@/shared/lib/game-clock'
 import { beginFrame } from '@/shared/lib/pace'
+import { hold } from '@/shared/lib/readiness'
+import { moveLoader } from '@/shared/ui/loader'
 import { DebugPanel, DebugProbe } from '@/widgets/debug-panel'
 import { ContextWatch, LostPicture } from './LostPicture'
 import { Picture } from './Picture'
@@ -28,8 +30,20 @@ function ClockDriver() {
   return null
 }
 
+/** Lets React put up the scene in many small steps, between which the browser can go on moving the loading screen. */
+function Unhurried({ children }: { children: ReactNode }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (on) return
+    startTransition(() => setOn(true))
+    return hold()
+  }, [on])
+  return on && children
+}
+
 export default function Stage({ playing, asleep, arriving, onReady, onLeave }: Props) {
   const [settled, setSettled] = useState(false), [lost, setLost] = useState(false), reading = useSession((state) => state.mode === 'journal'), full = useQuality() === 'low' ? Math.min(FULL_DPR, 1.25) : FULL_DPR
+  useEffect(() => { void preloadPlay().then(hold()) }, [])
   return (
     <>
       <Canvas
@@ -46,11 +60,12 @@ export default function Stage({ playing, asleep, arriving, onReady, onLeave }: P
       >
         <ClockDriver />
         <ContextWatch onChange={setLost} />
-        <Scene />
+        <Unhurried><Scene /></Unhurried>
         {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera home={home} look={look} />}
-        {settled && <Suspense><Studio /></Suspense>}
-        <Picture onReady={() => { onReady(); setSettled(true); preloadPlay() }} />
-        <AdaptResolution key={full} full={full} paused={reading} />
+        <Suspense><Studio on={settled} /></Suspense>
+        <Picture onStep={(share) => { if (!settled) moveLoader(0.2 + share * 0.76) }} onReady={() => { onReady(); setSettled(true) }} />
+        {/* Building the place says nothing about how fast it can be drawn. */}
+        {settled && <AdaptResolution key={full} full={full} paused={reading} />}
         {DEBUG && <DebugProbe />}
       </Canvas>
       {playing && <Suspense><PlayInterface debug={DEBUG} arriving={arriving} onLeave={onLeave} /></Suspense>}

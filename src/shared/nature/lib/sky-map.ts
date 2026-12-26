@@ -1,5 +1,6 @@
-import { BackSide, HalfFloatType, LinearFilter, Mesh, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderTarget, type Texture, type WebGLRenderer } from 'three'
+import { BackSide, HalfFloatType, LinearFilter, Mesh, PMREMGenerator, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderTarget, type Material, type Texture, type WebGLRenderer } from 'three'
 import { createPass } from '@/shared/lib/post'
+import { ask } from '@/shared/lib/shaders'
 import { bayUniforms, skyMapGlsl } from '../shaders/common'
 import { SKY_MAP } from '../shaders/sky-map'
 import { moonDirection } from './daylight'
@@ -7,6 +8,17 @@ import { sunDirection } from './atmosphere'
 
 /** Hours after which the light on things is worked out again. */
 const STEP = 0.07
+
+/** three.js makes the shaders for soft reflections only at the moment it needs them. This lets it go through the motions without drawing, to get hold of them early. */
+function askForReflections(gl: WebGLRenderer, generator: PMREMGenerator) {
+  const drawer = (generator as unknown as { _cubeMapGenerator?: { render: (target: unknown, level: number, material: Material) => void } })._cubeMapGenerator
+  if (!drawer) return
+  const draw = drawer.render, wanted = new Set<Material>()
+  drawer.render = (_, __, material) => { wanted.add(material) }
+  generator.fromScene(new Scene(), 0, 0.1, 50).dispose()
+  drawer.render = draw
+  for (const material of wanted) ask(gl, material)
+}
 
 /**
  * The sky as a picture. It is painted in the background a few rows per frame, and each new one takes over slowly,
@@ -60,6 +72,11 @@ export function createSkyMap(width: number, height: number, rows: number) {
   }
 
   return {
+    ask(gl: WebGLRenderer) {
+      pass.ask(gl)
+      ask(gl, around)
+      askForReflections(gl, generator ??= new PMREMGenerator(gl))
+    },
     /** Moves the sky on. `night` has to be set in bayUniforms already. */
     update(gl: WebGLRenderer, scene: Scene, hour: number, clock: number) {
       // The first sky, and the one after a jump in time, have to be there at once.

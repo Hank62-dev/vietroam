@@ -1,4 +1,5 @@
 import { DepthTexture, HalfFloatType, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, ShaderMaterial, WebGLRenderTarget, type IUniform, type WebGLRenderer } from 'three'
+import { ask } from './shaders'
 
 // Tools for drawing the scene into a picture first and then changing that picture as a whole.
 
@@ -20,6 +21,8 @@ export function createPass(uniforms: Record<string, IUniform>, fragmentShader: s
   return {
     uniforms: material.uniforms as Record<string, IUniform>,
     draw: (gl: WebGLRenderer) => gl.render(mesh, camera),
+    /** Has its shader made beside the page. */
+    ask: (gl: WebGLRenderer, toScreen = false) => ask(gl, material, toScreen),
     dispose: () => material.dispose(),
   }
 }

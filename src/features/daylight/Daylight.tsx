@@ -10,6 +10,8 @@ import { createDaylight, daylightAt, moonDirection, moonlight } from '@/shared/n
 import { poolLights } from './PoolLights'
 import { createOcean } from '@/shared/nature/lib/ocean'
 import { drawsNow } from '@/shared/lib/pace'
+import { hold } from '@/shared/lib/readiness'
+import { shadersReady } from '@/shared/lib/shaders'
 import { createSkyMap, type SkyMap } from '@/shared/nature/lib/sky-map'
 import { loadSurfaces } from '@/shared/nature/lib/surfaces'
 import { bayUniforms } from '@/shared/nature/shaders/common'
@@ -70,16 +72,27 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
 export function Daylight({ darkness = bay.darkness, mist = bay.mist }: { darkness?: (x: number, z: number) => number; /** Mist in the valley by the hour. */ mist?: (hour: number) => number }) {
   useEffect(() => { bay.darkness = darkness; bay.mist = mist }, [darkness, mist])
   const quality = useQuality(), { range, pixels } = SHADOWS[quality], gl = useThree((state) => state.gl), scene = useThree((state) => state.scene)
-  useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)) }, [quality])
+  useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)).finally(hold()) }, [quality])
   useEffect(() => {
     const sky = quality === 'low' ? createSkyMap(1024, 320, 2) : createSkyMap(2048, 640, 2), ocean = createOcean(quality === 'low' ? 128 : 256)
-    Object.assign(bay, { sky, gl, scene })
+    Object.assign(bay, { gl, scene })
     lightBay(dayClock.hour, playerView.position)
-    sky.update(gl, scene, dayClock.hour, gameClock.elapsed)
-    ocean.update(gl)
-    bay.sky = sky
-    running.ocean = ocean
+    const release = hold()
+    let wanted = true
+    sky.ask(gl)
+    ocean.ask(gl)
+    void shadersReady(gl).then(() => {
+      if (wanted) {
+        sky.update(gl, scene, dayClock.hour, gameClock.elapsed)
+        ocean.update(gl)
+        bay.sky = sky
+        running.ocean = ocean
+      }
+      release()
+    })
     return () => {
+      wanted = false
+      release()
       bay.sky = running.ocean = null
       sky.dispose()
       ocean.dispose()
