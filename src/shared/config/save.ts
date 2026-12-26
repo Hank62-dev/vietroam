@@ -15,6 +15,8 @@ export interface SaveData {
   doneTaskIds: string[]
   /** Which parts of each destination have their colours back, one bit for each square. */
   painted: Record<string, string>
+  /** How much of each destination that is, in percent of its land. */
+  colours: Record<string, number>
   /** Destinations without a single spot of pencil left. */
   wonderIds: string[]
   /** Zones the player has set foot in, and may travel back to. */

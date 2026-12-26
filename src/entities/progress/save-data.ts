@@ -7,7 +7,7 @@ const MISCOUNTED = ['nha-trang', 'ha-long']
 const FIRST_HOUR = 5.6
 
 export const emptySave = (): SaveData => ({
-  version: 3, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], tasks: {}, doneTaskIds: [], painted: {}, wonderIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
+  version: 3, hasJournal: false, discoveredLandmarkIds: [], completedSketchIds: [], metNpcIds: [], tastedFoodIds: [], stampIds: [], tasks: {}, doneTaskIds: [], painted: {}, colours: {}, wonderIds: [], visitedSpotIds: [], bag: { ...START_BAG }, outfit: 'traveller', hour: FIRST_HOUR, place: null,
 })
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
@@ -42,6 +42,7 @@ export function readSave(stored: unknown): SaveData {
     tasks: isRecord(stored.tasks) ? Object.fromEntries(Object.entries(stored.tasks).filter((entry): entry is [string, number] => Number.isInteger(entry[1]) && (entry[1] as number) >= 0)) : {},
     doneTaskIds: strings(stored.doneTaskIds),
     painted: isRecord(stored.painted) ? Object.fromEntries(Object.entries(stored.painted).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length < 1000 && honest(entry[0]))) : {},
+    colours: isRecord(stored.colours) ? Object.fromEntries(Object.entries(stored.colours).filter((entry): entry is [string, number] => isNumber(entry[1]) && entry[1] >= 0 && entry[1] <= 100 && honest(entry[0]))) : {},
     wonderIds: strings(stored.wonderIds).filter(honest),
     visitedSpotIds: strings(stored.visitedSpotIds),
     bag: isRecord(stored.bag) ? Object.fromEntries(Object.entries(stored.bag).filter((entry): entry is [string, number] => isNumber(entry[1]) && entry[1] >= 0).map(([id, count]) => [id, Math.min(Math.floor(count), 99)])) : fresh.bag,

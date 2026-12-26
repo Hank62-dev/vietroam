@@ -42,7 +42,7 @@ export function Painter() {
     since.current = gameClock.elapsed
     const percent = Math.floor(page.share(isLand) * 100), kept = page.keep()
     if (percent !== usePainted.getState().percent) usePainted.setState({ percent })
-    if (kept !== save.painted[id]) updateProgress(({ painted }) => ({ painted: { ...painted, [id]: kept } }))
+    if (kept !== save.painted[id] || percent !== save.colours[id]) updateProgress(({ painted, colours }) => ({ painted: { ...painted, [id]: kept }, colours: { ...colours, [id]: percent } }))
     if (percent >= 96 && !save.wonderIds.includes(id)) tellPainted()
   })
   return null
