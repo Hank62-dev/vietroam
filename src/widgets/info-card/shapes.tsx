@@ -103,3 +103,5 @@ export const Raft = () => (
     <path d="M.7 7.2H9.3V7.9H.7Z" className="fill-[#c9a877]" /><path d="M1.2 8.3H2.8M4.2 8.3H5.8M7.2 8.3H8.8" fill="none" className="stroke-sea" />
   </g>
 )
+/** A few steps of stone. */
+export const Step = () => <path d="M.6 9.4V7.4H3.4V5.2H6.2V3H9.4V9.4ZM3.4 7.4V9.4M6.2 5.2V9.4" className="fill-[#c9bfa6]" />

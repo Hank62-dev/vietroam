@@ -1,6 +1,6 @@
 import type { Hours } from '@/shared/lib/hours'
 
-export type Ingredient = 'noodles' | 'fishcake' | 'fish' | 'herbs' | 'skewer' | 'rice-paper' | 'roll' | 'sauce' | 'mould' | 'egg' | 'shrimp' | 'squid'
+export type Ingredient = 'noodles' | 'fishcake' | 'fish' | 'herbs' | 'skewer' | 'rice-paper' | 'roll' | 'sauce' | 'mould' | 'egg' | 'shrimp' | 'squid' | 'rice' | 'crust' | 'meat' | 'lime' | 'parcel' | 'bread' | 'coffee' | 'corn' | 'chilli' | 'crab' | 'milk'
 
 export interface Food {
   id: string

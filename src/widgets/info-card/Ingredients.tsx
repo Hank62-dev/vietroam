@@ -17,6 +17,17 @@ const ICONS: Record<Ingredient, ReactNode> = {
   egg: <><path d="M7 27Q4 17 15 14 23 6 31 13 43 15 42 26 43 37 31 38 20 43 13 37 7 35 7 27Z" fill="#fffaf0" /><circle cx="25" cy="25" r="8" fill="#eda92f" /><path d="M20 23Q21 19 25 19" stroke="#fff3cf" /></>,
   shrimp: <><path d="M12 13Q31 6 39 20 43 35 28 41L25 35Q33 31 30 24 26 18 14 22Z" fill="#e98b62" /><path d="M28 41 20 44 23 38 17 37 25 35M22 11Q25 15 23 19M30 13Q30 18 27 20M37 18 30 23M39 27 31 27M35 36 30 31" /><circle cx="15.5" cy="17" r="1.2" fill="#12343a" /><path d="M12 13Q6 10 3 14M12 15Q5 15 4 21" /></>,
   squid: <><path d="M24 3Q35 13 32 28H16Q13 13 24 3Z" fill="#ecc3bd" /><path d="M17 12 7 19 15 21M31 12 41 19 33 21" fill="#ecc3bd" /><path d="M17 28Q13 35 16 43M21 28Q19 36 21 45M27 28Q29 36 27 45M31 28Q35 35 32 43M24 28V41" /><circle cx="20.5" cy="24" r="1.3" fill="#12343a" /><circle cx="27.5" cy="24" r="1.3" fill="#12343a" /></>,
+  rice: <><path d="M6 24H42Q40 40 24 41 8 40 6 24Z" fill="#dfe8ea" /><path d="M8 24Q10 11 24 10 38 11 40 24Z" fill="#fffaf0" /><path d="M16 18 18 20M23 14 25 16M30 18 32 17M22 21 25 20M33 22 35 21" /></>,
+  crust: <><path d="M8 17Q14 7 27 9 41 12 41 24 41 37 27 40 12 41 7 30Z" fill="#e9b85c" /><path d="M14 18 17 20M22 14 25 17M31 18 34 16M13 27 17 28M23 25 26 23M33 27 36 26M20 34 23 33M29 34 32 35" stroke="#a96f22" /></>,
+  meat: <><path d="M7 26Q8 13 23 12 41 12 41 25 40 37 25 38 9 38 7 26Z" fill="#c4634a" /><path d="M13 25Q16 18 24 18 34 18 35 25" stroke="#f3d3bd" strokeWidth="2.6" /><path d="M15 32Q24 27 34 31" stroke="#f3d3bd" strokeWidth="2.6" /></>,
+  lime: <><circle cx="24" cy="25" r="17" fill="#8fb443" /><circle cx="24" cy="25" r="13" fill="#e4efb0" /><path d="M24 12V38M11 25H37M15 16 33 34M33 16 15 34" stroke="#8fb443" /></>,
+  parcel: <><path d="M9 14 38 9 41 33 13 40Z" fill="#4f7f3f" /><path d="M9 14 41 33M38 9 13 40M23 11 28 37M11 26 40 21" stroke="#e8dcb4" /></>,
+  bread: <><path d="M5 30Q4 21 15 17L34 9Q43 8 43 16 43 23 33 28L15 37Q7 38 5 30Z" fill="#d99a4a" /><path d="M14 20 19 28M22 16 27 24M30 13 35 20" stroke="#8f5320" /></>,
+  coffee: <><path d="M10 18H34V30Q34 40 22 40 10 40 10 30Z" fill="#fffaf0" /><path d="M34 21Q42 20 41 27 40 32 34 31" /><ellipse cx="22" cy="18" rx="12" ry="4" fill="#5a3520" /><path d="M17 11Q14 8 17 4M26 11Q23 8 26 4" /></>,
+  corn: <><path d="M24 4Q33 9 33 23 32 37 24 42 16 37 15 23 15 9 24 4Z" fill="#edc24a" /><path d="M20 9V37M24 6V40M28 9V37M16 16H32M15 23H33M16 30H32" stroke="#b98a1c" /><path d="M15 23Q8 32 24 44 40 32 33 23 33 36 24 40 15 36 15 23Z" fill="#7fae5a" /></>,
+  chilli: <><path d="M12 11Q23 9 31 21 38 31 43 32 30 41 19 28 11 18 12 11Z" fill="#cf3f2c" /><path d="M12 13Q8 11 7 5M9 14 16 10" stroke="#3f7a36" strokeWidth="2.6" /></>,
+  crab: <><ellipse cx="24" cy="27" rx="13" ry="9" fill="#e07a4c" /><path d="M12 23Q4 20 6 11 13 10 14 18M36 23Q44 20 42 11 35 10 34 18" fill="#e07a4c" /><path d="M12 30 5 34M13 34 8 41M36 30 43 34M35 34 40 41" /><circle cx="20" cy="22" r="1.3" fill="#12343a" /><circle cx="28" cy="22" r="1.3" fill="#12343a" /></>,
+  milk: <><path d="M12 16H36V41H12Z" fill="#fffaf0" /><ellipse cx="24" cy="16" rx="12" ry="4" fill="#e8ddc4" /><path d="M12 24H36V33H12Z" fill="#9fc0c6" /></>,
 }
 
 export const Ingredients = ({ parts }: { parts: Food['parts'] }) => (
