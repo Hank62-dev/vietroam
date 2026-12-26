@@ -2,12 +2,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/entities/physics'
 import { createWalker, type Walker } from '@/features/move-player/lib/walker'
 import { createVoyage } from '@/features/ride-boat/voyage'
-import type { Vec3 } from '@/shared/lib/world'
+import type { Spot, Vec3 } from '@/shared/lib/world'
 import { karst } from '@/shared/nature/models/karst'
 import { groundOf } from '@/widgets/journey/kit/land'
 import { courseOf } from '@/widgets/journey/kit/fleet'
 import type { PlacePlan } from '@/widgets/journey/kit/plan'
 import { createRegion, shapeOf } from '@/widgets/journey/kit/region'
+import { expectDrawing } from './drawing'
 
 type Route = [name: string, from: Vec3, points: [x: number, z: number][], /** Height at the end. */ end?: number]
 const STILL = { x: 0, z: 0, run: false, jump: false }
@@ -36,6 +37,7 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
   describe(`${plan.name} on foot`, () => {
     it.each([...spots.map(({ name, position }) => [name, position] as const), ...stops.map(({ name, ashore }) => [`landing ${name}`, ashore.position] as const), ...sketches.map(({ title, stand }) => [title, stand] as const)])('has firm ground at %s', (name, at) => stands(name, at))
     it('keeps everyone on solid ground', () => { for (const { at } of (stage.standers ?? []).filter(({ act }) => !['eat', 'table', 'sit'].includes(act))) stands(`somebody at ${at.map((v) => v.toFixed(1))}`, at); for (const { name, position } of region.people) stands(name, position) }, 60_000)
+    it('is a drawing on arrival', () => expectDrawing(shapeOf(stage), spots as [Spot, ...Spot[]], region.isLand))
     it('keeps those who walk on their way', () => {
       for (const { points } of stage.walks ?? []) for (let i = 1; i < points.length; i++) { const a = points[i - 1]!, b = points[i]!, parts = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 9); for (let k = 0; k <= parts; k++) { const at = a.map((v, n) => v + ((b[n]! - v) * k) / parts) as Vec3; stands(`the way at ${at.map((v) => v.toFixed(1))}`, at, 0.6) } }
     }, 60_000)

@@ -46,7 +46,7 @@ export function createCover({ x: [x0, x1], z: [z0, z1] }: Edge) {
     share(counts: (x: number, z: number) => boolean) {
       let all = 0, done = 0
       for (let k = 0; k < CELLS; k += 2) for (let i = 0; i < CELLS; i += 2) if (counts(x0 + (i + 0.5) * wide, z0 + (k + 0.5) * deep)) { all++; if (cells[k * CELLS + i]! > 127) done++ }
-      return all ? done / all : 1
+      return all ? done / all : 0
     },
     /** One bit for four cells. */
     keep() {

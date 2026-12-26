@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createCover } from '@/entities/paint'
+import type { Spot } from '@/shared/lib/world'
+import { haLongData } from '@/widgets/region-ha-long/lib/region'
+import { haLongLand } from '@/widgets/region-ha-long/lib/world-shape'
+import { nhaTrangData } from '@/widgets/region-nha-trang/lib/region'
+import { nhaTrangShape } from '@/widgets/region-nha-trang/lib/world-shape'
+import { expectDrawing } from './drawing'
 
 const EDGE = { x: [-200, 200], z: [-100, 300] } as const, everywhere = () => true
 const settle = (cover: ReturnType<typeof createCover>) => { for (let i = 0; i < 2000 && cover.step(0.1); i++); }
@@ -29,6 +35,8 @@ describe('the colours of a place', () => {
     expect(after.share(everywhere)).toBeCloseTo(before.share(everywhere), 1)
     expect(after.keep()).toBe(before.keep())
   })
+  it('are missing in Nha Trang on arrival', () => expectDrawing(nhaTrangShape, nhaTrangData.spots as [Spot, ...Spot[]], nhaTrangData.isLand))
+  it('are missing in Hạ Long on arrival', () => expectDrawing(haLongLand.shape, haLongData.spots as [Spot, ...Spot[]], haLongData.isLand))
   it('survive a damaged save', () => {
     const cover = createCover(EDGE)
     for (const kept of ['', 'x', '%%%', 'AAAA']) cover.recall(kept)

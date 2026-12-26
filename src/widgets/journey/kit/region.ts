@@ -60,7 +60,7 @@ export function createRegion(plan: PlacePlan) {
     inside: () => false, ...plan.sounds,
   }
   return {
-    id, name: plan.name, view: plan.view, title: plan.title, goals: plan.goals, arrival: plan.arrival, spots, landmarks, sketches, tasks: plan.tasks ?? [], foods, people, targets, benches, onSand, sounds,
+    id, name: plan.name, view: plan.view, title: plan.title, goals: plan.goals, arrival: plan.arrival, spots, landmarks, sketches, tasks: plan.tasks ?? [], foods, people, targets, benches, onSand, sounds, isLand: (x: number, z: number) => land.offShore(x, z) <= 0,
     lost: plan.lost, bike: plan.bike, canDrive: plan.canDrive ?? (() => false), hammockAt: plan.hammockAt ?? (() => null), swell: swellAt,
     boat: stops && { stops: [...stops], rail },
     quest: { destinationId: id, guideId: guide.npc.id, sketchIds: sketches.map((sketch) => sketch.id) },

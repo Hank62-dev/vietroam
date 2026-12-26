@@ -49,6 +49,8 @@ export interface Region {
   bike?: { position: Vec3; yaw: number }
   canDrive: (x: number, z: number) => boolean
   onSand: (x: number, z: number) => boolean
+  /** Land, as opposed to water. Only land counts when the page is coloured in. */
+  isLand: (x: number, z: number) => boolean
   hammockAt: (x: number, z: number) => Hammock | null
   /** Out at sea, where someone has to come and help, and where they bring the player. */
   lost: (x: number, y: number, z: number) => boolean

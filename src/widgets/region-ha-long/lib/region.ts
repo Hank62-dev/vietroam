@@ -40,5 +40,5 @@ export const haLongData = {
   /** Far out, or below the ground of the island. */
   lost: (x: number, y: number, z: number) => Math.hypot(x, z + 130) > 345 || (offShore(x, z) < -2 && y < groundHeight(x, z) - 3) || (y < 5 && insideCave(x, 9, z) > 1.5),
   refuge: (x: number, _: number, z: number) => SPOTS.reduce((best, spot) => (Math.hypot(spot.position[0] - x, spot.position[2] - z) < Math.hypot(best.position[0] - x, best.position[2] - z) ? spot : best)),
-  swell: swellAt, onSand, hammockAt, sketchSpot, sounds: soundMap,
+  swell: swellAt, onSand, isLand: (x: number, z: number) => offShore(x, z) <= 0, hammockAt, sketchSpot, sounds: soundMap,
 }

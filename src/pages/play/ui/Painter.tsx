@@ -9,7 +9,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { deeds, NEAR_FEET, tellPainted } from '../paint'
 import { region } from '../region'
 
-const { id, shape: { edge }, sounds } = region(), counts = (x: number, z: number) => sounds.ground(x, 0, z) !== 'water'
+const { id, shape: { edge }, isLand } = region()
 /** Metres between two dabs of the brush, and seconds between two looks at the whole page. */
 const STRIDE = 5, PAUSE = 2
 
@@ -22,7 +22,7 @@ export function Painter() {
     for (const deed of deeds(save)) { known.current.add(deed.id); page.paint(deed.x, deed.z, deed.radius, deed.radius) }
     page.step(0)
     cover.current = page
-    usePainted.setState({ percent: Math.floor(page.share(counts) * 100) })
+    usePainted.setState({ percent: Math.floor(page.share(isLand) * 100) })
     return () => { cover.current = world.cover = null; world.wanted = 0 }
   }, [])
   useEffect(() => { world.wanted = living && edge ? 1 : 0 }, [living])
@@ -40,7 +40,7 @@ export function Painter() {
     if (page.step(Math.min(delta, 0.1))) world.texture.needsUpdate = true
     if (gameClock.elapsed - since.current < PAUSE) return
     since.current = gameClock.elapsed
-    const percent = Math.floor(page.share(counts) * 100), kept = page.keep()
+    const percent = Math.floor(page.share(isLand) * 100), kept = page.keep()
     if (percent !== usePainted.getState().percent) usePainted.setState({ percent })
     if (kept !== save.painted[id]) updateProgress(({ painted }) => ({ painted: { ...painted, [id]: kept } }))
     if (percent >= 96 && !save.wonderIds.includes(id)) tellPainted()

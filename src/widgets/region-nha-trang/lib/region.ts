@@ -12,7 +12,7 @@ import { GUIDE_ID, PEOPLE } from './people'
 import { BENCH_SEATS, MEAL_SEATS } from './seats'
 import { SKETCHES, sketchSpot } from './sketches'
 import { TASKS } from './tasks'
-import { ISLAND, islandHeight, TOWN } from './terrain'
+import { groundHeight, ISLAND, islandHeight, TOWN } from './terrain'
 import { swellAt } from '@/shared/nature/lib/swell'
 import { BAR_COUNTER, CAFE_COUNTER } from './venues'
 import { soundMap } from './sound-map'
@@ -61,5 +61,7 @@ export const nhaTrangData = {
   /** The nearest place to bring somebody to who has no dry land to go back to. */
   refuge: (x: number, _: number, z: number) => SPOTS.reduce((best, spot) => (Math.hypot(spot.position[0] - x, spot.position[2] - z) < Math.hypot(best.position[0] - x, best.position[2] - z) ? spot : best)),
   swell: swellAt, onSand, hammockAt,
+  // The wild back of Hòn Tre is only there to be looked at.
+  isLand: (x: number, z: number) => { const height = z < -400 ? islandHeight(x, z) : groundHeight(x, z); return height > 0.12 && (z > -400 || height < 14) },
   sketchSpot, sounds: soundMap,
 }

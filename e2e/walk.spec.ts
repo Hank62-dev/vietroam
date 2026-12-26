@@ -14,7 +14,7 @@ test('walks with the keyboard, and travels to another zone', async ({ page }, { 
 
   await travel(page, 'Tháp Bà Ponagar')
   await expect.poll(async () => (await place(page)).x, { timeout: PATIENCE }).toBeCloseTo(-330, 0)
-  await expect(page.getByRole('status')).toHaveText('Tháp Bà Ponagar')
+  await expect(page.getByRole('status').filter({ hasText: 'Tháp Bà Ponagar' })).toBeVisible()
 })
 
 test('stands on the beach even when the scene arrives late', async ({ page }, { project }) => {
