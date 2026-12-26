@@ -58,23 +58,23 @@ const steps = (from: number, every: number, count: number, what: Cue) => Array.f
 /** Pages of the notebook that get their colours. All of them places where grandfather has been. */
 const sketch = (id: string, from: View, to: View): Shot => ({
   id, picture: `/covers/${id}-colour.webp`, ink: { blank: `/covers/${id}-pencil.webp`, from: 0.1, to: 1.05 }, beats: 4, fade: 0.28, from, to,
-  words: [{ from: 0, to: 1.6, text: t('Mỗi trang là một nơi ông đã đi qua.') }], cues: [[0, 'page'], [0.15, 'brush']],
+  words: [{ from: 0, to: 1.6, text: t('Mỗi trang là một nơi ông đã thương.') }], cues: [[0, 'page'], [0.15, 'brush']],
 })
 
 /** An finds the notebook after tidying up. Painted and filmed by scripts/assets/intro.py. */
 export const SHOTS: readonly Shot[] = [
   {
     id: 'walk', picture: walkPicture, film: walkFilm, beats: 24, fade: 0, from: [0.68, 0.5, 1.02], to: [0.47, 0.56, 1.16], tall: [[0.73, 0.5, 1], [0.64, 0.5, 1.04]],
-    words: [{ from: 1.2, to: 4.6, text: t('Chiều hôm đó, An dọn xong căn gác của ông nội.') }, { from: 5.2, to: 9.3, text: t('Còn mỗi góc này, bao năm rồi không ai động tới.') }],
+    words: [{ from: 1.2, to: 4.6, text: t('Chiều hôm đó, nắng xiên qua ô cửa, An dọn xong căn gác của ông nội.') }, { from: 5.2, to: 9.3, text: t('Còn mỗi góc này, bao năm rồi chỉ có thời gian ghé qua.') }],
     cues: [[0.05, 'door'], ...steps(0.5, 0.8, 5, 'step')],
   },
   {
     id: 'desk', picture: deskPicture, depth: deskDepth, beats: 12, fade: 1, from: [0.5, 0.5, 1.06], to: [0.56, 0.54, 1.2], drift: [0.05, 0.01],
-    words: [{ from: 0.6, to: 4.4, text: t('Bàn vẽ của ông vẫn để y như cũ.') }], cues: [[1.4, 'paper']],
+    words: [{ from: 0.6, to: 4.4, text: t('Bàn vẽ của ông vẫn để y như cũ, như thể ông vừa đứng dậy pha ấm trà.') }], cues: [[1.4, 'paper']],
   },
   {
     id: 'case', picture: casePicture, depth: caseDepth, beats: 12, fade: 1, from: [0.52, 0.48, 1.04], to: [0.46, 0.66, 1.36], drift: [-0.045, 0.015],
-    words: [{ from: 0.4, to: 2.5, text: t('Chiếc vali, cái ba lô, chiếc nón lá sờn màu.') }, { from: 2.8, to: 4.7, text: t('Và một cuốn sổ phủ đầy bụi.') }], cues: [[2.4, 'step']],
+    words: [{ from: 0.4, to: 2.5, text: t('Chiếc vali, cái ba lô, chiếc nón lá sờn màu mưa nắng.') }, { from: 2.8, to: 4.7, text: t('Và một cuốn sổ ngủ quên dưới lớp bụi.') }], cues: [[2.4, 'step']],
   },
   { id: 'book', picture: bookPicture, depth: bookDepth, beats: 16, fade: 0.9, from: [0.69, 0.5, 1.62], to: [0.69, 0.5, 1.42], tall: [[0.725, 0.5, 1.3], [0.725, 0.5, 1.15]], drift: [0.03, 0.01], level: 'end', words: [], cues: [] },
   {

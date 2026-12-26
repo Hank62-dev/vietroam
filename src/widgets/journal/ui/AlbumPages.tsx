@@ -36,7 +36,7 @@ export function AlbumPages({ landmarks }: { landmarks: readonly Landmark[] }) {
   const photos = usePhotos((state) => state.photos), [openId, setOpenId] = useState<string | null>(null)
   const open = photos.find(({ id }) => id === openId)
   if (open) return <Single photo={open} landmarks={landmarks} onBack={() => setOpenId(null)} />
-  if (photos.length === 0) return <p>{t('Chưa có ảnh nào. Giơ máy ảnh lên và chụp tấm đầu tiên đi.')}</p>
+  if (photos.length === 0) return <p>{t('Album còn trống như bờ cát sớm. Giơ máy ảnh lên, giữ lại khoảnh khắc đầu tiên đi.')}</p>
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {photos.map((photo) => <Thumbnail key={photo.id} photo={photo} onOpen={() => setOpenId(photo.id)} />)}

@@ -48,7 +48,7 @@ export function SketchPages({ sketches, revealing }: { sketches: readonly Sketch
       <div className="flex flex-col gap-4">
         <h3 className="font-hand text-2xl/[1.8] sm:text-3xl/[1.7]">{sketch.title}</h3>
         <p className="font-hand text-lg/[2] text-pretty">{sketch.note}</p>
-        {!done && <p className="border-l-3 border-seal pl-3 text-pretty"><b>{t('Tìm góc này:')}</b> {sketch.place}. {t('Đứng đúng chỗ, giơ máy ảnh lên và chụp cho khớp với tranh.')}</p>}
+        {!done && <p className="border-l-3 border-seal pl-3 text-pretty"><b>{t('Tìm góc này:')}</b> {sketch.place}. {t('Đứng đúng chỗ ông từng ngồi, giơ máy ảnh lên, chụp cho khớp với nét chì.')}</p>}
         {done && !wet && (
           <div className="flex animate-rise flex-col gap-4">
             <div>

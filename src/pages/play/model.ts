@@ -35,9 +35,9 @@ const REVEAL_AFTER_MS = 1500
 export const useNews = create<{ news: { id: number; text: string; good: boolean } | null }>(() => ({ news: null }))
 export const tell = (text: string, good = false) => useNews.setState({ news: { id: performance.now(), text, good } })
 
-export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, kéo bạn vào bờ.'))
+export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, dịu dàng kéo bạn vào bờ.'))
 
-export const tellEdge = () => tell(t('Ông chỉ vẽ tới đây. Phía ngoài chưa có trong sổ, mình quay lại nha.'))
+export const tellEdge = () => tell(t('Nét chì của ông dừng ở đây. Phía ngoài còn là khoảng trời chưa kể, mình quay lại nha.'))
 
 const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
 
@@ -71,7 +71,7 @@ export function goal(save: SaveData): string {
   const { sketches } = region
   switch (questStep(region.quest, save)) {
     case 'meet-guide': return region.goals.meet
-    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Giúp người ở đây một tay, họ sẽ chỉ cho bạn chỗ đứng vẽ.', sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, sketches.length)
+    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Giúp người ở đây một tay, họ sẽ mở lòng chỉ cho bạn chỗ ông từng ngồi.', sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, sketches.length)
     case 'return': return region.goals.back
     case 'done': return region.goals.done
   }
@@ -97,11 +97,11 @@ export function act(action: Action) {
     case 'fair': return startFair(action.ride)
     case 'sail': return boardBoat(action.stop, region.boat!.stops.length)
     case 'float':
-      if (!isWithin(dayClock.hour, FLOAT_HOURS)) return tell(t('Chờ trời tối đã. Hoa đăng thả lúc lên đèn mới đẹp.'))
-      return start('light', 'bat-lua', 2.6, () => { launch(...action.at); tell(t('Hoa đăng trôi xuôi dòng sông rồi. Nhớ ước một điều nhé.'), true) }, { effect: 'flick', at: [0.9, 1.7] })
+      if (!isWithin(dayClock.hour, FLOAT_HOURS)) return tell(t('Chờ trời tối đã. Hoa đăng chỉ đẹp khi có đêm để thắp.'))
+      return start('light', 'bat-lua', 2.6, () => { launch(...action.at); tell(t('Hoa đăng trôi xuôi dòng sông, mang theo một chút ánh sáng của bạn. Nhớ ước một điều nhé.'), true) }, { effect: 'flick', at: [0.9, 1.7] })
     case 'strike':
       for (const [i, pitch] of [98, 147, 131, 196].entries()) strikeGong(pitch, i * 0.55)
-      return tell(t('Tiếng chiêng ngân dài, lan ra tới tận bìa rừng.'), true)
+      return tell(t('Tiếng chiêng ngân dài, lan ra tới tận bìa rừng, chạm vào những vì sao.'), true)
     case 'take': {
       const { bag } = useProgress.getState().save, wanted = action.itemIds as ItemId[]
       if (wanted.every((id) => change(bag, id, 1)[id] === bag[id])) return tell(t('Giỏ đồ đầy rồi, ăn uống bớt đã.'))
@@ -182,7 +182,7 @@ export function takeOut(id: ItemId) {
       return start('snack', id, 6.4, () => {
         spend(id, -1)
         playerView.freshUntil = gameClock.elapsed + 60
-        tell(id === 'banh-mi' ? t('Ngon quá! Có sức chạy nhanh hơn rồi.') : t('Đã khát! Có sức chạy nhanh hơn rồi.'))
+        tell(id === 'banh-mi' ? t('Ngon như một buổi sáng! Chân có sức chạy nhanh hơn rồi.') : t('Mát tới tận lòng! Chân có sức chạy nhanh hơn rồi.'))
       }, id === 'banh-mi' ? { effect: 'bite', at: [1.2, 3.6, 5.9] } : { effect: 'sip', at: [1.1, 3.5, 5.8] })
     }
     case 'cuoc':
@@ -190,7 +190,7 @@ export function takeOut(id: ItemId) {
       useCamp.setState({ hole: null })
       useCamp.setState({ hole: { at: ahead(1.12), since: gameClock.elapsed } })
       return start('dig', 'cuoc', DIGGING.seconds, () => {
-        if (Math.random() < 0.6) { spend('vo-oc', 1); tell(t('Đào được một vỏ ốc!'), true) } else tell(t('Chỉ có cát thôi. Thử chỗ khác xem.'))
+        if (Math.random() < 0.6) { spend('vo-oc', 1); tell(t('Biển tặng bạn một vỏ ốc!'), true) } else tell(t('Chỉ có cát và gió thôi. Thử chỗ khác xem.'))
       }, { effect: 'dig', at: DIGGING.at })
     case 'riu':
       if (!region.onSand(x, z)) return tell(t('Ra bãi cát mới có gỗ khô để bổ.'))
@@ -209,7 +209,7 @@ export function takeOut(id: ItemId) {
       }, { effect: 'flick', at: [0.9, 1.7] })
     case 'day-thung': {
       const hammock = region.hammockAt(x, z)
-      if (!hammock) return tell(t('Đứng vào giữa hai cây dừa gần nhau rồi thử lại.'))
+      if (!hammock) return tell(t('Đứng vào giữa hai cây dừa gần nhau, nơi gió hay ngủ trưa, rồi thử lại.'))
       useCamp.setState({ hammock })
       return lieDown()
     }
@@ -262,7 +262,7 @@ export function recordShot({ image, thumbnail, landmarkIds, sketchId }: Shot) {
   }))
   const found = region.landmarks.filter(({ id }) => landmarkIds.includes(id) && !known.includes(id)).map(({ name }) => name)
   if (sketchId) {
-    tell(t('Trùng khớp với góc vẽ của ông!'), true)
+    tell(t('Trùng khớp với nét vẽ của ông! Hai mùa thời gian vừa chạm nhau.'), true)
     playEffect('match')
   } else tell(found.length > 0 ? t('Ghi vào sổ: {0}', found.join(', ')) : t('Đã cất vào album'))
   if (sketchId) reveal = setTimeout(() => { if (['photo', 'walk'].includes(useSession.getState().mode)) openJournal('sketches', sketchId) }, REVEAL_AFTER_MS)

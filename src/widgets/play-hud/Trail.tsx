@@ -26,7 +26,7 @@ const TURNS: Record<'straight' | 'left' | 'right' | 'back', IconName> = { straig
 /** What a guide who walks ahead would say. */
 function useDirections(): { icon: IconName; text: string } {
   const { goal, legs, leg, metres, turn, ahead, arrived, muted } = useWay()
-  if (!goal) return { icon: 'flag', text: t('Cứ dạo thong thả') }
+  if (!goal) return { icon: 'flag', text: t('Cứ thả bước theo gió') }
   if (arrived) return { icon: 'flag', text: t('Tới nơi rồi') }
   if (!legs) return { icon: 'steps', text: t('Đang tìm đường…') }
   if (legs.length === 0) return { icon: 'steps', text: t('Nhắm hướng chấm đỏ mà đi') }
@@ -45,7 +45,7 @@ const TELL = 14
 /** The round map with one line beside it: where to, and which way. Everything else unfolds from there. */
 export function Trail({ steps, tracked, sketches, marks, hour, percent, onStep, onMap }: TrailProps) {
   const { icon, text } = useDirections(), goal = useWay((state) => state.goal), muted = useWay((state) => state.muted), [open, setOpen] = useState(false), [told, setTold] = useState<string | null>(null)
-  const step = steps.find(({ id }) => id === tracked), title = step?.title ?? goal?.name ?? t('Đã xong việc ở đây'), key = step ? `${step.id} ${step.title} ${step.now}` : ''
+  const step = steps.find(({ id }) => id === tracked), title = step?.title ?? goal?.name ?? t('Nơi này đã trọn một trang'), key = step ? `${step.id} ${step.title} ${step.now}` : ''
   useEffect(() => {
     if (!key) return
     const timer = setTimeout(() => setTold(key), TELL * 1000)

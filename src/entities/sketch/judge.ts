@@ -41,5 +41,5 @@ export function judgeShot(view: View, shot: Omit<View, 'roll'>): Verdict {
 export function judgeSketch(view: View, { shot, hours, drawnAt }: { shot: Omit<View, 'roll'>; hours: Hours; drawnAt: number }, hour: number): Verdict {
   const verdict = judgeShot(view, shot)
   if (!verdict.match || isWithin(hour, hours)) return verdict
-  return { match: false, early: true, hint: t('Đúng chỗ rồi, nhưng ông vẽ lúc {0}. Ngồi đợi chút nhé', partOfDay(drawnAt).toLowerCase()) }
+  return { match: false, early: true, hint: t('Đúng chỗ rồi, nhưng ông vẽ lúc {0}. Ngồi đợi ánh sáng ấy về nhé', partOfDay(drawnAt).toLowerCase()) }
 }

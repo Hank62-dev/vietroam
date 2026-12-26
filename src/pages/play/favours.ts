@@ -57,7 +57,7 @@ export function favours(save: SaveData): Favour[] {
     if (!task || taskState(task, save) === 'done') return [{ id, title: t('Tìm góc vẽ “{0}”', title), now: place, done: 0, all: 0 }]
     const { name } = giverOf(task), all = stepsOf(task).length, state = taskState(task, save)
     if (state === 'new') return [{ id, title: t('Hỏi chuyện {0}', inSentence(name)), now: task.where, done: 0, all }]
-    return [{ id, title: task.title, now: state === 'ready' ? t('Xong rồi, về gặp {0}.', inSentence(name)) : task.goal, done: stepsDone(task, save), all }]
+    return [{ id, title: task.title, now: state === 'ready' ? t('Việc đã tròn, về gặp {0} nhé.', inSentence(name)) : task.goal, done: stepsDone(task, save), all }]
   })
 }
 /** Those named with what one calls them; Ama Kông Lai and Dính stay as they are. */
@@ -86,7 +86,7 @@ export function settleTalk(npcId: string): string | null {
   if (state !== 'ready') return null
   updateProgress(({ doneTaskIds }) => ({ doneTaskIds: add(doneTaskIds, task.id) }))
   playEffect('match')
-  return t('Đã biết đường tới góc vẽ “{0}”. Đi theo cột sáng nhé.', region.sketches.find(({ id }) => id === task.sketchId)!.title)
+  return t('Đã biết đường tới góc vẽ “{0}”. Đi theo cột sáng, ký ức đang đợi nhé.', region.sketches.find(({ id }) => id === task.sketchId)!.title)
 }
 
 interface Move { act: Deed['act']; holding: string | null; seconds: number; reach: number; effect?: Effect; at?: number[] }
@@ -120,7 +120,7 @@ export function work(taskId: string, step: number, tell: (text: string, good?: b
     if (isStepDone(task, step, useProgress.getState().save)) return
     updateProgress(({ tasks: known }) => ({ tasks: { ...known, [task.id]: (known[task.id] ?? 0) | (1 << step) } }))
     const { save } = useProgress.getState(), done = stepsDone(task, save), all = stepsOf(task).length
-    tell(done === all ? t('Xong rồi! Về gặp {0} thôi.', inSentence(giverOf(task).name)) : `${task.title}: ${done}/${all}`, done === all)
+    tell(done === all ? t('Trọn vẹn rồi! {0} đang đợi bạn về.', inSentence(giverOf(task).name)) : `${task.title}: ${done}/${all}`, done === all)
   }
   if (task.craft === 'fish' || task.craft === 'beat') {
     const yaw = task.yaw ?? 0, fishing = task.craft === 'fish'

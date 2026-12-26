@@ -61,10 +61,10 @@ export function MapSheet({ onClose, ...map }: Props & { onClose: () => void }) {
         <Chart {...map} chosen={chosen} onChoose={setChosen} className="aspect-[540/628] w-full shrink-0 md:h-full md:w-auto md:max-w-[58vw] md:self-center" />
         <div className="flex min-h-0 flex-col gap-4 max-md:contents md:w-[clamp(17rem,26vw,24rem)]">
           <header className="flex items-start justify-between gap-4 max-md:order-first">
-            <h2 className="font-hand text-xl/[1.8] lg:text-2xl/[1.8]">{t('Ông đã đi những đâu')}</h2>
+            <h2 className="font-hand text-xl/[1.8] lg:text-2xl/[1.8]">{t('Những nẻo đường ông đã thương')}</h2>
             <button type="button" onClick={onClose} className="min-h-11 cursor-pointer rounded-md px-3 font-semibold hover:bg-ink/8">{t('Đóng')}</button>
           </header>
-          <p className="-mt-2 text-sm"><span className="flex justify-between gap-3"><span>{t('Đất nước trong cuốn sổ')}</span><b className="tabular-nums">{t('Đã lên màu {0}%', percentOf(whole))}</b></span><Paint share={whole} className="mt-1.5" /></p>
+          <p className="-mt-2 text-sm"><span className="flex justify-between gap-3"><span>{t('Đất nước qua nét chì của ông')}</span><b className="tabular-nums">{t('Đã lên màu {0}%', percentOf(whole))}</b></span><Paint share={whole} className="mt-1.5" /></p>
           <PlaceCard {...map} id={chosen} />
           <ol className="grid min-h-0 grid-cols-2 gap-x-2 md:grid-cols-1 md:overflow-y-auto">
             {DESTINATIONS.map(({ id, name }) => (
@@ -77,7 +77,7 @@ export function MapSheet({ onClose, ...map }: Props & { onClose: () => void }) {
               </li>
             ))}
           </ol>
-          <p className="text-sm text-pretty text-ink/75">{t('Đi bộ, giúp người, vẽ xong trang sổ: mỗi việc làm một góc bản đồ lên màu.')}</p>
+          <p className="text-sm text-pretty text-ink/75">{t('Đi bộ, giúp người, vẽ xong trang sổ: mỗi việc nhỏ thắp lên một góc màu trên bản đồ.')}</p>
         </div>
       </div>
     </Dialog>

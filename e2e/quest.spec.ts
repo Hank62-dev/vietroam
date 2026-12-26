@@ -79,7 +79,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await journal.getByRole('button', { name: 'Món ngon' }).click()
   await expect(journal.getByRole('heading', { name: 'Nem nướng Ninh Hòa' })).toBeVisible()
   await journal.getByRole('button', { name: 'Gấp sổ' }).click()
-  await expect(page.getByRole('button', { name: 'Đã xong việc ở đây' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nơi này đã trọn một trang' })).toBeVisible()
 
   // It is still there tomorrow, also on the map of the title screen.
   await page.reload()

@@ -20,7 +20,7 @@ nameLoader(PLACE.name, NOTES[PLACE.id])
 const Stage = lazy(async () => {
   showLoader({ label: t('Đang tải {0}…', PLACE.name), share: 0.15 })
   await loadRegion()
-  showLoader({ label: t('Đang dựng khung cảnh…'), share: 0.25 })
+  showLoader({ label: t('Đang gọi nắng gió về…'), share: 0.25 })
   const stage = await import('./Stage')
   return stage
 })
@@ -45,7 +45,7 @@ export function App() {
       return () => clearTimeout(timer)
     }
     if (!SUPPORTED || light || scene === 'loft' || (playing ? present : ready && loaded)) hideLoader()
-    else if (playing) showLoader({ label: justArrived() ? t('Đang tới {0}…', PLACE.name) : t('Đang xuống bãi biển…') })
+    else if (playing) showLoader({ label: justArrived() ? t('Đang tới {0}…', PLACE.name) : t('Đang bước xuống bãi cát thơm nắng…') })
     else if (ready) showLoader({ label: t('Đang mở Sổ Tay Di Sản…'), share: 0.96 })
   }, [ready, loaded, playing, present, scene, light])
 

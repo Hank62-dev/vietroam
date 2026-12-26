@@ -22,7 +22,7 @@ export function PlacePages({ landmarks }: { landmarks: readonly Landmark[] }) {
   const found = landmarks.filter(({ id }) => discovered.includes(id)), missing = landmarks.length - found.length
   return (
     <div className="flex flex-col gap-5">
-      {missing > 0 && <p>{found.length === 0 ? t('Chụp ảnh một địa danh để ghi nó vào sổ.') : t('Còn {0} địa danh chưa có trong sổ.', missing)}</p>}
+      {missing > 0 && <p>{found.length === 0 ? t('Trang này đợi một dấu chân. Chụp ảnh một địa danh, nó sẽ tự kể chuyện mình vào sổ.') : t('Còn {0} nơi chưa kể chuyện mình vào sổ.', missing)}</p>}
       <ul className="flex flex-col gap-5">
         {found.map((landmark) => <Place key={landmark.id} landmark={landmark} photo={photos.find(({ landmarkIds }) => landmarkIds.includes(landmark.id))} />)}
       </ul>
