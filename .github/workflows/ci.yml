@@ -37,6 +37,7 @@ jobs:
         include:
           - { name: story, browser: chromium, args: quest ha-long --project=desktop }
           - { name: journal, browser: chromium, args: journal story --project=desktop }
+          - { name: places, browser: chromium, args: trang-an --project=desktop }
           - { name: walk, browser: chromium, args: walk --project=desktop }
           - { name: settings, browser: chromium, args: title settings --project=desktop }
           - { name: mobile, browser: chromium, args: --project=mobile }
