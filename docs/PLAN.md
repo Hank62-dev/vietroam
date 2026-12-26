@@ -189,7 +189,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Huế: bờ nam sông Hương với hàng quán và phố, thuyền rồng ghé ba bến, cầu Trường Tiền sáu nhịp lên đèn ban đêm, Kỳ Đài và tường thành, hồ sen, Ngọ Môn lên được tới lầu Ngũ Phụng, điện Thái Hòa, chùa Thiên Mụ trên đồi; ba tranh, hai món (bún bò, cơm hến)
 - [x] Đà Nẵng: bờ sông Hàn, Cầu Rồng đi bộ và chạy xe qua được, buổi tối rồng phun lửa rồi phun nước, biển Mỹ Khê với thuyền thúng, Ngũ Hành Sơn có hang nắng rọi xuống và sân chùa trên núi, làng đá Non Nước, tượng Quan Âm ở Sơn Trà nhìn từ xa; thuyền ghé ba bến; ba tranh, hai món (mì Quảng, bánh tráng cuốn thịt heo). Ông chưa từng tới, tranh vẽ theo lời bác thợ đá
 - [x] Hội An: hai bờ sông Hoài với dãy nhà cổ tường vàng, đường Trần Phú treo đèn lồng, đi bộ xuyên Chùa Cầu, hội quán Phúc Kiến, giếng Bá Lễ, tối thả hoa đăng trôi theo dòng, đi ghe xuống rừng dừa nước, ăn cao lầu và cơm gà. Các tuyến đường có test tự động (`test/hoi-an.test.ts`)
-- [ ] Buôn Ma Thuột
+- [x] Buôn Ma Thuột: buôn Ê Đê trên đất đỏ với nhà dài vào được, gõ chiêng, bến nước, rẫy cà phê ra hoa, thác Dray Nur, cầu treo và voi Buôn Đôn, phố cà phê, tối đốt lửa giữa buôn
 - [ ] Đà Lạt
 - [ ] TP.HCM
 - [ ] Cái Răng
@@ -237,6 +237,15 @@ Tư liệu cho Hội An:
 - Đèn lồng: nghề phát triển từ đầu những năm 1990: [Nhân Dân](https://nhandan.vn/giu-thuong-hieu-den-long-hoi-an-post1009814.html). Vì vậy tranh của ông không có đèn lồng, chỉ có đèn dầu.
 - Rừng dừa Bảy Mẫu: ngoài đời cách phố cổ vài cây số, trong game kéo lại gần để đi ghe vài phút là tới: [Báo Quốc tế](https://baoquocte.vn/lac-thuyen-thung-dac-san-moi-cua-du-lich-quang-nam-196450.html).
 - Mặt bằng phố là thu gọn, không đúng tỉ lệ. Tên hiệu trên bảng là từ chung, không phải tiệm có thật.
+
+Tư liệu cho Buôn Ma Thuột:
+
+- Nhà dài: hai cầu thang, cầu thang cái chạm vầng trăng khuyết và đôi bầu sữa: [Nhân Dân](https://nhandan.vn/kien-truc-doc-dao-nha-dai-truyen-thong-cua-nguoi-e-de-post746302.html), [Znews](https://znews.vn/xom-nha-truyen-thong-nguoi-e-de-giua-long-pho-thi-post1105688.html).
+- Cồng chiêng: UNESCO ghi danh năm 2005, vào danh sách đại diện năm 2008: [Nhân Dân](https://nhandan.vn/20-nam-ben-bi-bao-ton-van-hoa-cong-chieng-post929672.html).
+- Thác Dray Nur: rộng chừng 250 m, cao hơn 30 m: [Lonely Planet](https://www.lonelyplanet.com/pois/1588253). Trong game thu nhỏ còn chừng một phần ba.
+- Buôn Đôn: không còn cho khách cưỡi voi: [Tuổi Trẻ](https://tuoitre.vn/du-khach-tuoi-ngo-duoc-li-xi-ve-tham-quan-cau-treo-buon-don-20260219171053652.htm). Cầu treo có nguồn ghi dựng cuối 1998, đầu 1999, tức sau thời ông vẽ. Ông chưa tới đây, tranh là theo lời kể.
+- Hoa cà phê nở theo đợt sau khi tưới: [SGGP](https://www.sggp.org.vn/me-man-mua-hoa-ca-phe-tay-nguyen-post839996.html).
+- Buôn, thác và Buôn Đôn ngoài đời cách nhau hàng chục cây số, trong game kéo lại gần. Nhân vật và lời kể là hư cấu.
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
