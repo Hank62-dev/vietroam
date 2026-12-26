@@ -4,7 +4,7 @@ import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
 import { ghe, sampan } from '@/shared/nature/models/boats'
 import { TRUNK } from '@/shared/nature/lib/trunks'
-import { bush, frangipani, shadeTree } from '@/shared/nature/models/foliage'
+import { bush, carpet, frangipani, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
 import { CITY, land } from './land'
@@ -14,7 +14,7 @@ import { SIGNS } from './signs'
 import { HELPERS, TASKS } from './tasks'
 
 const here = { destinationId: 'ho-chi-minh', provinceId: 'ho-chi-minh' }, { offShore } = land, Y = CITY, UP = Y + 0.06, S = Math.PI
-const tree = () => shadeTree(5), plumeria = () => frangipani(4), blooms = () => bush(6, true)
+const tree = () => shadeTree(5), plumeria = () => frangipani(4), blooms = () => bush(6, true), leaves = () => carpet(8)
 
 const LANDMARKS: Landmark[] = [
   {
@@ -80,7 +80,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 28, path: [[[250, 60, 60], [30, 30, 0]], [[170, 34, 26], [30, 16, 0]], [[112, 16, 4], [20, 8, 0]], [[60, 9, 2], [-52, 9, 0]], [[4, 12, 8], [-60, 9, 30]], [[-28, 11, 58], [-64, 7, 84]], [[-44, 6, 90], [-60, 4, 81]]] },
   stage: {
     mist: (hour) => 0.0022 * smoothstep(3, 5, hour) * (1 - smoothstep(6.5, 8.5, hour)), land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: [], tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
-    plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: plumeria, spots: made.FRANGIPANIS, trunk: TRUNK.frangipani }, { make: blooms, spots: made.BLOOMS }],
+    plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: plumeria, spots: made.FRANGIPANIS, trunk: TRUNK.frangipani }, { make: blooms, spots: made.BLOOMS }, { make: leaves, spots: made.CARPETS }],
     boats: { models: { waterbus, barge, ghe: () => ghe('#2f6f8d'), sampan }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'waterbus', half: WATERBUS_HALF, seat: [0.2, 0.7, 0.85], pace: 6, guests: [{ at: [-2.9, 0.7, 0.85], turn: 0 }, { at: [-2.9, 0.7, -0.85], turn: 0 }, { at: [-1.4, 0.7, -0.85], turn: 0 }] } },
   },
   spots: [
