@@ -58,7 +58,7 @@ export function createLand(plan: LandPlan): Land {
     around() {
       // Squares that get bigger and bigger. The first lies hidden just inside the edge of the near mesh.
       const SIDE = 56, sizes = [half * 0.985]
-      while (sizes.at(-1)! < far) sizes.push(sizes.at(-1)! * 1.09)
+      while (sizes.at(-1)! < far) sizes.push(sizes.at(-1)! * 1.05)
       const at: number[] = [], index: number[] = [], count = SIDE * 4
       for (const size of sizes) for (let i = 0; i < count; i++) {
         const side = Math.floor(i / SIDE), t = ((i % SIDE) / SIDE) * 2 - 1, [x, z] = ([[t, -1], [1, t], [-t, 1], [-1, -t]] as const)[side]!
@@ -67,7 +67,7 @@ export function createLand(plan: LandPlan): Land {
       for (let k = 0; k + 1 < sizes.length; k++) for (let i = 0; i < count; i++) { const a = k * count + i, b = k * count + ((i + 1) % count); index.push(a, b, a + count, b, b + count, a + count) }
       const ring = new BufferGeometry()
       ring.setAttribute('position', new BufferAttribute(new Float32Array(at), 3))
-      ring.setIndex(index.map((_, i) => index[i - (i % 3) + (2 - (i % 3))]!))
+      ring.setIndex(index)
       return finish(ring, (i) => (i < count ? 0.6 : 0))
     },
     bake: (lamps) => bakePlace(settings, height, lamps),
