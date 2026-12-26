@@ -240,7 +240,7 @@ export function createLandMaterial() {
         vec3 color = vec3(0.0), bump = vec3(0.0, 0.0, 1.0);
         if (edge < 0.99) {
           // Dry sand, pale and warm, with the soft hollows of many feet
-          color = ground(at, 2.1, SAND) / SAND_MEAN * vec3(0.60, 0.485, 0.335) * (0.82 + 0.4 * soft_);
+          color = ground(at, 2.1, SAND) / SAND_MEAN * (PAINTED ? diffuseColor.rgb * 1.5 : vec3(0.60, 0.485, 0.335)) * (0.82 + 0.4 * soft_);
           bump = bumps(at, 2.1, SAND) * vec3(0.9, 0.9, 1.0);
           bump.xy += (1.0 - smoothstep(0.05, 0.25, pixel)) * 0.3 * vec2(specks(at * 2.6 + 3.0) - 0.5, specks(at * 2.6 + 31.0) - 0.5);
         }
@@ -281,10 +281,10 @@ export function createLandMaterial() {
           float nets = min(texture2D(uFoam, sway + uTime * vec2(0.013, 0.009)).g, texture2D(uFoam, sway.yx * 1.21 - uTime * vec2(0.011, -0.012)).g);
           float reef = smoothstep(0.46, 0.66, patches(at * 0.05 + 3.0)) * smoothstep(1.6, 3.4, under);
           color = mix(color, ground(at, 5.0, HILL) / HILL_MEAN * vec3(0.05, 0.075, 0.05), reef);
-          color *= 1.0 + 2.6 * nets * smoothstep(0.05, 0.5, under) * exp(-under * 0.22) * uDay;
+          color *= 1.0 + (PAINTED ? 0.9 : 2.6) * nets * smoothstep(0.05, 0.5, under) * exp(-under * 0.22) * uDay;
           // Water swallows red first. The light goes down and comes up again on a slant.
           float back = distance(vAir, cameraPosition) / max(cameraPosition.y - vAir.y, 0.3);
-          color *= exp(-vec3(0.42, 0.075, 0.062) * under * (1.1 + (cameraPosition.y < -0.1 ? 0.0 : 1.0) * min(1.0 / max(sqrt(1.0 - 0.565 * (1.0 - 1.0 / (back * back))), 0.4), 2.2)));
+          color *= exp(-SWALLOWS * under * (1.1 + (cameraPosition.y < -0.1 ? 0.0 : 1.0) * min(1.0 / max(sqrt(1.0 - 0.565 * (1.0 - 1.0 / (back * back))), 0.4), 2.2)));
           shine = 0.95;
         }
         diffuseColor.rgb = max(color, 0.0);`)

@@ -30,6 +30,9 @@ export const bayUniforms = {
   // Real surfaces: see lib/surfaces.ts
   uColours: { value: null as Texture | null },
   uReliefs: { value: null as Texture | null },
+  // The map of a destination: see lib/place-map.ts
+  uPlaceMap: { value: null as Texture | null },
+  uLampMap: { value: null as Texture | null },
 }
 
 export const noiseGlsl = /* glsl */ `
@@ -98,8 +101,9 @@ export const commonGlsl = /* glsl */ `
   }
 `
 
-/** For three's own materials: street lamps, and the air between the eye and the thing. Needs `vAir`, its place in the world. */
+/** For three's own materials: the dark of a cave, street lamps, and the air between the eye and the thing. Needs `vAir`, its place in the world. */
 export const outdoorsGlsl = /* glsl */ `
+  outgoingLight *= 1.0 - 0.94 * indoorsAt(vAir);
   outgoingLight += diffuseColor.rgb * lampLight(vAir, normalize((vec4(normal, 0.0) * viewMatrix).xyz));
   outgoingLight = throughAir(outgoingLight, vAir - cameraPosition, distance(vAir, cameraPosition));
   #include <opaque_fragment>

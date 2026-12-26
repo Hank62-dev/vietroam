@@ -6,6 +6,7 @@ setPlace({
   offShore: (x, z) => shoreZ(x) - z,
   look: /* glsl */ `
   const vec3 HAZE = vec3(0.00026, 0.00031, 0.00042), UNDER_WATER = vec3(0.006, 0.105, 0.135);
+  float indoorsAt(vec3 at) { return 0.0; }
   /** Light of the nearest street lamps on both sides of the road, and what falls out of the shops. Real lights for all of them would be far too slow. */
   vec3 lampLight(vec3 at, vec3 normal) {
     if (uNight <= 0.0 || at.z < ${(LAMP_ROW.z - 22).toFixed(1)} || at.z > ${(SHOP_LIGHT.z + 1).toFixed(1)}) return vec3(0.0);

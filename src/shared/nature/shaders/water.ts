@@ -94,6 +94,10 @@ export const createWaterMaterial = () => new ShaderMaterial({
       light += body * (1.0 - fresnel) * murky;
       float cover = 1.0 - (1.0 - fresnel) * (1.0 - murky);
 
+      // In a cave the water mirrors rock instead of sky, and the lamps on it.
+      float roofed = indoorsAt(vec3(p.x, 0.0, p.y));
+      if (roofed > 0.0) light = light * (1.0 - 0.96 * roofed) + lampLight(vWorld, normal) * (0.03 + 0.5 * fresnel) * roofed;
+
       // Foam: the roller, what it leaves behind, the edge of the water, and a few white horses.
       float fold = a.w + b.w + c.w * 0.4, amount = max(max(wave.y, wave.z * 0.78), smoothstep(0.62, 1.15, fold) * 0.75 * smoothstep(200.0, 30.0, away));
       float foam = max(bubbles(p + vec2(0.0, uTime * 0.12), amount), wave.y * wave.y * 0.9);
