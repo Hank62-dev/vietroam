@@ -105,7 +105,7 @@ export const PLAN: PlacePlan = {
     },
   ],
   counters: [
-    counter('ca-phe-phin', made.COUNTERS.phin, t('Gọi một ly cà phê phin')), counter('ga-nuong', made.COUNTERS.ga, t('Gọi gà nướng, cơm lam')), counter('bun-do', made.COUNTERS.bun, t('Gọi một tô bún đỏ')), { id: 'town-stall', position: [made.STALL[0], UP, made.STALL[2] + 1], radius: 2.4, prompt: t('Mua cà phê, nước, bánh mì'), action: { type: 'take', itemIds: ['ca-phe', 'nuoc-suoi', 'banh-mi'] } },
+    counter('ca-phe-phin', [made.COUNTERS.phin[0] + 1.5, made.COUNTERS.phin[1], made.COUNTERS.phin[2]], t('Gọi một ly cà phê phin')), counter('ga-nuong', made.COUNTERS.ga, t('Gọi gà nướng, cơm lam')), counter('bun-do', made.COUNTERS.bun, t('Gọi một tô bún đỏ')), { id: 'town-stall', position: [made.STALL[0], UP, made.STALL[2] + 1], radius: 2.4, prompt: t('Mua cà phê, nước, bánh mì'), action: { type: 'take', itemIds: ['ca-phe', 'nuoc-suoi', 'banh-mi'] } },
     { id: 'gongs', position: made.GONGS, radius: 1.9, prompt: t('Gõ chiêng'), action: { type: 'strike' } },
   ],
   guide: {
