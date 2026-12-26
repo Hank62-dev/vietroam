@@ -35,14 +35,14 @@ export const shapeOf = ({ land, blocks, grounds, karst: rocks }: Stage): WorldSh
 
 /** Fills in everything that is the same at every destination. */
 export function createRegion(plan: PlacePlan) {
-  const { id, stage, spots, sketches, landmarks, guide, foods } = plan, { land } = stage, stops = stage.boats?.ferry?.stops, onSand = plan.onSand ?? (() => false)
+  const { id, stage, spots, sketches, landmarks, guide, foods } = plan, { land } = stage, stops = stage.boats?.ferry?.stops, rail = !!stage.boats?.ferry?.rail, onSand = plan.onSand ?? (() => false)
   const people: Npc[] = [{ ...guide.npc, lines: guideLines(id, guide.npc.id, guide) }, ...plan.people]
   const benches = plan.benches.map(({ at, yaw }): Seat => ({ position: at, yaw, view: { yaw: yaw + 0.55, pitch: 0.14, reach: 3.4 }, pack: [0.6, 0.47, 0.17] })).concat(plan.seats ?? []), tables = mealSeats(stage.tables ?? [])
   const targets: Interactable[] = [
     ...Object.entries(plan.boards).map(([landmarkId, { at }]): Interactable => ({ id: `board-${landmarkId}`, position: at, radius: 2.6, prompt: t('Đọc bảng giới thiệu'), action: { type: 'read', landmarkId } })),
     ...plan.counters,
     ...benches.map(({ position }, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: t('Ngồi nghỉ'), action: { type: 'rest', seat: i } })).filter((_, i) => !plan.benches[i]?.taken),
-    ...(stops ?? []).map(({ ashore }, i): Interactable => ({ id: `boat-${i}`, position: ashore.position, radius: 3.6, prompt: t('Lên thuyền đi {0}', inSentence(stops![(i + 1) % stops!.length]!.name)), action: { type: 'sail', stop: i } })),
+    ...(stops ?? []).map(({ ashore }, i): Interactable => ({ id: `boat-${i}`, position: ashore.position, radius: 3.6, prompt: rail ? t('Lên tàu đi {0}', inSentence(stops![(i + 1) % stops!.length]!.name)) : t('Lên thuyền đi {0}', inSentence(stops![(i + 1) % stops!.length]!.name)), action: { type: 'sail', stop: i } })),
     ...people.filter(({ lines }) => lines).map(({ id: npcId, name, position }): Interactable => ({ id: `talk-${npcId}`, position, radius: 2.4, prompt: t('Nói chuyện với {0}', inSentence(name)), action: { type: 'talk', npcId } })),
   ]
   const sounds: SoundMap = {
@@ -57,7 +57,7 @@ export function createRegion(plan: PlacePlan) {
   return {
     id, name: plan.name, view: plan.view, title: plan.title, goals: plan.goals, arrival: plan.arrival, spots, landmarks, sketches, foods, people, targets, benches, onSand, sounds,
     lost: plan.lost, bike: plan.bike, canDrive: plan.canDrive ?? (() => false), hammockAt: plan.hammockAt ?? (() => null), swell: swellAt,
-    boat: stops && { stops: [...stops] },
+    boat: stops && { stops: [...stops], rail },
     quest: { destinationId: id, guideId: guide.npc.id, sketchIds: sketches.map((sketch) => sketch.id) },
     mealSeat: (foodId: string) => tables.find(({ mealId }) => mealId === foodId)!,
     refuge: (x: number, _: number, z: number) => spots.reduce((best, spot) => (Math.hypot(spot.position[0] - x, spot.position[2] - z) < Math.hypot(best.position[0] - x, best.position[2] - z) ? spot : best)),

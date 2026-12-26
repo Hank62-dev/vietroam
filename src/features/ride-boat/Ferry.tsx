@@ -6,7 +6,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import type { Vec3 } from '@/shared/lib/world'
 import { afloat } from '@/shared/nature/lib/afloat'
 import { useBoat } from './model'
-import { createVoyage, paceAt, type Stop } from './voyage'
+import { createVoyage, paceAt, type Pose, type Stop } from './voyage'
 
 interface Props {
   way: readonly (readonly [x: number, z: number])[]
@@ -16,16 +16,18 @@ interface Props {
   seat: Vec3
   /** Its top speed in metres per second. */
   pace?: number
+  /** It runs on rails at this height, to and fro, and the cars in front of it follow the bends on their own. */
+  rail?: { height: (x: number, z: number) => number; cars: readonly { ahead: number; body: ReactNode }[] }
   children: ReactNode
 }
 
 /** Seconds at a berth before the boat goes on by itself. */
 const STAY = 9
-const floor = new Vector3(), at = { x: 0, z: 0, yaw: 0 }, perch: Perch = { yaw: 0, act: 'look', eye: 1.35, reach: 2.7 }
+const floor = new Vector3(), at: Pose = { x: 0, z: 0, yaw: 0 }, car: Pose = { x: 0, z: 0, yaw: 0 }, perch: Perch = { yaw: 0, act: 'look', eye: 1.35, reach: 2.7 }
 
 /** A boat that takes the player around the bay from stop to stop. Otherwise it waits where the player is. */
-export function Ferry({ way, stops, half, seat, pace, children }: Props) {
-  const boat = useRef<Group>(null), voyage = useMemo(() => createVoyage(way, stops.map(({ berth }) => berth)), [way, stops]), run = useRef({ along: -1, speed: 0, stay: 0 })
+export function Ferry({ way, stops, half, seat, pace, rail, children }: Props) {
+  const boat = useRef<Group>(null), front = useRef<Group>(null), voyage = useMemo(() => createVoyage(way, stops.map(({ berth }) => berth), !!rail), [way, stops, rail]), run = useRef({ along: -1, speed: 0, stay: 0 })
   useEffect(() => () => { if (useBoat.getState().stage !== 'waiting') playerView.carrier = playerView.perch = null }, [])
 
   // Before the player, who may be sitting in it.
@@ -57,16 +59,23 @@ export function Ferry({ way, stops, half, seat, pace, children }: Props) {
       }
     }
     voyage.pose(now.along, at)
-    afloat(on, at.x, at.z, at.yaw, half, gameClock.elapsed, { roll: 0.5 })
-    // Leans a little into its turns, and lifts the bow as it picks up speed.
-    on.rotation.z += now.speed * 0.0035
+    if (rail) {
+      const shake = 0.012 * Math.min(now.speed / 4, 1), beat = now.along * 0.9
+      on.position.set(at.x, rail.height(at.x, at.z) + shake * Math.abs(Math.sin(beat)), at.z)
+      on.rotation.set(shake * 0.5 * Math.sin(beat * 0.5), at.yaw, 0, 'YXZ')
+      for (const [i, { ahead }] of rail.cars.entries()) { const one = front.current!.children[i]!; voyage.pose(now.along, car, ahead); one.position.set(car.x, rail.height(car.x, car.z), car.z); one.rotation.y = car.yaw; one.userData.speed = now.speed * (at.back ? -1 : 1) }
+    } else {
+      afloat(on, at.x, at.z, at.yaw, half, gameClock.elapsed, { roll: 0.5 })
+      // Leans a little into its turns, and lifts the bow as it picks up speed.
+      on.rotation.z += now.speed * 0.0035
+    }
     on.updateMatrixWorld()
     if (useBoat.getState().stage !== 'waiting') {
       floor.set(...seat).applyMatrix4(on.matrixWorld)
       playerView.carrier = floor
-      perch.yaw = at.yaw - Math.PI / 2
+      perch.yaw = at.yaw + (at.back ? Math.PI / 2 : -Math.PI / 2)
       playerView.perch = perch
     } else if (Math.hypot(at.x - x, at.z - z) < 24) { const c = Math.abs(Math.cos(at.yaw)), s = Math.abs(Math.sin(at.yaw)); obstacles.push({ x: at.x, z: at.z, halfX: c * half[0] + s * half[1], halfZ: s * half[0] + c * half[1] }) }
   }, -60)
-  return <group ref={boat}>{children}</group>
+  return <><group ref={boat}>{children}</group>{rail && <group ref={front}>{rail.cars.map(({ body }, i) => <group key={i}>{body}</group>)}</group>}</>
 }

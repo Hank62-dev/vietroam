@@ -48,7 +48,17 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
   })
 
   const ferry = stage.boats?.ferry
-  if (ferry) describe(`the boat of ${plan.name}`, () => {
+  if (ferry?.rail) it('runs its train on level ground, clear of everything', () => {
+    const voyage = createVoyage(ferry.way, stops.map(({ berth }) => berth), true), pose = { x: 0, z: 0, yaw: 0 }, { height, cars } = ferry.rail!
+    for (const [i, along] of voyage.stops.entries()) { voyage.pose(along, pose); expect(Math.hypot(pose.x - stops[i]!.berth[0], pose.z - stops[i]!.berth[1]), stops[i]!.name).toBeLessThan(1.6) }
+    for (let along = 0; along <= voyage.length / 2; along += 3) for (const ahead of [0, ...cars.map((car) => car.ahead)]) {
+      voyage.pose(along, pose, ahead)
+      const { x, z } = pose, y = height(x, z), off = y - stage.land.height(x, z)
+      if (off < 0 || off > 0.6) throw new Error(`The rails are ${off.toFixed(2)} m above the ground at ${x.toFixed(0)}, ${z.toFixed(0)}`)
+      for (const { position: [bx, by, bz], size: [w, h, d] } of stage.blocks) if (Math.abs(bx - x) < w / 2 + 1.2 && Math.abs(bz - z) < d / 2 + 1.2 && by < y + 3 && by + h > y + 0.4) throw new Error(`The train runs into something at ${bx.toFixed(1)}, ${bz.toFixed(1)}`)
+    }
+  })
+  else if (ferry) describe(`the boat of ${plan.name}`, () => {
     const voyage = createVoyage(ferry.way, stops.map(({ berth }) => berth)), pose = { x: 0, z: 0, yaw: 0 }
     it('calls at the stops in their order, right at the berths', () => {
       expect([...voyage.stops].sort((a, b) => a - b)).toEqual(voyage.stops)

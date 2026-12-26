@@ -12,16 +12,19 @@ import type { Vec3 } from '@/shared/lib/world'
 import { afloat } from '@/shared/nature/lib/afloat'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 import { courseOf } from './fleet'
-import type { Stage } from './plan'
+import type { Guest, Stage } from './plan'
 
-function Boatman({ at, look, act, turn = 0, seed }: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work'; turn?: number; seed: number }) {
+function Boatman({ at, look, act, turn = 0, seed }: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work' | 'sit'; turn?: number; seed: number }) {
   const motion = useRef<Motion>({ speed: 0, grounded: true, act })
   return <group position={at} rotation-y={turn - Math.PI / 2}><Suspense><Person look={look} motion={motion} offset={seed} /></Suspense></group>
 }
 
+const Guests = ({ of, seed }: { of: readonly Guest[]; seed: number }) => of.map(({ at, turn }, k) => <Boatman key={k} at={at} turn={turn} look={{ ...someone(seed + k * 7), hat: false }} act="sit" seed={seed + k} />)
+
 /** Boats at anchor, boats under way, and the one that takes the player along. */
 export function Boats({ models, fleet, ferry }: NonNullable<Stage['boats']>) {
-  const boats = useRef<Group>(null), shapes = useMemo(() => Object.fromEntries(Object.entries(models).map(([kind, build]) => [kind, merge(build())])), [models])
+  const rail = ferry?.rail, boats = useRef<Group>(null), shapes = useMemo(() => Object.fromEntries(Object.entries(models).map(([kind, build]) => [kind, merge(build())])), [models])
+  const train = useMemo(() => rail && { height: rail.height, cars: rail.cars.map(({ ahead, kind, guests }, i) => ({ ahead, body: <><mesh geometry={shapes[kind]} material={surfaceMaterial} castShadow receiveShadow />{i === 0 && rail.Steam && <rail.Steam />}{guests && <Guests of={guests} seed={i * 40 + 940} />}</> })) }, [rail, shapes])
   useFrame(() => {
     const time = gameClock.elapsed, { x: px, z: pz } = playerView.position
     for (const [i, vessel] of fleet.entries()) {
@@ -33,14 +36,15 @@ export function Boats({ models, fleet, ferry }: NonNullable<Stage['boats']>) {
   return (
     <>
       <group ref={boats}>
-        {fleet.map(({ kind, crew }, i) => (
+        {fleet.map(({ kind, crew, guests }, i) => (
           <group key={i}>
             <mesh geometry={shapes[kind]} material={surfaceMaterial} castShadow receiveShadow />
             {crew !== undefined && <Boatman at={[-0.9, 0.05, 0]} look={{ ...someone(crew * 31 + 800), hat: true }} act="work" seed={crew} />}
+            {guests?.map((at, k) => <Boatman key={k} at={[...at]} look={{ ...someone(i * 17 + k * 5 + 860), hat: false }} act="sit" seed={i + k} />)}
           </group>
         ))}
       </group>
-      {ferry && <Ferry way={ferry.way} stops={ferry.stops} half={ferry.half} seat={ferry.seat} pace={ferry.pace}><mesh geometry={shapes[ferry.kind]} material={surfaceMaterial} castShadow receiveShadow /><Boatman {...ferry.crew} seed={2} /></Ferry>}
+      {ferry && <Ferry way={ferry.way} stops={ferry.stops} half={ferry.half} seat={ferry.seat} pace={ferry.pace} rail={train}><mesh geometry={shapes[ferry.kind]} material={surfaceMaterial} castShadow receiveShadow />{ferry.guests && <Guests of={ferry.guests} seed={900} />}{ferry.crew && <Boatman {...ferry.crew} seed={2} />}</Ferry>}
     </>
   )
 }

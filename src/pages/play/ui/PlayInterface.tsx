@@ -39,7 +39,7 @@ function testSpots(): Spot[] {
     ...targets.filter(({ action }) => action.type === 'taste').map(({ id, prompt, position }) => ({ id, name: prompt, position, yaw: Math.PI })),
     ...targets.filter(({ action }) => action.type === 'rest').slice(0, 1).map(({ position }) => beside('bench', t('Ghế đá'), position)),
     ...sketches.map(({ id, title, stand, shot }) => ({ id, name: t('Góc vẽ: {0}', title), position: stand, yaw: shot.yaw })),
-    ...targets.flatMap(({ id, action, position }) => (action.type === 'sail' ? [{ id, name: t('Bến: {0}', region().boat!.stops[action.stop]!.name), position, yaw: 0 }] : [])),
+    ...targets.flatMap(({ id, action, position }) => (action.type === 'sail' ? [{ id, name: region().boat!.rail ? t('Ga: {0}', region().boat!.stops[action.stop]!.name) : t('Bến: {0}', region().boat!.stops[action.stop]!.name), position, yaw: 0 }] : [])),
     ...targets.filter(({ action }) => action.type === 'board').map(({ id, position }) => ({ id, name: t('Sân ga: {0}', id), position, yaw: 0 })),
   ]
 }
@@ -75,7 +75,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
           {!aboard && !riding && !swimming && !rowing && <InteractPrompt onAct={act} />}
           <MovePanel />
           <FairPanel />
-          {boat && <BoatPanel stops={boat.stops} />}
+          {boat && <BoatPanel stops={boat.stops} rail={boat.rail} />}
           {cable && <RidePanel platforms={cable.platforms} />}
           <News high />
         </>

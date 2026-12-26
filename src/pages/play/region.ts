@@ -40,7 +40,7 @@ export interface Region {
   /** The chair where a dish is eaten. */
   mealSeat: (foodId: string) => Seat
   /** Where the sailing boat calls. */
-  boat?: { stops: { name: string }[] }
+  boat?: { stops: { name: string }[]; rail?: boolean }
   cable?: { platforms: Parameters<typeof RidePanel>[0]['platforms'] }
   /** Where the player's motorbike waits at the start, if there are roads. */
   bike?: { position: Vec3; yaw: number }

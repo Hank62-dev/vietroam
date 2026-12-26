@@ -33,6 +33,9 @@ export interface Parked { at: Vec3; yaw: number; paint: string }
 export interface Walk { points: Vec3[]; /** How many. */ count: number; seed: number; hours?: Hours; /** Metres to the side of the line. */ wide?: number; look?: Partial<Look> }
 
 /** Everything one can see. */
+/** Somebody on a bench of a vehicle; `turn` 0 looks ahead. */
+export interface Guest { at: Vec3; turn: number }
+
 export interface Stage {
   land: Land
   blocks: Block[]
@@ -43,6 +46,8 @@ export interface Stage {
   grounds?: () => Ground[]
   plants?: { make: () => Plant; spots: readonly PlantSpot[] }[]
   woods?: readonly Tree[][]
+  /** The woods are pines. */
+  pines?: boolean
   /** Where blades of grass grow. */
   grass?: (x: number, z: number) => boolean
   /** Rice and other things that grow there instead. */
@@ -60,7 +65,7 @@ export interface Stage {
     models: Record<string, () => BufferGeometry[]>
     fleet: readonly Vessel[]
     /** The boat the player can ride. */
-    ferry?: { way: readonly (readonly [x: number, z: number])[]; stops: readonly Stop[]; kind: string; half: readonly [number, number]; seat: Vec3; pace: number; /** Whoever steers or rows. */ crew: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work'; turn?: number } }
+    ferry?: { way: readonly (readonly [x: number, z: number])[]; stops: readonly Stop[]; kind: string; half: readonly [number, number]; seat: Vec3; pace: number; /** Others who sit there and come along. */ guests?: readonly Guest[]; /** Whoever steers or rows. */ crew?: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work'; turn?: number }; /** A train instead of a boat: the rails, and the cars in front of the one with the player, by the name of their model. */ rail?: { height: (x: number, z: number) => number; cars: readonly { ahead: number; kind: string; guests?: readonly Guest[] }[]; /** Comes out of the first of them. */ Steam?: ComponentType } }
   }
   /** Lamps the water mirrors. */
   glints?: readonly { at: Vec3; paint?: Vec3 }[]

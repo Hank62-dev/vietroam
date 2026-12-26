@@ -10,6 +10,8 @@ export interface Vessel {
   round?: { rx: number; rz: number; /** Metres per second; negative the other way round. */ speed: number; start: number }
   /** Somebody rows it: a number for who it is. */
   crew?: number
+  /** People sit in it, there. */
+  guests?: readonly (readonly [x: number, y: number, z: number])[]
 }
 
 /** Where a boat is, and where its bow points. */
