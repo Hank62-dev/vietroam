@@ -187,7 +187,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Mã Pí Lèng: đường đèo có xe chạy, xóm nhà trình tường, ruộng tam giác mạch, lối ngoằn ngoèo xuống sông, thuyền qua hẻm Tu Sản; ba tranh, hai món, bốn bảng giới thiệu
 - [x] Sa Pa: thị trấn với nhà thờ đá, bản nhuộm chàm, suối có guồng nước, cầu treo, ruộng bậc thang đi lên tới đỉnh, sương sớm trong thung lũng; ba tranh, hai món, bốn bảng giới thiệu
 - [x] Huế: bờ nam sông Hương với hàng quán và phố, thuyền rồng ghé ba bến, cầu Trường Tiền sáu nhịp lên đèn ban đêm, Kỳ Đài và tường thành, hồ sen, Ngọ Môn lên được tới lầu Ngũ Phụng, điện Thái Hòa, chùa Thiên Mụ trên đồi; ba tranh, hai món (bún bò, cơm hến)
-- [ ] Đà Nẵng
+- [x] Đà Nẵng: bờ sông Hàn, Cầu Rồng đi bộ và chạy xe qua được, buổi tối rồng phun lửa rồi phun nước, biển Mỹ Khê với thuyền thúng, Ngũ Hành Sơn có hang nắng rọi xuống và sân chùa trên núi, làng đá Non Nước, tượng Quan Âm ở Sơn Trà nhìn từ xa; thuyền ghé ba bến; ba tranh, hai món (mì Quảng, bánh tráng cuốn thịt heo). Ông chưa từng tới, tranh vẽ theo lời bác thợ đá
 - [ ] Hội An
 - [ ] Buôn Ma Thuột
 - [ ] Đà Lạt
@@ -218,6 +218,16 @@ Tư liệu cho Huế:
 - Cầu Trường Tiền: https://baolamdong.vn/cau-truong-tien-ve-dep-va-lich-su-bieu-tuong-cua-hue-401885.html, https://nhandan.vn/cau-truong-tien-se-ve-mau-cu-post966174.html
 - Bún bò, cơm hến: https://vnexpress.net/bon-mon-bun-noi-danh-xu-hue-4524071.html, https://daidoanket.vn/com-hen-xu-hue-10297212.html
 - Trong game khoảng cách bị thu ngắn: chùa Thiên Mụ thật ra cách Kinh thành vài cây số, cầu dài khoảng 400 m.
+
+Tư liệu cho Đà Nẵng:
+
+- Cầu Rồng 666 m, 19/7/2009 đến 29/3/2013, phun lửa và nước 21 giờ cuối tuần: https://vnexpress.net/nhung-cay-cau-doc-dao-o-da-nang-2655809.html, https://danangfantasticity.com/en/cac-cay-cau/cau-rong
+- Ngũ Hành Sơn, di tích quốc gia đặc biệt 2018, động Huyền Không: https://www.vietnamplus.vn/danh-thang-ngu-hanh-son-tuyet-tac-cua-thien-nhien-post915498.vnp, https://vnexpress.net/chon-than-tien-o-ngu-hanh-son-2864701.html, https://baophapluat.vn/bang-khuang-dong-huyen-khong-post63999.html
+- Làng đá Non Nước, di sản phi vật thể quốc gia 2014, tuổi nghề mỗi nơi ghi một khác: https://tuoitre.vn/ngu-hanh-son-danh-thang-nui-da-ky-la-vang-danh-nghe-da-20171014144843338.htm, https://daidoanket.vn/bao-ton-nghe-thuat-dieu-khac-da-non-nuoc-o-lang-nghe-hon-300-nam.html
+- Voọc chà vá chân nâu, tượng Quan Âm 67 m: https://www.sggp.org.vn/ket-qua-nghien-cuu-moi-nhat-hien-trang-vooc-cha-va-chan-nau-tai-ban-dao-son-tra-post435220.html, https://www.vietnamplus.vn/chiem-nguong-ngoi-chua-linh-ung-tuyet-dep-nam-tren-ban-dao-son-tra/865251.vnp. Danh hiệu "cao nhất" không còn đúng nên không đưa vào game.
+- Đò ngang trước khi có cầu, bến Hà Thân: https://baophapluat.vn/ben-do-ha-than-post79207.html
+- Mì Quảng, di sản phi vật thể quốc gia 8/2024: https://www.vietnamplus.vn/my-quang-duoc-cong-nhan-la-di-san-van-hoa-phi-vat-the-quoc-gia-post970227.vnp. Bánh tráng cuốn thịt heo: https://vnexpress.net/dam-da-banh-trang-cuon-thit-heo-2321825.html
+- Trong game khoảng cách bị thu ngắn: Ngũ Hành Sơn thật ra cách Cầu Rồng một quãng xa, và tối nào rồng cũng diễn.
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
