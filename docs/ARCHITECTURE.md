@@ -89,6 +89,21 @@ Câu tiếng Việt trong code cũng là khóa: `t('Còn {0} địa danh chưa c
 
 `questStep` suy ra bước hiện tại từ save, không lưu bước riêng nên không thể lệch nhau: tìm sổ → gặp bác Tư → ba góc vẽ → quay lại → xong. HUD, cột sáng và lời thoại đều đọc từ đây. Mỗi `Npc` có hàm `lines(save)` trả về danh sách câu; câu trả lời của người chơi có thể rẽ sang danh sách khác.
 
+### Việc giúp người
+`entities/task` giữ một việc (`Task`): ai nhờ, dẫn tới trang ký họa nào, làm gì (`craft`), ở những chỗ nào (`at`). Tiến độ nằm trong save: `tasks` là một bit cho mỗi chỗ đã làm, `doneTaskIds` là việc đã xong. Trạng thái (`new`, `active`, `ready`, `done`) luôn tính ra từ đó. Trang nào đã tô màu thì coi như việc của nó đã xong, để save cũ không mất gì.
+
+- Mỗi nơi khai báo việc trong `tasks.ts` cạnh `plan.ts`, một việc cho mỗi trang ký họa. `test/tasks.test.ts` và `test/journey.ts` kiểm tra đủ việc, chỗ làm đứng được, và có nước trước mặt người câu cá.
+- `pages/play/favours.ts` nối việc với cuộc chơi: lời thoại, mục tiêu, cột sáng, khóa góc vẽ, và chuỗi động tác (`MOVES`), ví dụ trồng cây là cuốc, đặt cây rồi tưới.
+- `features/do-task` vẽ đồ vật trước và sau khi làm, con dê đi theo dấu chân, dây câu, và bảng kỹ năng cho câu cá và gõ nhịp. `skill.ts` chạy theo đồng hồ game.
+- Động tác tay viết trong `entities/character/figure.ts`: hai tay với tới đúng chỗ (IK), người tự bước tới vừa tầm (`Deed.at`).
+- `?debug&helped` coi như mọi việc đã xong, để thử thẳng góc vẽ.
+
+### Thế giới tô màu
+Nơi nào chưa tới là tranh chì, tới rồi mới lên màu. `entities/paint` giữ một lưới 128 × 128 ô trên mặt đất và một lượt vẽ biến hình thành nét chì; `pages/play/paint.ts` quyết định việc nào làm màu loang tới đâu. Lưới lưu trong save (`painted`). Tắt được trong cài đặt.
+
+### Mặt lát và mép trang
+Mặt lát, thảm, bậc thềm chỉ là hình vẽ, cao hơn đất vài phân. `character-world.ts` có `lift(feet)` để nâng hình người lên đúng mặt lát mà không đụng tới vật lý; `move()` giữ người chơi trong `edge`, mép của trang vẽ.
+
 ### Nhân vật
 
 `entities/character` ghép người từ khối nhỏ có màu theo đỉnh (`shared/lib/mesh-kit.ts`): một thân và tám khúc tay chân xoay theo tốc độ đi. Người chơi (`traveller.ts`) làm theo bản thiết kế trang phục; người dân dùng `Outfit` đơn giản hơn.

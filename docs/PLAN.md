@@ -266,7 +266,17 @@ Tư liệu cho TP.HCM (các nơi được kéo lại gần nhau hơn ngoài đ�
 - Nhà Rồng: [Nhân Dân](https://nhandan.vn/ocop/tu-ben-nha-rong-ten-nguoi-sang-mai-post884609.html), [Wikipedia](https://en.wikipedia.org/wiki/Dragon_House_(Ho_Chi_Minh_City)). Cầu Mống: [PLO](https://plo.vn/cay-cau-kien-truc-co-nhat-tphcm-xuong-cap-nghiem-trong-post452578.html).
 - Cơm tấm: [Tuổi Trẻ](https://tuoitre.vn/com-tam-sai-gon-tu-binh-dan-den-sang-trong-20180521123447473.htm). Hủ tiếu gõ: [VnExpress](https://vnexpress.net/hu-tieu-go-loc-coc-dem-khuya-2961749.html). Cà phê vợt: [VnExpress](https://vnexpress.net/ca-phe-vot-o-sai-gon-2877860.html).
 
-### M9. Soát lại toàn bộ game
+### M9. Giúp người, tô màu, và soát lại toàn bộ game
+
+**Điểm nhấn của game:** thế giới là một trang ký họa. Chỗ chưa tới chỉ có nét chì, và màu loang ra từ chính việc mình làm cho nơi đó: đi tới, nói chuyện, ăn một món, giúp một người, tìm ra góc vẽ. Người chơi luôn thấy phía trước còn chỗ chưa có màu, nên luôn có lý do đi tiếp.
+
+**Vòng chơi:** gặp người hướng dẫn → được chỉ tới ba người đang cần giúp → làm việc thật bằng tay → họ chỉ chỗ ông từng ngồi vẽ → chụp cho khớp → màu loang ra → con dấu.
+
+- [x] Thế giới tô màu, phần trăm đã lên màu cho mỗi nơi
+- [x] 36 việc ở 12 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
+- [x] Câu cá có bốn bước: quăng, chờ phao chìm, giật đúng lúc, thu dây mà không để đứt; việc gõ nhịp canh kim vào giữa
+- [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
+- [ ] Việc cho Cái Răng và Phú Quốc
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
 
 ## 5. Rủi ro chính
