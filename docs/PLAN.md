@@ -168,6 +168,8 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [x] Test: đi bộ mọi lối trong hang, trên đỉnh, ở làng chài; tuyến thuyền không chạm đá
 - [x] Tràng An (Ninh Bình): thuyền chèo tay đi vòng qua hai hang, Phủ Khống, đình giữa hồ, leo Hang Múa tới con rồng đá; ba tranh, hai món, bốn bảng giới thiệu
 - [x] Hà Nội: hồ Gươm với Tháp Rùa, cầu Thê Húc, đền Ngọc Sơn; phố cổ; Văn Miếu; xe cộ chạy quanh hồ; ba tranh, hai món, bốn bảng giới thiệu
+- [x] Rùa Vàng ở hồ Gươm: ban ngày nổi lên gần tháp, ban đêm phát sáng và ngậm gươm theo truyền thuyết. Cô Nhàn kể về Cụ Rùa thật, mất năm 2016, dài 2,08 m ([Mekong ASEAN](https://mekongasean.vn/ha-noi-ngam-nhung-tieu-ban-rua-ho-guom-trung-bay-o-den-ngoc-son-27808.html))
+- [x] Trang phục vùng miền: áo dài ở Huế, Hội An, Hà Nội; áo bà ba ở miền Tây; đồ Mông ở Sa Pa, Hà Giang; đồ Ê Đê ở Buôn Ma Thuột
 
 Tư liệu cho Tràng An, kiểm lại nguồn trước khi viết thành lời trong game:
 

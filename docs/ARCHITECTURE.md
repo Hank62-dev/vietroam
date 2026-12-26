@@ -43,6 +43,8 @@ Mỗi điểm đến là một slice `widgets/region-*`, nạp bằng `import()`
 
 Từ điểm đến khác bay sang thì cũng có đoạn bay này, với tên nơi vừa tới thay cho logo.
 
+Phim được chép từng khung lên card đồ họa. Có trình duyệt quên lật khung hình, nên `film.ts` so khung đầu tiên với bản do trang tự vẽ rồi mới quyết định có xoay lại không.
+
 ### Kiểm thử không có card đồ họa
 
 Máy của GitHub phải tự vẽ hình bằng CPU, mỗi hình ở bãi biển mất khoảng mười giây. Vì vậy test ở đó mở game với `?debug&rest=600` (`shared/lib/pace.ts`): chỉ vẽ hai hình đầu và các tấm ảnh người chơi chụp, còn game vẫn chạy đủ tốc độ. Chạy `SOFTWARE=1 pnpm test:e2e` để thử điều kiện này trên máy mình.
@@ -102,11 +104,15 @@ Câu tiếng Việt trong code cũng là khóa: `t('Còn {0} địa danh chưa c
 Nơi nào chưa tới là tranh chì, tới rồi mới lên màu. `entities/paint` giữ một lưới 128 × 128 ô trên mặt đất và một lượt vẽ biến hình thành nét chì; `pages/play/paint.ts` quyết định việc nào làm màu loang tới đâu. Lưới lưu trong save (`painted`). Tắt được trong cài đặt.
 
 ### Mặt lát và mép trang
-Mặt lát, thảm, bậc thềm chỉ là hình vẽ, cao hơn đất vài phân. `character-world.ts` có `lift(feet)` để nâng hình người lên đúng mặt lát mà không đụng tới vật lý; `move()` giữ người chơi trong `edge`, mép của trang vẽ.
+Tấm lát, thảm và bậc thềm sát đất chỉ là hình vẽ. `character-world.ts` có `lift(feet)` để nâng hình người lên đúng mặt lát mà không đụng tới vật lý; `move()` giữ người chơi trong `edge`, mép của trang vẽ.
+
+Sàn cao thì phải cứng thật. `floorsOf()` trong `shared/nature/lib/paving.ts` đi qua mọi khối đã vẽ, tự tìm sàn gỗ, cầu tàu, nền nhà rồi dựng mặt đứng cho chúng, thêm vách ẩn ở mép và dốc ẩn ở mép thấp. Chỗ nào khối va chạm hay cầu thang đã đỡ thì bỏ qua. `test/firm-ground.ts` thả người xuống các sàn của từng nơi và báo nếu ai lún.
 
 ### Nhân vật
 
-`entities/character` ghép người từ khối nhỏ có màu theo đỉnh (`shared/lib/mesh-kit.ts`): một thân và tám khúc tay chân xoay theo tốc độ đi. Người chơi (`traveller.ts`) làm theo bản thiết kế trang phục; người dân dùng `Outfit` đơn giản hơn.
+`entities/character` chạy người Rocketbox đã đóng gói trong `assets/`: mỗi người có ba mức chi tiết và dùng chung một tập chuyển động. `figure.ts` trộn chuyển động, đặt tay chân theo việc đang làm (chèo, cuốc, chặt, câu, nằm võng, kể chuyện, vẫy, cúi chào) và đổi màu vải ngay trong shader.
+
+Trang phục vùng miền là các thân `local-*` do `scripts/assets/locals.py` may. Vải của chúng màu xám có nếp gấp, đánh dấu hồng tím cho áo và xanh ngọc cho quần, nên một bộ nhuộm được mọi màu qua `Look.shirt` và `Look.trousers`. `inDress()` trong `features/locals/folk.ts` cho một phần người qua lại mặc đồ của vùng đó. Thân chỉ tải khi có người mặc.
 
 ### Tương tác
 
