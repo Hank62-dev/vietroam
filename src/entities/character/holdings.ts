@@ -2,7 +2,7 @@ import { BufferAttribute, Mesh, MeshStandardMaterial, type BufferGeometry } from
 import { ball, box, capsule, cone, merge, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 
 /** Things for the hands. Food and drinks stand on their grip and point up; tools have their grip at the origin and reach along -z. */
-export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth'
+export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds'
 
 const WOOD = '#9a6a3c', IRON = '#6d757a', EDGE = '#d6dcdf', AHEAD = Math.PI / 2
 const handle = (long: number, thick: number) => rod(thick, thick * 0.92, long, WOOD, { at: [0, 0, 0.08 - long / 2], turn: [AHEAD, 0, 0] }, 10)
@@ -31,6 +31,7 @@ const SHAPES: Record<Holding, () => ReturnType<typeof box>[]> = {
   // Both hang from their upper edge.
   'lantern': () => [turned([[0.02, 0.36], [0.13, 0.3], [0.22, 0.17], [0.22, 0.09], [0.13, -0.05], [0.03, -0.1]], '#d9382c', { at: [0, -0.42, 0] }, 14), rod(0.07, 0.07, 0.03, WOOD, { at: [0, -0.08, 0] }, 10), rod(0.05, 0.05, 0.025, WOOD, { at: [0, -0.51, 0] }, 10), rod(0.004, 0.012, 0.2, '#c23a2c', { at: [0, -0.62, 0] }, 6), ring(0.05, 0.004, WOOD, { at: [0, -0.02, 0] }, 12, Math.PI)],
   'cloth': () => Array.from({ length: 5 }, (_, i) => box(0.13, 0.9, 0.018, '#2c3f73', { at: [(i - 2) * 0.12, -0.45, (i % 2) * 0.03], turn: [0, i % 2 ? 0.2 : -0.2, 0] })),
+  'gourds': () => [rod(0.005, 0.005, 0.34, '#d8d0b8', { at: [0, -0.16, 0] }, 4), ball(0.13, '#c8752c', { at: [0, -0.4, 0], scale: [1, 0.72, 1] }, 12), rod(0.012, 0.018, 0.06, '#6a6a3a', { at: [0, -0.29, 0] }, 6), ball(0.075, '#d39a34', { at: [0.13, -0.32, 0], scale: [1, 1.35, 1] }, 9), ...Array.from({ length: 5 }, (_, i) => cone(0.02, 0.13, '#6a8f48', { at: [0.13 + Math.cos(i * 1.26) * 0.025, -0.18, Math.sin(i * 1.26) * 0.025] }, 4))],
   'mallet': () => [rod(0.011, 0.013, 0.3, WOOD, { at: [0, 0, -0.1], turn: [AHEAD, 0, 0] }, 9), ball(0.042, '#e6d9bf', { at: [0, 0, -0.27] }, 12)],
   'paddle': () => [handle(1.0, 0.016), soft(0.17, 0.02, 0.42, '#b98450', { at: [0, 0, -1.08] })],
 }
