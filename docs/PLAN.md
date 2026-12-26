@@ -165,7 +165,7 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [x] Thuyền buồm nâu chạy vòng ba bến, ngồi ngắm vịnh, lên bờ ở bến nào cũng được
 - [x] Ba tranh, hai món ăn, năm địa danh có nguồn, con dấu Hạ Long, bay vào vịnh khi tới nơi
 - [x] Test: đi bộ mọi lối trong hang, trên đỉnh, ở làng chài; tuyến thuyền không chạm đá
-- [ ] Tràng An (Ninh Bình)
+- [x] Tràng An (Ninh Bình): thuyền chèo tay đi vòng qua hai hang, Phủ Khống, đình giữa hồ, leo Hang Múa tới con rồng đá; ba tranh, hai món, bốn bảng giới thiệu
 - [ ] Hà Nội
 
 Tư liệu cho Tràng An, kiểm lại nguồn trước khi viết thành lời trong game:
