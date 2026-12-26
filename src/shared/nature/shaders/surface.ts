@@ -129,6 +129,16 @@ const patternGlsl = /* glsl */ `
       float nets = min(texture(uFoam, sway + uTime * vec2(0.012, 0.008)).g, texture(uFoam, sway.yx * 1.23 - uTime * vec2(0.010, -0.011)).g), grid = max(line(fract(at.x / 0.3) - 0.5, 0.03, pixel.x / 0.3), line(fract(at.y / 0.3) - 0.5, 0.03, pixel.y / 0.3)) * smoothstep(0.12, 0.03, pixel.x);
       color *= (0.72 + 0.12 * grid) * (1.0 + 2.2 * nets); glow = color * uNight * 0.85;
       bump = vec3((vec2(noise(at * 1.7 + uTime * 0.5), noise(at * 1.7 - uTime * 0.45 + 9.0)) - 0.5) * 0.22, 0.05);
+    } else if ${is('rice')} {
+      // Ears close to one another, seen from above
+      float ears = noise(at * vec2(5.0, 9.0)), fine = noise(at * 23.0);
+      color *= mix(1.0, 0.55 + 0.6 * ears + 0.4 * fine, smoothstep(0.5, 0.02, max(pixel.x, pixel.y))) * (0.82 + 0.36 * noise(at * 0.23));
+      bump = vec3((vec2(noise(at * 9.0), noise(at * 9.0 + 17.0)) - 0.5) * 0.9 * smoothstep(0.3, 0.02, max(pixel.x, pixel.y)), 0.92);
+    } else if ${is('paddy')} {
+      // Still water over mud, with rows of seedlings
+      vec2 row = fract(at / vec2(0.28, 0.24)) - 0.5; float sprout = smoothstep(0.2, 0.12, length(row + 0.25 * (noise(at * 3.0) - 0.5))) * smoothstep(0.12, 0.03, max(pixel.x, pixel.y));
+      color = mix(color * 0.45, vec3(0.13, 0.25, 0.05), max(sprout, 0.22 * smoothstep(0.03, 0.2, max(pixel.x, pixel.y))));
+      bump = vec3((vec2(noise(at * 1.3 + uTime * 0.25), noise(at * 1.3 - uTime * 0.2 + 9.0)) - 0.5) * 0.035, mix(0.05, 0.8, sprout));
     } else if ${is('dome')} {
       // Clean panes; green things stand behind them
       float green = noise(at * 0.55) * smoothstep(5.5, 1.0, at.y);
