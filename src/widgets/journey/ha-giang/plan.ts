@@ -66,7 +66,7 @@ export const PLAN: PlacePlan = {
   stage: {
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, karst: { near: NEAR, far: FAR }, woods: [made.WOOD], tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: made.STANDERS, walks: made.WALKS,
     plants: [{ make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }, { make: shrub, spots: made.LEAVES }], traffic: { roads: made.ROADS, parked: made.PARKED },
-    boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 5, crew: { at: [-2.1, 0.12, 0], look: { body: 'male-adult-09', shirt: '#2c3a5a', trousers: '#22262b', tan: 0.7 }, act: 'work' } } },
+    boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 5, crew: { at: [-2.1, 0.12, 0], look: { body: 'male-adult-09', shirt: '#2c3a5a', trousers: '#22262b', tan: 0.7 }, act: 'scull' } } },
   },
   spots: [
     { id: 'dung-chan', name: t('Chỗ dừng chân trên đèo'), position: [LOOKOUT.x - 2, TOP + 0.02, -20], yaw: -Math.PI / 2 }, { id: 'xom', name: t('Xóm trên đèo'), position: [YARD.x + 7, TOP, -22], yaw: Math.PI / 2 }, { id: 'loi-xuong', name: t('Lối xuống sông'), position: [roadX(58) + 1, TOP + 1.6, 57], yaw: -Math.PI / 2 },

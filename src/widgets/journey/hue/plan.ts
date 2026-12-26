@@ -69,7 +69,7 @@ export const PLAN: PlacePlan = {
   stage: {
     Modern: BridgeLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: tree, spots: made.TREES }, { make: temple, spots: made.FRANGIPANIS }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
-    boats: { models: { dragon: dragonBoat, boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'dragon', half: DRAGON_HALF, seat: [2.2, 0.5, 0.62], pace: 4.2, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#3a3f57', trousers: '#1f2229', tan: 0.6 }, act: 'work' } } },
+    boats: { models: { dragon: dragonBoat, boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'dragon', half: DRAGON_HALF, seat: [2.2, 0.5, 0.62], pace: 4.2, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#3a3f57', trousers: '#1f2229', tan: 0.6 }, act: 'scull' } } },
   },
   spots: [
     { id: 'bo-nam', name: t('Bờ nam sông Hương'), position: [4, UP, 47], yaw: 0 }, { id: 'ngo-mon', name: t('Trước Ngọ Môn'), position: [0, UP, -101], yaw: 0 }, { id: 'lau-ngu-phung', name: t('Trên lầu Ngũ Phụng'), position: [-9.4, made.TOP, made.NOON[2] + 11], yaw: Math.PI },

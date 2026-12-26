@@ -82,7 +82,7 @@ export const PLAN: PlacePlan = {
         boat: rowingBoat, kitchen: kitchenBoat, fruit: fruitBoat, khom: () => cargoBoat('khom', '#6a4a34', '#a08a5c', 1), bi: () => cargoBoat('bi', '#4a5a52', '#8f9a9c', 2), 'dua-hau': () => cargoBoat('dua-hau', '#7a5236', '#9a7a4a', 3), 'bap-cai': () => cargoBoat('bap-cai', '#3f6270', '#a5684a', 4),
         khoai: () => cargoBoat('khoai', '#5f4634', '#8f9a9c', 5), hanh: () => cargoBoat('hanh', '#4f6a4a', '#a08a5c', 6), 'la-dua': () => cargoBoat('la-dua', '#6f5a44', '#9a7a4a', 7),
       },
-      fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [0.5, 0.42, 0], pace: 4.2, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-12', shirt: '#3a3342', trousers: '#23252c', tan: 0.65, hat: true }, act: 'row' } },
+      fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [0.5, 0.42, 0], pace: 4.2, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-12', shirt: '#3a3342', trousers: '#23252c', tan: 0.65, hat: true }, act: 'scull' } },
     },
   },
   spots: [

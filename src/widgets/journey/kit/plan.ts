@@ -68,7 +68,7 @@ export interface Stage {
     /** Boats like these were already there in grandfather's day: he draws them too, without the people of today. */
     old?: boolean
     /** The boat the player can ride. */
-    ferry?: { way: readonly (readonly [x: number, z: number])[]; stops: readonly Stop[]; kind: string; half: readonly [number, number]; seat: Vec3; pace: number; /** Others who sit there and come along. */ guests?: readonly Guest[]; /** Whoever steers or rows. */ crew?: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work'; turn?: number }; /** A train instead of a boat: the rails, and the cars in front of the one with the player, by the name of their model. */ rail?: { height: (x: number, z: number) => number; cars: readonly { ahead: number; kind: string; guests?: readonly Guest[] }[]; /** Comes out of the first of them. */ Steam?: ComponentType } }
+    ferry?: { way: readonly (readonly [x: number, z: number])[]; stops: readonly Stop[]; kind: string; half: readonly [number, number]; seat: Vec3; pace: number; /** Others who sit there and come along. */ guests?: readonly Guest[]; /** Whoever steers or rows. */ crew?: { at: Vec3; look: Look; act: 'scull' | 'breathe'; turn?: number }; /** A train instead of a boat: the rails, and the cars in front of the one with the player, by the name of their model. */ rail?: { height: (x: number, z: number) => number; cars: readonly { ahead: number; kind: string; guests?: readonly Guest[] }[]; /** Comes out of the first of them. */ Steam?: ComponentType } }
   }
   /** Lamps the water mirrors. */
   glints?: readonly { at: Vec3; paint?: Vec3 }[]

@@ -20,7 +20,7 @@ const atSea = FLEET.flatMap(({ lamps }) => (lamps ? [{ at: [0, 3.1, 0] as [numbe
 const glints: (Glint & { away: number })[] = [...atSea, ...VENUE_GLINTS.map((glint) => ({ ...glint, away: 0 }))]
 
 function Crew({ seed }: { seed: number }) {
-  const motion = useRef<Motion>({ speed: 0, grounded: true, act: 'work' })
+  const motion = useRef<Motion>({ speed: 0, grounded: true, act: 'row', holding: 'paddle' })
   return <group position={[-0.32, -0.12, 0]} rotation-y={-Math.PI / 2}><Suspense><Person look={{ ...someone(seed * 31 + 400, 'man'), hat: true }} motion={motion} offset={seed} /></Suspense></group>
 }
 

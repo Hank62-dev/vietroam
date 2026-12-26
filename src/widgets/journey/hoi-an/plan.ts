@@ -73,7 +73,7 @@ export const PLAN: PlacePlan = {
   stage: {
     Modern: DriftingLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
-    boats: { models: { boat: rowingBoat, ghe: greenGhe, coracle }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [0.5, 0.42, 0], pace: 3.8, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-12', shirt: '#7a4a6a', trousers: '#2a2c34', tan: 0.6, hat: true }, act: 'row' } } },
+    boats: { models: { boat: rowingBoat, ghe: greenGhe, coracle }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [0.5, 0.42, 0], pace: 3.8, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-12', shirt: '#7a4a6a', trousers: '#2a2c34', tan: 0.6, hat: true }, act: 'scull' } } },
   },
   spots: [
     { id: 'bach-dang', name: t('Bờ sông Hoài'), position: [10, UP, -25.4], yaw: 1.7 }, { id: 'chua-cau', name: t('Trước Chùa Cầu'), position: [-63, UP, MAIN_STREET], yaw: Math.PI / 2 }, { id: 'tran-phu', name: t('Đường Trần Phú'), position: [2, UP, MAIN_STREET], yaw: Math.PI / 2 },

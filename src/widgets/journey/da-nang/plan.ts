@@ -76,7 +76,7 @@ export const PLAN: PlacePlan = {
   stage: {
     Old: Cave, Modern: DragonShow, land, blocks: made.BLOCKS, parts: made.SCENERY, karst: { near: NEAR, far: FAR }, grounds: () => [groundOf(caveRock())], woods: [made.WOOD], grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: temple, spots: made.FRANGIPANIS }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
-    boats: { models: { tour: tourBoat, coracle, ghe: () => ghe('#2f7f9d'), trawler: () => trawler('#1f6f94', '#e8e2d0'), blue: () => trawler('#2f7d55', '#d9e4e6') }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'tour', half: TOUR_HALF, seat: [2.2, 0.5, 0.62], pace: 4.4, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#e8ecee', trousers: '#22303d', tan: 0.6 }, act: 'work' } } },
+    boats: { models: { tour: tourBoat, coracle, ghe: () => ghe('#2f7f9d'), trawler: () => trawler('#1f6f94', '#e8e2d0'), blue: () => trawler('#2f7d55', '#d9e4e6') }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'tour', half: TOUR_HALF, seat: [2.2, 0.5, 0.62], pace: 4.4, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#e8ecee', trousers: '#22303d', tan: 0.6 }, act: 'scull' } } },
   },
   spots: [
     { id: 'bach-dang', name: t('Bờ sông Bạch Đằng'), position: [-34, UP, 71], yaw: -0.6 }, { id: 'my-khe', name: t('Bãi biển Mỹ Khê'), position: onBeach(-38, -129), yaw: 0.6 }, { id: 'ngu-hanh-son', name: t('Chân núi Ngũ Hành Sơn'), position: [112, UP, -40], yaw: 0 },

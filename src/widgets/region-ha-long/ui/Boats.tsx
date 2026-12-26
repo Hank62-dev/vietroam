@@ -25,7 +25,7 @@ const glints: { at: Vec3; paint: Vec3; away: number }[] = [
 const SEAT: Vec3 = [3.5, JUNK.deck, 0.3]
 
 function Rower({ seed }: { seed: number }) {
-  const motion = useRef<Motion>({ speed: 0, grounded: true, act: 'work' })
+  const motion = useRef<Motion>({ speed: 0, grounded: true, act: 'scull', holding: 'oar' })
   return <group position={[0.2, 0.02, 0]} rotation-y={-Math.PI / 2}><Suspense><Person look={{ ...someone(seed * 31 + 800), hat: true }} motion={motion} offset={seed} /></Suspense></group>
 }
 function Helmsman() {

@@ -15,8 +15,8 @@ import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 import { courseOf } from './fleet'
 import type { Guest, Stage } from './plan'
 
-function Boatman({ at, look, act, turn = 0, seed }: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work' | 'sit'; turn?: number; seed: number }) {
-  const motion = useRef<Motion>({ speed: 0, grounded: true, act })
+function Boatman({ at, look, act, turn = 0, seed }: { at: Vec3; look: Look; act: 'scull' | 'row' | 'breathe' | 'sit'; turn?: number; seed: number }) {
+  const motion = useRef<Motion>({ speed: 0, grounded: true, act, holding: act === 'scull' ? 'oar' : act === 'row' ? 'paddle' : null })
   return <group position={at} rotation-y={turn - Math.PI / 2}><Suspense><Person look={look} motion={motion} offset={seed} /></Suspense></group>
 }
 
@@ -37,11 +37,11 @@ export function Boats({ models, fleet, ferry }: NonNullable<Stage['boats']>) {
   return (
     <>
       <group ref={boats}>
-        {fleet.map(({ kind, crew, guests }, i) => (
+        {fleet.map(({ kind, crew, guests, round }, i) => (
           <group key={i}>
             <mesh geometry={shapes[kind]} material={surfaceMaterial} castShadow receiveShadow />
             <group name={LAYER.modern}>
-              {crew !== undefined && <Boatman at={[-0.9, 0.05, 0]} look={{ ...someone(crew * 31 + 800), hat: true }} act="work" seed={crew} />}
+              {crew !== undefined && <Boatman at={kind === 'coracle' ? [-0.1, -0.12, 0] : [-0.9, 0.05, 0]} look={{ ...someone(crew * 31 + 800), hat: true }} act={kind === 'coracle' ? (round ? 'row' : 'sit') : round ? 'scull' : 'breathe'} seed={crew} />}
               {guests?.map((at, k) => <Boatman key={k} at={[...at]} look={{ ...someone(i * 17 + k * 5 + 860), hat: false }} act="sit" seed={i + k} />)}
             </group>
           </group>
