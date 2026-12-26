@@ -1,0 +1,86 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/entities/physics'
+import { createWalker, type Walker } from '@/features/move-player/lib/walker'
+import { createVoyage } from '@/features/ride-boat/voyage'
+import type { Vec3 } from '@/shared/lib/world'
+import { karst } from '@/shared/nature/models/karst'
+import { courseOf } from '@/widgets/journey/kit/fleet'
+import type { PlacePlan } from '@/widgets/journey/kit/plan'
+import { createRegion, shapeOf } from '@/widgets/journey/kit/region'
+
+type Route = [name: string, from: Vec3, points: [x: number, z: number][], /** Height at the end. */ end?: number]
+const STILL = { x: 0, z: 0, run: false, jump: false }
+
+/** What has to be true at every destination: nobody floats or sinks, nothing is out of reach, and the texts belong together. */
+export function checkPlace(plan: PlacePlan, routes: Route[]) {
+  const { stage, spots, sketches, landmarks, foods, boards, guide, counters, benches } = plan, region = createRegion(plan), stops = stage.boats?.ferry?.stops ?? []
+  let world: CharacterWorld
+  beforeAll(async () => { await loadPhysics(); world = createCharacterWorld(shapeOf(stage)) }, 60_000)
+  const settle = ([x, y, z]: Vec3, frames = 60) => { const walker = createWalker(world, [x, y + 0.3, z]); for (let i = 0; i < frames; i++) walker.step(STILL, 1 / 60); return walker }
+  const stands = (name: string, at: Vec3, reach = 0.45) => { const walker = settle(at); expect(walker.grounded, name).toBe(true); expect(Math.abs(walker.feet[1] - at[1]), `${name}: stands at ${walker.feet[1].toFixed(2)} instead of ${at[1].toFixed(2)}`).toBeLessThan(reach); expect(Math.hypot(walker.feet[0] - at[0], walker.feet[2] - at[2]), `${name} is pushed aside`).toBeLessThan(0.8) }
+  const follow = (walker: Walker, points: [number, number][]) => {
+    for (const [x, z] of points) {
+      const limit = (Math.hypot(x - walker.feet[0], z - walker.feet[2]) / 5.5) * 1.8 + 3
+      let time = 0
+      for (; time < limit; time += 1 / 60) {
+        const dx = x - walker.feet[0], dz = z - walker.feet[2], left = Math.hypot(dx, dz)
+        if (left < 0.7) break
+        walker.step({ x: dx / left, z: dz / left, run: true, jump: false }, 1 / 60)
+        if (walker.swimming) throw new Error(`Fell into the water on the way to ${x}, ${z}, at ${walker.feet.map((v) => v.toFixed(1))}`)
+      }
+      if (time >= limit) throw new Error(`Stuck on the way to ${x}, ${z}, at ${walker.feet.map((v) => v.toFixed(1))}`)
+    }
+  }
+
+  describe(`${plan.name} on foot`, () => {
+    it.each([...spots.map(({ name, position }) => [name, position] as const), ...stops.map(({ name, ashore }) => [`landing ${name}`, ashore.position] as const), ...sketches.map(({ title, stand }) => [title, stand] as const)])('has firm ground at %s', (name, at) => stands(name, at))
+    it('keeps everyone on solid ground', () => { for (const { at } of (stage.standers ?? []).filter(({ act }) => !['eat', 'table', 'sit'].includes(act))) stands(`somebody at ${at.map((v) => v.toFixed(1))}`, at); for (const { name, position } of region.people) stands(name, position) }, 60_000)
+    it('keeps those who walk on their way', () => {
+      for (const { points } of stage.walks ?? []) for (let i = 1; i < points.length; i++) { const a = points[i - 1]!, b = points[i]!, parts = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 9); for (let k = 0; k <= parts; k++) { const at = a.map((v, n) => v + ((b[n]! - v) * k) / parts) as Vec3; stands(`the way at ${at.map((v) => v.toFixed(1))}`, at, 0.6) } }
+    }, 60_000)
+    it.each(routes)('leads %s', (_, from, points, end) => { const walker = createWalker(world, from); follow(walker, points); if (end !== undefined) expect(walker.feet[1]).toBeCloseTo(end, 0) }, 60_000)
+    it('has everything one can use within reach', () => {
+      for (const { id, position, radius } of [...counters, ...region.targets.filter(({ id }) => /^(talk|board)-/.test(id))]) {
+        const free = Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2).some((turn) => { const near = radius * 0.7, walker = settle([position[0] + Math.sin(turn) * near, position[1], position[2] + Math.cos(turn) * near], 30); return walker.grounded && Math.hypot(walker.feet[0] - position[0], walker.feet[2] - position[2]) < radius && Math.abs(walker.feet[1] - position[1]) < 1 })
+        expect(free, id).toBe(true)
+      }
+    })
+  })
+
+  const ferry = stage.boats?.ferry
+  if (ferry) describe(`the boat of ${plan.name}`, () => {
+    const voyage = createVoyage(ferry.way, stops.map(({ berth }) => berth)), pose = { x: 0, z: 0, yaw: 0 }
+    it('calls at the stops in their order, right at the berths', () => {
+      expect([...voyage.stops].sort((a, b) => a - b)).toEqual(voyage.stops)
+      for (const [i, along] of voyage.stops.entries()) { voyage.pose(along, pose); expect(Math.hypot(pose.x - stops[i]!.berth[0], pose.z - stops[i]!.berth[1]), stops[i]!.name).toBeLessThan(1.6) }
+    })
+    it('touches neither the shore, nor stone, nor other boats', () => {
+      const stones = (stage.karst?.near ?? []).map(({ towers, hollow }) => karst(towers, 'near', hollow?.(0.4))).flatMap((stone) => { const points = stone.getAttribute('position'); return [...new Set(stone.getIndex()!.array)].map((i) => [points.getX(i), points.getY(i), points.getZ(i)] as const).filter(([, y]) => y > -0.4 && y < 3) })
+      const [long, wide] = ferry.half
+      for (let along = 0; along < voyage.length; along += 3) {
+        voyage.pose(along, pose)
+        const { x, z } = pose, where = `at ${x.toFixed()}, ${z.toFixed()}`
+        expect(stage.land.offShore(x, z), `shore ${where}`).toBeGreaterThan(wide + 1)
+        expect(Math.min(...stones.map(([sx, , sz]) => Math.hypot(sx - x, sz - z)), 99), `stone ${where}`).toBeGreaterThan(wide + 1)
+        for (const vessel of stage.boats!.fleet) for (let time = 0; time < (vessel.round ? 300 : 1); time += 7) { const boat = courseOf(vessel, time), gap = Math.hypot(boat.x - x, boat.z - z); if (gap < vessel.half[0] + long) expect(gap, `${vessel.kind} ${where}`).toBeGreaterThan(vessel.half[1] + wide + 0.6 + (Math.abs(Math.cos(boat.yaw - pose.yaw)) < 0.8 ? vessel.half[0] * 0.7 : 0)) }
+      }
+    }, 60_000)
+  })
+
+  describe(`the data of ${plan.name}`, () => {
+    it('belongs together', () => {
+      expect(Object.keys(boards).sort()).toEqual(landmarks.map(({ id }) => id).sort())
+      expect(Object.keys(guide.hints).sort()).toEqual(sketches.map(({ id }) => id).sort())
+      expect(sketches).toHaveLength(3)
+      for (const { id, sources } of [...landmarks, ...foods]) { expect(sources.length, id).toBeGreaterThan(0); for (const source of sources) expect(source).toMatch(/^https:\/\//) }
+      for (const { id } of foods) { expect(region.mealSeat(id), `table for ${id}`).toBeDefined(); expect(counters.some(({ action }) => action.type === 'taste' && action.foodId === id), `counter for ${id}`).toBe(true) }
+      for (const list of [region.targets, landmarks, sketches, foods, region.people]) expect(new Set(list.map(({ id }) => id)).size).toBe(list.length)
+      expect(benches.length).toBeGreaterThan(0)
+    })
+    it('gives help far out, and leaves those alone who are where one can go', () => {
+      expect(plan.lost(0, -1, 5000)).toBe(true)
+      for (const { position: [x, y, z] } of spots) expect(plan.lost(x, y, z)).toBe(false)
+      for (const [x, z] of ferry?.way ?? []) expect(plan.lost(x, -0.6, z)).toBe(false)
+    })
+  })
+}

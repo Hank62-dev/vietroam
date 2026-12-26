@@ -1,0 +1,102 @@
+import type { ComponentType } from 'react'
+import type { BufferGeometry } from 'three'
+import type { Food } from '@/entities/food'
+import type { Interactable } from '@/entities/interactable'
+import type { Hammock } from '@/entities/item'
+import type { Landmark } from '@/entities/landmark'
+import type { Line, Npc } from '@/entities/npc'
+import type { Seat } from '@/entities/player'
+import type { Sketch } from '@/entities/sketch'
+import type { Pool } from '@/features/daylight'
+import type { Stander, Table } from '@/features/locals'
+import type { Stop } from '@/features/ride-boat'
+import type { Look } from '@/shared/config/look'
+import type { Hours } from '@/shared/lib/hours'
+import type { Block, Ground, SoundMap, Spot, Vec3 } from '@/shared/lib/world'
+import type { PlantSpot } from '@/shared/nature/Copies'
+import type { Stone } from '@/shared/nature/Karst'
+import type { Part } from '@/shared/nature/lib/parts'
+import type { Lamp } from '@/shared/nature/lib/place-map'
+import type { Tree } from '@/shared/nature/lib/scatter'
+import type { Plant } from '@/shared/nature/models/foliage'
+import type { Lantern } from '@/shared/nature/PaperLanterns'
+import type { Sign } from '@/shared/nature/Signs'
+import type { Vessel } from './fleet'
+import type { Land } from './land'
+
+/** People who walk up and down a way. */
+export interface Walk { points: Vec3[]; /** How many. */ count: number; seed: number; hours?: Hours; /** Metres to the side of the line. */ wide?: number; look?: Partial<Look> }
+
+/** Everything one can see. */
+export interface Stage {
+  land: Land
+  blocks: Block[]
+  parts: Part[]
+  /** Meshes to stand on besides the ground. */
+  grounds?: () => Ground[]
+  plants?: { make: () => Plant; spots: readonly PlantSpot[] }[]
+  woods?: readonly Tree[][]
+  /** Where blades of grass grow. */
+  grass?: (x: number, z: number) => boolean
+  karst?: { near: readonly Stone[]; far: readonly Stone[] }
+  tables?: readonly Table[]
+  signs?: readonly Sign[]
+  lanterns?: readonly Lantern[]
+  lamps?: readonly Lamp[]
+  pools?: readonly Pool[]
+  standers?: readonly Stander[]
+  walks?: readonly Walk[]
+  boats?: {
+    models: Record<string, () => BufferGeometry[]>
+    fleet: readonly Vessel[]
+    /** The boat the player can ride. */
+    ferry?: { way: readonly (readonly [x: number, z: number])[]; stops: readonly Stop[]; kind: string; half: readonly [number, number]; seat: Vec3; pace: number; /** Whoever steers or rows. */ crew: { at: Vec3; look: Look; act: 'row' | 'breathe' | 'work'; turn?: number } }
+  }
+  /** Lamps the water mirrors. */
+  glints?: readonly { at: Vec3; paint?: Vec3 }[]
+  /** Whatever only this place has. */
+  Old?: ComponentType
+  Modern?: ComponentType<{ low: boolean }>
+}
+
+export interface Guide {
+  npc: Omit<Npc, 'lines'>
+  /** One for each sketch, by id. */
+  hints: Record<string, string>
+  /** At the first meeting, before and after the hints. */
+  first: Line[]
+  after: Line[]
+  /** When all sketches are done, before the stamp is handed over. */
+  finish: Line[]
+  /** From then on. */
+  later: Line[]
+}
+
+export interface PlacePlan {
+  id: string
+  name: string
+  view: string
+  title: { home: Vec3; look: Vec3 }
+  goals: { meet: string; back: string; done: string }
+  arrival: { seconds: number; path: [Vec3, Vec3][] }
+  stage: Stage
+  spots: Spot[]
+  landmarks: Landmark[]
+  /** Where the board of each landmark stands. */
+  boards: Record<string, { at: Vec3; turn: number }>
+  sketches: Sketch[]
+  foods: Food[]
+  /** Stalls, shops and whatever else can be used. */
+  counters: Interactable[]
+  guide: Guide
+  /** Sellers and others who are busy, or have a word to say. */
+  people: Npc[]
+  benches: { at: Vec3; yaw: number; /** Somebody already sits there. */ taken?: boolean }[]
+  onSand?: (x: number, z: number) => boolean
+  hammockAt?: (x: number, z: number) => Hammock | null
+  lost: (x: number, y: number, z: number) => boolean
+  sounds: Partial<SoundMap>
+  bike?: { position: Vec3; yaw: number }
+  canDrive?: (x: number, z: number) => boolean
+  seats?: Seat[]
+}

@@ -1,0 +1,50 @@
+import { useFrame } from '@react-three/fiber'
+import { Suspense, useMemo, useRef } from 'react'
+import type { Group } from 'three'
+import { Person, type Motion } from '@/entities/character'
+import { playerView } from '@/entities/player'
+import { dayClock } from '@/entities/time-of-day'
+import { someone } from '@/features/locals'
+import type { Look } from '@/shared/config/look'
+import { gameClock } from '@/shared/lib/game-clock'
+import { isWithin, type Hours } from '@/shared/lib/hours'
+import { easeShare } from '@/shared/lib/math'
+import { chance } from '@/shared/nature/models/build'
+import type { Vec3 } from '@/shared/lib/world'
+import type { Walk } from './plan'
+
+const SEEN = 95
+
+/** Where someone is who goes up and down a line, keeping to one side of it. */
+function along(points: readonly Vec3[], lengths: readonly number[], total: number, gone: number, aside: number): { at: Vec3; yaw: number } {
+  const round = gone % (total * 2), back = round > total
+  let left = back ? total * 2 - round : round, i = 0
+  while (i < lengths.length - 1 && left > lengths[i]!) left -= lengths[i++]!
+  const a = points[i]!, b = points[i + 1]!, t = lengths[i] ? left / lengths[i]! : 0, dx = (b[0] - a[0]) / lengths[i]!, dz = (b[2] - a[2]) / lengths[i]!, way = back ? -1 : 1
+  return { at: [a[0] + (b[0] - a[0]) * t - dz * way * aside, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + dx * way * aside], yaw: Math.atan2(-dx * way, -dz * way) }
+}
+
+function Walker({ walk, look, start, aside, pace, hours, offset }: { walk: { points: readonly Vec3[]; lengths: number[]; total: number }; look: Look; start: number; aside: number; pace: number; hours?: Hours; offset: number }) {
+  const group = useRef<Group>(null), motion = useRef<Motion>({ speed: pace, grounded: true }), gone = useRef(start), speed = useRef(pace)
+  useFrame(({ camera }) => {
+    const on = group.current!, delta = Math.min(gameClock.delta, 0.1), { x, z } = playerView.position, { at, yaw } = along(walk.points, walk.lengths, walk.total, gone.current, aside)
+    // Nobody walks through the player.
+    const dx = x - at[0], dz = z - at[2], ahead = -Math.sin(yaw) * dx - Math.cos(yaw) * dz, blocked = ahead > -0.2 && ahead < 1.5 && Math.abs(Math.cos(yaw) * dx - Math.sin(yaw) * dz) < 0.6
+    speed.current += ((blocked ? 0 : pace) - speed.current) * easeShare(5, delta)
+    gone.current += speed.current * delta
+    on.visible = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours))
+    on.position.set(...at)
+    const turn = yaw - on.rotation.y
+    on.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(6, delta)
+    motion.current.speed = speed.current
+  })
+  return <group ref={group} visible={false}><Suspense><Person look={look} motion={motion} offset={offset} /></Suspense></group>
+}
+
+export function Walkers({ walks, share }: { walks: readonly Walk[]; share: number }) {
+  const all = useMemo(() => walks.flatMap(({ points, count, seed, hours, wide = 0.9, look }) => {
+    const lengths = points.slice(1).map((to, i) => Math.hypot(to[0] - points[i]![0], to[2] - points[i]![2])), total = lengths.reduce((sum, long) => sum + long, 0)
+    return Array.from({ length: Math.ceil(count * share) }, (_, i) => ({ walk: { points, lengths, total }, look: { ...someone(seed + i * 3, chance(seed + i) < 0.12 ? 'child' : 'any'), ...look }, start: ((i + chance(seed + i * 7)) / count) * total * 2, aside: 0.25 + chance(seed + i * 5) * wide, pace: 0.95 + chance(seed + i * 11) * 0.45, hours, offset: i * 1.7 + seed }))
+  }), [walks, share])
+  return all.map((who, i) => <Walker key={i} {...who} />)
+}
