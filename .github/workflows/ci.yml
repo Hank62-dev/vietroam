@@ -1,12 +1,13 @@
 name: CI
-# A private repository has a fixed number of minutes a month. Browsers without a graphics card use them up by the hundred,
-# so those tests only run when somebody asks for them: Actions > CI > Run workflow. On a machine with a graphics card: pnpm test:e2e.
+# Nothing here starts by itself: a private repository has a fixed number of minutes a month, shared by all private repositories of the account.
+# Everything is checked on the own machine before a release. To run it here: Actions > CI > Run workflow.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
-  pull_request:
   workflow_dispatch:
+    inputs:
+      browsers:
+        description: Also run the browser tests (well over an hour of minutes)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
       - run: pnpm check:size
 
   e2e:
-    if: github.event_name == 'workflow_dispatch'
+    if: inputs.browsers
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 30
