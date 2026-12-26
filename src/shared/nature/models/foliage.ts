@@ -171,6 +171,16 @@ export function coconutPalm(): Plant {
   return { wood: merge(wood), leaves: cards.build() }
 }
 
+/** Water coconut: no trunk, only tall feathers that stand in the mud and lean outwards at the top. About 6 m high. */
+export function nipaPalm(seed: number): Plant {
+  const next = dice(seed), cards = sheets(), COUNT = 11
+  for (let i = 0; i < COUNT; i++) {
+    const age = i / COUNT, angle = i * 2.39996 + next(-0.2, 0.2), foot = new Vector3(Math.cos(angle) * 0.28, -0.3, Math.sin(angle) * 0.28)
+    feather(cards, foot, { angle, long: next(5.2, 7) * (1 - age * 0.22), rise: 1.46 - age * 0.42, bend: 0.35 + age * 0.55 + next(0, 0.2), twist: next(-0.4, 0.4), wide: 0.62, steps: 7 }, (t) => 0.42 + 0.62 * t, next(-0.02, 0.1))
+  }
+  return { wood: null, leaves: cards.build() }
+}
+
 /** A clipped hedge with bougainvillea growing over it, along x. Its stone border is part of the scenery. */
 export function hedge(width: number, depth: number, seed: number): Plant {
   const next = dice(seed), cards = sheets(), HIGH = 0.72, middle = new Vector3()

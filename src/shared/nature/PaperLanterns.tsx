@@ -39,5 +39,5 @@ export function PaperLanterns({ lanterns }: { lanterns: readonly Lantern[] }) {
     }
     mesh.current!.computeBoundingSphere()
   }, [lanterns])
-  return <instancedMesh ref={mesh} args={[undefined, paper, lanterns.length]}><sphereGeometry args={[0.5, 24, 16]} /></instancedMesh>
+  return <instancedMesh ref={mesh} args={[undefined, paper, lanterns.length]}><sphereGeometry args={[0.5, 20, 13]} /></instancedMesh>
 }
