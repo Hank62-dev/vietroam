@@ -641,7 +641,7 @@ const en: Dictionary = {
   'Bốn cái trụ gạch thô thế mà đỡ được một thứ nhẹ như lồng đèn. Người xưa biết để trống chỗ cần trống.': 'Four plain brick pillars holding up something as light as a lantern. They knew where to leave things empty.',
   'Ông thủ từ cho tôi nán lại sau giờ đóng cửa. Lúc ra, ông hỏi tôi học hành tới đâu. Tôi nói đang học vẽ.': 'The keeper let me stay after closing time. On my way out he asked how far I had got with my studies. I said I was learning to draw.',
   'Hà Nội': 'Hanoi',
-  'Đừng vội đứng lên. Nhìn ra phía tháp đi, thỉnh thoảng có cái mai vàng vàng nổi lên đấy.': 'Don’t get up yet. Look over at the tower: now and then a golden back comes up.',
+  'Khoan đi đã. Nhìn ra phía tháp đi, thỉnh thoảng có cái mai vàng vàng nổi lên đấy.': 'Don’t go yet. Look over at the tower: now and then a golden back comes up.',
   'Cụ Rùa thật thì mất năm 2016, dài hơn hai mét, giờ nằm trong đền Ngọc Sơn. Còn cái cụ cô thấy ban đêm sáng rực, miệng ngậm gươm, thì cô kể chẳng ai tin.': 'The real old turtle died in 2016. It was over two metres long, and now it lies in Ngọc Sơn Temple. But the one I see at night, all aglow with a sword in its mouth? Nobody believes me.',
   'Tối nay ra đây mà xem, Rùa Vàng ngậm gươm bơi quanh tháp. Ngày xưa vua Lê Lợi trả gươm cho cụ ở chính hồ này, người ta kể thế.': 'Come and look tonight: the Golden Turtle swims around the tower with the sword in its mouth. King Lê Lợi gave the sword back to it in this very lake, so people say.',
   'Hồ Hoàn Kiếm, Tháp Rùa giữa mặt nước xanh': 'Hoàn Kiếm Lake, Turtle Tower on the green water',

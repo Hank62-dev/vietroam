@@ -108,7 +108,7 @@ export const PLAN: PlacePlan = {
       them(t('Hồi ấy phố toàn xe đạp với tàu điện leng keng. Giờ xe máy đông, sang đường cứ đi đều chân, đừng chạy.')),
     ],
     after: [
-      them(t('Đừng vội đứng lên. Nhìn ra phía tháp đi, thỉnh thoảng có cái mai vàng vàng nổi lên đấy.')),
+      them(t('Khoan đi đã. Nhìn ra phía tháp đi, thỉnh thoảng có cái mai vàng vàng nổi lên đấy.')),
       them(t('Cụ Rùa thật thì mất năm 2016, dài hơn hai mét, giờ nằm trong đền Ngọc Sơn. Còn cái cụ cô thấy ban đêm sáng rực, miệng ngậm gươm, thì cô kể chẳng ai tin.')),
       them(t('Muốn đi nhanh thì lấy cái xe máy dựng bên đường kia mà đi.')), them(t('Đủ ba tấm thì ghé lại, cô có cái này gửi cháu.'))],
     finish: [them(t('Đâu, cô xem nào... Trời, cái tháp vẫn y như thế, chỉ có người ngồi vẽ là khác.')), them(t('Ông cháu có lần quên ví, để lại con dấu này làm tin. Mẹ cô cất mãi, bảo nợ một cốc chè thôi mà, ai lại đi đòi.')), me(t('Vậy hôm nay cháu xin trả cốc chè đó ạ.'))],
