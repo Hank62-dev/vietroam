@@ -15,7 +15,7 @@ test('is rowed through the cave to the temple, and eats by the landing', async (
   await expect(page.getByRole('button', { name: 'Nói chuyện với cô Ngần' })).toBeVisible({ timeout: PATIENCE })
   await page.keyboard.press('KeyE')
   await listen(page, 'Cô Ngần')
-  await expect(page.getByText('Đã tô màu 0/3 trang')).toBeVisible()
+  await expect(page.getByLabel('Đã tô màu 0/3 trang')).toBeVisible()
 
   await travel(page, 'Bến: Bến thuyền')
   await expect(page.getByRole('button', { name: 'Lên thuyền đi phủ Khống' })).toBeVisible({ timeout: PATIENCE })

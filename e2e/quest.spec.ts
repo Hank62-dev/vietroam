@@ -52,7 +52,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await travel(page, 'Bác Tư')
   await press(page, 'Nói chuyện với bác Tư')
   await listen(page, 'Bác Tư')
-  await expect(page.getByText('Đã tô màu 0/3 trang')).toBeVisible()
+  await expect(page.getByLabel('Đã tô màu 0/3 trang')).toBeVisible()
 
   await draw(page, 'Vịnh buổi sớm', 46)
   await rest(page, 'Buổi sáng', /Buổi sáng, 09:/)
@@ -79,7 +79,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   await journal.getByRole('button', { name: 'Món ngon' }).click()
   await expect(journal.getByRole('heading', { name: 'Nem nướng Ninh Hòa' })).toBeVisible()
   await journal.getByRole('button', { name: 'Gấp sổ' }).click()
-  await expect(page.getByText('Đã nhận con dấu Nha Trang')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Đã xong việc ở đây' })).toBeVisible()
 
   // It is still there tomorrow, also on the map of the title screen.
   await page.reload()

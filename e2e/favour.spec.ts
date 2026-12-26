@@ -15,9 +15,11 @@ test('helps the guide, who then shows where grandfather sat', async ({ page }, {
   page.on('pageerror', (error) => errors.push(error.message))
   await page.addInitScript(() => localStorage.setItem('vietroam.region', 'trang-an'))
   await enter(page)
-  const list = page.getByRole('list', { name: 'Việc đang dở' })
+  // The one line beside the round map unfolds into everything that is left to do.
+  const list = page.getByRole('list', { name: 'Việc đang dở' }), unfold = () => page.locator('button[aria-expanded="false"]').click()
   await expect(list).toBeHidden()
   await talk(page)
+  await unfold()
   await expect(list.getByText('Hỏi chuyện chị Thơm')).toBeVisible()
 
   // Nobody has shown the way yet, so there is nothing to photograph at the place itself.
@@ -30,6 +32,7 @@ test('helps the guide, who then shows where grandfather sat', async ({ page }, {
     await expect(list.getByText(place < 4 ? `${place}/4` : 'Xong rồi, về gặp cô Ngần.')).toBeVisible({ timeout: PATIENCE })
   }
   await talk(page)
+  await unfold()
   await expect(list.getByText('Tìm góc vẽ “Đầm nước lúc sớm”')).toBeVisible()
   await travel(page, 'Góc vẽ: Đầm nước lúc sớm')
   await expect(page.getByRole('button', { name: 'Giơ máy ảnh lên' })).toBeVisible({ timeout: PATIENCE })

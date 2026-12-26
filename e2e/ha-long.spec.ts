@@ -15,7 +15,7 @@ test('sails from Ti Tốp to the cave, and eats in the floating village', async 
   await expect(page.getByRole('button', { name: 'Nói chuyện với chú Hải' })).toBeVisible({ timeout: PATIENCE })
   await page.keyboard.press('KeyE')
   await listen(page, 'Chú Hải')
-  await expect(page.getByText('Đã tô màu 0/3 trang')).toBeVisible()
+  await expect(page.getByLabel('Đã tô màu 0/3 trang')).toBeVisible()
 
   await travel(page, 'Bến: Bến Ti Tốp')
   await expect(page.getByRole('button', { name: 'Lên thuyền đi hang Sửng Sốt' })).toBeVisible({ timeout: PATIENCE })

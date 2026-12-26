@@ -23,13 +23,13 @@ for (const { id, guide, order, dish } of PLACES) test(`meets someone and eats in
   page.on('pageerror', (error) => errors.push(error.message))
   await page.addInitScript((region) => localStorage.setItem('vietroam.region', region), id)
   await enter(page)
-  await expect(page.getByRole('paragraph').filter({ hasText: called }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: called }).first()).toBeVisible()
 
   await travel(page, guide)
   await expect(page.getByRole('button', { name: `Nói chuyện với ${called}` })).toBeVisible({ timeout: PATIENCE })
   await page.keyboard.press('KeyE')
   await listen(page, guide)
-  await expect(page.getByText('Đã tô màu 0/3 trang')).toBeVisible()
+  await expect(page.getByLabel('Đã tô màu 0/3 trang')).toBeVisible()
 
   await travel(page, order)
   await expect(page.getByRole('button', { name: order })).toBeVisible({ timeout: PATIENCE })
