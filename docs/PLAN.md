@@ -191,7 +191,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Hội An: hai bờ sông Hoài với dãy nhà cổ tường vàng, đường Trần Phú treo đèn lồng, đi bộ xuyên Chùa Cầu, hội quán Phúc Kiến, giếng Bá Lễ, tối thả hoa đăng trôi theo dòng, đi ghe xuống rừng dừa nước, ăn cao lầu và cơm gà. Các tuyến đường có test tự động (`test/hoi-an.test.ts`)
 - [x] Buôn Ma Thuột: buôn Ê Đê trên đất đỏ với nhà dài vào được, gõ chiêng, bến nước, rẫy cà phê ra hoa, thác Dray Nur, cầu treo và voi Buôn Đôn, phố cà phê, tối đốt lửa giữa buôn
 - [x] Đà Lạt: hồ Xuân Hương với hàng mai anh đào và thiên nga đạp nước, ga ba chóp có tàu hơi nước chở khách qua lại Trại Mát, nhà thờ Con Gà trên đồi, chợ lầu với cầu và cầu thang lên khu Hòa Bình, chợ đêm, vườn hoa nhà vòm, sương sớm trên hồ; ba tranh, ba món, sáu bảng giới thiệu
-- [ ] TP.HCM
+- [x] TP.HCM: chợ Bến Thành đi vào được với các sạp hàng, bưu điện có sảnh mái vòm, nhà thờ, trụ sở Ủy ban nhìn xuống phố đi bộ, hẻm có cà phê vợt, cơm tấm, hủ tiếu gõ, buýt sông từ Bạch Đằng qua Nhà Rồng, Cầu Mống, xe chạy khắp phố. Tranh của ông chỉ có nửa cái chợ, nửa kia để trắng.
 - [ ] Cái Răng
 - [ ] Phú Quốc
 
@@ -256,6 +256,15 @@ Tư liệu cho Đà Lạt:
 - Lang Biang: chuyện tình kể cho khách khác với truyền thuyết của người K’Ho: [Tiền Phong](https://tienphong.vn/sang-tac-truyen-thuyet-sai-lech-ve-lang-biang-post1457559.tpo). Các nguồn ghi độ cao 2.167 m hoặc 2.169 m.
 - Mai anh đào nở chừng cuối tháng 12 tới tháng 2: [Nhân Dân](https://nhandan.vn/ocop/mai-anh-dao-bung-sang-pho-nui-da-lat-post350036.html). Trong game lúc nào cũng là mùa hoa.
 - Nhân vật và lời kể là hư cấu.
+
+Tư liệu cho TP.HCM (các nơi được kéo lại gần nhau hơn ngoài đời, tên cửa hiệu là tên chung):
+
+- Chợ Bến Thành: xây 1912 tới cuối tháng 3 năm 1914, sửa lớn 1985: [Nhân Dân](https://nhandan.vn/cho-ben-thanh-post558645.html), [Tuổi Trẻ](https://tuoitre.vn/cho-ben-thanh-100-tuoi-604743.htm), [PLO](https://plo.vn/cho-ben-thanh-mien-ky-uc-dac-biet-cua-do-thi-sai-gon-tphcm-post758369.html).
+- Bưu điện: 1886 đến 1891, chuyện Eiffel không có giấy tờ: [Wikipedia](https://en.wikipedia.org/wiki/Saigon_Central_Post_Office).
+- Nhà thờ Đức Bà: 1877 đến 1880, gạch Marseille để trần: [Tuổi Trẻ](https://tuoitre.vn/ten-goi-nha-tho-duc-ba-tu-buc-tuong-duc-me-hoa-binh-988690.htm). Tháp trong game cao chừng 42 m, ngoài đời chừng 58 m.
+- Trụ sở Ủy ban: 1898 đến 1909, di tích quốc gia năm 2020: [Tuổi Trẻ](https://tuoitre.vn/tru-so-ubnd-tphcm-duoc-cong-nhan-di-tich-quoc-gia-nen-dua-di-san-den-cong-chung-20201105220401497.htm).
+- Nhà Rồng: [Nhân Dân](https://nhandan.vn/ocop/tu-ben-nha-rong-ten-nguoi-sang-mai-post884609.html), [Wikipedia](https://en.wikipedia.org/wiki/Dragon_House_(Ho_Chi_Minh_City)). Cầu Mống: [PLO](https://plo.vn/cay-cau-kien-truc-co-nhat-tphcm-xuong-cap-nghiem-trong-post452578.html).
+- Cơm tấm: [Tuổi Trẻ](https://tuoitre.vn/com-tam-sai-gon-tu-binh-dan-den-sang-trong-20180521123447473.htm). Hủ tiếu gõ: [VnExpress](https://vnexpress.net/hu-tieu-go-loc-coc-dem-khuya-2961749.html). Cà phê vợt: [VnExpress](https://vnexpress.net/ca-phe-vot-o-sai-gon-2877860.html).
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
