@@ -70,7 +70,7 @@ export function goal(save: SaveData): string {
   const { sketches } = region
   switch (questStep(region.quest, save)) {
     case 'meet-guide': return region.goals.meet
-    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Giúp người ở đây một tay, họ sẽ chỉ chỗ ông từng ngồi vẽ.', sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, sketches.length)
+    case 'sketches': return t('Đã tô màu {0}/{1} trang ký họa. Giúp người ở đây một tay, họ sẽ chỉ cho bạn chỗ đứng vẽ.', sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, sketches.length)
     case 'return': return region.goals.back
     case 'done': return region.goals.done
   }

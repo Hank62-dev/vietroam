@@ -12,7 +12,7 @@ export type Craft = 'plant' | 'water' | 'pick' | 'gather' | 'hang' | 'beat' | 'f
 /** What lies, hangs or grows there. */
 export type Thing =
   | 'rice' | 'sapling' | 'flowers' | 'coffee' | 'litter' | 'driftwood' | 'lantern' | 'cloth' | 'fish'
-  | 'cakes' | 'hats' | 'stones' | 'gongs' | 'coals' | 'parcel' | 'goat' | 'gourds' | 'steamer' | 'fruit'
+  | 'cakes' | 'hats' | 'stones' | 'gongs' | 'coals' | 'parcel' | 'goat' | 'gourds' | 'steamer' | 'fruit' | 'net' | 'vat' | 'squid'
 
 /** A favour for somebody. Once it is done they show the way to a page of the journal. */
 export interface Task {

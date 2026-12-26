@@ -16,11 +16,12 @@ const POINTS = 18, OUT = 8.5, spot = new Vector3(), float = new Vector3(), mid =
 
 /** The line, the float on the water and, with some patience, the fish. Also drives everything else that takes skill. */
 export function Angling() {
-  const bobber = useRef<Mesh>(null), fish = useRef<Group>(null), busy = useSkill(({ skill }) => skill?.task.craft === 'fish')
-  const { line, geometry, cork, prey } = useMemo(() => {
+  const bobber = useRef<Mesh>(null), fish = useRef<Group>(null), busy = useSkill(({ skill }) => skill?.task.craft === 'fish'), squid = useSkill(({ skill }) => skill?.task.thing === 'squid')
+  const prey = useMemo(() => catchOfTheDay(squid), [squid])
+  const { line, geometry, cork } = useMemo(() => {
     const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(POINTS * 3), 3)), line = new Line(geometry, new LineBasicMaterial({ color: '#e9eef0', transparent: true, opacity: 0.55 }))
     line.frustumCulled = false
-    return { geometry, line, cork: merge([ball(0.055, '#d8392b', { at: [0, 0.03, 0], scale: [1, 0.9, 1] }), ball(0.054, '#f4efe2', { at: [0, -0.005, 0], scale: [1, 0.8, 1] }), rod(0.006, 0.006, 0.12, '#2b2f33', { at: [0, 0.12, 0] }, 6)]), prey: catchOfTheDay() }
+    return { geometry, line, cork: merge([ball(0.055, '#d8392b', { at: [0, 0.03, 0], scale: [1, 0.9, 1] }), ball(0.054, '#f4efe2', { at: [0, -0.005, 0], scale: [1, 0.8, 1] }), rod(0.006, 0.006, 0.12, '#2b2f33', { at: [0, 0.12, 0] }, 6)]) }
   }, [])
   useFrame(() => {
     stepSkill()

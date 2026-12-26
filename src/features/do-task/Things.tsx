@@ -15,9 +15,9 @@ import { Goat } from './Goat'
 import { LEAFY, LOOSE, pile, THINGS } from './looks'
 
 /** What stays for good once it is done: one comes back and sees one's own rice standing there. */
-const LASTING = new Set<Thing>(['rice', 'sapling', 'flowers', 'lantern', 'cloth', 'coffee', 'hats', 'stones', 'gongs', 'gourds', 'fruit', 'steamer'])
+const LASTING = new Set<Thing>(['rice', 'sapling', 'flowers', 'lantern', 'cloth', 'coffee', 'hats', 'stones', 'gongs', 'gourds', 'fruit', 'steamer', 'net', 'vat'])
 /** What can be seen before anybody has asked for help, and makes one wonder. */
-const EARLY = new Set<Thing>(['flowers', 'litter', 'sapling', 'coffee', 'hats', 'stones', 'gongs', 'driftwood', 'fruit', 'steamer'])
+const EARLY = new Set<Thing>(['flowers', 'litter', 'sapling', 'coffee', 'hats', 'stones', 'gongs', 'driftwood', 'fruit', 'steamer', 'net', 'vat'])
 
 const time = { value: 0 }
 /** A circle as if drawn with a pencil, round and round. */

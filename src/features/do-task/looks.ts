@@ -2,7 +2,7 @@ import type { BufferGeometry } from 'three'
 import type { Thing } from '@/entities/task'
 import { ball, blob, box, cone, frustum, merge, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 import { coffeeBush, shadeTree, type Plant } from '@/shared/nature/models/foliage'
-import { bowlOfCoals, fishShape, hatShape } from './shapes'
+import { bowlOfCoals, fishShape, hatShape, squidShape } from './shapes'
 
 const range = <T,>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i)), chance = (i: number) => { const s = Math.sin(i * 63.1 + 2.3) * 7919.7; return s - Math.floor(s) }
 const WOOD = '#7a5636'
@@ -25,6 +25,8 @@ const lantern = (color: string, lit: boolean, y: number) => [turned([[0.02, 0.36
 const pole = () => [rod(0.03, 0.045, 2.55, '#a5824a', { at: [0, 1.27, -0.32], surface: 'planks' }), rod(0.018, 0.018, 0.5, '#a5824a', { at: [0, 2.42, -0.12], turn: [Math.PI / 2, 0, 0], surface: 'planks' }), turned([[0.24, 0], [0.22, 0.07], [0.06, 0.1]], '#8f8674', { at: [0, 0, -0.32], surface: 'stone' }, 14)]
 const pineapple = (at: [number, number, number]) => move([ball(0.08, '#d39a34', { scale: [1, 1.35, 1] }, 10), ...range(6, (i) => cone(0.022, 0.15, i % 2 ? '#5f8a44' : '#7a9c50', { at: [Math.cos(i * 1.05) * 0.028, 0.15, Math.sin(i * 1.05) * 0.028], turn: [Math.sin(i * 1.05) * 0.4, 0, -Math.cos(i * 1.05) * 0.4], surface: 'leaves' }, 4))], { at })
 const parcel = (at: [number, number, number], turn: number) => move([box(0.34, 0.22, 0.25, '#b98d5a', { at: [0, 0.11, 0] }), box(0.05, 0.226, 0.254, '#8a2f24', { at: [0, 0.11, 0] }), box(0.344, 0.226, 0.03, '#8a2f24', { at: [0, 0.11, 0] })], { at, turn: [0, turn, 0] })
+/** A blue swimmer crab, flat against what it hangs in: its back is towards -z. */
+const crab = (at: [number, number, number], turn: number) => move([ball(0.07, '#5f7f94', { scale: [1.35, 0.85, 0.42] }, 10), ...range(5, (i) => ball(0.01, '#c9d6da', { at: [(i - 2) * 0.03, 0.012 * (i % 2), -0.03] }, 5)), ...[-1, 1].flatMap((k) => [rod(0.012, 0.014, 0.12, '#4f6fae', { at: [k * 0.12, 0.05, 0], turn: [0, 0, -k * 1.0] }, 6), cone(0.02, 0.09, '#c8603a', { at: [k * 0.17, 0.12, 0], turn: [0, 0, k * 0.3] }, 6), ...range(3, (i) => rod(0.005, 0.007, 0.13, '#6f8fae', { at: [k * 0.13, -0.01 - i * 0.03, 0], turn: [0, 0, k * (1.5 + i * 0.35)] }, 4))])], { at, turn: [0, 0, turn] })
 const stand = (w = 0.9, d = 0.6, h = 0.72) => [box(w, 0.05, d, '#8a6a48', { at: [0, h, 0], surface: 'planks' }), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => rod(0.025, 0.03, h, WOOD, { at: [a * (w / 2 - 0.06), h / 2, b * (d / 2 - 0.06)] }, 7)))]
 
 type Look = (done: boolean, seed: number) => BufferGeometry[] | null
@@ -44,6 +46,14 @@ export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
   ],
   steamer: () => [...bowlOfCoals(), turned([[0.2, 0.4], [0.3, 0.46], [0.31, 0.66], [0.29, 0.67]], '#b4bbbd', { surface: 'steel' }, 24), rod(0.28, 0.28, 0.015, '#f3efe2', { at: [0, 0.66, 0] }, 26), rod(0.22, 0.22, 0.006, '#fdfaf0', { at: [0, 0.672, 0] }, 26), ...range(5, (i) => rod(0.235, 0.235, 0.007, i % 2 ? '#f5f0e2' : '#e9e0c8', { at: [0.72, 0.56 + i * 0.012, 0] }, 20)), ...move(stand(0.62, 0.6, 0.52), { at: [0.72, 0, 0] })],
   fruit: (done, seed) => (done ? null : range(34, (i) => { const a = i * 2.399, far = 0.95 + chance(i + seed) * 0.4, y = 1.15 + chance(i * 3 + seed) * 0.75; return range(1, () => [ball(0.036, i % 5 ? '#c8322a' : '#dd7a35', { at: [Math.cos(a) * far, y, Math.sin(a) * far], scale: [1, 1.15, 1] }, 7), ...range(5, (k) => cone(0.005, 0.03, '#d8794a', { at: [Math.cos(a) * far + Math.cos(k * 1.26) * 0.04, y, Math.sin(a) * far + Math.sin(k * 1.26) * 0.04], turn: [Math.sin(k * 1.26) * 1.5, 0, -Math.cos(k * 1.26) * 1.5] }, 3))]).flat() }).flat()),
+  // A net over a rail of bamboo, with crabs in it
+  net: (done, seed) => [
+    ...[-1.05, 1.05].map((x) => rod(0.03, 0.04, 1.7, '#a5824a', { at: [x, 0.85, 0], surface: 'planks' })), rod(0.024, 0.024, 2.4, '#a5824a', { at: [0, 1.62, 0], turn: [0, 0, Math.PI / 2], surface: 'planks' }), ...range(22, (i) => rod(0.0035, 0.0035, 1.36, '#6f9a94', { at: [-1 + i * 0.095, 0.94, 0.02 * Math.sin(i * 1.3)], turn: [0, 0, 0.12 * (i % 2 ? 1 : -1)] }, 4)), ...range(12, (i) => rod(0.0035, 0.0035, 2.02, '#6f9a94', { at: [0, 0.34 + i * 0.11, 0.015 * Math.sin(i * 2)], turn: [0, 0, Math.PI / 2] }, 4)),
+    ...range(7, (i) => ball(0.045, '#e8c24a', { at: [-0.96 + i * 0.32, 1.62, -0.03] }, 8)), ...(done ? [] : range(6, (i) => crab([-0.82 + i * 0.33, 0.62 + chance(i + seed) * 0.72, -0.05], i * 1.4 + seed)).flat()), turned([[0, 0], [0.2, 0], [0.26, 0.24], [0.24, 0.25]], '#3f6f8a', { at: [1.5, 0, 0.1] }, 16), ...(done ? range(6, (i) => crab([1.5 + Math.cos(i * 1.1) * 0.1, 0.2 + (i % 3) * 0.05, 0.1 + Math.sin(i * 1.1) * 0.1], i)).flat() : []),
+  ],
+  // The small vats by which the master judges the big ones
+  vat: (done) => [turned([[0.56, 0], [0.62, 0.95], [0.56, 0.95], [0.54, 0.86], [0, 0.86]], '#8a6444', { surface: 'planks' }, 24), ...[0.2, 0.28, 0.68, 0.76].map((y) => ring(0.59 + y * 0.05, 0.026, '#b08a52', { at: [0, y, 0], turn: [Math.PI / 2, 0, 0] }, 24)), done ? rod(0.55, 0.55, 0.012, '#9a4a18', { at: [0, 0.9, 0], surface: 'broth' }, 24) : rod(0.55, 0.55, 0.012, '#c9bfae', { at: [0, 0.875, 0], surface: 'concrete' }, 24), ...range(34, (i) => box(0.05, 0.008, 0.014, i % 3 ? '#a8b0b4' : '#e9e6dc', { at: [Math.cos(i * 2.4) * 0.085 * Math.sqrt(i), done ? 0.899 : 0.884, Math.sin(i * 2.4) * 0.085 * Math.sqrt(i)], turn: [0, i * 1.7, 0] }))],
+  squid: () => null,
   fish: () => null,
   cakes: () => [...bowlOfCoals(), ring(0.24, 0.006, '#8d9396', { at: [0, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 24), ...range(5, (i) => rod(0.003, 0.003, 0.46, '#8d9396', { at: [(i - 2) * 0.09, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 5)), rod(0.17, 0.17, 0.008, '#efe0b8', { at: [0, 0.515, 0] }, 24), ...range(14, (i) => blob(0.012 + chance(i) * 0.01, i % 3 ? '#d99a3a' : '#7fa83a', { at: [Math.cos(i * 2.4) * chance(i + 2) * 0.13, 0.525, Math.sin(i * 2.4) * chance(i + 2) * 0.13] }, 0))],
   coals: () => [...bowlOfCoals(), turned([[0, 0], [0.13, 0], [0.19, 0.16], [0.17, 0.17]], '#5a5e60', { at: [0, 0.47, 0] }, 20)],
@@ -60,4 +70,5 @@ export const LEAFY: Partial<Record<Thing, (done: boolean, seed: number) => { pla
 export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { lantern: () => lantern('#d9382c', false, 0.14), gourds: () => [ball(0.13, '#c8752c', { at: [-0.06, 0.2, 0.1], scale: [1, 0.72, 1] }, 12), ...pineapple([0.12, 0.2, 0.1])], cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
 /** The pile from which parcels are taken. */
 export const pile = () => [...parcel([0, 0, 0], 0.1), ...parcel([0.4, 0, 0.06], -0.2), ...parcel([0.18, 0.225, 0.02], 0.35), frustum(1.1, 0.7, 1.1, 0.7, 0.02, '#8a6a48', { at: [0.18, -0.01, 0.02], surface: 'planks' })]
-export const catchOfTheDay = () => merge(fishShape())
+/** What hangs on the line, head up. */
+export const catchOfTheDay = (squid: boolean) => merge(squid ? squidShape() : fishShape())

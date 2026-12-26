@@ -86,7 +86,7 @@ const MOVES: Partial<Record<Task['craft'], (task: Task) => Move[]>> = {
   plant: ({ thing }) => (thing === 'sapling'
     ? [{ act: 'dig', holding: 'cuoc', seconds: 3.9, reach: 1.05, effect: 'dig', at: [0.88, 2.18, 3.48] }, { act: 'plant', holding: 'seedling', seconds: 2.6, reach: 0.62, effect: 'press', at: [0.55, 1.85] }, { act: 'pour', holding: 'can', seconds: 2.6, reach: 0.78, effect: 'pour', at: [0.4] }]
     : [{ act: 'plant', holding: 'seedling', seconds: 5.2, reach: 0.6, effect: 'press', at: [0.55, 1.85, 3.15, 4.45] }]),
-  water: () => [{ act: 'pour', holding: 'can', seconds: 3.4, reach: 0.85, effect: 'pour', at: [0.4] }],
+  water: ({ thing }) => [{ act: 'pour', holding: thing === 'vat' ? 'jug' : 'can', seconds: 3.4, reach: 0.85, effect: 'pour', at: [0.4] }],
   pick: () => [{ act: 'pick', holding: null, seconds: 5.2, reach: 0.72, effect: 'rustle', at: [0.3, 1.15, 2, 2.9, 3.75, 4.6] }],
   gather: () => [{ act: 'gather', holding: null, seconds: 2.6, reach: 0.6, effect: 'rustle', at: [0.6, 1.9] }],
   hang: ({ thing }) => [{ act: 'gather', holding: null, seconds: 1.1, reach: 0.6 }, { act: 'hang', holding: thing, seconds: 2.4, reach: 0.42, effect: 'dial', at: [1.3, 2] }],
