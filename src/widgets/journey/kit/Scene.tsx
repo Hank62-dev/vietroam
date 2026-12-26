@@ -44,7 +44,7 @@ function Glints({ glints }: { glints: NonNullable<Stage['glints']> }) {
 
 /** Draws a destination from its plan. */
 export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] }) {
-  const low = useQuality() === 'low', { land, parts, plants = [], woods, grass, karst, tables, signs, lanterns, lamps, pools = [], standers = [], walks, boats, traffic, glints, Old, Modern } = stage
+  const low = useQuality() === 'low', { land, parts, plants = [], woods, grass, karst, tables, signs, lanterns, lamps, pools = [], standers = [], walks, blocks, boats, traffic, glints, Old, Modern } = stage
   // Before the first picture, because the shaders look into it.
   useMemo(() => land.bake(lamps ?? []), [land, lamps])
   useEffect(() => () => { bayUniforms.uGlintAt.value.forEach((at) => at.set(0, 5, 9999)) }, [])
@@ -73,7 +73,7 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
       <group name={LAYER.people}>
         <Talkers people={people} />
         {crowd.map((who, i) => <Standing key={i} who={who} offset={i * 0.77} />)}
-        {walks && <Walkers walks={walks} share={low ? 0.4 : 1} />}
+        {walks && <Walkers walks={walks} standers={standers} blocks={blocks} share={low ? 0.4 : 1} />}
       </group>
       <PoolLights pools={pools} />
       {glints && <Glints glints={glints} />}
