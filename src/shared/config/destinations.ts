@@ -6,7 +6,7 @@ export const DESTINATIONS: Destination[] = [
   { id: 'sa-pa', name: 'Sa Pa', province: 'Lào Cai', at: [103.84, 22.33] },
   { id: 'ha-noi', name: 'Hà Nội', province: 'Hà Nội', at: [105.85, 21.03] },
   { id: 'ha-long', name: 'Hạ Long', province: 'Quảng Ninh', at: [107.05, 20.95], open: true },
-  { id: 'trang-an', name: 'Tràng An', province: 'Ninh Bình', at: [105.92, 20.25] },
+  { id: 'trang-an', name: 'Tràng An', province: 'Ninh Bình', at: [105.92, 20.25], open: true },
   { id: 'hue', name: 'Huế', province: 'Huế', at: [107.58, 16.46] },
   { id: 'da-nang', name: 'Đà Nẵng', province: 'Đà Nẵng', at: [108.2, 16.05] },
   { id: 'hoi-an', name: 'Hội An', province: 'Đà Nẵng', at: [108.33, 15.88] },

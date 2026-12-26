@@ -8,6 +8,7 @@ import type { Seat, Travel } from '@/entities/player'
 import type { Quest } from '@/entities/quest'
 import type { Sketch } from '@/entities/sketch'
 import type { RidePanel } from '@/features/ride-cable-car'
+import { PLACES } from '@/widgets/journey'
 import { DESTINATIONS } from '@/shared/config/destinations'
 import type { SoundMap, Spot, Vec3, WorldShape } from '@/shared/lib/world'
 
@@ -54,6 +55,7 @@ export interface Region {
 }
 
 const REGIONS: Record<string, () => Promise<Region>> = {
+  ...PLACES,
   'ha-long': async () => (await import('@/widgets/region-ha-long')).haLong,
   'nha-trang': async () => (await import('@/widgets/region-nha-trang')).nhaTrang,
 }
