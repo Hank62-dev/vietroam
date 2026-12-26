@@ -12,6 +12,7 @@ const PLACES = [
   { id: 'da-nang', guide: 'Bác Thạch', order: 'Gọi một tô mì Quảng', dish: 'Mì Quảng' },
   { id: 'hoi-an', guide: 'Cô Liễu', order: 'Gọi một tô cao lầu', dish: 'Cao lầu' },
   { id: 'buon-ma-thuot', guide: 'Amí H’Linh', order: 'Gọi một ly cà phê phin', dish: 'Cà phê phin' },
+  { id: 'da-lat', guide: 'Cô Mận', order: 'Gọi một dĩa bánh căn xíu mại', dish: 'Bánh căn xíu mại' },
 ]
 for (const { id, guide, order, dish } of PLACES) test(`meets someone and eats in ${id}`, async ({ page }, { project }) => {
   test.skip(project.name === 'mobile', 'the same on a phone')
