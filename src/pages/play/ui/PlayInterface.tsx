@@ -88,9 +88,9 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
         </>
       )}
       {aiming && <PhotoPanel sketches={knownSketches(save)} message={<News />} onClose={resumeWalk} />}
-      {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} fresh={revealing} here={here} />} onClose={resumeWalk} />}
+      {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} colours={save.colours} fresh={revealing} here={here} />} onClose={resumeWalk} />}
       {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} onUse={takeOut} onClose={resumeWalk} />}
-      {mode === 'map' && <MapSheet stampIds={save.stampIds} here={here} onPick={(id) => (id === here ? resumeWalk() : travelTo(id))} onClose={resumeWalk} />}
+      {mode === 'map' && <MapSheet stampIds={save.stampIds} colours={save.colours} here={here} onPick={(id) => (id === here ? resumeWalk() : travelTo(id))} onClose={resumeWalk} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
       {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}
       {board && <LandmarkCard landmark={board} onClose={resumeWalk} />}

@@ -29,7 +29,6 @@ const en: Dictionary = {
   '(Khánh Hòa)': '(Khánh Hòa)',
   'Biển Đông': 'East Sea',
   'Tới {0}': 'Go to {0}',
-  'Chấm đỏ là nơi đã đi được. Những nơi khác đang chờ các trang sổ tiếp theo.': 'Red dots can be visited now. The other places are waiting for the next pages of the journal.',
   'Vịnh Nha Trang buổi sớm': 'Nha Trang bay in the early morning',
   'Trình duyệt này chưa chạy được VietRoam': 'This browser cannot run VietRoam yet',
   'Game cần WebGL 2 để vẽ cảnh 3D. Hãy cập nhật trình duyệt, hoặc bật tăng tốc phần cứng trong phần cài đặt rồi tải lại trang.': 'The game needs WebGL 2 to draw its 3D world. Please update your browser, or turn on hardware acceleration in its settings, and reload the page.',
@@ -129,6 +128,10 @@ const en: Dictionary = {
   'Đang tới {0}, còn {1} giây': 'On the way to {0}, {1} seconds left',
   'Ông chỉ vẽ tới đây. Phía ngoài chưa có trong sổ, mình quay lại nha.': 'This is as far as he drew. Beyond it the page is still empty, so let us turn back.',
   'Đã lên màu {0}%': '{0}% in colour',
+  'Đất nước trong cuốn sổ': 'The country in the journal',
+  'Còn là nét chì': 'Still a pencil drawing',
+  'Đi rồi, còn chỗ chưa ghé': 'Visited, with places left to see',
+  'Đi bộ, giúp người, vẽ xong trang sổ: mỗi việc làm một góc bản đồ lên màu.': 'Walking, helping people, finishing a page of the journal: each brings colour back to a corner of the map.',
   'Cả trang đã lên màu. Không sót chỗ nào!': 'The whole page has its colours back. Not a spot is missing!',
   'Chỗ chưa tới là tranh chì': 'Places not reached yet are pencil drawings',
   'Đi tới đâu, làm được gì thì màu loang ra tới đó. Tắt đi thì mọi thứ có màu sẵn.': 'Colour spreads to wherever you go and from whatever you do there. Turned off, everything has its colours from the start.',
@@ -444,8 +447,6 @@ const en: Dictionary = {
   'Thu nhỏ': 'Zoom out',
   'Bạn đang ở đây': 'You are here',
   'Đã đóng dấu vào sổ': 'Stamped in the journal',
-  'Đi được rồi': 'Open to visit',
-  'Đang chờ trang sổ tiếp theo': 'Waiting for the next page of the journal',
 
   // The opening, and what grandfather wrote at each place
   'Xem lại mở đầu': 'Watch the opening again',

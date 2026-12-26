@@ -25,16 +25,23 @@ const PICTURES: Record<string, { sky: [string, string]; art: ReactNode }> = {
   'phu-quoc': { sky: ['#f28a6b', '#fde0a8'], art: <>{sun(0, 3, 9, '#fff0b8')}{water(4, '#2a93a5')}<path d="M-24 24V15C-12 11 4 17 24 13V24Z" fill="#f4dfae" /><path d="M-17 20C-16 9 -14 0 -9 -7" fill="none" stroke="#6b4a2a" strokeWidth={2} /><path d="M-9 -7C-15 -13 -20 -10 -23 -5C-17 -8 -12 -7 -9 -7C-9 -14 -3 -17 3 -14C-3 -13 -7 -10 -9 -7C-3 -9 2 -6 4 -1C-1 -5 -6 -6 -9 -7C-12 -4 -13 0 -12 4C-10 0 -9 -4 -9 -7" fill="#2f6b45" /><path d="M10 16.5L11.3 13.4L14.6 13.4L12 11.4L13 8.3L10 10.2L7 8.3L8 11.4L5.4 13.4L8.7 13.4Z" transform="translate(2 7) scale(.9)" fill="#e2603a" /></> },
 }
 
-/** The picture in its ring. `open` places are gold, the others are still a drawing in fewer colours. */
-export function Badge({ id, open = false }: { id: string; open?: boolean }) {
+/** The picture in its ring. Colour rises in it like water in a glass, and runs around it, as far as the place has got its colours back: 0 to 1. */
+export function Badge({ id, share }: { id: string; share: number }) {
   const key = useId(), { sky: [high, low], art } = PICTURES[id]!
+  const picture = <><circle r={24} fill={`url(#${key}s)`} />{art}</>, rim = 2 * Math.PI * 26, level = 24 - 48 * share
   return (
     <g>
-      <defs><linearGradient id={`${key}s`} x1={0} y1={0} x2={0} y2={1}><stop stopColor={high} /><stop offset={0.8} stopColor={low} /></linearGradient><clipPath id={`${key}c`}><circle r={24} /></clipPath></defs>
+      <defs>
+        <linearGradient id={`${key}s`} x1={0} y1={0} x2={0} y2={1}><stop stopColor={high} /><stop offset={0.8} stopColor={low} /></linearGradient><clipPath id={`${key}c`}><circle r={24} /></clipPath>
+        <clipPath id={`${key}w`}><path d={`M-25 ${level}Q-12.5 ${level - 3} 0 ${level}T25 ${level}V25H-25Z`} /></clipPath>
+        {/* A pencil knows only light and dark. */}
+        <filter id={`${key}p`} x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix values=".26 .5 .1 0 .2 .25 .49 .1 0 .19 .22 .44 .1 0 .16 0 0 0 1 0" /></filter>
+      </defs>
       <circle r={28.4} cy={1.8} cx={1.2} fill="#0a2226" fillOpacity={0.35} />
-      <circle r={28} fill={open ? '#e3ae3a' : '#f7efdc'} stroke={open ? '#8a5a12' : '#4a5a55'} strokeWidth={1.1} />
-      <g clipPath={`url(#${key}c)`}><circle r={24} fill={`url(#${key}s)`} />{art}</g>
-      <circle r={24} fill="none" stroke={open ? '#8a5a12' : '#4a5a55'} strokeWidth={1.1} />
+      <circle r={28} fill="#f7efdc" stroke="#4a5a55" strokeWidth={1.1} />
+      {share > 0 && <circle r={26} fill="none" stroke="#e3ae3a" strokeWidth={4} strokeDasharray={`${rim * share} ${rim}`} transform="rotate(-90)" />}
+      <g clipPath={`url(#${key}c)`}>{share < 1 && <g filter={`url(#${key}p)`}>{picture}</g>}{share > 0 && <g clipPath={share < 1 ? `url(#${key}w)` : undefined}>{picture}</g>}</g>
+      <circle r={24} fill="none" stroke="#4a5a55" strokeWidth={1.1} />
     </g>
   )
 }

@@ -35,7 +35,7 @@ export function App() {
   const [arriving, setArriving] = useState(() => justArrived() && TELL), [light, setLight] = useState(false)
   const close = () => setPanel(null)
   const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => { setArriving(false); setScene('title') }, [])
-  const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds), pages = useProgress((state) => state.save.completedSketchIds.length)
+  const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds), colours = useProgress((state) => state.save.colours), pages = useProgress((state) => state.save.completedSketchIds.length)
   const start = () => { close(); setScene('play') }, tell = () => { close(); setScene('loft') }
   const present = usePlayerStore((state) => state.present)
   useEffect(() => {
@@ -59,7 +59,7 @@ export function App() {
       {scene === 'loft' && <Loft onEnd={() => { if (PLACE.id !== HOME) return travelTo(HOME); arrive(); setArriving(true); setLight(true); start() }} onSkip={() => { setArriving(false); start() }} />}
       <div aria-hidden className={`intro-light pointer-events-none fixed inset-0 z-10 ${light ? '' : 'opacity-0'}`} />
       {panel === 'settings' && <SettingsPanel onClose={close} onLoaded={() => { setHour(useProgress.getState().save.hour); close() }} />}
-      {panel === 'map' && <MapSheet stampIds={stampIds} here={PLACE.id} onPick={(id) => (id === PLACE.id ? start() : travelTo(id))} onClose={close} />}
+      {panel === 'map' && <MapSheet stampIds={stampIds} colours={colours} here={PLACE.id} onPick={(id) => (id === PLACE.id ? start() : travelTo(id))} onClose={close} />}
     </div>
   )
 }

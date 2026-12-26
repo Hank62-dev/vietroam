@@ -5,8 +5,8 @@ export const project = ([east, north]: readonly [number, number]): [number, numb
 
 /** Where the picture of a place hangs: beside the country, with a line to its dot. */
 export const BADGES: Record<string, [x: number, y: number]> = {
-  'ha-giang': [200, 34], 'sa-pa': [40, 34], 'ha-noi': [66, 112], 'ha-long': [270, 82], 'trang-an': [214, 158], hue: [158, 250], 'da-nang': [300, 246], 'hoi-an': [322, 306],
-  'buon-ma-thuot': [172, 386], 'nha-trang': [346, 392], 'da-lat': [318, 466], 'ho-chi-minh': [122, 436], 'cai-rang': [238, 548], 'phu-quoc': [60, 526],
+  'ha-giang': [200, 34], 'sa-pa': [40, 34], 'ha-noi': [66, 112], 'ha-long': [270, 82], 'trang-an': [214, 158], hue: [158, 250], 'da-nang': [282, 257], 'hoi-an': [338, 319],
+  'buon-ma-thuot': [172, 386], 'nha-trang': [346, 392], 'da-lat': [318, 466], 'ho-chi-minh': [90, 448], 'cai-rang': [238, 548], 'phu-quoc': [60, 526],
 }
 
 /** A soft line through all points. */

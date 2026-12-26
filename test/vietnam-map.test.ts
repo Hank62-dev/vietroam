@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DESTINATIONS } from '@/shared/config/destinations'
 import { BADGES, HEIGHT, NORTH, project, SCALE, through, WEST, WIDTH } from '@/widgets/vietnam-map/outline'
 import { ABOUT } from '@/widgets/vietnam-map/places'
+import { percentOf, shareOf, wholeShare } from '@/widgets/vietnam-map/share'
 
 describe('the map of Việt Nam', () => {
   it('has a picture, a sentence and room for every place', () => {
@@ -33,4 +34,14 @@ describe('the map of Việt Nam', () => {
   it('draws the way through every place', () => {
     expect(through([[0, 0], [10, 0], [10, 10]])).toMatch(/^M0\.0 0\.0C.* 10\.0 0\.0C.* 10\.0 10\.0$/)
   })
+})
+
+describe('the colours of the map', () => {
+  it('come back with every place, and are complete with its stamp', () => {
+    const save = { stampIds: ['hue'], colours: { hue: 30, 'sa-pa': 40, 'da-lat': 97 } }
+    expect([shareOf(save, 'hue'), shareOf(save, 'sa-pa'), shareOf(save, 'da-lat'), shareOf(save, 'ha-noi')]).toEqual([1, 0.4, 1, 0])
+    expect(wholeShare(save)).toBeCloseTo(2.4 / DESTINATIONS.length)
+    expect(wholeShare({ stampIds: DESTINATIONS.map(({ id }) => id), colours: {} })).toBe(1)
+  })
+  it('say 100 only when nothing is left, and count the first step', () => expect([0, 0.002, 0.999, 1].map(percentOf)).toEqual([0, 1, 99, 100]))
 })

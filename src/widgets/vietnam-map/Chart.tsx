@@ -6,6 +6,28 @@ import { playEffect } from '@/shared/lib/sound'
 import relief from './assets/relief.webp'
 import { Badge } from './Badge'
 import { BADGES, HEIGHT, project, SCALE, through, WEST, WIDTH } from './outline'
+import { shareOf, wholeShare, type Coloured } from './share'
+
+/** Islands far out at sea get their colours from the place they belong to. */
+const ARCHIPELAGOS: [id: string, x: number, y: number, radius: number][] = [['da-nang', 380, 258, 66], ['nha-trang', 448, 532, 96]]
+
+/** The land as a pencil drawing, with colour spreading from every place that has been walked. */
+function Relief({ save }: { save: Coloured }) {
+  const whole = wholeShare(save), sheet = { href: relief, width: WIDTH, height: HEIGHT, preserveAspectRatio: 'none' }
+  const spots = [...DESTINATIONS.map(({ id, at }) => ({ id, at: project(at), radius: 26 + 74 * Math.sqrt(shareOf(save, id)) })), ...ARCHIPELAGOS.map(([id, x, y, radius]) => ({ id, at: [x, y], radius: radius * (0.4 + 0.6 * Math.sqrt(shareOf(save, id))) }))].filter(({ id }) => shareOf(save, id) > 0)
+  if (whole === 1) return <image {...sheet} />
+  return (
+    <>
+      <defs>
+        <filter id="map-pencil" x="0" y="0" width="100%" height="100%"><feColorMatrix values=".24 .44 .14 0 .34 .23 .43 .14 0 .31 .2 .38 .13 0 .24 0 0 0 1 0" /></filter>
+        <radialGradient id="map-wash"><stop offset={0.45} stopColor="#fff" /><stop offset={0.8} stopColor="#fff" stopOpacity={0.55} /><stop offset={1} stopColor="#fff" stopOpacity={0} /></radialGradient>
+        <mask id="map-colours" maskUnits="userSpaceOnUse" x={0} y={0} width={WIDTH} height={HEIGHT}><rect width={WIDTH} height={HEIGHT} fill="#fff" fillOpacity={whole * whole} />{spots.map(({ at: [x, y], radius }, i) => <circle key={i} cx={x} cy={y} r={radius} fill="url(#map-wash)" />)}</mask>
+      </defs>
+      <image {...sheet} filter="url(#map-pencil)" />
+      {spots.length > 0 && <image {...sheet} mask="url(#map-colours)" />}
+    </>
+  )
+}
 
 /** The golden seal: a tower over two waves in a double ring. */
 function Seal({ fresh }: { fresh: boolean }) {
@@ -79,9 +101,7 @@ const WHOLE: View = { x: 0, y: 0, zoom: 1 }, MOST = 3
 const kept = ({ x, y, zoom }: View): View => ({ zoom, x: clamp(x, WIDTH * (1 - zoom), 0), y: clamp(y, HEIGHT * (1 - zoom), 0) })
 const zoomed = ({ x, y, zoom }: View, to: number, px: number, py: number): View => { const next = clamp(to, 1, MOST), k = next / zoom; return kept({ zoom: next, x: px - (px - x) * k, y: py - (py - y) * k }) }
 
-export interface ChartProps {
-  /** Destinations whose story is finished. */
-  stampIds: readonly string[]
+export interface ChartProps extends Coloured {
   /** The stamp that is being pressed right now. */
   fresh?: string | null
   /** Where the player is at the moment. */
@@ -92,7 +112,7 @@ export interface ChartProps {
 }
 
 /** The country in relief, with a picture for every place the journal leads to. It can be dragged and enlarged. */
-export function Chart({ stampIds, fresh = null, here, chosen, onChoose, className = '' }: ChartProps) {
+export function Chart({ stampIds, colours, fresh = null, here, chosen, onChoose, className = '' }: ChartProps) {
   const [view, setView] = useState(WHOLE), [held, setHeld] = useState(false), box = useRef<HTMLDivElement>(null), touches = useRef(new Map<number, [number, number]>()), moved = useRef(0)
   // Somebody who picks a place from the list while the chart is enlarged wants to see it.
   const [shown, setShown] = useState(chosen)
@@ -124,14 +144,14 @@ export function Chart({ stampIds, fresh = null, here, chosen, onChoose, classNam
   const step = (k: number) => setView((now) => zoomed(now, now.zoom * k, WIDTH / 2, HEIGHT / 2))
 
   // Pictures and names grow more slowly than the land, so that enlarging makes room between them.
-  const calm = view.zoom ** -0.6
+  const calm = view.zoom ** -0.6, save = { stampIds, colours }
   const route = through(DESTINATIONS.map(({ at }) => project(at)))
   return (
     <div className={`relative ${className}`}>
       <div ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className={`size-full touch-pan-y overflow-hidden rounded-sm shadow-[0_0.6rem_2rem_rgb(18_52_58/0.45)] ${view.zoom > 1 ? 'touch-none' : ''} ${held ? 'cursor-grabbing' : 'cursor-grab'}`}>
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label={t('Bản đồ Việt Nam với quần đảo Hoàng Sa và quần đảo Trường Sa')} className="block size-full text-ink select-none">
           <g style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`, transition: held ? 'none' : 'transform 0.25s ease-out' }}>
-            <image href={relief} width={WIDTH} height={HEIGHT} preserveAspectRatio="none" />
+            <Relief save={save} />
             <Graticule />
             <Rose />
             <Ship />
@@ -149,16 +169,16 @@ export function Chart({ stampIds, fresh = null, here, chosen, onChoose, classNam
             </g>
             <path d={route} fill="none" stroke="#f7efdc" strokeOpacity={0.75} strokeWidth={3.2} strokeLinecap="round" /><path d={route} fill="none" stroke="#b3261e" strokeWidth={1.5} strokeDasharray="5 3.6" strokeLinecap="round" />
             {DESTINATIONS.map(({ id, at, open }) => { const [x, y] = project(at), [bx, by] = BADGES[id]!; return <g key={id}><path d={`M${x} ${y}L${bx} ${by}`} stroke="#12343a" strokeOpacity={0.75} strokeWidth={0.9} /><circle cx={x} cy={y} r={open ? 4.6 : 3} fill={open ? '#b3261e' : '#f7efdc'} stroke={open ? '#f7efdc' : '#12343a'} strokeWidth={1.3} />{here === id && <circle cx={x} cy={y} r={5} fill="none" stroke="#b3261e" strokeWidth={1.6} className="animate-ping [transform-box:fill-box] origin-center" />}</g> })}
-            {DESTINATIONS.map(({ id, name, open }) => {
-              const [x, y] = BADGES[id]!, picked = chosen === id, size = open ? 0.92 : 0.66
+            {DESTINATIONS.map(({ id, name }) => {
+              const [x, y] = BADGES[id]!, picked = chosen === id, size = 0.92
               return (
                 <g key={id} transform={`translate(${x} ${y}) scale(${calm})`} role="button" tabIndex={0} aria-label={name} aria-pressed={picked} onClick={() => choose(id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onChoose(id) } }} className="group cursor-pointer outline-none">
                   <g transform={`scale(${size})`}>
                     <circle r={33} fill="none" stroke="#b3261e" strokeWidth={3} opacity={picked ? 1 : 0} className="transition-opacity group-focus-visible:opacity-100" />
-                    <g className="transition-transform duration-200 group-hover:scale-110"><Badge id={id} open={open} /></g>
+                    <g className="transition-transform duration-200 group-hover:scale-110"><Badge id={id} share={shareOf(save, id)} /></g>
                     {stampIds.includes(id) && <g data-testid={`stamp-${id}`} transform="translate(27 -23) scale(.72)"><Seal fresh={fresh === id} /></g>}
                   </g>
-                  <text y={28 * size + 13} textAnchor="middle" fill={open ? '#b3261e' : '#12343a'} fontWeight={600} className={PLACE} {...HALO}>{name}</text>
+                  <text y={28 * size + 13} textAnchor="middle" fill={shareOf(save, id) > 0 ? '#b3261e' : '#12343a'} fontWeight={600} className={PLACE} {...HALO}>{name}</text>
                 </g>
               )
             })}
