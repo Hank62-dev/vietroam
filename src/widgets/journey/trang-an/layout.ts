@@ -38,7 +38,7 @@ const FLIGHTS: { points: Vec3[]; wide: number }[] = [
 ]
 
 export const STOPS: Stop[] = [
-  { name: t('Bến thuyền'), berth: [-6, 97], ashore: { position: [-8, 0.92, 102.6], yaw: 0 } }, { name: t('Phủ Khống'), berth: [-64, -123.6], ashore: { position: [JETTY[0], JETTY[1] + 0.02, JETTY[2]], yaw: 0 } }, { name: t('Đình giữa hồ'), berth: [98, -8], ashore: { position: [ISLET[0] + 1, 0.72, ISLET[2] + 8.8], yaw: 0 } },
+  { name: t('Bến thuyền'), berth: [-6, 97], ashore: { position: [-8, 0.92, 102.6], yaw: 0 } }, { name: t('Phủ Khống'), berth: [-64, -123.6], ashore: { position: [JETTY[0], JETTY[1] + 0.02, JETTY[2]], yaw: 0 } }, { name: t('Đình giữa hồ'), berth: [101, -11.4], ashore: { position: [ISLET[0] + 1, 0.72, ISLET[2] + 8.8], yaw: 0 } },
 ]
 
 export const BOARD_SPOTS: Record<string, { at: Vec3; turn: number }> = {

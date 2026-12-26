@@ -57,11 +57,14 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
     it('touches neither the shore, nor stone, nor other boats', () => {
       const stones = (stage.karst?.near ?? []).map(({ towers, hollow }) => karst(towers, 'near', hollow?.(0.4))).flatMap((stone) => { const points = stone.getAttribute('position'); return [...new Set(stone.getIndex()!.array)].map((i) => [points.getX(i), points.getY(i), points.getZ(i)] as const).filter(([, y]) => y > -0.4 && y < 3) })
       const [long, wide] = ferry.half
+      // Piers, islands and houses that reach down to the height of the boat
+      const solids = stage.blocks.filter(({ position: [, y], size: [, h] }) => y < 1.6 && y + h > -0.2).map(({ shape, position: [bx, by, bz], size: [w, , d], rotation }) => { const turn = rotation?.[1] ?? 0, c = Math.cos(turn), s = Math.sin(turn); return { block: `${shape} at ${bx.toFixed()}, ${by.toFixed()}, ${bz.toFixed()}`, away: (x: number, z: number) => { const dx = x - bx, dz = z - bz; return shape === 'cylinder' ? Math.hypot(dx, dz) - w / 2 : Math.hypot(Math.max(Math.abs(dx * c - dz * s) - w / 2, 0), Math.max(Math.abs(dx * s + dz * c) - d / 2, 0)) } } })
       for (let along = 0; along < voyage.length; along += 3) {
         voyage.pose(along, pose)
         const { x, z } = pose, where = `at ${x.toFixed()}, ${z.toFixed()}`
         expect(stage.land.offShore(x, z), `shore ${where}`).toBeGreaterThan(wide + 1)
         expect(Math.min(...stones.map(([sx, , sz]) => Math.hypot(sx - x, sz - z)), 99), `stone ${where}`).toBeGreaterThan(wide + 1)
+        for (const { block, away } of solids) expect(away(x, z), `${block} ${where}`).toBeGreaterThan(wide + 0.35)
         for (const vessel of stage.boats!.fleet) for (let time = 0; time < (vessel.round ? 300 : 1); time += 7) { const boat = courseOf(vessel, time), gap = Math.hypot(boat.x - x, boat.z - z); if (gap < vessel.half[0] + long) expect(gap, `${vessel.kind} ${where}`).toBeGreaterThan(vessel.half[1] + wide + 0.6 + (Math.abs(Math.cos(boat.yaw - pose.yaw)) < 0.8 ? vessel.half[0] * 0.7 : 0)) }
       }
     }, 60_000)
