@@ -192,7 +192,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Buôn Ma Thuột: buôn Ê Đê trên đất đỏ với nhà dài vào được, gõ chiêng, bến nước, rẫy cà phê ra hoa, thác Dray Nur, cầu treo và voi Buôn Đôn, phố cà phê, tối đốt lửa giữa buôn
 - [x] Đà Lạt: hồ Xuân Hương với hàng mai anh đào và thiên nga đạp nước, ga ba chóp có tàu hơi nước chở khách qua lại Trại Mát, nhà thờ Con Gà trên đồi, chợ lầu với cầu và cầu thang lên khu Hòa Bình, chợ đêm, vườn hoa nhà vòm, sương sớm trên hồ; ba tranh, ba món, sáu bảng giới thiệu
 - [x] TP.HCM: chợ Bến Thành đi vào được với các sạp hàng, bưu điện có sảnh mái vòm, nhà thờ, trụ sở Ủy ban nhìn xuống phố đi bộ, hẻm có cà phê vợt, cơm tấm, hủ tiếu gõ, buýt sông từ Bạch Đằng qua Nhà Rồng, Cầu Mống, xe chạy khắp phố. Tranh của ông chỉ có nửa cái chợ, nửa kia để trắng.
-- [ ] Cái Răng
+- [x] Cái Răng: bến Ninh Kiều và nhà lồng chợ, chợ nổi giữa sông với ghe hàng treo cây bẹo, bè nổi ăn hủ tiếu, lò tráng bánh có sân phơi, vườn chôm chôm qua cầu khỉ, nhà cổ Bình Thủy bước lên hiên được, cầu lớn bắc qua sông, sương sớm. Ông chưa tới, vẽ theo lời kể của ông lái ghe; người dẫn đường là con gái ông lái
 - [ ] Phú Quốc
 
 Tư liệu cho Mã Pí Lèng (vực trong game chỉ cao 64 m để đi bộ xuống được, bảng giới thiệu có nói):
@@ -266,6 +266,13 @@ Tư liệu cho TP.HCM (các nơi được kéo lại gần nhau hơn ngoài đ�
 - Nhà Rồng: [Nhân Dân](https://nhandan.vn/ocop/tu-ben-nha-rong-ten-nguoi-sang-mai-post884609.html), [Wikipedia](https://en.wikipedia.org/wiki/Dragon_House_(Ho_Chi_Minh_City)). Cầu Mống: [PLO](https://plo.vn/cay-cau-kien-truc-co-nhat-tphcm-xuong-cap-nghiem-trong-post452578.html).
 - Cơm tấm: [Tuổi Trẻ](https://tuoitre.vn/com-tam-sai-gon-tu-binh-dan-den-sang-trong-20180521123447473.htm). Hủ tiếu gõ: [VnExpress](https://vnexpress.net/hu-tieu-go-loc-coc-dem-khuya-2961749.html). Cà phê vợt: [VnExpress](https://vnexpress.net/ca-phe-vot-o-sai-gon-2877860.html).
 
+Tư liệu cho Cái Răng (chợ, lò hủ tiếu và nhà cổ được kéo lại gần bến Ninh Kiều hơn ngoài đời; bè nổi là hư cấu):
+
+- Chợ nổi, cây bẹo: [VnExpress](https://vnexpress.net/du-lich/buoi-sang-tren-cho-noi-cai-rang-3988950.html), số ghe xưa và nay: [VnExpress](https://vnexpress.net/vang-ghe-thuyen-cho-noi-lon-nhat-mien-tay-nguy-co-xoa-so-4570813.html), di sản phi vật thể 2016: [VOV](https://vov.vn/du-lich/bao-ton-cho-noi-cai-rang-theo-huong-hai-hoa-tu-nhien-tu-tao-786674.vov).
+- Lò hủ tiếu: [VnExpress](https://vnexpress.net/lo-hu-tieu-ba-doi-o-can-tho-3983123.html). Nhà lồng chợ 1915: [VnExpress](https://vnexpress.net/cong-trinh-bieu-tuong-cua-cac-thanh-pho-du-lich-3378501.html).
+- Nhà cổ Bình Thủy: [VnExpress](https://vnexpress.net/ngoi-nha-co-dep-nhat-mien-tay-3103185.html), [Văn Hóa](https://baovanhoa.vn/du-lich/theo-dau-chan-nguoi-tinh-o-xu-tay-do-74400.html).
+- Hủ tiếu trên ghe: [VnExpress](https://vnexpress.net/bua-sang-tren-song-4050576.html). Bánh cống: [VnExpress](https://vnexpress.net/banh-cong-dac-san-cua-nguoi-khmer-o-soc-trang-4523101.html), [food tour Cần Thơ](https://vnexpress.net/thuong-thuc-food-tour-can-tho-voi-200-000-dong-4929713.html).
+
 ### M9. Giúp người, tô màu, và soát lại toàn bộ game
 
 **Điểm nhấn của game:** thế giới là một trang ký họa. Chỗ chưa tới chỉ có nét chì, và màu loang ra từ chính việc mình làm cho nơi đó: đi tới, nói chuyện, ăn một món, giúp một người, tìm ra góc vẽ. Người chơi luôn thấy phía trước còn chỗ chưa có màu, nên luôn có lý do đi tiếp.
@@ -273,10 +280,10 @@ Tư liệu cho TP.HCM (các nơi được kéo lại gần nhau hơn ngoài đ�
 **Vòng chơi:** gặp người hướng dẫn → được chỉ tới ba người đang cần giúp → làm việc thật bằng tay → họ chỉ chỗ ông từng ngồi vẽ → chụp cho khớp → màu loang ra → con dấu.
 
 - [x] Thế giới tô màu, phần trăm đã lên màu cho mỗi nơi
-- [x] 36 việc ở 12 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
+- [x] 39 việc ở 13 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
 - [x] Câu cá có bốn bước: quăng, chờ phao chìm, giật đúng lúc, thu dây mà không để đứt; việc gõ nhịp canh kim vào giữa
 - [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
-- [ ] Việc cho Cái Răng và Phú Quốc
+- [ ] Việc cho Phú Quốc
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
 
 ## 5. Rủi ro chính
