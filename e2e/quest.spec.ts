@@ -68,7 +68,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
 
   await rest(page, 'Chiều xuống', /, 16:/)
   await draw(page, 'Thành phố nhìn từ đảo', 46)
-  await expect(page.getByText('Quay lại bãi biển gặp bác Tư')).toBeVisible()
+  await expect(page.getByText('Quay lại bãi, bác Tư đang ngồi đợi cùng sóng.')).toBeVisible()
   await travel(page, 'Bác Tư')
   await press(page, 'Nói chuyện với bác Tư')
   await listen(page, 'Bác Tư')

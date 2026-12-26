@@ -29,7 +29,7 @@ test('helps the guide, who then shows where grandfather sat', async ({ page }, {
   for (const place of [1, 2, 3, 4]) {
     await travel(page, `Việc: Dọn bến thuyền cùng cô Ngần, chỗ ${place}`)
     await press(page, 'Nhặt rác')
-    await expect(list.getByText(place < 4 ? `${place}/4` : 'Xong rồi, về gặp cô Ngần.')).toBeVisible({ timeout: PATIENCE })
+    await expect(list.getByText(place < 4 ? `${place}/4` : 'Việc đã tròn, về gặp cô Ngần nhé.')).toBeVisible({ timeout: PATIENCE })
   }
   await talk(page)
   await unfold()

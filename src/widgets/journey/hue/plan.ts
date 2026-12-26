@@ -74,8 +74,8 @@ export const PLAN: PlacePlan = {
     boats: { models: { dragon: dragonBoat, boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'dragon', half: DRAGON_HALF, seat: [2.2, 0.5, 0.62], pace: 4.2, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#3a3f57', trousers: '#1f2229', tan: 0.6 }, act: 'scull' } } },
   },
   spots: [
-    { id: 'bo-nam', name: t('Bờ nam sông Hương'), position: [4, UP, 47], yaw: 0 }, { id: 'ngo-mon', name: t('Trước Ngọ Môn'), position: [0, UP, -101], yaw: 0 }, { id: 'lau-ngu-phung', name: t('Trên lầu Ngũ Phụng'), position: [-9.4, made.TOP, made.NOON[2] + 11], yaw: Math.PI },
-    { id: 'giua-cau', name: t('Giữa cầu Trường Tiền'), position: [BRIDGE_X - 4, DECK + 0.05, 4], yaw: Math.PI / 2 }, { id: 'thien-mu', name: t('Sân chùa Thiên Mụ'), position: [HILL.x + 5.6, HILL.y + 0.05, -65], yaw: 0.4 },
+    { id: 'bo-nam', name: t('Bờ nam sông Hương'), position: [4, UP, 47], yaw: 0 }, { id: 'ngo-mon', name: t('Trước Ngọ Môn'), position: [0, UP, -101], yaw: 0 }, { id: 'lau-ngu-phung', name: t('Trên lầu Ngũ Phụng'), position: [-12.6, made.TOP, made.NOON[2] + 11.6], yaw: 2.6 },
+    { id: 'giua-cau', name: t('Giữa cầu Trường Tiền'), position: [BRIDGE_X - 4.4, DECK + 0.05, 6], yaw: 0.35 }, { id: 'thien-mu', name: t('Sân chùa Thiên Mụ'), position: [HILL.x + 1.2, HILL.y + 0.05, -62.6], yaw: 0.3 },
   ],
   landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
