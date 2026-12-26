@@ -6,6 +6,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { smoothstep } from '@/shared/lib/math'
 import type { Region } from '../region'
 import { useArrival } from '../arrival'
+import { flown } from '../flight'
 
 const UP = new Vector3(0, 1, 0)
 /** The name of the game stands in the sky during this part of the flight, in seconds. It comes with the second bar of the music over the sea. */
@@ -19,7 +20,7 @@ export function ArrivalCamera({ flight: { path, seconds } }: { flight: NonNullab
   }), [path])
   useFrame(({ camera }) => {
     time.current += gameClock.delta
-    const share = Math.min(time.current / seconds, 1), eased = share < 0.5 ? 2 * share * share * (2 - share) * 0.75 + share * 0.25 : smoothstep(0, 1, share), home = smoothstep(0.62, 1, share)
+    const share = Math.min(time.current / seconds, 1), eased = flown(share), home = smoothstep(0.62, 1, share)
     along.getPoint(Math.min(eased, 1), at)
     towards.getPoint(Math.min(eased, 1), look)
     turn.setFromRotationMatrix(matrix.lookAt(at, look, UP))
