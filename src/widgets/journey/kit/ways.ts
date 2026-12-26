@@ -7,6 +7,11 @@ const range = <T>(count: number, make: (i: number) => T) => Array.from({ length:
 export const solid = (position: Vec3, size: Vec3, color: string, more: Partial<Block> = {}): Block => ({ shape: 'box', position, size, color, surface: 'planks', ...more })
 /** Something to bump into that is drawn elsewhere, or not at all. */
 export const wall = (position: Vec3, size: Vec3, turn = 0): Block => ({ shape: 'box', position, size, color: '#000000', hidden: true, rotation: [0, turn, 0] })
+/** The masonry between the ways through of `threeGates`, for a gate `w` wide. */
+export const gateLegs = (w: number, [x, y, z]: Vec3, { turn = 0, scale = 1, deep = 2, high = 5 }: { turn?: number; scale?: number; deep?: number; high?: number } = {}): Block[] => {
+  const mid = w * 0.34, side = (w - mid) / 2, legs = [[mid / 4, mid / 2 + side / 4], [mid / 2 + (side * 3) / 4, w / 2 + 0.21]] as const
+  return [-1, 1].flatMap((k) => legs.map(([from, to]) => { const out = (k * (from + to) * scale) / 2; return wall([x + Math.cos(turn) * out, y, z - Math.sin(turn) * out], [(to - from) * scale, high, deep], turn) }))
+}
 export const post = (position: Vec3, wide: number, high: number): Block => ({ shape: 'cylinder', position, size: [wide, high, wide], color: '#000000', hidden: true })
 
 const legsOf = (points: readonly Vec3[]) => points.slice(1).map((to, i) => { const from = points[i]!, dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2]; return { from, to, dx, dy, dz, flat: Math.hypot(dx, dz), yaw: Math.atan2(-dz, dx) } })

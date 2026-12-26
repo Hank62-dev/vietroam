@@ -20,7 +20,7 @@ import { curvedRoof, hall, LIME, threeGates, twoRoofs } from '@/shared/nature/mo
 import { coursesOf } from '@/shared/nature/models/tunnel'
 import type { Vessel } from '../kit/fleet'
 import type { Walk } from '../kit/plan'
-import { dense, post, ribbon, slopes, solid, steps, wall } from '../kit/ways'
+import { dense, gateLegs, post, ribbon, slopes, solid, steps, wall } from '../kit/ways'
 import { CLIMB, climbAt, inField, ISLET, land, onPath, PATHS, PEAK, TEMPLE, TUNNELS, WAY } from './land'
 
 const { height, offShore } = land, STONE = '#a59c8a', WOOD = '#6f4f36', DECK = '#8a7257', FLAT = 1.9
@@ -61,7 +61,7 @@ export const BLOCKS: Block[] = [
   // The temple: yard, gate, hall
   solid([TEMPLE[0], TEMPLE[1] - 0.24, TEMPLE[2] + 5], [27, 0.3, 21], '#a4684c', { surface: 'tiles' }), solid([TEMPLE[0], TEMPLE[1], TEMPLE[2] - 4], [13.6, 0.72, 8.6], STONE, { surface: 'stone', hidden: true }),
   ...slopes([[TEMPLE[0], TEMPLE[1], TEMPLE[2] + 1.9], [TEMPLE[0], TEMPLE[1] + 0.72, TEMPLE[2] + 0.1]], 11), wall([TEMPLE[0], TEMPLE[1], TEMPLE[2] - 5], [12, 4, 5]), ...FLIGHTS.flatMap(({ points, wide }) => slopes(points, wide)),
-  wall([TEMPLE[0] - 3.05, TEMPLE[1], TEMPLE[2] + 15], [2.2, 4, 1.8]), wall([TEMPLE[0] + 3.05, TEMPLE[1], TEMPLE[2] + 15], [2.2, 4, 1.8]), wall([TEMPLE[0] - 9.5, TEMPLE[1], TEMPLE[2] + 15], [8, 1.5, 0.5]), wall([TEMPLE[0] + 9.5, TEMPLE[1], TEMPLE[2] + 15], [8, 1.5, 0.5]),
+  ...gateLegs(8.6, [TEMPLE[0], TEMPLE[1], TEMPLE[2] + 15]), wall([TEMPLE[0] - 9.5, TEMPLE[1], TEMPLE[2] + 15], [8, 1.5, 0.5]), wall([TEMPLE[0] + 9.5, TEMPLE[1], TEMPLE[2] + 15], [8, 1.5, 0.5]),
   solid([JETTY[0], JETTY[1] - 0.2, JETTY[2] + 0.2], [4.4, 0.2, 5], DECK),
   // The islet with its pavilion
   { shape: 'cylinder', position: [ISLET[0], -2.6, ISLET[2]], size: [17, 2.6 + ISLET[1] - 0.05, 17], color: STONE, surface: 'stone' }, { shape: 'cylinder', position: [ISLET[0], ISLET[1] - 0.05, ISLET[2]], size: [16.4, 0.06, 16.4], color: '#6d8443', surface: 'leaves' }, solid([ISLET[0], ISLET[1] - 0.1, ISLET[2]], [7.4, 0.7, 7.4], STONE, { hidden: true }),

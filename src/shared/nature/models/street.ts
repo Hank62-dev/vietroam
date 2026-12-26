@@ -105,7 +105,9 @@ const IN_FRONT = new Set<Goods | null | undefined>(['fruit', 'flowers', 'sacks']
 /** To bump into. One can step half a metre into a shop, but not into its crates. */
 export const rowBlocks = (houses: readonly Placed[]): Block[] => houses.flatMap(({ look: { w, d, goods }, at: [x, y, z], yaw, high }): Block[] => {
   const behind = (back: number, size: Block['size']): Block => ({ shape: 'box', position: [x - Math.sin(yaw) * back, y, z - Math.cos(yaw) * back], size, color: '#000000', hidden: true, rotation: [0, yaw, 0] })
-  return [behind(d / 2 + 0.25, [w + 0.04, high, d - 0.5]), ...(IN_FRONT.has(goods) ? [behind(0.35, [w - 0.6, 0.9, 1])] : [])]
+  // The walls between two shops reach right up to the street.
+  const between = [-1, 1].map((k): Block => ({ shape: 'box', position: [x + k * Math.cos(yaw) * (w / 2 - 0.1) - Math.sin(yaw) * 0.27, y, z - k * Math.sin(yaw) * (w / 2 - 0.1) - Math.cos(yaw) * 0.27], size: [0.24, high, 0.54], color: '#000000', hidden: true, rotation: [0, yaw, 0] }))
+  return [...between, behind(d / 2 + 0.25, [w + 0.04, high, d - 0.5]), ...(IN_FRONT.has(goods) ? [behind(0.35, [w - 0.6, 0.9, 1])] : [])]
 })
 /** A place on the front of a house: metres to its right as seen from the street, up, and out. */
 export const before = ({ at: [x, y, z], yaw }: Pick<Placed, 'at' | 'yaw'>, aside: number, up: number, out: number): Vec3 => [x + Math.cos(yaw) * aside + Math.sin(yaw) * out, y + up, z - Math.sin(yaw) * aside + Math.cos(yaw) * out]

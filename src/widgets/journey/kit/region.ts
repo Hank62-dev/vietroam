@@ -6,7 +6,7 @@ import { hintsFor, type Task } from '@/entities/task'
 import { mealSeats, takenHours } from '@/features/locals'
 import type { SaveData } from '@/shared/config/save'
 import { language, t } from '@/shared/i18n'
-import type { Edge, Ground, SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
+import type { Block, Edge, Ground, SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
 import { swellAt } from '@/shared/nature/lib/swell'
 import { karst } from '@/shared/nature/models/karst'
 import { trunks } from '@/shared/nature/lib/trunks'
@@ -33,12 +33,13 @@ export const from = (stand: Vec3, yaw: number, pitch: number, fov: number, eye =
 const edgeOf = ({ middle: [x, z], half }: Stage['land']['plan']): Edge => ({ x: [x - half + 5, x + half - 5], z: [z - half + 5, z + half - 5] })
 /** What one can stand on and bump into. */
 export function shapeOf({ land, blocks: built, grounds, karst: rocks, parts, plants = [] }: Stage): WorldShape {
+  let everything: Block[] | undefined
   const blocks = [...built, ...plants.flatMap(({ spots, trunk }) => (trunk ? trunks(spots, trunk) : []))]
   let made: Ground[] | undefined, floors: Floors | undefined
   const make = () => [land.near(), land.around(), ...(rocks?.near ?? []).filter(({ solid }) => solid).map(({ towers, hollow }) => karst(towers, 'solid', hollow?.(3)))].map(groundOf).concat(grounds?.() ?? [])
   // Only when somebody goes there: it takes everything that is built.
   const floor = () => (floors ??= floorsOf(parts, land.height, blocks))
-  return { get grounds() { return (made ??= make()) }, get paving() { return floor().paving }, get decks() { return floor().decks }, blocks, edge: edgeOf(land.plan) }
+  return { get grounds() { return (made ??= make()) }, get paving() { return floor().paving }, get decks() { return floor().decks }, get blocks() { return (everything ??= [...blocks, ...parts.flatMap(({ posts }) => posts())]) }, edge: edgeOf(land.plan) }
 }
 
 /** Fills in everything that is the same at every destination. */

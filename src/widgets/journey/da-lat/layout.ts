@@ -77,8 +77,8 @@ export const BLOCKS: Block[] = [
   wall([CHURCH.x, CHURCH.y, CHURCH_AT[2] + 0.4], [7.2, 20, 7]), wall([CHURCH.x, CHURCH.y, CHURCH_AT[2] + 3 + NAVE.d / 2], [NAVE.w + 2, 9, NAVE.d]),
   // House in the lake
   { shape: 'cylinder', position: [HOUSE[0], HOUSE[1] - 0.24, HOUSE[2]], size: [12.8, 0.24, 12.8], color: '#d9d2c2', hidden: true }, solid([HOUSE[0], HOUSE[1] - 0.2, HOUSE[2] - 10], [3, 0.2, 9.4], '#d9d2c2', { hidden: true }), ...[-1.45, 1.45].map((x) => wall([HOUSE[0] + x, HOUSE[1], HOUSE[2] - 9.9], [0.12, 1, 8.6])), ...railRing.map(fence), ...range(8, (i) => post([HOUSE[0] + Math.cos(i * 0.785 + 0.39) * 4.6, HOUSE[1], HOUSE[2] + Math.sin(i * 0.785 + 0.39) * 4.6], 0.3, 3)),
-  ...VILLAS.map(({ x, y, z, turn }) => wall([x - Math.sin(turn) * 3, y, z - Math.cos(turn) * 3], [10.6, 8, 9.6], turn)), ...HOUSES_OF_GLASS.flatMap(([x, z, w, long]) => [-1, 1].map((k) => wall([x + (k * w) / 2, GARDEN.y, z], [0.2, 2.4, long]))),
-  ...range(8, (i) => [wall([line(i), M, -50], [2.7, 2.3, 1]), wall([line(i), M, -60.5], [2.7, 2.3, 1])]).flat(), ...LOOKOUT_RAIL.map(fence), ...UPTOWN_RAIL.map(fence), ...Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4])), ...BENCHES.map(({ at, yaw }) => wall(at, [1.8, 0.46, 0.5], yaw)), wall([-10, TRAI_MAT.y, -122], [5.4, 3, 2.8]),
+  ...VILLAS.map(({ x, y, z, turn }) => wall([x - Math.sin(turn) * 2.8, y, z - Math.cos(turn) * 2.8], [10.6, 8, 10], turn)), ...HOUSES_OF_GLASS.flatMap(([x, z, w, long]) => [-1, 1].map((k) => wall([x + (k * w) / 2, GARDEN.y, z], [0.2, 2.4, long]))),
+  ...range(8, (i) => [wall([line(i), M, -50], [2.7, 2.3, 1]), wall([line(i), M, -60.5], [2.7, 2.3, 1])]).flat(), ...[-84.5, -90].map((z) => wall([FRONT.x, M, z], [3, ROOF - M - 0.2, 0.6])), ...LOOKOUT_RAIL.map(fence), ...UPTOWN_RAIL.map(fence), ...Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4])), ...BENCHES.map(({ at, yaw }) => wall(at, [1.8, 0.46, 0.5], yaw)), wall([-10, TRAI_MAT.y, -122], [5.4, 3, 2.8]),
 ]
 
 // ——— Roads ———

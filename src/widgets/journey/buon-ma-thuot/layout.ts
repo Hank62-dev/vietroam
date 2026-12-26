@@ -73,7 +73,7 @@ const fence = ([a, b]: [Vec3, Vec3]) => wall([(a[0] + b[0]) / 2, a[1], (a[2] + b
 
 export const BLOCKS: Block[] = [
   ...ROWS.flatMap(rowBlocks), ...mainBlocks, ...HOMES.flatMap((home) => { const [x, , z] = inside(home, 0, 0, -home.long / 2); return [wall([x, FLOOR, z], [WIDE + 0.4, 5, home.long]), wall(inside(home, STAIR.x, 0, 1.2), [0.9, 1, 2.2])] }),
-  solid([middle, BRIDGE_Y - 0.12, BRIDGE_Z], [deckLong + 1, 0.12, 1.9], '#8a6d4c', { hidden: true }), ...[-1, 1].map((k) => wall([middle, BRIDGE_Y, BRIDGE_Z + k * 1.02], [deckLong, 1.5, 0.12])), post(BANYAN, 2.6, 6), ...HERD.map(({ at, yaw, size }) => wall(at, [1.7 * size, 2.5 * size, 3.6 * size], yaw)),
+  solid([middle, BRIDGE_Y - 0.12, BRIDGE_Z], [deckLong + 1, 0.12, 1.9], '#8a6d4c', { hidden: true }), ...[-1, 1].map((k) => wall([middle, BRIDGE_Y, BRIDGE_Z + k * 1.02], [deckLong, 1.5, 0.12])), post(BANYAN, 3.3, 6), ...HERD.map(({ at, yaw, size }) => wall(at, [1.7 * size, 2.5 * size, 3.6 * size], yaw)),
   wall([SPRING.x - 3.2, SPRING.y, SPRING.z], [1.2, 2.4, 7]), wall([SPRING.x - 2.2, SPRING.y, SPRING.z], [1.3, 0.3, 6.6]), post(FIRE, 1.9, 0.6), ...YARD_FENCE.map(fence), wall([12.6, FLOOR, 13.5], [2.8, 0.9, 1]),
   wall(COUNTERS.ga, [2.1, 1, 0.9]), wall(COUNTERS.phin, [2.6, 1, 0.8]), wall(COUNTERS.bun, [2.6, 1, 0.8]), wall(STALL, [2.8, 2.6, 1.1]), ...Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4])), ...BENCHES.map(({ at, yaw }) => wall(at, [1.8, 0.46, 0.5], yaw)),
 ]

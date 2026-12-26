@@ -18,7 +18,7 @@ import { hall, threeGates } from '@/shared/nature/models/temple'
 import type { Vessel } from '../kit/fleet'
 import type { Parked, Walk } from '../kit/plan'
 import { bend, type Road } from '../kit/roads'
-import { post, ribbon, slopes, solid, steps, stretches, wall } from '../kit/ways'
+import { gateLegs, post, ribbon, slopes, solid, steps, stretches, wall } from '../kit/ways'
 import { BEACH_ROAD, BRIDGE, CITY, CLIMB, DECK, EAST_ROAD, land, lawn, RAMP, RIVER, shoreZ, SIDE_STREET, SKYLIGHT, TERRACE, WEST_ROAD } from './land'
 import { basin, deck, dragon, ladyOfMercy, lion, PIERS, SMALL_PIERS, stoneLantern, TOUR_HALF, vase, watchtower, workshop } from './models'
 
@@ -76,7 +76,6 @@ const LIONS: Vec3[] = [[108.6, UP, -41.4], [115.4, UP, -41.4]], PAGODA: Vec3 = [
 const WARES = range(26, (i) => ({ at: [80 + (i % 13) * 1.9 + (i > 12 ? 0.7 : 0), UP, -44.4 - Math.floor(i / 13) * 1.9] as Vec3, kind: i % 4 })), SHEDS: [Vec3, number][] = [[[81, Y, -50.8], 8], [[95.4, Y, -50.8], 7]]
 const ALTAR: Vec3 = [79.4, Y, -78]
 
-const gateLeg = (x: number, w: number): Block => wall([GATE_AT[0] + x, Y, GATE_AT[2]], [w, 5, 1.8])
 const side = (k: number, z0: number, z1: number) => wall([k * BRIDGE.half, DECK, (z0 + z1) / 2], [0.3, 1.3, Math.abs(z1 - z0)])
 const HALL = { w: 12, d: 6.4, base: 0.6 }
 const LAMP_POSTS: Vec3[] = [...range(19, (i): Vec3 => [-180 + i * 20, Y, 75.6]).filter(([x]) => Math.abs(x) > 13), ...range(19, (i): Vec3 => [-180 + i * 20, Y, -33]).filter(([x]) => Math.abs(x) > 13 && x !== 40), ...range(19, (i): Vec3 => [-180 + i * 20, Y, -119.6])]
@@ -89,7 +88,7 @@ export const BLOCKS: Block[] = [
   ...RAMPS.flatMap(([low, high]) => range(6, (i) => { const f = (i + 0.5) / 6, z = low![2] + (high![2] - low![2]) * f; return [-1, 1].map((k) => wall([k * BRIDGE.half, Y, z], [0.4, (DECK - Y) * (i + 1) / 6 + 1.1, RAMP / 6])) }).flat()), ...PIERS.map((z) => wall([0, -4, z], [9, 11, 6])), ...SMALL_PIERS.flatMap((z) => [-5, 5].map((x) => post([x, Y, z], 1.6, 5))), wall([0, Y, BRIDGE.z1 + 0.5], [18, 5.2, 1]), wall([0, Y, BRIDGE.z0 - 0.5], [18, 5.2, 1]),
   ...STAIRS.flatMap((stair) => slopes(stair, 3)), ...LANDINGS.map(([x, y, z]) => solid([x, y - 0.4, z], [4.2, 0.42, 3.8], STONE, { hidden: true })), ...LANDINGS.map(([x, y, z]) => wall([x + 2, y, z], [0.2, 1.2, 3.8])), ...LANDINGS.map(([x, y, z]) => wall([x, y, z - Math.sign(z) * 1.8], [4, 1.2, 0.2])), ...LANDINGS.map(([x, , z]) => post([x + 1, Y - 2, z], 0.8, DECK - Y + 1.5)),
   // The mountain
-  ...slopes(CLIMB, 4.6), gateLeg(-4.1, 1.5), gateLeg(-1.55, 1.3), gateLeg(1.55, 1.3), gateLeg(4.1, 1.5), solid([PAGODA[0], PAGODA[1] - 0.3, PAGODA[2]], [HALL.w + 1.6, HALL.base + 0.3, HALL.d + 1.6], STONE, { hidden: true }), ...slopes([[PAGODA[0], PAGODA[1], PAGODA[2] + 5.4], [PAGODA[0], PAGODA[1] + HALL.base, PAGODA[2] + 4]], 9), wall([PAGODA[0], PAGODA[1], PAGODA[2] - 1], [HALL.w, 5, HALL.d - 2]), wall([ALTAR[0], Y, ALTAR[2]], [1.2, 1.2, 3.2]),
+  ...slopes(CLIMB, 4.6), ...gateLegs(9.8, GATE_AT), wall(ALTAR, [1.3, 1.1, 3.3]), solid([PAGODA[0], PAGODA[1] - 0.3, PAGODA[2]], [HALL.w + 1.6, HALL.base + 0.3, HALL.d + 1.6], STONE, { hidden: true }), ...slopes([[PAGODA[0], PAGODA[1], PAGODA[2] + 5.4], [PAGODA[0], PAGODA[1] + HALL.base, PAGODA[2] + 4]], 9), wall([PAGODA[0], PAGODA[1], PAGODA[2] - 1], [HALL.w, 5, HALL.d - 2]), wall([ALTAR[0], Y, ALTAR[2]], [1.2, 1.2, 3.2]),
   ...LIONS.map((at) => wall(at, [0.9, 1.7, 1.2])), ...SHEDS.map(([[x, y, z], w]) => wall([x, y, z - 1.2], [w, 2.4, 2.8])), ...[0, 1].map((k) => wall([92, Y, -44.4 - k * 1.9], [25.4, 1, 0.8])),
   ...PARASOLS.map((at) => post(at, 0.4, 2.4)), ...TOWERS_.map((at) => wall(at, [2.2, 4, 2.2])), ...BASKETS.map((at) => post(at, 1.8, 0.5)),
   ...Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4])), ...BENCHES.map(({ at, yaw }) => wall(at, [1.8, 0.46, 0.5], yaw)), ...Object.values(COUNTERS).map(([x, , z]) => wall([x, Y, z], [1.6, 1, 0.8])), wall(STALL, [2.8, 2.6, 1.1]), wall(BEACH_STALL, [2.8, 2.6, 1.1]),

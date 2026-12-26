@@ -18,7 +18,7 @@ import { hall, threeGates, urn } from '@/shared/nature/models/temple'
 import type { Vessel } from '../kit/fleet'
 import type { Parked, Walk } from '../kit/plan'
 import { bend, type Road } from '../kit/roads'
-import { post, ribbon, slopes, solid, steps, stretches, wall } from '../kit/ways'
+import { gateLegs, post, ribbon, slopes, solid, steps, stretches, wall } from '../kit/ways'
 import { BRIDGE_X, CITY, CLIMB, DECK, HILL, land, lawn, MOAT, NORTH_ROAD, onHill, paved, RIVER, STREET } from './land'
 import { DRAGON_HALF, flagTower, GATE, lotuses, noonGate, parapet, PIERS, sevenStoreys, steelBridge, TIERS } from './models'
 
@@ -70,14 +70,14 @@ const bridgeSide = (k: number): Block => wall([k * 4.2, Y, (MOAT.z0 + MOAT.z1) /
 const deck = 84
 export const BLOCKS: Block[] = [
   ...ROWS.flatMap(rowBlocks), ...skylineBlocks(FAR.filter(({ at }) => Math.hypot(at[0], at[2] + 40) < 330)), ...quay(0, 1), ...quay(0, -1), ...quay(HILL.x, -1),
-  solid([BRIDGE_X, DECK - 0.35, 0], [10, 0.4, deck], '#8d9090', { hidden: true }), ...RAMPS.flatMap((ramp) => slopes(ramp, 10)), ...[-1, 1].flatMap((k) => [wall([BRIDGE_X + k * 4.95, DECK, 0], [0.2, 1.3, deck]), wall([BRIDGE_X + k * 3.05, DECK, 0], [0.4, 3, deck])]), ...range(7, (i) => wall([BRIDGE_X, -2, ((i - 3) * deck) / 6], [9.6, 6.6, 2])),
+  solid([BRIDGE_X, DECK - 0.35, 0], [10, 0.4, deck], '#8d9090', { hidden: true }), ...RAMPS.flatMap((ramp) => slopes(ramp, 10)), ...RAMPS.flatMap(([a, b]) => [-1, 1].flatMap((k) => range(8, (i) => { const f = (i + 0.5) / 8, run = Math.abs(a![2] - b![2]); return wall([BRIDGE_X + k * 5.1, Y - 0.1, Math.sign(a![2]) * (42 + run * f)], [0.5, (DECK - Y) * (1 - f) + 0.6, run / 8]) }))), ...[-1, 1].flatMap((k) => [wall([BRIDGE_X + k * 4.95, DECK, 0], [0.2, 1.3, deck]), wall([BRIDGE_X + k * 3.05, DECK, 0], [0.4, 3, deck])]), ...range(7, (i) => wall([BRIDGE_X, -2, ((i - 3) * deck) / 6], [9.6, 6.6, 2])),
   ...[...WALLS, ...INNER].map(({ at, size }) => wall(at, size)), ...TIERS.map(({ w, d, h }, i) => wall([FLAG[0], Y + TIERS.slice(0, i).reduce((sum, tier) => sum + tier.h, 0), FLAG[2]], [w, h, d])), ...GATES.flatMap((x) => [-1, 1].map((k) => wall([x + k * 3.4, Y, WALL_Z], [2.8, 7, 5]))),
   // Ngọ Môn: piers, the top one can stand on, its railing and the stairs behind
   ...PIERS.map(([a, b]) => wall([(a + b) / 2, Y, NOON[2] + GATE.deep / 2], [b - a, GATE.high - 0.4, GATE.deep])), solid([0, TOP - 0.42, NOON[2] + GATE.deep / 2], [GATE.half * 2, 0.4, GATE.deep], BRICK, { hidden: true }), ...[-1, 1].map((k) => solid([k * (GATE.half - GATE.wing / 2), Y, NOON[2] + GATE.deep + GATE.out / 2], [GATE.wing, GATE.high - 0.02, GATE.out], BRICK, { hidden: true })), ...parapet().map(([x, z, w, d]) => wall([x, TOP, NOON[2] + z], [w, 1.1, d])), ...STAIRS.flatMap((stair) => slopes(stair, 3.6)),
   solid([0, Y - 0.28, (MOAT.z0 + MOAT.z1) / 2], [8.8, 0.3, 17.4], STONE, { surface: 'tiles' }), bridgeSide(1), bridgeSide(-1),
   solid([0, Y - 0.3, HARMONY[2]], [HALL.w + 1.6, HALL.base + 0.3, HALL.d + 1.6], STONE, { hidden: true }), ...slopes(HALL_STEPS, 30), wall([0, Y, HARMONY[2] - 1.6], [HALL.w, 6, HALL.d - 3]),
   // Thiên Mụ
-  ...slopes(CLIMB, 7), post(TOWER, 10.8, 21), ...[-4.55, -1.6, 1.6, 4.55].map((x) => wall([HILL.x + x, HILL.y, -88], [1.7, 5, 1.8])), solid([HILL.x, HILL.y - 0.3, -108], [19.6, 1.1, 11.6], STONE, { hidden: true }), ...slopes([[HILL.x, HILL.y, -100.4], [HILL.x, HILL.y + 0.8, -102.8]], 16), wall([HILL.x, HILL.y, -109.4], [18, 5, 7]),
+  ...slopes(CLIMB, 7), post(TOWER, 10.8, 21), ...gateLegs(10.6, [HILL.x, HILL.y, -88]), solid([HILL.x, HILL.y - 0.3, -108], [19.6, 1.1, 11.6], STONE, { hidden: true }), ...slopes([[HILL.x, HILL.y, -100.4], [HILL.x, HILL.y + 0.8, -102.8]], 16), wall([HILL.x, HILL.y, -109.4], [18, 5, 7]),
   ...Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4])), ...BENCHES.map(({ at, yaw }) => wall(at, [1.8, 0.46, 0.5], yaw)), wall([COUNTERS.bo[0], Y, COUNTERS.bo[2]], [1.6, 1, 0.8]), wall([COUNTERS.hen[0], Y, COUNTERS.hen[2]], [1.6, 1, 0.8]), wall(STALL, [2.8, 2.6, 1.1]),
 ]
 

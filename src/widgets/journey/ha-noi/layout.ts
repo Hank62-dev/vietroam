@@ -16,7 +16,7 @@ import { before, cables, cyclo, drawRow, drawSkyline, flowerBike, oldLamp, parke
 import { hall, LIME, STONE, threeGates, twoRoofs } from '@/shared/nature/models/temple'
 import type { Parked, Walk } from '../kit/plan'
 import { bend, type Road } from '../kit/roads'
-import { post, ribbon, slopes, solid, wall } from '../kit/ways'
+import { gateLegs, post, ribbon, slopes, solid, wall } from '../kit/ways'
 import { CITY, inLiterature, JADE, land, LITERATURE, onLawn, ringAround, ROAD, TURTLE, WELL } from './land'
 import { BRIDGE, burner, calligraphy, constellationPavilion, penTower, redBridge, stele, steleHouse, turtleTower } from './models'
 
@@ -84,12 +84,12 @@ export const BLOCKS: Block[] = [
   ...ROWS.flatMap(rowBlocks), ...skylineBlocks(FAR.filter(({ at }) => Math.hypot(at[0], at[2]) < 330)), ...solids,
   // Ngọc Sơn: temple, pavilion, gate
   solid([TEMPLE[0], Y - 0.3, TEMPLE[2]], [10.6, 0.95, 8.6], STONE, { hidden: true }), ...slopes([[TEMPLE[0], Y, TEMPLE[2] + 6], [TEMPLE[0], Y + 0.62, TEMPLE[2] + 4.2]], 8), wall([TEMPLE[0], Y, TEMPLE[2] - 1.2], [9, 4, 4.4]), solid([WAVES[0], Y - 0.3, WAVES[2]], [5.4, 0.95, 5.4], STONE, { hidden: true }), ...slopes([[WAVES[0], Y, WAVES[2] - 4.4], [WAVES[0], Y + 0.6, WAVES[2] - 2.7]], 3),
-  ...[-1.7, 1.7].map((z) => wall([8.6, Y, -61 + z], [1.2, 4, 1])), post(PEN, 7, 9), ...[-3, 3].map((z) => wall([52, Y, -58 + z], [1, 4.4, 1])),
+  ...gateLegs(4.6, [8.6, Y, -61], { turn: Math.PI / 2, deep: 1.4, high: 3.6 }), post(PEN, 7, 9), ...[-3, 3].map((z) => wall([52, Y, -58 + z], [1, 4.4, 1])),
   // The Temple of Literature
-  ...WALLS.map(({ at, size }) => solid(at, size, '#a98a6a', { surface: 'brick' })), ...[-4.55, -1.6, 1.6, 4.55].map((x) => wall([LX + x, Y, south - 1], [1.7, 5, 1.8])),
+  ...WALLS.map(({ at, size }) => solid(at, size, '#a98a6a', { surface: 'brick' })), ...gateLegs(10.6, [LX, Y, south - 1]),
   ...[-2.6, 2.6].flatMap((a) => [-2.6, 2.6].map((b) => wall([LX + a, Y, PAVILION[2] + b], [1.3, 5, 1.3]))), solid([LX, Y - 0.3, PAVILION[2]], [8.4, 0.8, 8.4], STONE, { hidden: true }), ...slopes([[LX, Y, PAVILION[2] + 5.6], [LX, Y + 0.5, PAVILION[2] + 4.1]], 5), ...slopes([[LX, Y, PAVILION[2] - 5.6], [LX, Y + 0.5, PAVILION[2] - 4.1]], 5),
   ...[-1, 1].flatMap((side) => [0, 1].map((k) => wall([LX + side * (15.4 + k * 6.6), Y, 0], [2.4, 2, 24]))), ...[[0, -1], [0, 1], [-1, 0], [1, 0]].map(([a, b]) => wall([LX + a! * (WELL.half + 0.5), Y, WELL.z + b! * (WELL.half + 0.5)], [a ? 0.3 : WELL.half * 2 + 1.2, 0.95, a ? WELL.half * 2 + 1.2 : 0.3])),
-  ...[-4.6, 4.6].map((x) => wall([LX + x, Y, -18], [2.4, 4.4, 4])), solid([HALL[0], Y - 0.3, HALL[2]], [27.6, 1.1, 12.6], STONE, { hidden: true }), ...slopes([[LX, Y, HALL[2] + 8.6], [LX, Y + 0.8, HALL[2] + 6.2]], 25), wall([HALL[0], Y, HALL[2] - 1.7], [26, 5, 7]),
+  ...gateLegs(9.4, [LX, Y, -18]), solid([HALL[0], Y - 0.3, HALL[2]], [27.6, 1.1, 12.6], STONE, { hidden: true }), ...slopes([[LX, Y, HALL[2] + 8.6], [LX, Y + 0.8, HALL[2] + 6.2]], 25), wall([HALL[0], Y, HALL[2] - 1.7], [26, 5, 7]),
   ...Object.values(BOARD_SPOTS).map(({ at }) => wall(at, [0.4, 1.4, 0.4])), ...BENCHES.map(({ at, yaw }) => wall(at, [1.8, 0.46, 0.5], yaw)), wall([COUNTERS.pho[0], Y, COUNTERS.pho[2] - 0.5], [1.6, 1, 0.8]), wall([COUNTERS.cha[0], Y, COUNTERS.cha[2] - 0.5], [1.6, 1, 0.8]), wall(TEA, [1, 0.5, 0.7]), wall([INK[0], Y, INK[2]], [1.4, 0.5, 0.6]),
 ]
 
