@@ -6,87 +6,73 @@
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Game 3D khám phá Việt Nam, chơi ngay trên trình duyệt. Đi theo cuốn sổ tay của ông nội và tô màu lại từng trang ký họa." />
-    <meta name="theme-color" content="#0c161c" />
+    <meta name="theme-color" content="#f1ead7" />
     <title>VietRoam: Dấu Chân Việt</title>
     <!-- The loading screen is here and not in React, so that it shows before any code has arrived. src/shared/ui/loader.ts steers it.
-         Only CSS moves it: that goes on while the browser is busy building the scene. -->
+         It is a page of grandfather's journal, and gets its colours back while the place is built behind it.
+         Only `transform` and `opacity` move: the browser does that without the page, which is busy. -->
     <style>
-      @property --left { syntax: '<number>'; inherits: true; initial-value: 1; }
       #loader {
-        --back: #0c161c; --glow: rgb(230 198 135 / 8%); --fg: #f4efe6; --muted: rgb(244 239 230 / 72%); --accent: #e6c687;
-        --north-l: #f3dfb0; --north-r: #b8944f; --south-l: #3a4f59; --south-r: #1e2d35; --pivot: #0c161c;
-        --tick: rgb(244 239 230 / 22%); --tick-major: rgb(230 198 135 / 72%); --ring: rgb(244 239 230 / 14%);
-        --left: 1;
-        position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.25rem; padding: 1.5rem;
-        background: radial-gradient(circle at 50% 46%, var(--glow), transparent 56%), var(--back); color: var(--fg); text-align: center;
-        transition: opacity 0.6s ease 0.25s, visibility 0s 0.85s, --left 0.5s ease-out;
+        --left: 1; --paper: #f1ead7; --ink: #12343a; --seal: #b3261e; --glide: transform 1.1s cubic-bezier(0.3, 0.55, 0.35, 1);
+        --wet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 600' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' width='140%25'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Cpath d='M0 -10H71L71 -10L91 6L49 23L159 45L139 75L110 94L62 113L68 129L148 162L144 192L80 210L135 236L154 267L119 283L106 311L102 328L161 344L111 375L158 395L155 421L106 452L118 474L61 497L146 517L46 532L76 558L101 583L170 604V610H0Z' filter='url(%23b)'/%3E%3Cpath d='M0 -10H71L37 -10L57 6L15 23L125 45L105 75L76 94L28 113L34 129L114 162L110 192L46 210L101 236L120 267L85 283L72 311L68 328L127 344L77 375L124 395L121 421L72 452L84 474L27 497L112 517L12 532L42 558L67 583L136 604V610H0Z'/%3E%3C/svg%3E");
+        position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; background: var(--paper); color: var(--ink);
+        transition: opacity 0.8s ease 1s, transform 1.1s cubic-bezier(0.5, 0, 0.8, 0.4) 0.9s, visibility 0s 1.9s;
       }
-      #loader[data-look='glass'] {
-        --back: rgb(18 52 58 / 78%); --glow: rgb(255 255 255 / 14%); --fg: #fff; --muted: rgb(255 255 255 / 80%); --accent: #f2dfb6;
-        --north-l: #fff; --north-r: #dfd0ae; --south-l: rgb(255 255 255 / 42%); --south-r: rgb(255 255 255 / 18%); --pivot: #182b38;
-        --tick: rgb(255 255 255 / 28%); --tick-major: rgb(255 255 255 / 85%); --ring: rgb(255 255 255 / 22%);
-      }
-      #loader[data-look='glass']:not([data-done]) { transition: opacity 0.3s ease 0.3s, visibility 0s 0.3s; }
-      #loader[data-done] { opacity: 0; visibility: hidden; pointer-events: none; }
-      #loader .compass { position: relative; width: min(18rem, 60vw, 46vh); aspect-ratio: 1; }
-      #loader svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
-      #loader text { font: 600 14px 'Cormorant Garamond', Georgia, serif; text-anchor: middle; dominant-baseline: central; fill: var(--muted); }
-      #loader .arc { stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 * var(--left)); transition: opacity 0.3s; }
-      #loader .turn { animation: loader-turn 3.2s linear infinite; opacity: 0; }
-      #loader[data-endless] .turn { opacity: 1; }
-      #loader[data-endless] .arc.whole { opacity: 0; }
-      #loader .dashes { animation: loader-turn 55s linear infinite reverse; }
-      #loader .needle { animation: loader-search 5.6s ease-in-out infinite; }
-      #loader .lock { position: absolute; inset: 0; border: 1.5px solid var(--accent); border-radius: 50%; opacity: 0; }
-      #loader[data-done] .lock { animation: loader-lock 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-      #loader b { display: block; font: 500 clamp(1.4rem, 5vw, 1.75rem) 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.28em; padding-left: 0.28em; text-transform: uppercase; }
-      #loader p { margin: 0.5rem 0 0; min-height: 1.5em; font-size: 0.875rem; color: var(--muted); }
-      #loader i { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
-      #loader i:not(:empty)::before { content: '•'; margin: 0 0.75rem; opacity: 0.35; }
-      #loader button { margin-top: 1rem; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--accent); border-radius: 0.375rem; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-      @keyframes loader-turn { to { rotate: 360deg; } }
-      /* A needle that swings less and less the closer the game is, and then points north. */
-      @keyframes loader-search {
-        0%, 100% { rotate: calc(-42deg * var(--left)); }
-        22% { rotate: calc(35deg * var(--left)); }
-        41% { rotate: calc(-16deg * var(--left)); }
-        60% { rotate: calc(52deg * var(--left)); }
-        80% { rotate: calc(-8deg * var(--left)); }
-      }
-      @keyframes loader-lock { from { scale: 0.86; opacity: 0.75; } to { scale: 1.42; opacity: 0; } }
-      [data-calm] #loader :is(.turn, .dashes, .needle, .lock) { animation: none !important; }
-      @media (prefers-reduced-motion: reduce) { #loader :is(.turn, .dashes, .needle, .lock) { animation: none !important; } }
+      /* The colours are complete, and one walks into the picture. */
+      #loader[data-done] { opacity: 0; transform: scale(1.12); visibility: hidden; pointer-events: none; }
+      #loader .page { position: relative; overflow: hidden; }
+      #loader .sheet { position: absolute; inset: -1.5%; animation: loader-near 26s ease-in-out infinite alternate; }
+      #loader img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s; }
+      #loader img[data-there] { opacity: 1; }
+      /* A window that slides in from the left, and what lies in it slides back by as much. So the picture stands still and only its colours arrive. */
+      #loader .wipe { position: absolute; inset: 0 auto 0 0; overflow: hidden; transform: translateX(calc(-100% * var(--left))); transition: var(--glide); will-change: transform; }
+      #loader .wipe > * { position: absolute; inset: 0 auto 0 0; transition: var(--glide); will-change: transform; }
+      #loader .colours { width: 116%; -webkit-mask: linear-gradient(#000 0 0) 0 0 / 88% 100% no-repeat, var(--wet) 100% 0 / 12.8% 100% no-repeat; mask: linear-gradient(#000 0 0) 0 0 / 88% 100% no-repeat, var(--wet) 100% 0 / 12.8% 100% no-repeat; }
+      #loader .colours > * { width: calc(100% / 1.16); transform: translateX(calc(116% * var(--left))); }
+      #loader .foot { position: relative; display: grid; grid-template-columns: minmax(0, auto) minmax(6rem, 1fr) auto; align-items: end; gap: 0.25rem clamp(1rem, 4vw, 3.5rem); padding: 0.25rem clamp(1.25rem, 4vw, 3.5rem) max(1.5rem, env(safe-area-inset-bottom)); }
+      #loader b { display: block; font: 800 clamp(1.9rem, 5.2vw, 3.6rem)/1.15 'Be Vietnam Pro', system-ui, sans-serif; letter-spacing: -0.02em; min-height: 1.15em; }
+      #loader q { grid-column: 1 / -1; max-width: 44rem; min-height: 1.9em; quotes: none; font: 400 clamp(0.95rem, 1.7vw, 1.2rem)/1.9 'Playwrite VN Variable', cursive; opacity: 0.8; }
+      #loader .way { position: relative; height: 1.75rem; margin-bottom: 0.55rem; overflow: hidden; }
+      #loader .way::before, #loader .way .wipe > * { content: ''; background: 0 50% / 3.6rem 1.7rem round; }
+      #loader .way::before { position: absolute; inset: 0; opacity: 0.2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='34' viewBox='0 0 84 40' fill='%2312343a'%3E%3Cg transform='translate(14 28) scale(.86) rotate(5)'%3E%3Cg%3E%3Cellipse cx='9' cy='0' rx='7.4' ry='4.3'/%3E%3Cellipse cx='-4.6' cy='.6' rx='4.6' ry='3.4'/%3E%3Cpath d='M-5-2.6Q3-2 9-4.2V4Q2 3 -5 3.8Z'/%3E%3Ccircle cx='19' cy='-2.6' r='2.3'/%3E%3Ccircle cx='19.4' cy='1.2' r='1.6'/%3E%3Ccircle cx='18' cy='4' r='1.35'/%3E%3Ccircle cx='15.8' cy='6' r='1.15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(56 11) scale(.86 -.86) rotate(5)'%3E%3Cg%3E%3Cellipse cx='9' cy='0' rx='7.4' ry='4.3'/%3E%3Cellipse cx='-4.6' cy='.6' rx='4.6' ry='3.4'/%3E%3Cpath d='M-5-2.6Q3-2 9-4.2V4Q2 3 -5 3.8Z'/%3E%3Ccircle cx='19' cy='-2.6' r='2.3'/%3E%3Ccircle cx='19.4' cy='1.2' r='1.6'/%3E%3Ccircle cx='18' cy='4' r='1.35'/%3E%3Ccircle cx='15.8' cy='6' r='1.15'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+      #loader .way .wipe { width: 100%; }
+      #loader .way .wipe > * { width: 100%; transform: translateX(calc(100% * var(--left))); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='34' viewBox='0 0 84 40' fill='%23b3261e'%3E%3Cg transform='translate(14 28) scale(.86) rotate(5)'%3E%3Cg%3E%3Cellipse cx='9' cy='0' rx='7.4' ry='4.3'/%3E%3Cellipse cx='-4.6' cy='.6' rx='4.6' ry='3.4'/%3E%3Cpath d='M-5-2.6Q3-2 9-4.2V4Q2 3 -5 3.8Z'/%3E%3Ccircle cx='19' cy='-2.6' r='2.3'/%3E%3Ccircle cx='19.4' cy='1.2' r='1.6'/%3E%3Ccircle cx='18' cy='4' r='1.35'/%3E%3Ccircle cx='15.8' cy='6' r='1.15'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(56 11) scale(.86 -.86) rotate(5)'%3E%3Cg%3E%3Cellipse cx='9' cy='0' rx='7.4' ry='4.3'/%3E%3Cellipse cx='-4.6' cy='.6' rx='4.6' ry='3.4'/%3E%3Cpath d='M-5-2.6Q3-2 9-4.2V4Q2 3 -5 3.8Z'/%3E%3Ccircle cx='19' cy='-2.6' r='2.3'/%3E%3Ccircle cx='19.4' cy='1.2' r='1.6'/%3E%3Ccircle cx='18' cy='4' r='1.35'/%3E%3Ccircle cx='15.8' cy='6' r='1.15'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+      #loader i { font: 800 clamp(1.9rem, 5.2vw, 3.6rem)/1.15 'Be Vietnam Pro', system-ui, sans-serif; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--seal); min-width: 2.6em; text-align: right; }
+      #loader p { grid-column: 1 / -1; margin: 0; min-height: 1.5em; font-size: 0.95rem; opacity: 0.75; }
+      #loader button { margin-left: 1rem; min-height: 2.75rem; padding: 0 1.25rem; border: 0; border-radius: 0.375rem; background: var(--seal); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
+      #loader[data-look='word'] { inset: auto 0 0; display: block; background: none; color: #fff; transition: opacity 0.3s; }
+      #loader[data-look='word']:not([data-done]) { transition: opacity 0.3s ease 0.35s; }
+      #loader[data-look='word'][data-done] { transform: none; }
+      #loader[data-look='word'] :is(.page, b, q, .way, i) { display: none; }
+      #loader[data-look='word'] .foot { display: block; }
+      #loader[data-look='word'] p { width: fit-content; margin: 0 auto 1rem; padding: 0.6rem 1.25rem; border-radius: 0.375rem; background: rgb(8 28 33 / 82%); font-weight: 600; opacity: 1; }
+      @keyframes loader-near { to { transform: scale(1.07); } }
+      @media (max-width: 40rem) { #loader .foot { grid-template-columns: minmax(0, 1fr) auto; } #loader .way { grid-column: 1 / -1; grid-row: 2; margin: 0; } }
+      @media (orientation: landscape) and (max-height: 32rem) { #loader q { display: none; } #loader .foot { padding-bottom: 0.75rem; } }
+      [data-calm] #loader .sheet { animation: none; }
+      [data-calm] #loader[data-done] { transform: none; }
+      @media (prefers-reduced-motion: reduce) { #loader .sheet { animation: none; } #loader[data-done] { transform: none; } }
     </style>
   </head>
   <body>
     <div id="root"></div>
     <div id="loader" role="status">
-      <div class="compass" aria-hidden="true">
-        <svg viewBox="0 0 240 240">
-          <circle cx="120" cy="120" r="106" stroke="var(--ring)" />
-          <circle class="arc whole" cx="120" cy="120" r="106" pathLength="100" transform="rotate(-90 120 120)" />
-          <!-- A mark every 6 degrees, every fifth longer. The four winds have a letter instead. -->
-          <circle cx="120" cy="120" r="96" stroke="var(--tick)" stroke-width="4" pathLength="600" stroke-dasharray="0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 9.3 0.7 19.3" stroke-dashoffset="-9.65" />
-          <circle cx="120" cy="120" r="94" stroke="var(--tick-major)" stroke-width="8" pathLength="600" stroke-dasharray="1.1 48.9 1.1 98.9" stroke-dashoffset="-49.45" />
-          <path d="M120 36v168M36 120h168" stroke="var(--ring)" stroke-width="0.75" />
-          <path d="M94 94l52 52M146 94l-52 52" stroke="var(--ring)" stroke-width="0.75" opacity="0.45" />
-          <path d="M120 76l4.5 39.5L164 120l-39.5 4.5L120 164l-4.5-39.5L76 120l39.5-4.5z" fill="var(--accent)" opacity="0.22" />
-          <text x="120" y="25" style="fill: var(--accent)">B</text><text x="215" y="120">Đ</text><text x="120" y="215">N</text><text x="25" y="120">T</text>
-        </svg>
-        <svg class="turn" viewBox="0 0 240 240"><circle cx="120" cy="120" r="106" pathLength="100" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round" stroke-dasharray="22 78" /></svg>
-        <svg class="dashes" viewBox="0 0 240 240">
-          <circle cx="120" cy="120" r="76" stroke="var(--ring)" stroke-width="0.85" stroke-dasharray="2.2 6" />
-          <circle cx="120" cy="120" r="68" stroke="var(--ring)" stroke-width="0.5" opacity="0.55" />
-        </svg>
-        <svg class="needle" viewBox="0 0 240 240">
-          <path d="M120 42l-7.5 78h7.5z" fill="var(--north-l)" /><path d="M120 42l7.5 78h-7.5z" fill="var(--north-r)" />
-          <path d="M120 198l-7.5-78h7.5z" fill="var(--south-l)" /><path d="M120 198l7.5-78h-7.5z" fill="var(--south-r)" />
-          <circle cx="120" cy="120" r="6" fill="var(--pivot)" stroke="var(--accent)" stroke-width="1.4" /><circle cx="120" cy="120" r="2" fill="var(--accent)" />
-        </svg>
-        <span class="lock"></span>
+      <div class="page" aria-hidden="true">
+        <div class="sheet"><img alt="" data-style="pencil" /><div class="wipe colours"><div><img alt="" data-style="colour" /></div></div></div>
       </div>
-      <div><b>Dấu Chân Việt</b><p><span></span><i aria-hidden="true"></i></p></div>
+      <div class="foot"><b></b><div class="way" aria-hidden="true"><div class="wipe"><div></div></div></div><i aria-hidden="true"></i><q></q><p></p></div>
     </div>
+    <script>
+      // The page of the place this visit goes to, under the same name as in src/pages/play/region.ts.
+      {
+        let place = 'nha-trang'
+        try { place = localStorage.getItem('vietroam.region') || place } catch { /* no memory, no other place */ }
+        for (const picture of document.querySelectorAll('#loader img')) {
+          picture.onload = () => { picture.dataset.there = '' }
+          picture.src = `/covers/${encodeURIComponent(place)}-${picture.dataset.style}.webp`
+        }
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

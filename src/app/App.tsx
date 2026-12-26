@@ -8,18 +8,19 @@ import { t } from '@/shared/i18n'
 import { chosenRegion, HOME, justArrived, loadRegion, travelTo } from '@/pages/play'
 import { TELL } from '@/shared/config/debug'
 import { hasWebGL2 } from '@/shared/lib/webgl'
-import { hideLoader, showLoader } from '@/shared/ui/loader'
+import { hideLoader, nameLoader, showLoader } from '@/shared/ui/loader'
 import { Loft } from '@/widgets/intro'
 import { SettingsPanel } from '@/widgets/settings-panel'
 import { TitleScreen } from '@/widgets/title-screen'
-import { MapSheet } from '@/widgets/vietnam-map'
+import { MapSheet, NOTES } from '@/widgets/vietnam-map'
 import { Unsupported } from './Unsupported'
 
 const PLACE = chosenRegion()
+nameLoader(PLACE.name, NOTES[PLACE.id])
 const Stage = lazy(async () => {
-  showLoader({ label: t('Đang tải {0}…', PLACE.name), share: 0.3 })
+  showLoader({ label: t('Đang tải {0}…', PLACE.name), share: 0.15 })
   await loadRegion()
-  showLoader({ label: t('Đang dựng khung cảnh…'), share: 0.6 })
+  showLoader({ label: t('Đang dựng khung cảnh…'), share: 0.25 })
   const stage = await import('./Stage')
   return stage
 })
@@ -34,7 +35,7 @@ export function App() {
   const [arriving, setArriving] = useState(() => justArrived() && TELL), [light, setLight] = useState(false)
   const close = () => setPanel(null)
   const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => { setArriving(false); setScene('title') }, [])
-  const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds)
+  const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds), pages = useProgress((state) => state.save.completedSketchIds.length)
   const start = () => { close(); setScene('play') }, tell = () => { close(); setScene('loft') }
   const present = usePlayerStore((state) => state.present)
   useEffect(() => {
@@ -44,8 +45,8 @@ export function App() {
       return () => clearTimeout(timer)
     }
     if (!SUPPORTED || light || scene === 'loft' || (playing ? present : ready && loaded)) hideLoader()
-    else if (playing) showLoader({ label: justArrived() ? t('Đang tới {0}…', PLACE.name) : t('Đang xuống bãi biển…'), glass: ready })
-    else if (ready) showLoader({ label: t('Đang mở Sổ Tay Di Sản…'), share: 0.9 })
+    else if (playing) showLoader({ label: justArrived() ? t('Đang tới {0}…', PLACE.name) : t('Đang xuống bãi biển…') })
+    else if (ready) showLoader({ label: t('Đang mở Sổ Tay Di Sản…'), share: 0.96 })
   }, [ready, loaded, playing, present, scene, light])
 
   if (!SUPPORTED) return <Unsupported />
@@ -54,7 +55,7 @@ export function App() {
       <Suspense>
         <Stage playing={playing && ready && loaded} asleep={scene === 'loft'} arriving={arriving} onReady={onReady} onLeave={onLeave} />
       </Suspense>
-      {scene === 'title' && <TitleScreen ready={ready && loaded} started={started} onStart={started || !TELL ? start : tell} onStory={tell} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); (TELL ? tell : start)() }} />}
+      {scene === 'title' && <TitleScreen ready={ready && loaded} started={started} place={PLACE} pages={pages} stamps={stampIds.length} onStart={started || !TELL ? start : tell} onStory={tell} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); (TELL ? tell : start)() }} />}
       {scene === 'loft' && <Loft onEnd={() => { if (PLACE.id !== HOME) return travelTo(HOME); arrive(); setArriving(true); setLight(true); start() }} onSkip={() => { setArriving(false); start() }} />}
       <div aria-hidden className={`intro-light pointer-events-none fixed inset-0 z-10 ${light ? '' : 'opacity-0'}`} />
       {panel === 'settings' && <SettingsPanel onClose={close} onLoaded={() => { setHour(useProgress.getState().save.hour); close() }} />}

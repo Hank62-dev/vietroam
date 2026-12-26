@@ -6,6 +6,8 @@ import { Badge } from './Badge'
 import { Chart, type ChartProps } from './Chart'
 import { ABOUT, NOTES } from './places'
 
+export { NOTES }
+
 const FIRST = DESTINATIONS.find(({ open }) => open)!.id
 
 interface Props extends Pick<ChartProps, 'stampIds' | 'fresh' | 'here'> {
