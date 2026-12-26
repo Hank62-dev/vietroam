@@ -83,7 +83,7 @@ const summit: Block[] = [
 ]
 
 export const BENCHES: Vec3[] = [
-  [-13, groundHeight(-13, 27), 27], [-22, groundHeight(-22, 22.5), 22.5], [-11.6, PEAK.y + 0.04, 73.2], [-6.4, PEAK.y + 0.04, 73.2],
+  [-13, groundHeight(-13, 27), 27], [-22, groundHeight(-22, 22.5), 22.5], [-11.6, PEAK.y + 0.04, 73.2], [-7.6, PEAK.y + 0.04, 75.6],
 ]
 /** The drinks stall behind the beach. */
 export const STALL: Vec3 = [-4, FLAT, 30.4]
