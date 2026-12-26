@@ -146,7 +146,7 @@ export const STANDERS: Stander[] = [
   ...group([-28, UP, 70], 3, 1), ...group([52, UP, 67], 3, 2), ...group([-80, UP, 67], 2, 3), ...group([-50, UP, -27.6], 3, 4), ...group([22, UP, -122], 3, 5), ...group([TERRACE.x - 4, TERRACE.y + 0.05, -74], 2, 6, VISIT), ...group([88.6, UP, -66], 2, 7, VISIT),
   // The crowd that waits for the dragon to breathe
   ...range(12, (i): Stander => ({ at: [-24 + i * 1.5 + (i > 5 ? 9 : 0), UP, -25 - (i % 3) * 1.1], yaw: facing([-24 + i * 1.5 + (i > 5 ? 9 : 0), 0, -25], [0, 0, -44]), look: someone(2400 + i * 3), act: i % 3 === 0 ? 'picture' : 'look', hours: EVENING })).filter(({ at: [x] }) => Math.abs(x) > 9.6),
-  onBench(1, -0.4, 2460, 'look'), onBench(1, 0.4, 2464, 'phone'), onBench(4, -0.3, 2468, 'look'), onBench(4, 0.45, 2470, 'sit'), { at: [-32, UP, 63.6], yaw: -0.6, look: someone(2474, 'woman'), act: 'picture', hours: DAY }, { at: [110, UP, -40.6], yaw: 0.2, look: someone(2477, 'woman'), act: 'picture', hours: VISIT },
+  onBench(1, -0.4, 2460, 'look'), onBench(1, 0.4, 2464, 'sit'), onBench(4, -0.3, 2468, 'look'), onBench(4, 0.45, 2470, 'sit'), { at: [-32, UP, 63.6], yaw: -0.6, look: someone(2474, 'woman'), act: 'picture', hours: DAY }, { at: [110, UP, -40.6], yaw: 0.2, look: someone(2477, 'woman'), act: 'picture', hours: VISIT },
   // At work on the marble
   { at: [79, UP, -49.6], yaw: 0, look: { ...someone(2480, 'man'), hat: true }, act: 'work', hours: VISIT }, { at: [83.4, UP, -49.4], yaw: 0.4, look: { ...someone(2483, 'man'), hat: false }, act: 'work', hours: VISIT }, { at: [94.2, UP, -49.6], yaw: 0, look: { ...someone(2486, 'man'), hat: true }, act: 'work', hours: VISIT },
   // Fishermen with their baskets early in the day
