@@ -9,7 +9,7 @@ import { language, t } from '@/shared/i18n'
 import type { Edge, Ground, SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
 import { swellAt } from '@/shared/nature/lib/swell'
 import { karst } from '@/shared/nature/models/karst'
-import { groundOf, pavingOf } from '@/shared/nature/lib/paving'
+import { floorsOf, groundOf, type Floors } from '@/shared/nature/lib/paving'
 import type { Guide, PlacePlan, Stage } from './plan'
 
 /** “Chú Hải” becomes “chú Hải” inside a sentence. */
@@ -32,10 +32,11 @@ export const from = (stand: Vec3, yaw: number, pitch: number, fov: number, eye =
 const edgeOf = ({ middle: [x, z], half }: Stage['land']['plan']): Edge => ({ x: [x - half + 5, x + half - 5], z: [z - half + 5, z + half - 5] })
 /** What one can stand on and bump into. */
 export function shapeOf({ land, blocks, grounds, karst: rocks, parts }: Stage): WorldShape {
-  let made: Ground[] | undefined, paved: Ground | undefined
+  let made: Ground[] | undefined, floors: Floors | undefined
   const make = () => [land.near(), land.around(), ...(rocks?.near ?? []).filter(({ solid }) => solid).map(({ towers, hollow }) => karst(towers, 'solid', hollow?.(3)))].map(groundOf).concat(grounds?.() ?? [])
   // Only when somebody goes there: it takes everything that is built.
-  return { get grounds() { return (made ??= make()) }, get paving() { return (paved ??= pavingOf(parts, land.height)) }, blocks, edge: edgeOf(land.plan) }
+  const floor = () => (floors ??= floorsOf(parts, land.height, blocks))
+  return { get grounds() { return (made ??= make()) }, get paving() { return floor().paving }, get decks() { return floor().decks }, blocks, edge: edgeOf(land.plan) }
 }
 
 /** Fills in everything that is the same at every destination. */

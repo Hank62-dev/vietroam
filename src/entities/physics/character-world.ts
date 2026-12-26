@@ -15,6 +15,10 @@ export interface CharacterWorld {
   sightDistance(from: Vec3, direction: Vec3, distance: number): number
   /** How far the drawn floor lies above the feet, in metres. */
   lift(feet: Vec3): number
+  /** Height of the first floor under a point, at most `reach` metres below it. */
+  floor(x: number, y: number, z: number, reach: number): number | null
+  /** Whether somebody could walk straight from one place on the ground to the other, as far as walls are concerned. */
+  passable(from: Vec3, to: Vec3): boolean
   /** Whether something at this place stands at the edge of the world. */
   atEdge(x: number, z: number): boolean
   free(): void
@@ -25,13 +29,13 @@ export const loadPhysics = () => (loading ??= RAPIER.init())
 
 /** Metres above the feet up to which a floor still counts. */
 const HIGHEST = 0.8
-const GAP = 0.02, CAMERA_RADIUS = 0.22
+const GAP = 0.02, CAMERA_RADIUS = 0.22, HIPS = 0.78, WAIST = 0.3
 
 /** Nothing in the world moves by itself, so physics only answers two questions: where can I walk, and what can I see. */
-export function createCharacterWorld({ grounds, blocks, paving, edge }: WorldShape): CharacterWorld {
+export function createCharacterWorld({ grounds, blocks, paving, decks, edge }: WorldShape): CharacterWorld {
   const world = new RAPIER.World({ x: 0, y: 0, z: 0 })
 
-  for (const { positions, indices } of grounds) world.createCollider(RAPIER.ColliderDesc.trimesh(positions, indices, RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES))
+  for (const { positions, indices } of decks?.indices.length ? [...grounds, decks] : grounds) world.createCollider(RAPIER.ColliderDesc.trimesh(positions, indices, RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES))
   const turn = new Quaternion(), euler = new Euler()
   for (const { shape, position: [x, y, z], size: [w, h, d], rotation, solid } of blocks) {
     if (solid === false) continue
@@ -52,7 +56,7 @@ export function createCharacterWorld({ grounds, blocks, paving, edge }: WorldSha
   world.step()                                                     // makes the colliders visible to queries
 
   const ray = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 })
-  const eye = new RAPIER.Ball(CAMERA_RADIUS), upright = { x: 0, y: 0, z: 0, w: 1 }, notSelf = (other: RAPIER.Collider) => other.handle !== body.handle
+  const eye = new RAPIER.Ball(CAMERA_RADIUS), hips = new RAPIER.Ball(WAIST), upright = { x: 0, y: 0, z: 0, w: 1 }, notSelf = (other: RAPIER.Collider) => other.handle !== body.handle
   return {
     move(feet, [dx, dy, dz]) {
       body.setTranslation({ x: feet[0], y: feet[1] + half + GAP, z: feet[2] })
@@ -78,6 +82,17 @@ export function createCharacterWorld({ grounds, blocks, paving, edge }: WorldSha
       ray.origin = { x, y: y + HIGHEST, z }
       ray.dir = { x: 0, y: -1, z: 0 }
       return HIGHEST - (floors?.castRay(ray, HIGHEST, true)?.timeOfImpact ?? HIGHEST)
+    },
+    floor(x, y, z, reach) {
+      ray.origin = { x, y, z }
+      ray.dir = { x: 0, y: -1, z: 0 }
+      const hit = world.castRay(ray, reach, true, undefined, undefined, body)
+      return hit ? y - hit.timeOfImpact : null
+    },
+    passable([ax, ay, az], [bx, by, bz]) {
+      // A ball at the height of the hips: steps pass under it, fences and tables do not.
+      const long = Math.hypot(bx - ax, by - ay, bz - az)
+      return long < 0.01 || !world.castShape({ x: ax, y: ay + HIPS, z: az }, upright, { x: (bx - ax) / long, y: (by - ay) / long, z: (bz - az) / long }, hips, 0, long, true, undefined, undefined, body)
     },
     atEdge: (x, z) => edge !== undefined && beyond(edge, x, z, 0.5),
     free() { world.free(); floors?.free() },

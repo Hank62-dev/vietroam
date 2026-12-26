@@ -32,9 +32,13 @@ export interface Walker {
 const SUBSTEP = 1 / 60, TOUCH = 0.1, JUMP_SPEED = Math.sqrt(2 * PLAYER.gravity * PLAYER.jumpHeight)
 /** A jump still counts this long after walking off an edge, or when pressed this long before landing. */
 const COYOTE = 0.1, BUFFER = 0.12
+/** A floor this close below the feet carries them. */
+const CLOSE = 0.07
 
 export function createWalker(world: CharacterWorld, start: Vec3): Walker {
-  const feet: Vec3 = [...start], safe: Vec3 = [...start]
+  /** Never inside a floor that lies a little higher than somebody thought. */
+  const onTop = (at: Vec3) => { const lift = world.lift(at); return at[1] + (lift < 0.5 ? lift : 0) + 0.05 }
+  const feet: Vec3 = [start[0], onTop(start), start[2]], safe: Vec3 = [...start]
   let vx = 0, vy = 0, vz = 0, grounded = false, sinceGround = Infinity, sinceJump = Infinity, sinceSafe = 0, swimming = false, breath = 1, gasping = false
 
   /** In deep water: the body floats, and goes down only as long as there is air. */
@@ -74,7 +78,8 @@ export function createWalker(world: CharacterWorld, start: Vec3): Walker {
     const wish = standing ? -TOUCH * dt : ((before + vy) / 2) * dt, result = world.move(feet, [vx * dt, wish, vz * dt])
 
     const rising = before > 0
-    grounded = result.grounded && !rising
+    // Leaning against a low kerb Rapier sees only its edge, although the feet are on the floor.
+    grounded = !rising && (result.grounded || (before > -1 && world.floor(feet[0], feet[1] + 0.3, feet[2], 0.3 + CLOSE) !== null))
     if (grounded) vy = 0
     else if (rising && result.moved[1] < wish * 0.5) vy = 0         // bumped the head
     sinceGround = grounded ? 0 : sinceGround + dt
@@ -101,7 +106,7 @@ export function createWalker(world: CharacterWorld, start: Vec3): Walker {
       for (let i = 0; i < count; i++) substep(input, delta / count)
     },
     placeAt(position) {
-      feet[0] = position[0]; feet[1] = position[1] + 0.05; feet[2] = position[2]
+      feet[0] = position[0]; feet[1] = onTop(position); feet[2] = position[2]
       safe[0] = position[0]; safe[1] = position[1]; safe[2] = position[2]
       vx = vy = vz = sinceSafe = 0
       swimming = gasping = false

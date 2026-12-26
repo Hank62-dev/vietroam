@@ -30,6 +30,8 @@ export interface WorldShape {
   blocks: Block[]
   /** Streets and floors drawn a little above the ground. Nobody bumps into them; they only lift the feet. */
   paving?: Ground
+  /** Those of them that reach out over a slope, as quays do. They carry people. */
+  decks?: Ground
   edge?: Edge
 }
 export const beyond = (edge: Edge, x: number, z: number, margin = 0) => x < edge.x[0] + margin || x > edge.x[1] - margin || z < edge.z[0] + margin || z > edge.z[1] - margin
