@@ -188,7 +188,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Sa Pa: thị trấn với nhà thờ đá, bản nhuộm chàm, suối có guồng nước, cầu treo, ruộng bậc thang đi lên tới đỉnh, sương sớm trong thung lũng; ba tranh, hai món, bốn bảng giới thiệu
 - [x] Huế: bờ nam sông Hương với hàng quán và phố, thuyền rồng ghé ba bến, cầu Trường Tiền sáu nhịp lên đèn ban đêm, Kỳ Đài và tường thành, hồ sen, Ngọ Môn lên được tới lầu Ngũ Phụng, điện Thái Hòa, chùa Thiên Mụ trên đồi; ba tranh, hai món (bún bò, cơm hến)
 - [x] Đà Nẵng: bờ sông Hàn, Cầu Rồng đi bộ và chạy xe qua được, buổi tối rồng phun lửa rồi phun nước, biển Mỹ Khê với thuyền thúng, Ngũ Hành Sơn có hang nắng rọi xuống và sân chùa trên núi, làng đá Non Nước, tượng Quan Âm ở Sơn Trà nhìn từ xa; thuyền ghé ba bến; ba tranh, hai món (mì Quảng, bánh tráng cuốn thịt heo). Ông chưa từng tới, tranh vẽ theo lời bác thợ đá
-- [ ] Hội An
+- [x] Hội An: hai bờ sông Hoài với dãy nhà cổ tường vàng, đường Trần Phú treo đèn lồng, đi bộ xuyên Chùa Cầu, hội quán Phúc Kiến, giếng Bá Lễ, tối thả hoa đăng trôi theo dòng, đi ghe xuống rừng dừa nước, ăn cao lầu và cơm gà. Các tuyến đường có test tự động (`test/hoi-an.test.ts`)
 - [ ] Buôn Ma Thuột
 - [ ] Đà Lạt
 - [ ] TP.HCM
@@ -228,6 +228,15 @@ Tư liệu cho Đà Nẵng:
 - Đò ngang trước khi có cầu, bến Hà Thân: https://baophapluat.vn/ben-do-ha-than-post79207.html
 - Mì Quảng, di sản phi vật thể quốc gia 8/2024: https://www.vietnamplus.vn/my-quang-duoc-cong-nhan-la-di-san-van-hoa-phi-vat-the-quoc-gia-post970227.vnp. Bánh tráng cuốn thịt heo: https://vnexpress.net/dam-da-banh-trang-cuon-thit-heo-2321825.html
 - Trong game khoảng cách bị thu ngắn: Ngũ Hành Sơn thật ra cách Cầu Rồng một quãng xa, và tối nào rồng cũng diễn.
+
+Tư liệu cho Hội An:
+
+- Chùa Cầu: tuổi chừng 400 năm và người dựng là theo lời kể, nên trong game ghi "tương truyền". Trùng tu từ 28/12/2022, khánh thành 3/8/2024: [VnExpress](https://vnexpress.net/khanh-thanh-trung-tu-chua-cau-4777443.html), [Nhân Dân](https://nhandan.vn/hoi-an-khanh-thanh-cong-trinh-tu-bo-di-tich-chua-cau-post822540.html).
+- Hội quán Phúc Kiến: gốc là chùa dựng năm 1697 theo [lý lịch di tích](https://hoianheritage.danang.gov.vn/uploads/download/hoi-quan-phuc-kien.pdf).
+- Giếng Bá Lễ: thời Champa, khoảng thế kỷ 8 đến 9: [Tiền Phong](https://tienphong.vn/gieng-co-o-hoi-an-noi-tieng-the-gioi-dang-bi-quen-lang-post1858832.tpo).
+- Đèn lồng: nghề phát triển từ đầu những năm 1990: [Nhân Dân](https://nhandan.vn/giu-thuong-hieu-den-long-hoi-an-post1009814.html). Vì vậy tranh của ông không có đèn lồng, chỉ có đèn dầu.
+- Rừng dừa Bảy Mẫu: ngoài đời cách phố cổ vài cây số, trong game kéo lại gần để đi ghe vài phút là tới: [Báo Quốc tế](https://baoquocte.vn/lac-thuyen-thung-dac-san-moi-cua-du-lich-quang-nam-196450.html).
+- Mặt bằng phố là thu gọn, không đúng tỉ lệ. Tên hiệu trên bảng là từ chung, không phải tiệm có thật.
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
