@@ -6,7 +6,7 @@ import { beam, chance, railing, range } from '@/shared/nature/models/build'
 import { curvedRoof, GOLD, LACQUER, STONE } from '@/shared/nature/models/temple'
 import { BRIDGE_X, DECK, RIVER } from './land'
 
-const BRICK = '#a06a4e', OLD = '#b3a58c', YELLOW = '#c9992f', GREEN = '#4f7a58', RED = '#8a2a1e', SILVER = '#c3c8c8'
+const BRICK = '#a06a4e', YELLOW = '#c9992f', GREEN = '#4f7a58', RED = '#8a2a1e', SILVER = '#c3c8c8'
 
 /** The gate: half width of the base, its height, how deep it is, and how far the wings come forward. */
 export const GATE = { half: 27, high: 5.6, deep: 13, wing: 9.5, out: 13 }
@@ -109,5 +109,3 @@ export const lotuses = (count: number, x0: number, x1: number, z0: number, z1: n
   ]
 }).flat()
 
-/** Bronze urn on three legs. */
-export const urn = (at: Vec3): BufferGeometry[] => move([turned([[0, 0.42], [0.5, 0.45], [0.72, 0.8], [0.68, 1.15], [0.52, 1.35], [0.62, 1.48], [0.54, 1.5], [0.46, 1.36], [0, 1.3]], '#6a6a4c', { surface: 'concrete' }, 22), ...range(3, (i) => rod(0.1, 0.13, 0.55, '#6a6a4c', { at: [Math.cos(i * 2.1) * 0.42, 0.27, Math.sin(i * 2.1) * 0.42] }, 9)), ...[-1, 1].map((k) => box(0.08, 0.36, 0.34, '#6a6a4c', { at: [k * 0.56, 1.62, 0] })), box(1.7, 0.16, 1.7, OLD, { at: [0, 0.06, 0], surface: 'concrete' })], { at })

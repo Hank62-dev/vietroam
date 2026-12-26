@@ -86,3 +86,6 @@ export function threeGates(w: number, h: number, { wall = LIME, tile = TILE, tri
     ...move(curvedRoof(mid + 1.4, deep + 1.5, 1.15, { tile, curl: 0.4 }), { at: [0, h, 0] }), ...[-1, 1].flatMap((k) => move(curvedRoof(side + 0.9, deep + 1.2, 0.85, { tile, curl: 0.3 }), { at: [k * (mid / 2 + side / 2), low, 0] })),
   ]
 }
+
+/** Bronze urn on three legs. */
+export const urn = (at: Vec3): BufferGeometry[] => move([turned([[0, 0.42], [0.5, 0.45], [0.72, 0.8], [0.68, 1.15], [0.52, 1.35], [0.62, 1.48], [0.54, 1.5], [0.46, 1.36], [0, 1.3]], '#6a6a4c', { surface: 'concrete' }, 22), ...range(3, (i) => rod(0.1, 0.13, 0.55, '#6a6a4c', { at: [Math.cos(i * 2.1) * 0.42, 0.27, Math.sin(i * 2.1) * 0.42] }, 9)), ...[-1, 1].map((k) => box(0.08, 0.36, 0.34, '#6a6a4c', { at: [k * 0.56, 1.62, 0] })), box(1.7, 0.16, 1.7, '#b3a58c', { at: [0, 0.06, 0], surface: 'concrete' })], { at })

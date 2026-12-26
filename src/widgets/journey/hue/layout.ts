@@ -14,13 +14,13 @@ import { BOAT_HALF } from '@/shared/nature/models/boats'
 import { chance, infoBoards, railing, range } from '@/shared/nature/models/build'
 import { table } from '@/shared/nature/models/meal'
 import { before, cyclo, drawRow, drawSkyline, oldLamp, parkedAlong, row, rowBlocks, skyline, skylineBlocks, type Placed } from '@/shared/nature/models/street'
-import { hall, threeGates } from '@/shared/nature/models/temple'
+import { hall, threeGates, urn } from '@/shared/nature/models/temple'
 import type { Vessel } from '../kit/fleet'
 import type { Parked, Walk } from '../kit/plan'
 import { bend, type Road } from '../kit/roads'
 import { post, ribbon, slopes, solid, steps, wall } from '../kit/ways'
 import { BRIDGE_X, CITY, CLIMB, DECK, HILL, land, lawn, MOAT, NORTH_ROAD, onHill, paved, RIVER, STREET } from './land'
-import { DRAGON_HALF, flagTower, GATE, lotuses, noonGate, parapet, PIERS, sevenStoreys, steelBridge, TIERS, urn } from './models'
+import { DRAGON_HALF, flagTower, GATE, lotuses, noonGate, parapet, PIERS, sevenStoreys, steelBridge, TIERS } from './models'
 
 const Y = CITY, UP = Y + 0.05, STONE = '#a39a88', PAVING = '#b3a893', BRICK = '#9d735a', { height, offShore } = land
 /** Back wall of Ngọ Môn; the hall of Supreme Harmony behind it; the flag tower and the wall of the citadel. */
