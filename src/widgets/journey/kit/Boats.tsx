@@ -6,6 +6,7 @@ import { obstacles, playerView } from '@/entities/player'
 import { someone } from '@/features/locals'
 import { Ferry } from '@/features/ride-boat'
 import type { Look } from '@/shared/config/look'
+import { LAYER } from '@/shared/config/scene'
 import { gameClock } from '@/shared/lib/game-clock'
 import { merge } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
@@ -39,8 +40,10 @@ export function Boats({ models, fleet, ferry }: NonNullable<Stage['boats']>) {
         {fleet.map(({ kind, crew, guests }, i) => (
           <group key={i}>
             <mesh geometry={shapes[kind]} material={surfaceMaterial} castShadow receiveShadow />
-            {crew !== undefined && <Boatman at={[-0.9, 0.05, 0]} look={{ ...someone(crew * 31 + 800), hat: true }} act="work" seed={crew} />}
-            {guests?.map((at, k) => <Boatman key={k} at={[...at]} look={{ ...someone(i * 17 + k * 5 + 860), hat: false }} act="sit" seed={i + k} />)}
+            <group name={LAYER.modern}>
+              {crew !== undefined && <Boatman at={[-0.9, 0.05, 0]} look={{ ...someone(crew * 31 + 800), hat: true }} act="work" seed={crew} />}
+              {guests?.map((at, k) => <Boatman key={k} at={[...at]} look={{ ...someone(i * 17 + k * 5 + 860), hat: false }} act="sit" seed={i + k} />)}
+            </group>
           </group>
         ))}
       </group>

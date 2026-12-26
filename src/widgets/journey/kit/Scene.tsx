@@ -60,11 +60,12 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
       {!low && grass && <Grass grows={grass} height={land.height} blades={stage.blades} />}
       {tables && <><Suspense><Chairs tables={tables} /></Suspense><Meals tables={tables} /></>}
       {Old && <Old />}
+      {boats?.old && <Boats {...boats} />}
       <Camp />
       <group name={LAYER.modern}>
         <Parts of={parts} modern />
         {signs && <Signs signs={signs} />}
-        {boats && <Boats {...boats} />}
+        {boats && !boats.old && <Boats {...boats} />}
         {traffic && <Traffic {...traffic} share={low ? 0.45 : 1} />}
         {lanterns && <PaperLanterns lanterns={lanterns} />}
         {Modern && <Modern low={low} />}
