@@ -1,9 +1,10 @@
-"""Paints the opening of the game with Cycles: a loft in the late afternoon, grandfather's suitcase, and his notebook.
+"""Films the opening of the game with Cycles: An comes up to a loft in the late afternoon, finds grandfather's things, and opens his notebook.
 
-  blender -b --factory-startup --python scripts/assets/intro.py -- <raw> <prints> <gear.glb> <out> <shot> [width] [samples]
+  blender -b --factory-startup --python scripts/assets/intro.py -- <raw> <prints> <gear.glb> <out> <shot> [width] [samples] [from-to]
 
-Shots: loft, case, cover, pages. Each one gives a picture and, for the slow camera of the browser, how far away everything is."""
-import math, random, re, sys
+Still pictures: desk, case, book, pages, map. Each comes with how far away everything is, and what gets written also without the ink and with the order of its strokes.
+Moving pictures: walk, open. They are written frame by frame, 24 to the second; frames that exist are kept, so that it can go on after a break."""
+import math, os, random, re, sys
 import bpy
 from mathutils import Euler, Matrix, Vector
 
@@ -82,7 +83,7 @@ def printed(name, file, rough=0.85, bump=0.15, through=0.0):
 
 FLOOR = surface('floor', 'weathered_planks', 0.55, (0.95, 0.72, 0.52), sat=1.1)
 WOOD = surface('wood', 'weathered_planks', 0.9, (0.62, 0.40, 0.25), sat=1.1)
-WALL = surface('wall', 'worn_plaster_wall', 0.42, (1.05, 1.0, 0.86))
+WALL = surface('wall', 'worn_plaster_wall', 0.42, (1.18, 1.02, 0.74), sat=0.8)
 TILES = surface('tiles', 'clay_roof_tiles', 0.6, (0.9, 0.75, 0.65))
 
 
@@ -235,6 +236,35 @@ MAP = printed('map', 'map', 0.9, 0.1)
 sheet('map', 0.62, 0.72, MAP, lambda u, v: 0.006 + 0.004 * abs(math.sin(u * math.pi * 4)) + 0.003 * abs(math.sin(v * math.pi * 3)) + 0.03 * max(0, abs(u - 0.5) + abs(v - 0.5) - 0.86) * 4).matrix_world = Matrix.Translation((1.74, 0.30, 0.80)) @ Matrix.Rotation(math.pi / 2 + 0.12, 4, 'Z')
 box((0.074, 0.155, 0.009), (1.62, 0.78, 0.808), plain('phone', (0.012, 0.012, 0.014), 0.12), (0, 0, 0.5), 0.004)
 
+# His drawings, pinned to the wall and along a string under the beam; books on a shelf; a bulb
+PAPER = [printed(f'drawing {k}', f'page{k}', 0.9, 0.05) for k in range(5)]
+
+
+def pinned(k, at, turn, size=1.0, curl=0.02):
+    sheet('drawing', 1, 1.34, PAPER[k % 5], lambda u, v: ((u - 0.5) * 0.27 * size, (v - 0.5) * 0.36 * size, curl * (1 - v) ** 2 + 0.006 * math.sin(u * 5 + k)), 12).matrix_world = Matrix.Translation(at) @ Euler(turn).to_matrix().to_4x4()
+    pin = box((0.012, 0.012, 0.012), (0, 0, 0), plain('pin', (0.5, 0.04, 0.03), 0.3), bevel=0.004)
+    pin.matrix_world = Matrix.Translation(at) @ Euler(turn).to_matrix().to_4x4() @ Matrix.Translation((0, 0.16 * size, 0.006))
+
+
+for k, (px, pz, tilt) in enumerate([(-0.62, 1.62, 0.04), (-0.98, 1.50, -0.05), (-0.66, 1.18, -0.03), (-1.34, 1.38, 0.06), (1.22, 1.55, -0.05), (1.56, 1.36, 0.05), (1.20, 1.14, 0.03)]):
+    pinned(k, (px, D / 2 - 0.012, pz), (math.pi / 2, tilt, 0), 1.0)
+for k in range(6):
+    pinned(k + 2, (-1.45 + k * 0.42, 1.43, WALLS + 0.44 - 0.03 * math.sin(k * math.pi / 5)), (math.pi / 2, 0.03 * math.sin(k * 2.3), 0.05 * math.sin(k * 1.7)), 0.86, 0.05)
+SPINES = [plain(f'spine {k}', c, 0.7) for k, c in enumerate([(0.28, 0.06, 0.04), (0.05, 0.13, 0.12), (0.36, 0.24, 0.09), (0.08, 0.09, 0.17), (0.42, 0.36, 0.26), (0.16, 0.08, 0.04)])]
+for level in (0.32, 0.68, 1.04):
+    box((0.26, 1.3, 0.024), (-W / 2 + 0.14, 0.55, level), WOOD, bevel=0.004)
+    along = -0.06
+    while along < 1.12 and level < 1.0:
+        thick, high = random.uniform(0.018, 0.05), random.uniform(0.19, 0.27)
+        lean_ = 0.0 if random.random() < 0.8 else 0.12
+        box((0.16, thick, high), (-W / 2 + 0.15 + random.uniform(0, 0.02), along, level + 0.012 + high / 2), random.choice(SPINES), (lean_, 0, 0), 0.003)
+        along += thick + 0.003 + lean_ * 0.12
+for y_ in (-0.07, 1.17):
+    box((0.24, 0.03, 1.1), (-W / 2 + 0.14, y_, 0.55), WOOD, bevel=0.004)
+box((0.005, 0.005, 0.5), (0.1, 0.7, RIDGE - 0.4), plain('wire', (0.02, 0.02, 0.02)), bevel=0)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=0.035, location=(0.1, 0.7, RIDGE - 0.68))
+link(bpy.context.object, plain('bulb', (0.7, 0.62, 0.5), 0.1))
+
 # Grandfather's corner, where the sun falls: suitcases, his hat, his backpack, his camera, and the notebook
 CASE = Vector((-0.62, 0.95, 0))
 gear_before = set(bpy.data.objects)
@@ -281,51 +311,103 @@ def closed_book(at, turn, size=1.0):
     return hold
 
 
-def open_book(at, turn):
-    """Two halves of the block, curved towards the middle, with the open spread on top."""
-    hold = Matrix.Translation(at) @ Euler(turn).to_matrix().to_4x4()
-    swell = lambda u: 0.012 + 0.03 * (1 - math.exp(-u * 9)) * (1 - 0.35 * u * u)
-    for side, file in ((-1, 'left'), (1, 'right')):
-        page = printed(file, file, 0.9, 0.06)
-        shape = lambda u, v, side=side: (lambda far: (side * far * 0.255, (v - 0.5) * 0.345, swell(far) + 0.0009 * math.sin(v * 9 + side)))(1 - u if side < 0 else u)
-        sheet('page', 1, 1.34, page, shape, 60).matrix_world = hold
+THICK, LEAVES = 0.05, 7
+swell = lambda u: 0.007 + 0.017 * (1 - math.exp(-u * 9)) * (1 - 0.35 * u * u)
+rise = lambda t, a, b: (lambda x: x * x * (3 - 2 * x))(min(max((t - a) / (b - a), 0), 1))
+
+
+def book(at, turn, t, right='right', written=True):
+    """The notebook at a moment of its opening, 0 shut to 1 open: it opens in the middle, then the wind turns the pages up to the map. Its spine lies at `at`."""
+    made, hold = [], Matrix.Translation(at) @ Euler(turn).to_matrix().to_4x4()
+    keep = lambda obj, where=Matrix(): (made.append(obj), setattr(obj, 'matrix_world', hold @ where))[0]
+    half = math.pi * rise(t, 0.05, 0.44)
+    about = Matrix.Translation((0, 0, THICK / 2)) @ Matrix.Rotation(half - math.pi, 4, 'Y') @ Matrix.Translation((0, 0, -THICK / 2))
+    turned = [math.pi * rise(t, 0.36 + 0.055 * k, 0.62 + 0.055 * k) for k in range(LEAVES)]
+    face = lambda name: printed(name, name, 0.9, 0.06)
+
+    def leaf(far, v, angle, rest, sag=0.0):
+        """A point of a sheet that has turned by `angle`; it trails behind near its free edge."""
+        a = min(max(angle - sag * math.sin(angle) * far, 0), math.pi)
+        lie = swell(far) + rest
+        flat = 1 - math.sin(a)
+        reach = far * 0.255
+        return (math.cos(a) * reach, (v - 0.5) * 0.345, lie * flat + math.sin(a) * reach * (1 - 0.18 * sag * far) + 0.012 * math.sin(a))
+
+    def page(name, side, angle, rest, sag=0.0, where=Matrix(), cuts=44):
+        # Seen from above, the sheet on the left runs from its edge to the spine.
+        keep(sheet('page', 1, 1.34, face(name), lambda u, v: leaf(1 - u if side < 0 else u, v, angle, rest, sag), cuts), where)
+    # The right half stays; the left one swings over with the cover.
+    keep(box((0.268, 0.36, 0.006), (0, 0, 0), LEATHER, bevel=0.002), Matrix.Translation((0.136, 0, 0.0)))
+    keep(box((0.268, 0.36, 0.006), (0, 0, 0), LEATHER, bevel=0.002), about @ Matrix.Translation((-0.136, 0, 0.0)))
+    top = sheet('cover', 1, 1.34, COVER, lambda u, v: (-u * 0.268, (v - 0.5) * 0.358, -0.0034), 4)
+    keep(top, about)
+    back = Matrix.Translation((0, 0, THICK / 2 * math.sin(half / 2 + math.pi / 2) ** 2 - 0.002)) @ Matrix.Rotation(math.pi / 2 - half / 2 if half < math.pi else 0, 4, 'Y')
+    keep(box((THICK + 0.006, 0.36, 0.006), (0, 0, 0), LEATHER, bevel=0.0025), back)
+    keep(box((0.012, 0.10, 0.001), (0, 0, 0), RIBBON, bevel=0), Matrix.Translation((0.07, -0.215, 0.012)))
+    for side, where in ((-1, about), (1, Matrix())):
         for k in range(1, 9):                                         # the edges of the pages below
-            sheet('below', 1, 1.34, PAGES, lambda u, v, side=side, k=k: (lambda far: (side * far * (0.255 + 0.0012 * k), (v - 0.5) * (0.345 + 0.0008 * (k % 3)), swell(far) - 0.0026 * k - 0.0002))(1 - u if side < 0 else u), 24).matrix_world = hold
-        box((0.268, 0.36, 0.006), (0, 0, 0), LEATHER, bevel=0.002).matrix_world = hold @ Matrix.Translation((side * 0.136, 0, 0.0))
-    return hold
+            keep(sheet('below', 1, 1.34, PAGES, lambda u, v, side=side, k=k: (lambda far: (side * far * (0.255 + 0.0012 * k), (v - 0.5) * (0.345 + 0.0008 * (k % 3)), max(swell(far) - 0.0026 * k, 0.0032)))(1 - u if side < 0 else u), 24), where)
+    page('page0', -1, math.pi, 0, where=about)
+    page(right, 1, 0, 0)
+    for k, angle in enumerate(turned):
+        if t > 0.06:
+            last = k == LEAVES - 1
+            up, down = 0.0004 * (LEAVES - k), 0.0004 * (k + 1)
+            rest = up + (down - up) * angle / math.pi
+            page(('left' if written else 'left-blank') if last else f'page{(k + 1) % 5}', -1, max(angle - 0.005, 0), rest - 0.0002 * math.cos(angle), 0.9)
+            page(f'page{(k * 2 + 1) % 5}', 1, min(angle + 0.005, math.pi), rest + 0.0002 * math.cos(angle), 0.9)
+    return made
 
 
 # ---------------------------------------------------------------- An, from the people of the game
-def person(move, frame, at, turn, hands):
-    """In the pose of a recorded movement, with the hands led to where they should be."""
+def person(moves):
+    """An, and a function that puts them into the pose of a frame of one recorded movement, or between two."""
     base = f'{raw}/rocketbox/people/Male_Adult_10'
     old = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=f'{base}/Male_Adult_10.fbx')
     parts = [o for o in bpy.data.objects if o not in old]
     rig, mesh = next(o for o in parts if o.type == 'ARMATURE'), max((o for o in parts if o.type == 'MESH'), key=lambda o: len(o.data.polygons))
-    old = set(bpy.data.objects)
-    bpy.ops.import_scene.fbx(filepath=f'{raw}/rocketbox/moves/{move}.fbx')
-    donor = [o for o in bpy.data.objects if o not in old]
-    other = next(o for o in donor if o.type == 'ARMATURE')
-    scene.frame_set(frame)
-    bpy.context.view_layer.update()
+    donors = {}
+    for move in moves:
+        old = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=f'{raw}/rocketbox/moves/{move}.fbx')
+        new = [o for o in bpy.data.objects if o not in old]
+        donors[move] = next(o for o in new if o.type == 'ARMATURE')
+        for o in new:
+            o.hide_render = True
     for o in (rig, mesh):
         o.animation_data_clear()
-    # Bone by bone, parents first, as they are turned against their parent.
-    for bone in rig.pose.bones:
-        if bone.name not in other.pose.bones:
-            continue
-        there = other.pose.bones[bone.name]
-        bone.rotation_mode = 'QUATERNION'
-        if bone.parent is None:
-            bone.matrix = there.matrix
-        else:
-            turned = (there.parent.matrix.inverted() @ there.matrix).to_quaternion()
-            joint = (bone.parent.bone.matrix_local.inverted() @ bone.bone.matrix_local).to_translation()
-            bone.matrix = bone.parent.matrix @ Matrix.LocRotScale(joint, turned, None)
-        bpy.context.view_layer.update()
-    for o in [*donor, *(p for p in parts if p.type == 'MESH' and p is not mesh)]:
+    for o in [p for p in parts if p.type == 'MESH' and p is not mesh]:
         bpy.data.objects.remove(o)
+
+    def turns(move, frame):
+        other = donors[move]
+        scene.frame_set(int(frame), subframe=frame % 1)
+        return {b.name: (b.matrix.copy() if b.parent is None else (b.parent.matrix.inverted() @ b.matrix).to_quaternion()) for b in other.pose.bones}
+    start = rig.matrix_world.copy()
+
+    def pose(at, turn, one, two=None, share=0.0):
+        a, b = turns(*one), turns(*two) if two else None
+        rig.matrix_world = start
+        # Bone by bone, parents first, as they are turned against their parent.
+        for bone in rig.pose.bones:
+            if bone.name not in a:
+                continue
+            bone.rotation_mode = 'QUATERNION'
+            if bone.parent is None:
+                bone.matrix = a[bone.name].lerp(b[bone.name], share) if b else a[bone.name]
+            else:
+                turned = a[bone.name].slerp(b[bone.name], share) if b else a[bone.name]
+                joint = (bone.parent.bone.matrix_local.inverted() @ bone.bone.matrix_local).to_translation()
+                bone.matrix = bone.parent.matrix @ Matrix.LocRotScale(joint, turned, None)
+            bpy.context.view_layer.update()
+        middle = (rig.matrix_world @ rig.pose.bones['Bip01 Pelvis'].matrix).translation
+        rig.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Translation((-middle.x, -middle.y, 0)) @ start
+        bpy.context.view_layer.update()
+        shape = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        rig.location.z -= min((shape.matrix_world @ v.co).z for v in shape.data.vertices)
+        bpy.context.view_layer.update()
+    pose.donors = donors
     for slot in mesh.material_slots:                                  # what Rocketbox painted, in the colours An wears
         kind = next(k for k in ('body', 'head', 'opacity') if k in slot.material.name.lower())
         m = bpy.data.materials.new(kind)
@@ -359,25 +441,12 @@ def person(move, frame, at, turn, hands):
             l.new(khaki.outputs[2], paint.inputs[7])
             l.new(paint.outputs[2], b.inputs['Base Color'])
         slot.material = m
-    foot = lambda: min((mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world @ v.co).z for v in mesh.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.vertices)
-    middle = (rig.matrix_world @ rig.pose.bones['Bip01 Pelvis'].matrix).translation
-    rig.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Z') @ Matrix.Translation((-middle.x, -middle.y, 0)) @ rig.matrix_world
-    bpy.context.view_layer.update()
-    rig.location.z -= foot()
-    for side, spot in hands.items():
-        goal = bpy.data.objects.new('goal', None)
-        scene.collection.objects.link(goal)
-        goal.location = spot
-        ik = rig.pose.bones[f'Bip01 {side} Forearm'].constraints.new('IK')
-        ik.target, ik.chain_count = goal, 2
-    bpy.context.view_layer.update()
-    print('HANDS', {side: [round(v, 2) for v in (rig.matrix_world @ rig.pose.bones[f'Bip01 {side} Hand'].matrix).translation] for side in 'LR'})
-    return rig, mesh
+    return pose
 
 
 # ---------------------------------------------------------------- light: a low sun through the window, and a warm sky
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
-sun.data.energy, sun.data.angle, sun.data.color = 26, math.radians(0.7), (1.0, 0.62, 0.30)
+sun.data.energy, sun.data.angle, sun.data.color = 30, math.radians(0.7), (1.0, 0.64, 0.32)
 scene.collection.objects.link(sun)
 target = BOOK + Vector((0.04, 0.05, 0.0))
 sun.rotation_euler = (target - Vector((WIN[0], D / 2, WIN[1] + 0.05))).to_track_quat('-Z', 'Y').to_euler()
@@ -389,7 +458,7 @@ glow.location, glow.rotation_euler = (x, y + 0.5, z), (math.pi / 2, 0, math.pi)
 glow.rotation_euler = Vector((0, -1, 0)).to_track_quat('-Z', 'Y').to_euler()
 glow.visible_camera = False
 fill = bpy.data.lights.new('fill', 'AREA')
-fill.size, fill.energy, fill.color = 3.0, 42, (0.75, 0.82, 1.0)
+fill.size, fill.energy, fill.color = 3.0, 60, (1.0, 0.86, 0.70)
 soft = bpy.data.objects.new('fill', fill)
 scene.collection.objects.link(soft)
 soft.location = (0, -2.6, 2.3)
@@ -401,12 +470,12 @@ world.node_tree.nodes['Background'].inputs['Color'].default_value = (1.0, 0.78, 
 world.node_tree.nodes['Background'].inputs['Strength'].default_value = 2.2
 
 # Air that shows the beams of the sun
-if shot in ('loft', 'case'):
+if shot in ('walk', 'case', 'desk'):
     air = box((W - 0.02, D - 0.02, RIDGE - 0.02), (0, 0, RIDGE / 2 + 0.005), plain('air', (1, 1, 1)), bevel=0)
     m = air.data.materials[0]
     m.node_tree.nodes.remove(m.node_tree.nodes['Principled BSDF'])
     dust = m.node_tree.nodes.new('ShaderNodeVolumeScatter')
-    dust.inputs['Density'].default_value, dust.inputs['Anisotropy'].default_value = 0.045, 0.55
+    dust.inputs['Density'].default_value, dust.inputs['Anisotropy'].default_value = 0.03, 0.6
     m.node_tree.links.new(dust.outputs[0], m.node_tree.nodes['Material Output'].inputs['Volume'])
 
 # ---------------------------------------------------------------- the four pictures
@@ -423,21 +492,71 @@ def aim(at, look, lens, stop=None):
         camera.data.dof.use_dof, camera.data.dof.aperture_fstop, camera.data.dof.focus_distance = True, stop, (Vector(look) - Vector(at)).length
 
 
-exposure = {'loft': 1.0, 'case': 0.9, 'cover': 0.9, 'pages': 0.1}[shot]
-if shot == 'loft':
-    closed_book(BOOK, (0, 0, 0.35))
-    person('m_idle_neutral_01', 40, (0.52, -0.55, 0), math.pi + 0.25, {})
-    model('wooden_broom', (-0.62, 2.78, 0.125), (-0.17, 0.05, 0.1))
-    aim((-0.35, -2.75, 1.5), (-0.02, 1.6, 1.02), 26)
+exposure = {'walk': 1.25, 'desk': 1.1, 'case': 1.0, 'book': 0.8, 'open': 0.8, 'pages': 0.1, 'map': 0.1}[shot]
+SPINE, BOOK_TURN = BOOK + Vector((-0.10, -0.06, 0.004)), (0, 0, 0.06)
+FRAMES = {'walk': 156, 'open': 104}.get(shot, 1)
+moment = lambda frame: None
+
+if shot in ('walk', 'case', 'desk'):
+    lying = book(BOOK + Vector((-0.12, 0, 0.003)), (0, 0, 0.35), 0)
+if shot == 'walk':
+    model('wooden_broom', (-1.62, 2.78, 0.125), (-0.17, 0.05, 0.1))
+    pose = person(['m_walk_stroll_01', 'm_idle_neutral_01'])
+    aim((-0.35, -2.75, 1.42), (-0.02, 1.6, 1.0), 25)
+    donor = pose.donors['m_walk_stroll_01']
+    first, last = donor.animation_data.action.frame_range
+    pelvis = []
+    for f in (first, last):
+        scene.frame_set(int(f))
+        pelvis.append((donor.matrix_world @ donor.pose.bones['Bip01 Pelvis'].matrix).translation.copy())
+    pace = (pelvis[1] - pelvis[0]).xy.length / (last - first)
+    print('GEAR walk', first, last, 'step', pace, scene.render.fps, 'idle', *pose.donors['m_idle_neutral_01'].animation_data.action.frame_range)
+    RATE, STOP = 30 / 24, 92                                          # recorded at 30 to the second
+    speed = (pace if pace > 0.002 else 0.0345) * RATE
+    end = Vector((0.60, -0.35, 0))
+    way = Vector((0.10, 1, 0)).normalized()
+
+    def moment(frame):
+        slow = rise(frame, STOP - 14, STOP + 10)
+        gone = speed * min(frame, STOP) - speed * STOP
+        pose(end + way * gone, math.pi + 0.10 + 0.22 * rise(frame, STOP - 6, STOP + 34), ('m_walk_stroll_01', first + (min(frame, STOP + 8) * RATE) % (last - first)), ('m_idle_neutral_01', 20 + frame * RATE), slow)
+elif shot == 'desk':
+    aim((1.02, -0.62, 1.22), (1.66, 0.42, 0.80), 40, 4)
+    model('Camera_01', (1.60, 0.20, 0.79), 2.3, 1.0)
+    for k, (px, py, tilt) in enumerate([(1.52, 0.52, 0.3), (1.80, 0.62, -0.25), (1.86, 0.30, 0.15), (1.48, 0.02, -0.5)]):
+        sheet('drawing', 1, 1.34, PAPER[k], lambda u, v, k=k: ((u - 0.5) * 0.24, (v - 0.5) * 0.32, 0.018 * max(0, abs(u - 0.5) + abs(v - 0.5) - 0.7) * 3 + 0.0015 * k), 20).matrix_world = Matrix.Translation((px, py, 0.812)) @ Matrix.Rotation(tilt - 1.2, 4, 'Z')
+    for k, (px, py, tilt, tone) in enumerate([(1.42, 0.24, 0.5, (0.45, 0.05, 0.03)), (1.70, 0.40, -0.7, (0.05, 0.10, 0.22)), (1.45, 0.30, 0.8, (0.5, 0.33, 0.05))]):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0042, depth=0.15, location=(px, py, 0.822), rotation=(math.pi / 2, 0, tilt))
+        link(bpy.context.object, plain(f'pencil {k}', tone, 0.35))
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.0042, radius2=0.0006, depth=0.02, location=Vector((px, py, 0.822)) + Vector((math.sin(tilt), -math.cos(tilt), 0)) * 0.085, rotation=(math.pi / 2, 0, tilt))
+        link(bpy.context.object, plain('pencil wood', (0.62, 0.42, 0.22), 0.8))
+    model('vintage_oil_lamp', (1.92, 0.86, 0.79), 0.7, 0.62)
+    low = bpy.data.lights.new('low', 'SPOT')
+    low.energy, low.color, low.spot_size, low.spot_blend, low.shadow_soft_size = 210, (1.0, 0.62, 0.30), 0.55, 0.35, 0.03
+    lamp = bpy.data.objects.new('low', low)
+    scene.collection.objects.link(lamp)
+    lamp.location = (0.30, 2.7, 1.75)
+    lamp.rotation_euler = (Vector((1.68, 0.36, 0.8)) - lamp.location).to_track_quat('-Z', 'Y').to_euler()
 elif shot == 'case':
-    closed_book(BOOK, (0, 0, 0.35))
     aim(CASE + Vector((0.16, -1.72, 0.90)), CASE + Vector((0.08, -0.12, 0.16)), 34, 5.6)
-elif shot == 'cover':
-    hold = closed_book(BOOK, (0, 0, 0.12))
-    aim(BOOK + Vector((0.06, -0.42, 0.62)), BOOK + Vector((0.0, -0.005, 0.04)), 42, 6)
+elif shot == 'map':
+    book(SPINE, BOOK_TURN, 1, 'right')
+    aim(SPINE + Vector((0.135, -0.13, 0.56)), SPINE + Vector((0.13, -0.030, 0.02)), 44, 11)
 else:
-    open_book(BOOK + Vector((0.05, -0.15, 0.004)), (0, 0, 0.05))
-    aim(BOOK + Vector((0.06, -0.36, 0.72)), BOOK + Vector((0.05, -0.16, 0.03)), 38, 9)
+    shown = book(SPINE, BOOK_TURN, {'book': 0, 'open': 0, 'pages': 1}[shot], 'right-blank')
+    aim(SPINE + Vector((0.01, -0.22, 0.72)), SPINE + Vector((0.0, -0.012, 0.02)), 36, 11)
+
+    def moment(frame):
+        global shown
+        if shot != 'open':
+            return
+        for o in shown:
+            mesh = o.data
+            bpy.data.objects.remove(o)
+            bpy.data.meshes.remove(mesh)
+        t = frame / (FRAMES - 1)
+        shown = book(SPINE, BOOK_TURN, t, 'right-blank', False)
+        scene.view_settings.exposure = 0.8 + (0.1 - 0.8) * rise(t, 0.08, 0.5)
 
 scene.render.engine = 'CYCLES'
 c = scene.cycles
@@ -445,28 +564,86 @@ c.device, c.samples, c.use_denoising, c.denoiser = 'CPU', SAMPLES, True, 'OPENIM
 c.adaptive_threshold, c.max_bounces, c.volume_bounces, c.sample_clamp_indirect = 0.03, 6, 0, 4
 c.caustics_reflective = c.caustics_refractive = False
 scene.render.resolution_x, scene.render.resolution_y = WIDE, HIGH
+scene.render.use_persistent_data = shot == 'walk'
 scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure = 'AgX', 'AgX - Medium High Contrast', exposure
 scene.render.image_settings.file_format = 'PNG'
+if FRAMES > 1:
+    begin, end_ = (int(v) for v in (rest[2] if len(rest) > 2 else f'0-{FRAMES - 1}').split('-'))
+    os.makedirs(f'{out}/{shot}', exist_ok=True)
+    every = int(rest[3]) if len(rest) > 3 else 1
+    for frame in range(begin, end_ + 1, every):
+        path = f'{out}/{shot}/{frame:04d}.png'
+        if os.path.exists(path):
+            continue
+        moment(frame)
+        scene.render.filepath = path
+        bpy.ops.render.render(write_still=True)
+    sys.exit()
+
+
+def swap(names):
+    """Puts other prints on the pages, without moving anything."""
+    for m in bpy.data.materials:
+        for a, b in names.items():
+            if m.name.split('.')[0] == a:
+                next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE').image = picture(f'{prints}/{b}.png')
+
+
 scene.render.filepath = f'{out}/{shot}.png'
 bpy.ops.render.render(write_still=True)
+INK = {'pages': 'left', 'map': 'right'}.get(shot)
+if INK:
+    swap({INK: f'{INK}-blank'})
+    scene.render.filepath = f'{out}/{shot}-blank.png'
+    bpy.ops.render.render(write_still=True)
+    # When each stroke is written, as a shade of grey on the page.
+    page = next(m for m in bpy.data.materials if m.name.split('.')[0] == INK)
+    kept = [(o, [s.material for s in o.material_slots]) for o in bpy.data.objects if o.type == 'MESH']
+    order, dark = bpy.data.materials.new('order'), bpy.data.materials.new('dark')
+    for m, source in ((order, f'{INK}-order'), (dark, None)):
+        m.use_nodes = True
+        n, l = m.node_tree.nodes, m.node_tree.links
+        shine = n.new('ShaderNodeEmission')
+        shine.inputs['Color'].default_value = (1, 1, 1, 1)
+        if source:
+            t = n.new('ShaderNodeTexImage')
+            t.image = picture(f'{prints}/{source}.png', True)
+            l.new(t.outputs['Color'], shine.inputs['Color'])
+        l.new(shine.outputs[0], n['Material Output'].inputs['Surface'])
+    for o, _ in kept:
+        for s_ in o.material_slots:
+            s_.material = order if s_.material is page else dark
 
-# How far away things are: white is near. One sample is enough.
+view = scene.view_settings
+
+
+def flat_picture(name, width):
+    camera.data.dof.use_dof = False
+    c.samples, c.use_denoising = 8, False
+    scene.render.resolution_x, scene.render.resolution_y = width, round(width * 9 / 16)
+    view.view_transform, view.look, view.exposure = 'Raw', 'None', 0
+    scene.render.filepath = f'{out}/{name}.png'
+    bpy.ops.render.render(write_still=True)
+
+
+if INK:
+    flat_picture(f'{shot}-order', WIDE)
+    for o, old in kept:
+        for s_, m in zip(o.material_slots, old):
+            s_.material = m
+
+# How far away things are: white is near.
 flat = bpy.data.materials.new('depth')
 flat.use_nodes = True
 n, l = flat.node_tree.nodes, flat.node_tree.links
-light, view, range_ = n.new('ShaderNodeEmission'), n.new('ShaderNodeCameraData'), n.new('ShaderNodeMapRange')
-near, far = {'loft': (1.2, 6.5), 'case': (0.8, 4.5), 'cover': (0.45, 1.3), 'pages': (0.55, 1.1)}[shot]
+light, seen, range_ = n.new('ShaderNodeEmission'), n.new('ShaderNodeCameraData'), n.new('ShaderNodeMapRange')
+near, far = {'desk': (0.6, 3.2), 'case': (0.8, 4.5), 'book': (0.55, 1.1), 'pages': (0.55, 1.1), 'map': (0.4, 0.9)}[shot]
 for key, value in (('From Min', near), ('From Max', far), ('To Min', 1), ('To Max', 0)):
     range_.inputs[key].default_value = value
-l.new(view.outputs['View Z Depth'], range_.inputs['Value'])
+l.new(seen.outputs['View Z Depth'], range_.inputs['Value'])
 l.new(range_.outputs['Result'], light.inputs['Color'])
 l.new(light.outputs[0], n['Material Output'].inputs['Surface'])
-if shot in ('loft', 'case'):
+if shot in ('case', 'desk'):
     bpy.data.objects.remove(air)
 bpy.context.view_layer.material_override = flat
-camera.data.dof.use_dof = False
-c.samples, c.use_denoising = 4, False
-scene.render.resolution_x, scene.render.resolution_y = WIDE // 2, HIGH // 2
-scene.view_settings.view_transform, scene.view_settings.look, scene.view_settings.exposure = 'Raw', 'None', 0
-scene.render.filepath = f'{out}/{shot}-depth.png'
-bpy.ops.render.render(write_still=True)
+flat_picture(f'{shot}-depth', WIDE // 2)
