@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Line drawings for the plates and tabs of the menus, 24 units wide. */
+/** Line drawings for the menus, the buttons of the game and the pins of the map, 24 units wide. */
 const SHAPES = {
   play: <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />,
   map: <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20" />,
@@ -13,6 +13,32 @@ const SHAPES = {
   eye: <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.3a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z" />,
   keys: <path d="M3 7h18v10H3zM7 10.5h.01M11 10.5h.01M15 10.5h.01M8 14h8" />,
   save: <path d="M5 4h11l3 3v13H5zM8.5 4v5h6V4M8 20v-6h8v6" />,
+  camera: <path d="M3.5 8h4l1.6-2.5h5.8L16.5 8h4v11h-17zM12 10a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6z" />,
+  bag: <path d="M6 9.5a6 6 0 0 1 12 0V20H6zM9.5 4V3h5v1M8.5 14h7v6M8.5 14v6M6 12.5H4V18h2M18 12.5h2V18h-2" />,
+  book: <path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6c3.5-.2 6.5.3 8.5 1.8 2-1.5 5-2 8.5-1.8V4.7C17 4.5 14 5 12 6.5zM12 6.5v13.6" />,
+  pause: <path d="M8 5v14M16 5v14" />,
+  steps: <path d="M8.5 3.5c2 0 2.7 2 2.5 4.5-.1 1.6-.6 2.7-.7 3.8l-3.6.3C6.5 10.5 5.5 9 5.5 7c0-2 1.2-3.5 3-3.5zM7 14.2l3.2-.3c.2 1.7-.4 2.9-1.6 2.9S6.9 15.8 7 14.2zM16 7.5c1.8 0 2.8 1.7 2.6 3.7-.2 1.9-1 3-1.2 4.5l-3.5-.5c0-1.2-.4-2.2-.4-3.7 0-2.3.8-4 2.5-4zM13.9 17.3l3.2.5c-.1 1.6-.7 2.7-1.8 2.5-1.1-.1-1.6-1.3-1.4-3z" />,
+  person: <path d="M12 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5 20c.4-4 3-6.3 7-6.3s6.6 2.3 7 6.3" />,
+  pencil: <path d="M4 20l1-4.5L16 4.5 19.5 8 8.5 19zM13.5 7 17 10.5" />,
+  tower: <path d="M5 20h14M7 20v-6h10v6M8.5 14v-4h7v4M10 10V7h4v3M12 7V3.5M12 20v-3" />,
+  bowl: <path d="M3.5 11.5h17c0 4-2.3 6.5-5.5 7.5H9c-3.2-1-5.5-3.5-5.5-7.5zM9 8.5c-1-1.3 1-2 0-3.5M13.5 8.5c-1-1.3 1-2 0-3.5" />,
+  boat: <path d="M3.5 15h17l-2.5 4.5H6zM11.5 15V4M11.5 5l6 7.5h-6M10 7l-4 5.5h4" />,
+  wheel: <path d="M6 12.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM18 12.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM6 16l4-6h5l3 6M9 16h4l2-6M14.5 6.5H17M8 9.5h3" />,
+  flag: <path d="M6 21V4M6 5h11.5L15 9l2.5 4H6" />,
+  straight: <path d="M12 20V5M6 10.5 12 4.5l6 6" />,
+  left: <path d="M18 20v-7a3 3 0 0 0-3-3H5M10 4.5 4.5 10l5.5 5.5" />,
+  right: <path d="M6 20v-7a3 3 0 0 1 3-3h10M14 4.5l5.5 5.5-5.5 5.5" />,
+  round: <path d="M7 20V9.5a4.5 4.5 0 0 1 9 0V16M12 12.5l4 4 4-4" />,
+  down: <path d="M5.5 9 12 15.5 18.5 9" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  here: <path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.5V6M12 18v3.5M2.5 12H6M18 12h3.5" />,
+  sunrise: <path d="M3 18.5h18M6.5 18.5a5.5 5.5 0 0 1 11 0M12 9V4.5M9.5 6.5 12 4l2.5 2.5M4 11.5l1.8 1.5M20 11.5 18.2 13" />,
+  sun: <path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />,
+  sunset: <path d="M3 18.5h18M6.5 18.5a5.5 5.5 0 0 1 11 0M12 4v5M9.5 7 12 9.5 14.5 7M4 11.5l1.8 1.5M20 11.5 18.2 13" />,
+  moon: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
+  next: <path d="M9 5.5 15.5 12 9 18.5" />,
+  done: <path d="M5 12.5 10 17.5 19 7" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
 } satisfies Record<string, ReactNode>
 

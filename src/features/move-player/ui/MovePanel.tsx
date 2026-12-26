@@ -1,9 +1,23 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { bike, playerView, usePlayerStore } from '@/entities/player'
-import { KeyCap, useSettings } from '@/entities/settings'
+import { KeyButton, useSettings } from '@/entities/settings'
 import { t } from '@/shared/i18n'
 import { keyName } from '@/shared/lib/bindings'
 import { useShortcut } from '@/shared/lib/use-shortcut'
+import { Dock, DockText } from '@/shared/ui/dock'
+
+const taught = new Set<string>()
+/** What the keys do, said once and only for a while. */
+function Lesson({ of, alone = false, children }: { of: string; alone?: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState(!taught.has(of))
+  useEffect(() => {
+    const timer = setTimeout(() => { taught.add(of); setShown(false) }, 7000)
+    return () => clearTimeout(timer)
+  }, [of])
+  if (!shown) return null
+  const words = <div className="pointer-coarse:hidden"><DockText>{children}</DockText></div>
+  return alone ? <Dock>{words}</Dock> : words
+}
 
 const getOff = () => { playerView.riding = false }
 
@@ -16,11 +30,11 @@ function BikePanel() {
     return () => clearInterval(timer)
   }, [])
   return (
-    <div className="absolute inset-x-4 bottom-16 mx-auto flex w-fit items-center gap-4 pointer-coarse:bottom-[14%]">
-      <p className="rounded-md bg-ink/75 px-4 py-2 tabular-nums"><span ref={speed} data-testid="speed" className="text-2xl font-semibold">0</span> km/h</p>
-      <button type="button" onClick={getOff} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md bg-paper px-5 font-semibold text-ink shadow-lg hover:bg-white"><KeyCap action="act" className="py-0.5 text-sm" />{t('Xuống xe')}</button>
-      <p className="text-sm text-shadow-lg pointer-coarse:hidden">{t('W ga, S phanh, A D bẻ lái, Shift chạy nhanh')}</p>
-    </div>
+    <Dock>
+      <p className="pl-4 text-sm tabular-nums"><span ref={speed} data-testid="speed" className="mr-1 inline-block min-w-7 text-right text-xl/none font-bold">0</span>km/h</p>
+      <KeyButton onPress={getOff}>{t('Xuống xe')}</KeyButton>
+      <Lesson of="ride">{t('W ga, S phanh, A D bẻ lái')}</Lesson>
+    </Dock>
   )
 }
 
@@ -29,12 +43,7 @@ const leaveBoat = () => { playerView.rowing = false }
 /** In the basket boat. */
 function BoatPanel() {
   useShortcut('act', leaveBoat)
-  return (
-    <div className="absolute inset-x-4 bottom-16 mx-auto flex w-fit items-center gap-4 pointer-coarse:bottom-[14%]">
-      <button type="button" onClick={leaveBoat} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md bg-paper px-5 font-semibold text-ink shadow-lg hover:bg-white"><KeyCap action="act" className="py-0.5 text-sm" />{t('Nhảy xuống nước')}</button>
-      <p className="text-sm text-shadow-lg pointer-coarse:hidden">{t('Chèo vào bờ là tự bước xuống. Giữ Shift để chèo nhanh.')}</p>
-    </div>
-  )
+  return <Dock><KeyButton onPress={leaveBoat}>{t('Nhảy xuống nước')}</KeyButton><Lesson of="row">{t('Chèo vào bờ là tự bước xuống')}</Lesson></Dock>
 }
 
 /** In the sea: the air that is left, and the keys. */
@@ -50,9 +59,9 @@ function SwimPanel() {
     return () => clearInterval(timer)
   }, [])
   return (
-    <div className="pointer-events-none absolute inset-x-4 bottom-16 mx-auto flex w-fit flex-col items-center gap-2 pointer-coarse:bottom-[8%]">
-      <div role="img" aria-label={t('Hơi thở còn lại')} className="h-2.5 w-56 overflow-hidden rounded-full border border-paper/70 bg-ink/50 opacity-0 transition-opacity"><div ref={bar} className="h-full origin-left bg-paper" /></div>
-      <p className="text-sm text-shadow-lg pointer-coarse:hidden">{t('Giữ {0} để lặn, {1} để ngoi lên, {2} để bơi nhanh', keyName(keys.dive), keyName(keys.jump), keyName(keys.run))}</p>
+    <div className="pointer-events-none">
+      <div role="img" aria-label={t('Hơi thở còn lại')} className="absolute inset-x-0 bottom-20 mx-auto h-1.5 w-40 overflow-hidden rounded-full bg-ink/60 opacity-0 transition-opacity pointer-coarse:bottom-[24%]"><div ref={bar} className="h-full origin-left bg-paper" /></div>
+      <Lesson of="swim" alone>{t('Giữ {0} để lặn, {1} để ngoi lên, {2} để bơi nhanh', keyName(keys.dive), keyName(keys.jump), keyName(keys.run))}</Lesson>
     </div>
   )
 }
