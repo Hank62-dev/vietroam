@@ -235,6 +235,18 @@ export function nipaPalm(seed: number): Plant {
   return { wood: null, leaves: cards.build() }
 }
 
+/** A pepper vine that has climbed to the top of its pole, 2.6 m high, with red corns among the leaves. */
+export function pepperVine(seed: number): Plant {
+  const next = dice(seed), cards = sheets(), corns: BufferGeometry[] = [rod(0.05, 0.06, 2.6, '#7a5f42', { at: [0, 1.3, 0], surface: 'bark' }, 7)]
+  for (let k = 0; k < 30; k++) {
+    const high = k / 29, angle = k * 2.399 + next(-0.2, 0.2), reach = 0.34 - 0.14 * high + next(-0.04, 0.04), at = new Vector3(Math.cos(angle) * reach, 0.24 + high * 2.4, Math.sin(angle) * reach)
+    const out = new Vector3(Math.cos(angle), 0.35 + high * 0.5, Math.sin(angle)).normalize(), [right, up] = across(out, next(0, 6.3), next(0.27, 0.36))
+    cards.card('hedge', at, right, up, new Vector3(0, at.y - 0.25, 0), (0.42 + 0.3 * high) * next(0.85, 1.1), 0.012, next(-0.05, 0.05))
+    if (k % 5 === 2) for (let i = 0; i < 5; i++) corns.push(ball(0.016, i % 2 ? '#c8321f' : '#6f9a35', { at: [at.x * 1.62, at.y - i * 0.026, at.z * 1.62] }, 5))
+  }
+  return { wood: merge(corns), leaves: cards.build() }
+}
+
 /** Water hyacinth: round leaves and pale purple flowers that drift on a river. A patch 1.5 m across. */
 export function hyacinth(seed: number): Plant {
   const next = dice(seed), cards = sheets(), middle = new Vector3(0, -0.6, 0)
