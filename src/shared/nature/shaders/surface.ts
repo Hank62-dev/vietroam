@@ -165,6 +165,12 @@ const patternGlsl = /* glsl */ `
       color = mix(color, vec3(0.82, 0.8, 0.72), max(dash, side) * (0.35 + 0.5 * noise(at * 7.0)));
     } else if ${is('leaves')} {
       color *= 0.7 + 0.6 * noise(at * 3.0 + vSurface.zy); bump.z = 0.5;
+    } else if ${is('lawn')} {
+      // Mown grass: worn and lush patches, tufts, and from close by single blades. Laid out on the ground, as the top of a round thing has no width of its own.
+      at = vAir.xz; pixel = fwidth(at);
+      float near = 1.0 - smoothstep(0.004, 0.03, max(pixel.x, pixel.y)), patch_ = noise(at * 0.55 + 3.0) * 0.6 + noise(at * 1.9) * 0.4, tuft = noise(at * 9.0), blade = noise(vec2(at.x * 95.0 + 6.0 * tuft, at.y * 26.0)) * 0.6 + noise(vec2(at.x * 31.0, at.y * 88.0 + 5.0 * tuft)) * 0.4;
+      color = mix(color * vec3(0.62, 0.74, 0.55), color * vec3(1.12, 1.05, 0.8), patch_) * (0.72 + 0.5 * tuft) * mix(1.0, 0.45 + 1.1 * blade, near);
+      bump = vec3((vec2(tuft, noise(at * 9.0 + 40.0)) - 0.5) * 0.5 + (vec2(blade, noise(at * 60.0)) - 0.5) * 0.6 * near, 0.93);
     } else if ${is('stripes')} {
       color = mix(color, vec3(0.93, 0.9, 0.83), smoothstep(-pixel.x, pixel.x, abs(fract(at.x / 0.8) - 0.5) - 0.25));
     } else if ${is('glass')} {

@@ -64,7 +64,7 @@ export const BLOCKS: Block[] = [
   ...gateLegs(8.6, [TEMPLE[0], TEMPLE[1], TEMPLE[2] + 15]), wall([TEMPLE[0] - 9.5, TEMPLE[1], TEMPLE[2] + 15], [8, 1.5, 0.5]), wall([TEMPLE[0] + 9.5, TEMPLE[1], TEMPLE[2] + 15], [8, 1.5, 0.5]),
   solid([JETTY[0], JETTY[1] - 0.2, JETTY[2] + 0.2], [4.4, 0.2, 5], DECK),
   // The islet with its pavilion
-  { shape: 'cylinder', position: [ISLET[0], -2.6, ISLET[2]], size: [17, 2.6 + ISLET[1] - 0.05, 17], color: STONE, surface: 'stone' }, { shape: 'cylinder', position: [ISLET[0], ISLET[1] - 0.05, ISLET[2]], size: [16.4, 0.06, 16.4], color: '#6d8443', surface: 'leaves' }, solid([ISLET[0], ISLET[1] - 0.1, ISLET[2]], [7.4, 0.7, 7.4], STONE, { hidden: true }),
+  { shape: 'cylinder', position: [ISLET[0], -2.6, ISLET[2]], size: [17, 2.6 + ISLET[1] - 0.05, 17], color: STONE, surface: 'stone' }, { shape: 'cylinder', position: [ISLET[0], ISLET[1] - 0.05, ISLET[2]], size: [16.4, 0.06, 16.4], color: '#5f7d38', surface: 'lawn' }, solid([ISLET[0], ISLET[1] - 0.1, ISLET[2]], [7.4, 0.7, 7.4], STONE, { hidden: true }),
   solid([ISLET[0] + 1, 0.5, ISLET[2] + 11.4], [3, 0.2, 7], DECK),
   // Hang Múa
   ...slopes(CLIMB, 2.6), post([PEAK[0] + 3.4, PEAK[1], PEAK[2] + 0.5], 1.6, 3),
