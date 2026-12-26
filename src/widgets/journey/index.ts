@@ -2,5 +2,6 @@
 export const PLACES = {
   'ha-giang': async () => (await import('./ha-giang')).region,
   'ha-noi': async () => (await import('./ha-noi')).region,
+  'sa-pa': async () => (await import('./sa-pa')).region,
   'trang-an': async () => (await import('./trang-an')).region,
 }

@@ -3,7 +3,7 @@ export interface Destination { id: string; name: string; /** Province or city si
 /** Every place the journal leads to in the end, in the order of grandfather's journey from north to south. */
 export const DESTINATIONS: Destination[] = [
   { id: 'ha-giang', name: 'Mã Pí Lèng', province: 'Tuyên Quang', at: [105.4, 23.2], open: true },
-  { id: 'sa-pa', name: 'Sa Pa', province: 'Lào Cai', at: [103.84, 22.33] },
+  { id: 'sa-pa', name: 'Sa Pa', province: 'Lào Cai', at: [103.84, 22.33], open: true },
   { id: 'ha-noi', name: 'Hà Nội', province: 'Hà Nội', at: [105.85, 21.03], open: true },
   { id: 'ha-long', name: 'Hạ Long', province: 'Quảng Ninh', at: [107.05, 20.95], open: true },
   { id: 'trang-an', name: 'Tràng An', province: 'Ninh Bình', at: [105.92, 20.25], open: true },
