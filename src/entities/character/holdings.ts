@@ -2,7 +2,7 @@ import { BufferAttribute, Mesh, MeshStandardMaterial, type BufferGeometry } from
 import { ball, box, capsule, cone, merge, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 
 /** Things for the hands. Food and drinks stand on their grip and point up; tools have their grip at the origin and reach along -z. */
-export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds' | 'jug'
+export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'oar' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds' | 'jug'
 
 const WOOD = '#9a6a3c', IRON = '#6d757a', EDGE = '#d6dcdf', AHEAD = Math.PI / 2
 const handle = (long: number, thick: number) => rod(thick, thick * 0.92, long, WOOD, { at: [0, 0, 0.08 - long / 2], turn: [AHEAD, 0, 0] }, 10)
@@ -35,6 +35,8 @@ const SHAPES: Record<Holding, () => ReturnType<typeof box>[]> = {
   // A pail of zinc, tipped the way a watering can is
   'jug': () => [turned([[0, -0.32], [0.09, -0.32], [0.125, -0.1], [0.115, -0.1], [0.085, -0.3], [0, -0.3]], '#a9b2b6'), rod(0.11, 0.11, 0.01, '#a8551c', { at: [0, -0.16, 0] }, 18), ring(0.12, 0.006, '#7a8388', { at: [0, -0.1, 0], turn: [0, 0, 0] }, 18, Math.PI)],
   'mallet': () => [rod(0.011, 0.013, 0.3, WOOD, { at: [0, 0, -0.1], turn: [AHEAD, 0, 0] }, 9), ball(0.042, '#e6d9bf', { at: [0, 0, -0.27] }, 12)],
+  // A long one that lies on the side of the boat
+  'oar': () => [handle(2.5, 0.019), soft(0.13, 0.02, 0.6, '#b98450', { at: [0, 0, -2.65] })],
   'paddle': () => [handle(1.0, 0.016), soft(0.17, 0.02, 0.42, '#b98450', { at: [0, 0, -1.08] })],
 }
 
