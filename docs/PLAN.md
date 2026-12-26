@@ -288,6 +288,7 @@ Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùn
 **Vòng chơi:** gặp người hướng dẫn → được chỉ tới ba người đang cần giúp → làm việc thật bằng tay → họ chỉ chỗ ông từng ngồi vẽ → chụp cho khớp → màu loang ra → con dấu.
 
 - [x] Thế giới tô màu, phần trăm đã lên màu cho mỗi nơi
+- [x] Bản đồ Việt Nam cũng là nét chì: mỗi nơi, Hoàng Sa và Trường Sa lên màu theo những gì đã làm, có phần trăm cho cả nước
 - [x] 42 việc ở 14 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, gỡ ghẹ, đảo thùng nước mắm, câu mực, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
 - [x] Câu cá có bốn bước: quăng, chờ phao chìm, giật đúng lúc, thu dây mà không để đứt; việc gõ nhịp canh kim vào giữa
 - [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
