@@ -15,14 +15,14 @@ import { carouselYard, castle, castleFar, gate, promenade, rainbowSlide, squareF
 import { house, planter } from '../models/town'
 import { bar, barFar, cafe, cafeFar } from '../models/venues'
 import { AQUARIUM } from './aquarium'
-import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, COLUMNS, FOUNTAIN, HOTELS, CRATE, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STALLS, TOWERS, WHALE, WHEEL_AXLE } from './layout'
+import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, COLUMNS, FOUNTAIN, HOTELS, CRATE, LAMPS, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STALLS, TOWERS, WHALE, WHEEL_AXLE } from './layout'
 import { inPark, PARASOLS, PARK_BEDS } from './park'
 import { HEDGES } from './plants'
 import { TABLES } from './tables'
-import { groundHeight, hasPost, ISLAND_PLAZA, islandHeight, LAMP_ROW, TEMPLE_HILL, TOWN } from './terrain'
+import { groundHeight, ISLAND_PLAZA, islandHeight, TEMPLE_HILL, TOWN } from './terrain'
 
 const range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
-const onTown = (x: number, z: number): Vec3 => [x, TOWN, z], onLand = (x: number, z: number): Vec3 => [x, groundHeight(x, z), z]
+const onLand = (x: number, z: number): Vec3 => [x, groundHeight(x, z), z]
 
 const draw = ({ shape, position: [x, y, z], size: [w, h, d], color, rotation, surface }: Block) =>
   shape === 'box' ? box(w, h, d, color, { at: [x, y + h / 2, z], turn: rotation, surface }) : rod(w / 2, w / 2, h, color, { at: [x, y + h / 2, z], turn: rotation, surface }, 24)
@@ -30,7 +30,7 @@ const draw = ({ shape, position: [x, y, z], size: [w, h, d], color, rotation, su
 const plain = (modern: boolean, from: number, to: number, far = false) => BLOCKS.filter((block) => !block.hidden && !!block.modern === modern && block.position[0] >= from && block.position[0] < to && block.position[2] < -400 === far).map(draw)
 
 const AWNINGS = ['#c0392b', '#2e7d6b', '#d98e2b', '#2c6e91'], GOODS = ['clay', 'shells', 'grill', 'fruit', 'pot'] as const
-export const LAMPS = range(LAMP_ROW.count * 2, (i) => (i < LAMP_ROW.count ? onTown(LAMP_ROW.from + i * LAMP_ROW.step, LAMP_ROW.z) : onTown(LAMP_ROW.from + LAMP_ROW.shift + (i - LAMP_ROW.count) * LAMP_ROW.step, LAMP_ROW.across))).filter(([x, , z]) => z < 50 || hasPost(x)), { x: DX, y: DY, z: DZ } = ISLAND_PLAZA
+const { x: DX, y: DY, z: DZ } = ISLAND_PLAZA
 
 /** From the axes of the park to those of the world. */
 const inPlace = (pieces: BufferGeometry[]) => move(pieces, { at: [DX, DY, DZ] })

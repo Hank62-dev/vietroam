@@ -12,7 +12,7 @@ import { GARDEN_BENCHES, GARDEN_BLOCKS } from './gardens'
 import { PARK_BLOCKS, WHEEL_AT } from './park'
 import { TABLES } from './tables'
 import { VENUE_BLOCKS } from './venues'
-import { groundHeight, ISLAND_PLAZA, TEMPLE_HILL, TOWN } from './terrain'
+import { groundHeight, hasPost, ISLAND_PLAZA, LAMP_ROW, TEMPLE_HILL, TOWN } from './terrain'
 
 // What the player can stand on and bump into. Plain things, like streets and steps, are drawn from these blocks as they are;
 // blocks marked `hidden` are the solid part of a model from ../models, which scenery.ts puts in the same place.
@@ -191,12 +191,16 @@ const walls = [
 ]
 const palmTrunks = PALMS.map(({ position: [x, y, z], scale }) => cylinder(x, y, z, 0.45 * scale, 2.4 * scale, WOOD, { hidden: true }))
 
+/** Street lamps on both sides of the coast road. */
+export const LAMPS = range(LAMP_ROW.count * 2, (i): Vec3 => (i < LAMP_ROW.count ? [LAMP_ROW.from + i * LAMP_ROW.step, TOWN, LAMP_ROW.z] : [LAMP_ROW.from + LAMP_ROW.shift + (i - LAMP_ROW.count) * LAMP_ROW.step, TOWN, LAMP_ROW.across])).filter(([x, , z]) => z < 50 || hasPost(x))
+const lampPoles = LAMPS.map(([x, y, z]) => cylinder(x, y, z, 0.24, 4, WOOD, { hidden: true }))
+
 const boards = [
   ...board(LX + 5.2, LY + 0.05, LZ + 10.6, Math.PI), ...board(-324, groundHeight(-324, 20), 20), ...board(-166, TOWN + 0.05, 36, 0.4),
   ...board(222, TOWN, 57.5), ...board(DX + 12, DY, DZ + 1.6, 0.4), ...board(EX - 6, TOWN, 61.5), ...board(EX + 5.4, TOWN + 0.2, EZ - 3),
 ]
 
-export const BLOCKS: Block[] = [...street, ...beach, ...temple, ...modern(cable), ...modern(honTre), ...museum, ...boards, ...walls, ...palmTrunks, ...VENUE_BLOCKS]
+export const BLOCKS: Block[] = [...street, ...beach, ...temple, ...modern(cable), ...modern(honTre), ...museum, ...boards, ...walls, ...palmTrunks, ...lampPoles, ...VENUE_BLOCKS]
 
 export const SPOTS: Spot[] = [
   { id: 'beach', name: t('Biển Trần Phú'), position: [0, groundHeight(0, 20), 20], yaw: 0 },
