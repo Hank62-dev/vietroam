@@ -44,6 +44,9 @@ const box = (x: number, up: number, z: number, w: number, h: number, d: number, 
 const round = (x: number, up: number, z: number, radius: number, h: number): Block => ({ shape: 'cylinder', position: inPark(x, z, up), size: [radius * 2, h, radius * 2], ...SOLID })
 const floor = (x: number, z: number, w: number, d: number, color: string, surface: Block['surface']): Block => ({ shape: 'box', position: inPark(x, z, -0.95), size: [w, 1, d], color, surface, modern: true })
 
+/** Beds of flowering bushes, 7 m long. */
+export const PARK_BEDS: { x: number; z: number; turn: number }[] = [{ x: -15, z: -13, turn: 0 }, { x: 15, z: -13, turn: 0 }, { x: 81, z: -14, turn: 0 }, { x: 103, z: -14, turn: 0 }, { x: 134, z: -26, turn: 0.16 }, { x: 168, z: -24, turn: -0.3 }]
+
 export const PARK_BLOCKS: Block[] = [
   ...QUAY.stairs.flatMap((x) => range(QUAY.count, (i): Block => ({ shape: 'box', position: inPark(x, QUAY.z + (i + 0.5) * QUAY.tread, -7), size: [QUAY.wide, 7 - (i + 1) * QUAY.step, QUAY.tread + 0.01], color: '#cfc4ae', surface: 'stone', modern: true }))),
   floor(0, -17.5, 100, 41, '#d9d3c6', 'tiles'), floor(-9, RAIL_Z - 5.4, 190, 11, '#d8cbb6', 'paving'), floor(CASTLE.x, -9, 40, 20, '#cfc9bd', 'tiles'),
@@ -56,6 +59,7 @@ export const PARK_BLOCKS: Block[] = [
   ...range(8, (i) => { const a = (-60 + i * (120 / 7)) * (Math.PI / 180); return round(COLONNADE.x + Math.sin(a) * COLONNADE.radius, 0, COLONNADE.z + Math.cos(a) * COLONNADE.radius, 0.5, 6) }),
   round(CAROUSEL.x, 0, CAROUSEL.z, CAROUSEL.radius, 5), ...CAROUSEL_FENCE.map((a) => box(CAROUSEL.x + Math.sin(a) * CAROUSEL.fence, 0, CAROUSEL.z + Math.cos(a) * CAROUSEL.fence, 2.06, 1.1, 0.12, a)), box(CAROUSEL.x + 4.6, 0, CAROUSEL.z + 12.2, 2.2, 3, 2),
   ...WINGS.map(({ x, z, turn, long }) => box(x, 0, z, long, 18, WING_DEEP + 1, turn)),
+  ...PARK_BEDS.map(({ x, z, turn }) => box(x, 0, z, 7, 0.6, 2, turn)),
   ...RAILS.map(([from, to]) => box((from + to) / 2, 0, RAIL_Z, to - from, 1.05, 0.4)), ...PARASOLS.map(([x, , z]) => round(x - X, 0, z - Z, 0.12, 2.4)),
 ]
 
@@ -66,5 +70,3 @@ export const PARK_PALMS = [
 ].map(([x, z], i) => ({ position: inPark(x, z, -0.1), turn: i * 2.4, scale: 0.85 + ((i * 7) % 5) * 0.09 }))
 /** Broad trees on the lawns. */
 export const PARK_TREES = ([[-26, 33], [-54, 24], [27, 18], [47, 12], [-78, -46], [-98, -44], [-108, 22], [-140, -20], [-52, 12], [70, -40], [112, -44], [122, 12], [44, 40], [-58, -22]] as const).map(([x, z]) => inPark(x, z))
-/** Beds of flowering bushes, 7 m long. */
-export const PARK_BEDS: { x: number; z: number; turn: number }[] = [{ x: -15, z: -13, turn: 0 }, { x: 15, z: -13, turn: 0 }, { x: 81, z: -14, turn: 0 }, { x: 103, z: -14, turn: 0 }, { x: 134, z: -26, turn: 0.16 }, { x: 168, z: -24, turn: -0.3 }]

@@ -52,7 +52,7 @@ export const TABLES: Table[] = [
   { at: [12.6, FLOOR, -178.6], foodId: 'goi-ca-trich', view: 0.2, chairs: '#2f7d55' }, { at: [12.6, FLOOR, -182.4], chairs: '#2f7d55' }, { at: [6.4, FLOOR, -182.4], chairs: '#2f6ea8' }, { at: [18.4, FLOOR, -182.4], chairs: '#2f6ea8' },
 ]
 export const BOARD_SPOTS: Record<string, { at: Vec3; turn: number }> = { 'dinh-cau': { at: [-65.4, UP, 41.4], turn: 0 }, 'cau-muc': { at: [55.4, UP, 41.6], turn: 0 }, 'nha-thung': { at: [36.6, UP, -20], turn: Math.PI / 2 }, 'vuon-tieu': { at: [11.4, UP, -30], turn: -Math.PI / 2 }, 'ham-ninh': { at: [16.4, UP, -95.4], turn: Math.PI } }
-export const BENCHES = [{ at: [-48, UP, 41] as Vec3, yaw: Math.PI, taken: true }, { at: [-12, UP, 41] as Vec3, yaw: Math.PI }, { at: [36, UP, 41] as Vec3, yaw: Math.PI, taken: true }, { at: [-140, UP, 41] as Vec3, yaw: Math.PI }, { at: [-20, UP, -94.4] as Vec3, yaw: 0 }]
+export const BENCHES = [{ at: [-48, UP, 41] as Vec3, yaw: Math.PI, taken: true }, { at: [-12, UP, 41] as Vec3, yaw: Math.PI }, { at: [36, UP, 41] as Vec3, yaw: Math.PI, taken: true }, { at: [-140, UP, 41] as Vec3, yaw: Math.PI }, { at: [-20, UP - 0.12, -94.4] as Vec3, yaw: 0 }]
 
 // ——— What one bumps into ———
 const VAT_ROW = range(9, (i) => VATS.x - 18.6 + i * 4.65), VAT_SPOTS: { at: Vec3; turn: number }[] = VAT_ROW.flatMap((x) => [{ at: [x, Y, VATS.z - 7.4] as Vec3, turn: Math.PI }, { at: [x, Y, VATS.z + 7.4] as Vec3, turn: 0 }])

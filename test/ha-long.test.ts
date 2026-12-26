@@ -17,7 +17,7 @@ import { caveShell } from '@/widgets/region-ha-long/models/cave'
 import { karst } from '@/shared/nature/models/karst'
 import { pavedShape } from '@/widgets/region-ha-long/lib/paved'
 import { SCENERY } from '@/widgets/region-ha-long/lib/scenery'
-import { sinkings } from './firm-ground'
+import { hangingBenches, sinkings } from './firm-ground'
 
 let world: CharacterWorld
 beforeAll(async () => {
@@ -56,6 +56,8 @@ describe('Hạ Long on foot', () => {
     follow(walker, [['terrace', -7, 73], ['end of the terrace', -13, 72]])
     follow(walker, [['pavilion', 0, 85]])
   })
+
+  it('stands its benches on the ground', () => expect(hangingBenches(world, haLongData.benches)).toEqual([]))
 
   it('leads from the beach to the end of the pier', () => follow(createWalker(world, at('ti-top')), [['gate', 31, 15], ['boat', 31, -18]]))
 

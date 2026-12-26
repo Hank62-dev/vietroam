@@ -73,14 +73,17 @@ const climb: Block[] = CLIMB.slice(1).flatMap((to, i): Block[] => {
   ]
 })
 const summit: Block[] = [
-  { shape: 'box', position: [(TERRACE.from + TERRACE.to) / 2, PEAK.y - 0.3, TERRACE.z], size: [TERRACE.to - TERRACE.from, 0.34, TERRACE.deep], color: '#a59c8a', surface: 'paving' },
+  { shape: 'box', position: [(TERRACE.from + TERRACE.to) / 2, PEAK.y - 0.12, TERRACE.z], size: [TERRACE.to - TERRACE.from, 0.16, TERRACE.deep], color: '#a59c8a', surface: 'tiles' },
+  // It stands on masonry, and a landing joins it to the steps and to the pavilion.
+  { shape: 'box', position: [(TERRACE.from + TERRACE.to) / 2, PEAK.y - 3.62, TERRACE.z + 0.1], size: [TERRACE.to - TERRACE.from - 0.3, 3.5, TERRACE.deep - 0.4], color: '#8f8778', surface: 'stone' },
+  { shape: 'box', position: [-1.45, PEAK.y - 0.13, 78.7], size: [6.5, 0.16, 4.2], color: '#a59c8a', surface: 'tiles' }, { shape: 'box', position: [-1.45, PEAK.y - 2.53, 78.7], size: [6.3, 2.4, 3.9], color: '#8f8778', surface: 'stone' },
   wall([(TERRACE.from + TERRACE.to) / 2, PEAK.y, TERRACE.z - TERRACE.deep / 2 + 0.1], [TERRACE.to - TERRACE.from, 1, 0.14]), wall([TERRACE.from + 0.1, PEAK.y, TERRACE.z], [0.14, 1, TERRACE.deep]),
   { shape: 'cylinder', position: [PAVILION[0], PEAK.y - 0.4, PAVILION[2]], size: [9.4, 0.62, 9.4], color: '#b3a68e', surface: 'concrete' },
   ...POSTS.map(([x, z]): Block => ({ shape: 'cylinder', position: [x, PEAK.y, z], size: [0.36, 3.6, 0.36], color: '#9c3b2c', hidden: true })),
 ]
 
 export const BENCHES: Vec3[] = [
-  [-13, groundHeight(-13, 27), 27], [-22, groundHeight(-22, 22.5), 22.5], [-11.6, PEAK.y + 0.04, 73.2], [PEAK.x + 5, PEAK.y, PEAK.z - 4.6],
+  [-13, groundHeight(-13, 27), 27], [-22, groundHeight(-22, 22.5), 22.5], [-11.6, PEAK.y + 0.04, 73.2], [-6.4, PEAK.y + 0.04, 73.2],
 ]
 /** The drinks stall behind the beach. */
 export const STALL: Vec3 = [-4, FLAT, 30.4]
@@ -97,9 +100,9 @@ export const BLOCKS: Block[] = [...pier, ...cave, ...village, ...climb, ...summi
 
 export const SPOTS: Spot[] = [
   { id: 'ti-top', name: t('Bãi Ti Tốp'), position: [2, groundHeight(2, 25), 25], yaw: 0 },
-  { id: 'dinh-ti-top', name: t('Đỉnh Ti Tốp'), position: [CLIMB.at(-1)![0], PEAK.y, 78], yaw: 0 },
+  { id: 'dinh-ti-top', name: t('Đỉnh Ti Tốp'), position: [-2.6, PEAK.y, 77.6], yaw: 0 },
   { id: 'ben-hang', name: t('Hang Sửng Sốt'), position: [JETTY.x, WALK.y, WALK.z], yaw: 0.9 },
-  { id: 'cua-van', name: t('Làng chài nổi'), position: [VILLAGE.x - 7, VILLAGE.y, VILLAGE.z + 2], yaw: -0.6 },
+  { id: 'cua-van', name: t('Làng chài nổi'), position: [VILLAGE.x - 8, VILLAGE.y, VILLAGE.z + 0.6], yaw: -0.6 },
 ]
 
 /** Hòn Trống Mái, the cock and the hen. */

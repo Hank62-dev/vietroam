@@ -24,7 +24,7 @@ export const BUSHES = brush(260, 1), FERNS = brush(300, 11)
 /** Grass between the sand and the hill, and around the pavilion. */
 export const grows = (x: number, z: number) => {
   const off = offShore(x, z)
-  if (off > -14 || stepsAt(x, z).away < 1.8) return false
+  if (off > -14 || stepsAt(x, z).away < 1.8 || (Math.abs(x + 0.6) < 4.4 && z > 76 && z < 81.1)) return false
   const top = Math.hypot(x - PEAK.x, z - PEAK.z)
   return top < PEAK.radius + 5 ? top > 5.4 && z > PEAK.z - 6 : off > -34 && groundHeight(x, z) < 7
 }

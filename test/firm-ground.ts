@@ -57,3 +57,9 @@ export function searchGround(world: CharacterWorld, shape: WorldShape, parts: re
 /** Nobody stands deep in what looks like the floor. A few seconds are enough for the places close to where one arrives. */
 export const sinkings = (world: CharacterWorld, shape: WorldShape, parts: readonly Part[], starts: readonly Vec3[]) =>
   searchGround(world, shape, parts, starts, 9000).faults.filter(({ kind, by, count }) => kind === 'sunk' && by < -0.45 && count > 2).map(({ part, at, by }) => `${by.toFixed(2)} m into ${part} at ${at.map((value) => value.toFixed(1)).join(', ')}`)
+
+/** Benches whose feet are not where the ground in front of them is. */
+export const hangingBenches = (world: CharacterWorld, benches: readonly { position: Vec3; yaw: number }[]) => benches.flatMap(({ position: [x, y, z], yaw }, i) => {
+  const floors = [0.6, 0.8, 1].map((far) => world.floor(x - Math.sin(yaw) * far + 0.017, y + 0.9, z - Math.cos(yaw) * far + 0.023, 4)), off = Math.min(...floors.map((floor) => Math.abs((floor ?? -99) - y)))
+  return off > 0.14 ? [`bench ${i} at ${[x, y, z].map((v) => v.toFixed(1))} is ${off.toFixed(2)} m off the ground`] : []
+})
