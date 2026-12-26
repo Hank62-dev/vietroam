@@ -244,6 +244,13 @@ export function createLandMaterial() {
           bump = bumps(at, 2.1, SAND) * vec3(0.9, 0.9, 1.0);
           bump.xy += (1.0 - smoothstep(0.05, 0.25, pixel)) * 0.3 * vec2(specks(at * 2.6 + 3.0) - 0.5, specks(at * 2.6 + 31.0) - 0.5);
         }
+        if (PAINTED && steep > 0.0) {
+          // Bare walls of limestone, with the dark traces of rain
+          vec3 grain = ground(at, 8.0, KARST) / KARST_MEAN;
+          vec3 face = mix(grain, vec3(dot(grain, vec3(0.3, 0.5, 0.2))), 0.65) * mix(vec3(0.235, 0.232, 0.215), vec3(0.42, 0.405, 0.36), smoothstep(0.3, 0.7, patches(at * 0.05 + 3.0)));
+          face *= mix(1.0, 0.45, smoothstep(0.5, 0.8, specks(vec2(at.x * 0.42, at.y * 0.035)) * 0.7 + 0.35 * specks(vec2(at.x * 1.9, at.y * 0.11))));
+          color = mix(color, face, steep); bump = mix(bump, bumps(at, 8.0, KARST), steep);
+        }
         if (edge > 0.01) {
           vec3 plants = vec3(0.0), tufts = vec3(0.0, 0.0, 1.0);
           if (wild < 0.99) {
