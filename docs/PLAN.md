@@ -166,7 +166,7 @@ Làm lần lượt, đạt nghiệm thu mới sang mốc sau. Mỗi mốc kết 
 - [x] Ba tranh, hai món ăn, năm địa danh có nguồn, con dấu Hạ Long, bay vào vịnh khi tới nơi
 - [x] Test: đi bộ mọi lối trong hang, trên đỉnh, ở làng chài; tuyến thuyền không chạm đá
 - [x] Tràng An (Ninh Bình): thuyền chèo tay đi vòng qua hai hang, Phủ Khống, đình giữa hồ, leo Hang Múa tới con rồng đá; ba tranh, hai món, bốn bảng giới thiệu
-- [ ] Hà Nội
+- [x] Hà Nội: hồ Gươm với Tháp Rùa, cầu Thê Húc, đền Ngọc Sơn; phố cổ; Văn Miếu; xe cộ chạy quanh hồ; ba tranh, hai món, bốn bảng giới thiệu
 
 Tư liệu cho Tràng An, kiểm lại nguồn trước khi viết thành lời trong game:
 
@@ -174,6 +174,14 @@ Tư liệu cho Tràng An, kiểm lại nguồn trước khi viết thành lời 
 - Tuyến 1: bến thuyền, Đền Trình, hang Địa Linh, hang Tối, hang Sáng, hang Nấu Rượu, Đền Trần... Phủ Khống rồi về bến: [Mia](https://mia.vn/cam-nang-du-lich/trang-an-tuyen-1-kham-pha-cac-diem-du-lich-tam-linh-tai-ninh-binh-3233). Chiều dài từng hang mỗi nơi ghi một khác, không đưa vào game.
 - Hang Múa: 486 bậc đá lên núi Ngọa Long, nhìn xuống Tam Cốc: [Vietnam Tourism](https://vietnamtourism.vn/en/index.php/news/items/17968).
 - Món ăn: cơm cháy, thịt dê núi: [VietNamNet](https://vietnamnet.vn/dac-san-ninh-binh-khong-chi-co-com-chay-va-de-khach-say-me-thuong-thuc-2094242.html). Nguồn gốc cơm cháy chưa có nguồn chắc.
+
+Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời cách chừng hai cây số, bảng giới thiệu có nói rõ):
+
+- Tháp Rùa cao 8,8 m, cuối thế kỷ 19: [Wikipedia](https://en.wikipedia.org/wiki/Turtle_Tower), [Tuổi Trẻ](https://tuoitre.vn/thap-rua-goc-nhin-binh-yen-cua-ha-noi-20180730093535287.htm). Số tầng mỗi nơi đếm một khác, không ghi vào game.
+- Cầu Thê Húc 15 nhịp, dựng cùng Tháp Bút năm 1865: [Wikipedia](https://en.wikipedia.org/wiki/Th%C3%AA_H%C3%BAc_Bridge), [Nhân Dân](https://nhandan.vn/hoi-cac-nha-su-hoc-post514503.html).
+- Khuê Văn Các 1805, 82 bia tiến sĩ khoa thi 1442 đến 1779: [VietnamPlus](https://www.vietnamplus.vn/khue-van-cac-hon-cot-van-hien-cua-thu-do-nghin-nam-tuoi-post1145743.vnp), [Báo Lâm Đồng](https://baolamdong.vn/van-mieu-quoc-tu-giam-cam-nang-kham-pha-di-tich-nghin-nam-411008.html).
+- Phố mang chữ Hàng: [Nhân Dân](https://nhandan.vn/ha-noi-con-bao-nhieu-pho-mang-chu-hang-post559547.html), [VnExpress](https://vnexpress.net/chuyen-pho-co-ha-noi-5122545.html).
+- Phở là di sản phi vật thể quốc gia năm 2024, gốc gác còn tranh luận: [Nhân Dân](https://nhandan.vn/post-823904.html). Bún chả: [VnExpress](https://vnexpress.net/bun-cha-ha-noi-huong-vi-xua-4594150.html).
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
