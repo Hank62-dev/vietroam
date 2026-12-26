@@ -114,7 +114,6 @@ export function Loft({ onEnd, onSkip }: Props) {
         {words && <p key={words.text} className={`intro-words max-w-2xl text-balance ${words.his ? 'font-hand text-xl/[2.1] sm:text-2xl/[2.1]' : 'text-lg sm:text-xl'} ${words.written ? 'landscape:sr-only' : ''}`}>{words.text}</p>}
         {dusty && <p className="intro-words max-w-2xl text-lg sm:text-xl">{t('Phủi lớp bụi trên bìa sổ')}</p>}
       </div>
-      <div aria-hidden className="intro-bars pointer-events-none absolute inset-0 portrait:hidden" />
       <button type="button" onClick={onSkip} className="absolute top-3 right-3 min-h-11 cursor-pointer rounded-md px-4 font-semibold text-shadow-md hover:bg-paper/15 sm:top-5 sm:right-6">{t('Bỏ qua')}</button>
     </section>
   )
