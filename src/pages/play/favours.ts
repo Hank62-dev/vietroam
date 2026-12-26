@@ -1,9 +1,11 @@
+import { strokesOf } from '@/entities/character'
 import { useProgress, updateProgress, type SaveData } from '@/entities/progress'
 import type { Interactable } from '@/entities/interactable'
 import type { Line, Npc } from '@/entities/npc'
 import { playerView, type Deed } from '@/entities/player'
 import { questStep } from '@/entities/quest'
 import { isLocked, isStepDone, openSteps, stepsDone, stepsOf, taskState, type Task } from '@/entities/task'
+import { dayClock } from '@/entities/time-of-day'
 import { beginSkill } from '@/features/do-task'
 import { HELPED } from '@/shared/config/debug'
 import { language, t } from '@/shared/i18n'
@@ -11,6 +13,7 @@ import { playEffect, type Effect } from '@/shared/lib/sound'
 import { strikeGong } from '@/shared/lib/sound/gong'
 import type { Vec3 } from '@/shared/lib/world'
 import { region as currentRegion } from './region'
+import { chat } from './small-talk'
 
 const region = currentRegion(), tasks = HELPED ? [] : region.tasks
 
@@ -39,6 +42,12 @@ export function taskLights(save: SaveData): Interactable[] {
   })
 }
 
+/** Where to go for a page of the journal: to who has to be asked or thanked, or to the work itself. Nothing if only the drawing is left. */
+export function stepTargets(sketchId: string, save: SaveData): Interactable[] {
+  const task = tasks.find((one) => one.sketchId === sketchId)
+  return task ? taskLights(save).filter(({ id }) => id === `giver-${task.id}` || id.startsWith(`work-${task.id}-`)) : []
+}
+
 export interface Favour { id: string; title: string; now: string; done: number; all: number }
 /** The list on the screen: what people here are waiting for. */
 export function favours(save: SaveData): Favour[] {
@@ -52,12 +61,12 @@ export function favours(save: SaveData): Favour[] {
   })
 }
 /** Those named with what one calls them; Ama Kông Lai and Dính stay as they are. */
-const inSentence = (name: string) => (language() === 'vi' && /^(Bác|Cô|Chú|Chị|Anh|Ông|Bà|Dì|Mệ|O|Ngoại)\s/.test(name) ? name[0]!.toLowerCase() + name.slice(1) : name)
+export const inSentence = (name: string) => (language() === 'vi' && /^(Bác|Cô|Chú|Chị|Anh|Ông|Bà|Dì|Mệ|O|Ngoại)\s/.test(name) ? name[0]!.toLowerCase() + name.slice(1) : name)
 
 /** What somebody has to say today. */
 export function linesOf(person: Npc, save: SaveData): Line[] {
   const task = tasks.find(({ giverId, id }) => giverId === person.id && !save.doneTaskIds.includes(id) && taskState(tasks.find((other) => other.id === id)!, save) !== 'done'), own = person.lines?.(save) ?? []
-  if (!task || !isKnown(save)) return own
+  if (!task || !isKnown(save)) return person.id === region.quest.guideId && isKnown(save) && questStep(region.quest, save) !== 'return' ? chat(region.id, dayClock.hour, own) : own
   switch (taskState(task, save)) {
     case 'new': return task.ask
     case 'active': return [them(task.remind)]
@@ -84,7 +93,7 @@ interface Move { act: Deed['act']; holding: string | null; seconds: number; reac
 /** How each thing is really done: a tree needs a hole, then the tree, then water. */
 const MOVES: Partial<Record<Task['craft'], (task: Task) => Move[]>> = {
   plant: ({ thing }) => (thing === 'sapling'
-    ? [{ act: 'dig', holding: 'cuoc', seconds: 3.9, reach: 1.05, effect: 'dig', at: [0.88, 2.18, 3.48] }, { act: 'plant', holding: 'seedling', seconds: 2.6, reach: 0.62, effect: 'press', at: [0.55, 1.85] }, { act: 'pour', holding: 'can', seconds: 2.6, reach: 0.78, effect: 'pour', at: [0.4] }]
+    ? [{ act: 'dig', holding: 'cuoc', reach: 1.12, effect: 'dig', ...strokesOf('dig', 3) }, { act: 'plant', holding: 'seedling', seconds: 2.6, reach: 0.62, effect: 'press', at: [0.55, 1.85] }, { act: 'pour', holding: 'can', seconds: 2.6, reach: 0.78, effect: 'pour', at: [0.4] }]
     : [{ act: 'plant', holding: 'seedling', seconds: 5.2, reach: 0.6, effect: 'press', at: [0.55, 1.85, 3.15, 4.45] }]),
   water: ({ thing }) => [{ act: 'pour', holding: thing === 'vat' ? 'jug' : 'can', seconds: 3.4, reach: 0.85, effect: 'pour', at: [0.4] }],
   pick: () => [{ act: 'pick', holding: null, seconds: 5.2, reach: 0.72, effect: 'rustle', at: [0.3, 1.15, 2, 2.9, 3.75, 4.6] }],

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Action, Interactable } from '@/entities/interactable'
-import { loadPerson, outfitOf, type OutfitId } from '@/entities/character'
+import { loadPerson, outfitOf, strokesOf, type OutfitId } from '@/entities/character'
 import { change, clearCamp, countOf, ITEMS, useCamp, type Hammock, type ItemId } from '@/entities/item'
 import { addPhoto } from '@/entities/photo'
 import { bike, coracle, parkBike, playerView, type Deed, type Travel } from '@/entities/player'
@@ -115,6 +115,7 @@ export function act(action: Action) {
   }
 }
 
+const DIGGING = strokesOf('dig', 3), CHOPPING = strokesOf('chop', 3)
 const inSentence = (name: string) => name[0]!.toLowerCase() + name.slice(1)
 const spend = (id: ItemId, by: number) => updateProgress(({ bag }) => ({ bag: change(bag, id, by) }))
 
@@ -132,7 +133,7 @@ function lieDown() {
   const { hammock } = useCamp.getState()
   if (!hammock) return
   const { middle, yaw } = hammock
-  playerView.seat = { position: middle, yaw, view: { yaw: yaw + 0.7, pitch: 0.14, reach: 3.8 }, pack: [1.1, 0, 0.5] }
+  playerView.seat = { position: middle, yaw, lie: true, view: { yaw: yaw + 0.55, pitch: 0.34, reach: 3.6 }, pack: [1.1, 0, 0.5] }
   openRest()
 }
 
@@ -183,18 +184,18 @@ export function takeOut(id: ItemId) {
     case 'cuoc':
       if (!region.onSand(x, z)) return tell(t('Ra bãi cát hãy cuốc.'))
       useCamp.setState({ hole: null })
-      return start('dig', 'cuoc', 3.9, () => {
-        useCamp.setState({ hole: { at: ahead(1.05), since: gameClock.elapsed } })
+      useCamp.setState({ hole: { at: ahead(1.12), since: gameClock.elapsed } })
+      return start('dig', 'cuoc', DIGGING.seconds, () => {
         if (Math.random() < 0.6) { spend('vo-oc', 1); tell(t('Đào được một vỏ ốc!'), true) } else tell(t('Chỉ có cát thôi. Thử chỗ khác xem.'))
-      }, { effect: 'dig', at: [0.88, 2.18, 3.48] })
+      }, { effect: 'dig', at: DIGGING.at })
     case 'riu':
       if (!region.onSand(x, z)) return tell(t('Ra bãi cát mới có gỗ khô để bổ.'))
-      useCamp.setState({ log: { at: ahead(1.05), yaw: playerView.facing } })
-      return start('chop', 'riu', 3.9, () => {
-        useCamp.setState({ log: null })
+      useCamp.setState({ log: { at: ahead(1.24), yaw: playerView.facing, since: gameClock.elapsed } })
+      return start('chop', 'riu', CHOPPING.seconds, () => {
+        setTimeout(() => useCamp.setState({ log: null }), 6000)
         spend('cui', 2)
         tell(t('Được hai khúc củi. Dùng bật lửa để nhóm.'), true)
-      }, { effect: 'chop', at: [0.88, 2.18, 3.48] })
+      }, { effect: 'chop', at: CHOPPING.at })
     case 'bat-lua':
       if (!region.onSand(x, z)) return tell(t('Chỉ nhóm lửa trên bãi cát thôi, cho an toàn.'))
       if (countOf(bag, 'cui') < 2) return tell(t('Cần hai khúc củi. Dùng rìu bổ gỗ khô trên bãi trước.'))
