@@ -171,3 +171,74 @@ for k in range(13):
             for s in range(5):
                 leaf(at, s * math.tau / 5, 0.055, 0.034, (0.50, 0.13, 0.50), tip=0.6, lift=0.5, vein=0.4, steps=6)
 shoot('creeper', 1024, 512, (0, 0, 2.0))
+
+# Tip of a three-needled pine: long needles in bundles all around a twig, lighter candles at the end
+random.seed(61)
+def needles(at, heading, long, count, spread, color):
+    for k in range(count):
+        angle = heading + random.uniform(-spread, spread)
+        leaf(at + Vector((random.uniform(-0.01, 0.01), random.uniform(-0.01, 0.01), random.uniform(-0.04, 0.08))), angle, long * random.uniform(0.75, 1.05), 0.0042, mix(color, (0.10, 0.17, 0.045), random.random() ** 1.5), tip=0.6, lift=random.uniform(-0.3, 0.6), droop=0.25, fold=0.2, vein=1, steps=5)
+for turn, long in ((0, 0.62), (0.75, 0.44), (-0.8, 0.46), (1.5, 0.3), (-1.55, 0.3)):
+    heading = math.pi / 2 + turn; points = [Vector((0, -0.42 + abs(turn) * 0.1, 0))]
+    for i in range(7):
+        heading += random.uniform(-0.07, 0.07); points.append(points[-1] + Vector((math.cos(heading), math.sin(heading), 0.02)) * long / 7)
+    stem(points, 0.011, (0.13, 0.075, 0.04))
+    for p in points[2:]:
+        needles(p, heading, 0.25, 26, 1.15, (0.028, 0.085, 0.024))
+    needles(points[-1], heading, 0.27, 60, 1.5, (0.04, 0.11, 0.028))
+    leaf(points[-1], heading, 0.09, 0.008, (0.30, 0.24, 0.10), vein=1)
+shoot('pine', 512, 512, (0, 0.05, 1.12))
+
+# Prunus cerasoides: pink flowers with five petals along bare twigs, a few young leaves
+random.seed(73)
+def flower(at, size, color, heart):
+    turn = random.uniform(0, math.tau)
+    for s in range(5):
+        base = len(verts); leaf(at, turn + s * math.tau / 5, size, size * 0.42, color, tip=0.7, lift=random.uniform(0.2, 0.6), fold=0.15, vein=0.9, steps=5)
+        for i in range(base, len(verts)):
+            near = max(1 - (Vector(verts[i]) - at).length / (size * 0.5), 0); paints[i] = (*mix(paints[i][:3], heart, near), 1)
+    for s in range(6):
+        leaf(at + Vector((0, 0, 0.012)), random.uniform(0, math.tau), size * 0.45, 0.0016, (0.85, 0.55, 0.5), lift=0.8, vein=1, steps=3)
+def twig(at, angle, long, depth):
+    points = [Vector(at)]; heading = angle
+    for i in range(8):
+        heading += random.uniform(-0.2, 0.2); points.append(points[-1] + Vector((math.cos(heading), math.sin(heading), 0.02)) * long / 8)
+    stem(points, 0.006 * (depth + 1), (0.09, 0.045, 0.04))
+    for i, p in enumerate(points[1:], 1):
+        for k in range(random.randint(2, 4)):
+            flower(p + Vector((random.uniform(-0.055, 0.055), random.uniform(-0.055, 0.055), 0.03 + random.random() * 0.06)), random.uniform(0.034, 0.044), random.choice([(0.80, 0.24, 0.40), (0.86, 0.36, 0.50), (0.74, 0.17, 0.33), (0.90, 0.48, 0.60)]), (0.55, 0.05, 0.14))
+        if random.random() < 0.18:
+            leaf(p, heading + random.choice((-1, 1)) * 0.9, 0.09, 0.02, (0.16, 0.10, 0.03))
+        if depth and i in (2, 4, 5):
+            twig(p, heading + random.choice((-1, 1)) * random.uniform(0.5, 1.0), long * 0.55, depth - 1); twig(p, heading - random.uniform(0.4, 0.9), long * 0.45, 0)
+for angle in (1.57, 0.85, 2.3):
+    twig((0, -0.44, 0), angle, 0.82 if angle == 1.57 else 0.66, 1)
+shoot('cherry', 512, 512, (0, 0, 1.06))
+
+# Hydrangea: round heads of blue and violet above broad leaves
+random.seed(85)
+for k in range(46):
+    r, angle = 0.40 * math.sqrt(random.random()), random.uniform(0, math.tau)
+    leaf((r * math.cos(angle), r * math.sin(angle), random.uniform(0, 0.08)), angle + random.uniform(-0.8, 0.8), random.uniform(0.13, 0.19), random.uniform(0.045, 0.06), mix(DEEP, LIGHT, random.random()), tip=1.1, lift=random.uniform(-0.1, 0.4), vein=0.4)
+for k, (x, y) in enumerate(((-0.24, 0.16), (0.05, 0.27), (0.27, 0.08), (-0.05, -0.02), (-0.28, -0.17), (0.18, -0.23))):
+    paint = ((0.20, 0.28, 0.72), (0.38, 0.27, 0.70), (0.26, 0.40, 0.80), (0.24, 0.30, 0.74), (0.44, 0.30, 0.68), (0.30, 0.44, 0.80))[k]
+    for i in range(64):
+        high = 1 - (i + 0.5) / 64; a = i * 2.4; flat = math.sqrt(1 - high * high) * 0.135; at = Vector((x + math.cos(a) * flat, y + math.sin(a) * flat, 0.16 + high * 0.13)); turn = random.uniform(0, math.tau); shade = 0.55 + 0.45 * high
+        for s in range(4):
+            leaf(at, turn + s * math.tau / 4, 0.026, 0.0135, tuple(c * shade for c in mix(paint, (0.75, 0.78, 0.92), random.random() * 0.35)), tip=0.7, lift=0.1, fold=0.05, vein=1, steps=4)
+shoot('hydrangea', 512, 512, (0, 0, 1.0))
+
+# Water hyacinth from the side: round glossy leaves on swollen stalks, spikes of lilac flowers
+random.seed(97)
+for k in range(34):
+    x = random.gauss(0, 0.17); high = random.uniform(0.18, 0.62) * (1 - abs(x) * 0.7); lean = random.gauss(-x * -0.9, 0.18); foot = Vector((x * 0.6, -0.44, random.uniform(-0.1, 0.1))); top = foot + Vector((lean * high, high, 0.03))
+    stem([foot, foot.lerp(top, 0.3), foot.lerp(top, 0.7), top], 0.017, (0.13, 0.24, 0.05))
+    leaf(top, math.pi / 2 - lean + random.uniform(-0.7, 0.7), random.uniform(0.13, 0.19), random.uniform(0.06, 0.085), mix(GREEN, LIGHT, random.random()), tip=0.9, lift=random.uniform(0, 0.4), fold=0.3, vein=0.6)
+for x, high in ((-0.14, 0.72), (0.09, 0.84), (0.25, 0.62)):
+    foot = Vector((x * 0.7, -0.44, 0.12)); top = foot + Vector((x * 0.3, high, 0))
+    stem([foot, foot.lerp(top, 0.5), top], 0.011, (0.15, 0.26, 0.07))
+    for i in range(15):
+        at = foot.lerp(top, 0.68 + 0.34 * i / 15) + Vector((random.uniform(-0.055, 0.055) * (1 - i / 22), 0, 0.03 + random.random() * 0.04)); turn = random.uniform(0, math.tau)
+        for s in range(6):
+            leaf(at, turn + s * math.tau / 6, 0.046, 0.013, random.choice([(0.44, 0.34, 0.74), (0.55, 0.44, 0.80), (0.38, 0.27, 0.68)]) if s else (0.62, 0.52, 0.45), tip=0.9, lift=0.3, fold=0.1, vein=0.9, steps=4)
+shoot('hyacinth', 512, 512, (0, 0, 1.0))

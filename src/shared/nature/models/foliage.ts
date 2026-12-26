@@ -5,9 +5,9 @@ import type { Vec3 } from '@/shared/lib/world'
 // Trees and hedges out of photographed twigs: see scripts/assets/foliage.py. Wood is made of coloured pieces, leaves of cards.
 
 /** Left, top, width and height on the sheet, in pixels. */
-const CARDS = { broad: [0, 0, 512, 512], bougainvillea: [512, 0, 512, 512], hedge: [1024, 0, 512, 512], frangipani: [1536, 0, 512, 512], palm: [0, 512, 2048, 512], grass: [0, 1024, 1024, 512], creeper: [1024, 1024, 1024, 512] } as const
+const CARDS = { broad: [0, 0, 512, 512], bougainvillea: [512, 0, 512, 512], hedge: [1024, 0, 512, 512], frangipani: [1536, 0, 512, 512], palm: [0, 512, 2048, 512], grass: [0, 1024, 1024, 512], creeper: [1024, 1024, 1024, 512], pine: [0, 1536, 512, 512], /** One bundle of needles, the top of the same picture. */ tuft: [130, 1596, 240, 200], cherry: [512, 1536, 512, 512], hydrangea: [1024, 1536, 512, 512], hyacinth: [1536, 1536, 512, 512] } as const
 type Card = keyof typeof CARDS
-const uvOf = (card: Card) => { const [left, top, width, height] = CARDS[card], edge = 3; return { u0: (left + edge) / 2048, u1: (left + width - edge) / 2048, v0: 1 - (top + height - edge) / 1536, v1: 1 - (top + edge) / 1536 } }
+const uvOf = (card: Card) => { const [left, top, width, height] = CARDS[card], edge = 3; return { u0: (left + edge) / 2048, u1: (left + width - edge) / 2048, v0: 1 - (top + height - edge) / 2048, v1: 1 - (top + edge) / 2048 } }
 
 /** The same numbers every time. */
 function dice(seed: number) {
@@ -45,9 +45,9 @@ function sheets() {
 export interface Plant { wood: BufferGeometry | null; leaves: BufferGeometry }
 
 /** A round limb from one place to another. */
-function limb(from: Vector3, to: Vector3, thick: number, thin: number, color: string) {
+function limb(from: Vector3, to: Vector3, thick: number, thin: number, color: string, sides = 8) {
   const way = to.clone().sub(from), long = way.length(), turn: Vec3 = [Math.atan2(way.z, way.y), 0, -Math.atan2(way.x, Math.hypot(way.y, way.z))]
-  return rod(thin, thick, long, color, { at: from.clone().add(to).multiplyScalar(0.5).toArray() as Vec3, turn, surface: 'bark' }, 8)
+  return rod(thin, thick, long, color, { at: from.clone().add(to).multiplyScalar(0.5).toArray() as Vec3, turn, surface: 'bark' }, sides)
 }
 
 const UP = new Vector3(0, 1, 0)
@@ -121,14 +121,55 @@ export function fern(seed: number): Plant {
 }
 
 /** A round bush, one unit in radius, with flowers all over it if it is `blooming`. */
-export function bush(seed: number, blooming = false): Plant {
+export function bush(seed: number, blooming = false, blossom: 'bougainvillea' | 'hydrangea' = 'bougainvillea'): Plant {
   const next = dice(seed), cards = sheets(), middle = new Vector3(0, -0.1, 0), COUNT = 34
   for (let k = 0; k < COUNT; k++) {
     const high = 1 - k / COUNT, angle = k * 2.399, flat = Math.sqrt(1 - high * high), out = new Vector3(Math.cos(angle) * flat, high, Math.sin(angle) * flat), flower = blooming && k % 3 === 0
     const [right, up] = across(out.clone().add(new Vector3(next(-0.4, 0.4), next(0, 0.4), next(-0.4, 0.4))).normalize(), next(0, 6.3), flower ? next(0.26, 0.36) : next(0.4, 0.55))
-    cards.card(flower ? 'bougainvillea' : blooming ? 'hedge' : 'broad', out.multiplyScalar(flower ? 0.86 : next(0.6, 0.78)), right, up, middle, (0.45 + 0.5 * high) * next(0.88, 1.12), 0.015)
+    cards.card(flower ? blossom : blooming ? 'hedge' : 'broad', out.multiplyScalar(flower ? 0.86 : next(0.6, 0.78)), right, up, middle, (0.45 + 0.5 * high) * next(0.88, 1.12), 0.015)
   }
   return { wood: null, leaves: cards.build() }
+}
+
+/** A pine of the highlands, 13 m high: a bare, reddish trunk that is not quite straight, and tufts of long needles at the ends of crooked limbs. */
+export function pineTree(seed: number): Plant {
+  const next = dice(seed), cards = sheets(), wood: BufferGeometry[] = [], TALL = 12.4, lean = next(-0.5, 0.5), sway = next(-0.4, 0.4)
+  const trunk = (t: number) => new Vector3(lean * t * t + 0.12 * Math.sin(t * 7 + seed), TALL * t - 0.3, sway * t * t + 0.12 * Math.cos(t * 6 + seed)), middle = new Vector3(lean * 0.6, 8.4, sway * 0.6)
+  for (let i = 0; i < 6; i++) wood.push(limb(trunk(i / 6), trunk((i + 1) / 6), 0.25 * (1 - i / 7.4), 0.25 * (1 - (i + 1) / 7.4), i < 3 ? '#7a5a48' : '#8d6048'))
+  const COUNT = 22
+  for (let i = 0; i < COUNT; i++) {
+    const t = i / (COUNT - 1), up = 0.5 + 0.49 * t, from = trunk(up), angle = i * 2.399 + next(-0.4, 0.4), long = (0.5 + 2.7 * (1 - t) ** 0.75) * next(0.7, 1.15) * (i < 4 ? 0.8 : 1), tip = from.clone().add(new Vector3(Math.cos(angle) * long, long * next(0.12, 0.42) + 0.15, Math.sin(angle) * long)), elbow = from.clone().lerp(tip, 0.5).add(new Vector3(0, -0.12, 0))
+    if (t < 0.92) wood.push(limb(from, elbow, 0.055 * (1.3 - t), 0.04 * (1.3 - t), '#7d5a47', 4), limb(elbow, tip, 0.04 * (1.3 - t), 0.014, '#7d5a47', 3))
+    for (let k = 0; k < 9; k++) {
+      const whole = k % 3 === 0, out = new Vector3(Math.cos(angle + next(-1.5, 1.5)), next(0.1, 1.2), Math.sin(angle + next(-1.5, 1.5))).normalize(), at = (k < 3 ? elbow.clone().lerp(tip, 0.6) : tip.clone()).addScaledVector(out, next(0.1, 0.5)), size = whole ? next(0.5, 0.68) : next(0.34, 0.5), side = new Vector3().crossVectors(out, new Vector3(next(-1, 1), next(-0.4, 0.4), next(-1, 1))).normalize()
+      cards.card(whole ? 'pine' : 'tuft', at, side.multiplyScalar(size), out.clone().multiplyScalar(size), middle, (0.62 + 0.55 * Math.min(at.distanceTo(middle) / 4.4, 1)) * next(0.88, 1.12), 0.05, next(-0.03, 0.08))
+    }
+  }
+  return { wood: merge(wood), leaves: cards.build() }
+}
+/** Pines too far away for limbs, one unit in radius. */
+export function pineCrown(seed: number) {
+  const next = dice(seed), cards = sheets(), middle = new Vector3(0, 0.4, 0), COUNT = 20
+  for (let k = 0; k < COUNT; k++) {
+    const high = k / (COUNT - 1), angle = k * 2.399, flat = 0.62 * (1 - high) ** 0.7 + 0.04, out = new Vector3(Math.cos(angle), 0.55 + high, Math.sin(angle)).normalize(), side = new Vector3().crossVectors(out, new Vector3(next(-1, 1), 0.2, next(-1, 1))).normalize(), size = 0.5 - 0.16 * high
+    cards.card('pine', new Vector3(Math.cos(angle) * flat, -0.15 + 2 * high, Math.sin(angle) * flat), side.multiplyScalar(size), out.multiplyScalar(size), middle, 0.6 + 0.5 * high, 0.02)
+  }
+  return cards.build()
+}
+
+/** Prunus cerasoides, the “mai anh đào” of Đà Lạt, 5 m high: bare dark limbs that open like a vase, full of pink. */
+export function cherryTree(seed: number): Plant {
+  const next = dice(seed), cards = sheets(), wood: BufferGeometry[] = [], fork = new Vector3(next(-0.1, 0.1), 1.35, next(-0.1, 0.1)), middle = new Vector3(0, 2.6, 0)
+  wood.push(limb(new Vector3(0, -0.2, 0), fork, 0.17, 0.13, '#5c463f'))
+  for (let i = 0; i < 9; i++) {
+    const inner = i > 5, angle = i * 2.399 + next(-0.3, 0.3), reach = inner ? next(0.4, 0.8) : next(1.4, 2), tip = new Vector3(Math.cos(angle) * reach, inner ? next(4.3, 4.9) : next(3.2, 4.1), Math.sin(angle) * reach), elbow = fork.clone().lerp(tip, 0.5).add(new Vector3(Math.cos(angle) * 0.2, -0.1, Math.sin(angle) * 0.2))
+    wood.push(limb(fork, elbow, 0.085, 0.055, '#5c463f'), limb(elbow, tip, 0.055, 0.018, '#5c463f'))
+    for (let k = 0; k < 13; k++) {
+      const along = 0.25 + 0.8 * (k / 12), spread = 0.24 + 0.3 * along, at = elbow.clone().lerp(tip, along).add(new Vector3(next(-spread, spread), next(-spread, spread) * 0.8, next(-spread, spread))), out = at.clone().sub(middle).normalize().add(new Vector3(next(-0.7, 0.7), next(-0.2, 0.7), next(-0.7, 0.7))).normalize(), [right, up] = across(out, next(0, 6.3), next(0.38, 0.55))
+      cards.card('cherry', at, right, up, middle, (0.72 + 0.4 * Math.min(at.distanceTo(middle) / 2.4, 1)) * next(0.9, 1.1), 0.03)
+    }
+  }
+  return { wood: merge(wood), leaves: cards.build() }
 }
 
 /** A coffee shrub, 2 m high: tiers of branches that reach out flat, with white blossom strung along them if it is `blooming`. */

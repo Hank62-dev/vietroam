@@ -3,8 +3,8 @@
 import { statSync } from 'node:fs'
 import sharp from 'sharp'
 
-const FROM = process.argv[2], TO = 'src/shared/nature/assets/foliage', WIDTH = 2048, HEIGHT = 1536
-const CARDS = { broad: [0, 0], bougainvillea: [512, 0], hedge: [1024, 0], frangipani: [1536, 0], palm: [0, 512], grass: [0, 1024], creeper: [1024, 1024] }
+const FROM = process.argv[2], TO = 'src/shared/nature/assets/foliage', WIDTH = 2048, HEIGHT = 2048
+const CARDS = { broad: [0, 0], bougainvillea: [512, 0], hedge: [1024, 0], frangipani: [1536, 0], palm: [0, 512], grass: [0, 1024], creeper: [1024, 1024], pine: [0, 1536], cherry: [512, 1536], hydrangea: [1024, 1536], hyacinth: [1536, 1536] }
 
 const colours = [], holes = []
 for (const [name, [left, top]] of Object.entries(CARDS)) {

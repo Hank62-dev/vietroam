@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, Object3D, type BufferGeometry, type InstancedMesh } from 'three'
 import type { Tree } from './lib/scatter'
-import { crown as createCrown } from './models/foliage'
+import { crown as createCrown, pineCrown } from './models/foliage'
 import { foliageMaterial } from './shaders/foliage'
 
 function Wood({ trees, crown, share }: { trees: Tree[]; crown: BufferGeometry; share: number }) {
@@ -22,7 +22,7 @@ function Wood({ trees, crown, share }: { trees: Tree[]; crown: BufferGeometry; s
 }
 
 /** Tree crowns that give the hills a rough, green edge. Too far away for trunks. `share` is the part of them that is drawn. */
-export function Woods({ woods, share }: { woods: readonly Tree[][]; share: number }) {
-  const crown = useMemo(() => createCrown(2), [])
+export function Woods({ woods, share, pines }: { woods: readonly Tree[][]; share: number; pines?: boolean }) {
+  const crown = useMemo(() => (pines ? pineCrown(2) : createCrown(2)), [pines])
   return woods.map((trees, i) => <Wood key={i} trees={trees} crown={crown} share={share} />)
 }
