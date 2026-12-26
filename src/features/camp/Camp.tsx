@@ -1,11 +1,12 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, DoubleSide, PlaneGeometry, ShaderMaterial, type BufferGeometry, type Group, type Mesh } from 'three'
+import { AdditiveBlending, CylinderGeometry, DoubleSide, IcosahedronGeometry, MeshStandardMaterial, Object3D, PlaneGeometry, ShaderMaterial, type BufferGeometry, type Group, type InstancedMesh, type Mesh } from 'three'
+import { strokesDone, strokesOf } from '@/entities/character'
 import { FIRE_POOL, FIRE_SECONDS, useCamp, type Hammock } from '@/entities/item'
-import { coracle as boat, playerView } from '@/entities/player'
+import { coracle as boat, playerView, sway } from '@/entities/player'
 import { LAYER } from '@/shared/config/scene'
 import { gameClock } from '@/shared/lib/game-clock'
-import { ball, blob, loft, merge, rod, turned } from '@/shared/lib/mesh-kit'
+import { ball, blob, loft, merge, piece, rod, turned } from '@/shared/lib/mesh-kit'
 import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
 import { swellAt } from '@/shared/nature/lib/swell'
@@ -47,7 +48,11 @@ const hearth = (): BufferGeometry[] => [
   ball(0.36, '#231d19', { at: [0, 0.0, 0], scale: [1, 0.14, 1] }, 12),
   ...Array.from({ length: 5 }, (_, i) => { const a = (i / 5) * Math.PI * 2 + 0.3; return rod(0.032, 0.045, 0.62, i % 2 ? '#4a3524' : '#2d211a', { at: [Math.cos(a) * 0.15, 0.24, Math.sin(a) * 0.15], turn: [Math.sin(a) * -0.62, 0, Math.cos(a) * 0.62], surface: 'bark' }, 8) }),
 ]
-const driftwood = (): BufferGeometry[] => [rod(0.075, 0.1, 1.15, DRIFT[0]!, { at: [0, 0.09, 0], turn: [0, 0, Math.PI / 2], surface: 'bark' }, 10), rod(0.03, 0.045, 0.4, DRIFT[1]!, { at: [0.25, 0.2, 0.08], turn: [0.6, 0, -0.7], surface: 'bark' }, 7), rod(0.06, 0.072, 0.6, DRIFT[2]!, { at: [-0.2, 0.065, 0.24], turn: [0, 0.35, Math.PI / 2], surface: 'bark' }, 9)]
+/** The top of the chopping block, and how tall the piece of wood on it is. */
+const BLOCK = 0.4, PIECE = 0.32
+const block = (): BufferGeometry[] => [rod(0.21, 0.24, BLOCK, DRIFT[0]!, { at: [0, BLOCK / 2, 0], surface: 'bark' }, 18), rod(0.195, 0.195, 0.012, '#c9a778', { at: [0, BLOCK, 0] }, 18), rod(0.12, 0.12, 0.014, '#b48d5c', { at: [0, BLOCK, 0] }, 18), rod(0.05, 0.062, 0.7, DRIFT[2]!, { at: [0.5, 0.06, 0.2], turn: [0.1, 0.5, Math.PI / 2], surface: 'bark' }, 8), rod(0.045, 0.055, 0.6, DRIFT[1]!, { at: [0.55, 0.05, 0.02], turn: [0, -0.3, Math.PI / 2], surface: 'bark' }, 8)]
+/** Half of a piece of wood, flat towards +x, its foot at the origin. */
+const half = (): BufferGeometry[] => [new CylinderGeometry(0.082, 0.09, PIECE, 9, 1, false, Math.PI, Math.PI), new PlaneGeometry(0.166, PIECE).rotateY(Math.PI / 2)].map((shape, i) => piece(shape.translate(0, PIECE / 2, 0), i ? '#d8b483' : DRIFT[1]!))
 const pit = (): BufferGeometry[] => [turned([[0, 0.012], [0.16, 0.016], [0.24, 0.05], [0.34, 0.085], [0.46, 0.05], [0.62, 0.0]], '#b99f74', { fade: '#d3bd92' }, 22), ball(0.2, '#8d744e', { at: [0, 0.012, 0], scale: [1, 0.05, 1] }, 14), ball(0.24, '#cdb588', { at: [0.1, 0.03, 0.62], scale: [1.3, 0.55, 0.9] }, 12)]
 
 /** Cloth that hangs between two palms on ropes, in the space of its middle, with x towards the right one. */
@@ -64,10 +69,46 @@ function hammock({ from, to, middle }: Hammock): BufferGeometry[] {
   return parts
 }
 
+const chip = new IcosahedronGeometry(0.022, 0), CHIPS = 26, spot = new Object3D(), GRAVITY = 9.8
+const SPLINTERS = { chop: new MeshStandardMaterial({ color: '#d9b684', roughness: 0.9 }), dig: new MeshStandardMaterial({ color: '#a98f66', roughness: 1 }) }
+
+/** What flies off when the hoe or the axe hits. */
+function Splinters() {
+  const mesh = useRef<InstancedMesh>(null), last = useRef({ since: -9, hits: 0, act: 'dig' as 'dig' | 'chop' })
+  useFrame(() => {
+    const { deed, position, facing } = playerView, now = gameClock.elapsed, was = last.current, chips = mesh.current!
+    if (deed?.act === 'dig' || deed?.act === 'chop') {
+      const hits = strokesOf(deed.act, 9).at.filter((moment) => moment < deed.spent).length
+      if (hits > was.hits) {
+        was.since = now
+        was.act = deed.act
+        chips.material = SPLINTERS[deed.act]
+        const far = deed.act === 'dig' ? 1.12 : 1.24
+        chips.position.set(position.x - Math.sin(facing) * far, position.y + (deed.act === 'dig' ? 0.03 : 0.6), position.z - Math.cos(facing) * far)
+      }
+      was.hits = hits
+    } else was.hits = 0
+    const age = now - was.since
+    chips.visible = age < 0.9
+    if (!chips.visible) return
+    const ground = was.act === 'dig' ? 0 : -0.58
+    for (let i = 0; i < CHIPS; i++) {
+      const way = i * 2.4 + was.since, wide = 0.35 + (i % 5) * 0.22, up = 1.3 + (i % 7) * 0.32
+      spot.position.set(Math.cos(way) * wide * age, Math.max(up * age - (GRAVITY / 2) * age * age, ground), Math.sin(way) * wide * age)
+      spot.rotation.set(age * 9 + i, i, age * 7)
+      spot.scale.setScalar((0.5 + (i % 4) * 0.35) * Math.min((0.9 - age) * 5, 1))
+      spot.updateMatrix()
+      chips.setMatrixAt(i, spot.matrix)
+    }
+    chips.instanceMatrix.needsUpdate = true
+  })
+  return <instancedMesh ref={mesh} args={[chip, SPLINTERS.dig, CHIPS]} frustumCulled={false} visible={false} />
+}
+
 /** What the player has set up: a fire, a hole in the sand, a hammock, and the basket boat on the water. */
 export function Camp() {
-  const { fire, hole, log, hammock: net } = useCamp(), flame = useRef<Mesh>(null), float = useRef<Group>(null)
-  const shapes = useMemo(() => ({ hearth: merge(hearth()), driftwood: merge(driftwood()), pit: merge(pit()), boat: merge(coracle()) }), []), cloth = useMemo(() => net && merge(hammock(net)), [net])
+  const { fire, hole, log, hammock: net } = useCamp(), flame = useRef<Mesh>(null), float = useRef<Group>(null), dug = useRef<Mesh>(null), halfA = useRef<Mesh>(null), halfB = useRef<Mesh>(null), swing = useRef<Group>(null)
+  const shapes = useMemo(() => ({ hearth: merge(hearth()), block: merge(block()), half: merge(half()), pit: merge(pit()), boat: merge(coracle()) }), []), cloth = useMemo(() => net && merge(hammock(net)), [net])
   const crackle = useRef(0)
 
   useFrame(() => {
@@ -84,6 +125,20 @@ export function Camp() {
       crackle.current = now + 0.12 + Math.random() * 0.5
       playEffect('crackle')
     }
+    if (hole && dug.current) {
+      // Deeper and wider with every stroke.
+      const done = Math.min(strokesDone('dig', now - hole.since), 3), whole = Math.floor(done), size_ = done < 1 ? 0.001 : 0.45 + 0.55 * ((whole - 1 + Math.min((done - whole) * 6, 1)) / 3)
+      dug.current.scale.set(size_, size_, size_)
+    }
+    if (log && halfA.current && halfB.current) {
+      // Two blows open a crack, the third throws the halves apart.
+      const done = strokesDone('chop', now - log.since), crack = done < 1 ? 0 : done < 2 ? 0.05 : 0.1, fall = Math.max((done - 3) * strokesOf('chop', 1).seconds, 0), over = Math.min(fall * fall * 7, Math.PI / 2), away = Math.min(fall * 1.1, 0.42)
+      for (const [side, half_] of [[-1, halfA.current], [1, halfB.current]] as const) {
+        half_.position.set(side * (0.012 * crack * 10 + away), fall > 0 ? Math.max(BLOCK - (GRAVITY / 2) * Math.max(fall - 0.16, 0) ** 2, 0.09) : BLOCK, 0)
+        half_.rotation.set(0, side > 0 ? Math.PI : 0, crack + over)
+      }
+    }
+    if (swing.current) swing.current.rotation.x = sway.angle
     const on = float.current!, { position: { x, y, z }, yaw } = boat
     on.visible = y > -50
     if (!on.visible) return
@@ -100,9 +155,16 @@ export function Camp() {
           <mesh ref={flame} geometry={flamePlane} material={flames} position-y={0.06} frustumCulled={false} renderOrder={3} />
         </group>
       )}
-      {hole && <mesh geometry={shapes.pit} material={surfaceMaterial} position={hole.at} receiveShadow />}
-      {log && <mesh geometry={shapes.driftwood} material={surfaceMaterial} position={log.at} rotation-y={log.yaw} castShadow receiveShadow />}
-      {net && cloth && <mesh geometry={cloth} material={surfaceMaterial} position={net.middle} rotation-y={net.yaw} castShadow receiveShadow />}
+      {hole && <mesh ref={dug} scale={0.001} geometry={shapes.pit} material={surfaceMaterial} position={hole.at} receiveShadow />}
+      {log && (
+        <group position={log.at} rotation-y={log.yaw}>
+          <mesh geometry={shapes.block} material={surfaceMaterial} castShadow receiveShadow />
+          <mesh ref={halfA} geometry={shapes.half} material={surfaceMaterial} castShadow receiveShadow />
+          <mesh ref={halfB} geometry={shapes.half} material={surfaceMaterial} castShadow receiveShadow />
+        </group>
+      )}
+      <Splinters />
+      {net && cloth && <group position={net.middle} rotation-y={net.yaw}><group ref={swing} position-y={sway.high}><mesh geometry={cloth} material={surfaceMaterial} position-y={-sway.high} castShadow receiveShadow /></group></group>}
       <group ref={float}><mesh geometry={shapes.boat} material={surfaceMaterial} castShadow receiveShadow /></group>
     </group>
   )

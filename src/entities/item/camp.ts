@@ -7,8 +7,8 @@ export interface Hammock { from: Vec3; to: Vec3; middle: Vec3; yaw: number }
 interface Camp {
   fire: { at: Vec3; since: number } | null
   hole: { at: Vec3; since: number } | null
-  /** The piece of driftwood that is being chopped. */
-  log: { at: Vec3; yaw: number } | null
+  /** The piece of driftwood that is being chopped, on its block. */
+  log: { at: Vec3; yaw: number; since: number } | null
   hammock: Hammock | null
 }
 const EMPTY: Camp = { fire: null, hole: null, log: null, hammock: null }
