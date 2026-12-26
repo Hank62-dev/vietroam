@@ -185,7 +185,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 
 ### M8b. Các nơi còn lại trên bản đồ
 - [x] Mã Pí Lèng: đường đèo có xe chạy, xóm nhà trình tường, ruộng tam giác mạch, lối ngoằn ngoèo xuống sông, thuyền qua hẻm Tu Sản; ba tranh, hai món, bốn bảng giới thiệu
-- [ ] Sa Pa
+- [x] Sa Pa: thị trấn với nhà thờ đá, bản nhuộm chàm, suối có guồng nước, cầu treo, ruộng bậc thang đi lên tới đỉnh, sương sớm trong thung lũng; ba tranh, hai món, bốn bảng giới thiệu
 - [ ] Huế
 - [ ] Đà Nẵng
 - [ ] Hội An
@@ -201,6 +201,14 @@ Tư liệu cho Mã Pí Lèng (vực trong game chỉ cao 64 m để đi bộ xu�
 - Đường Hạnh Phúc 184 km, 1959 đến 1965, 11 tháng treo mình mở Mã Pí Lèng: [Pháp luật Việt Nam](https://baophapluat.vn/chuan-bi-11-co-ao-quan-truoc-khi-mo-duong-deo-ma-pi-leng-post193909.html), [Báo Mới](https://baomoi.com/Duong-hanh-phuc-ban-hung-ca-tuoi-tre-noi-cuc-bac-c55493219.epi). Số người tham gia các nguồn ghi khác nhau, không đưa vào game.
 - Nhà trình tường, hàng rào đá: [VietnamPlus](https://www.vietnamplus.vn/doc-dao-kien-truc-nha-trinh-tuong-cua-nguoi-mong-post169923.vnp), [Văn Hóa](https://baovanhoa.vn/nhung-hang-rao-da-luu-giu-nep-song-dong-bao-mong-noi-mien-bien-vien.html).
 - Cháo ấu tẩu: [VietnamPlus](https://www.vietnamplus.vn/4-mon-ngon-tieu-bieu-du-khach-khong-nen-bo-lo-khi-den-ha-giang-post906596.vnp). Thắng cố: [Tiền Phong](https://tienphong.vn/van-nghe/555140/Thang-co-mon-an-doc-dao-cua-nguoi-Mong-tpp.html). Mùa tam giác mạch: [VnExpress](https://vnexpress.net/nguoi-mong-thu-hoach-tam-giac-mach-3687343.html).
+
+Tư liệu cho Sa Pa:
+
+- Ruộng bậc thang 749 ha, danh thắng quốc gia 2013: [Nhân Dân](https://nhandan.vn/ky-vi-ruong-bac-thang-sa-pa-post375053.html). Người Mông, Dao, Tày, Giáy ở Mường Hoa: [Báo Lào Cai](https://baolaocai.vn/anh-binh-yen-ban-lang-muong-hoa-post401325.html).
+- Fansipan 3.147,3 m, đo lại 2019: [Viet Nam News](https://vietnamnews.vn/environment/521999/highest-mountain-in-indochina-just-got-higher.html), [VietnamPlus](https://en.vietnamplus.vn/fansipan-peak-found-to-be-4m-higher-than-old-measurement/155087.vnp).
+- Cát Cát, se lanh, nhuộm chàm: [Báo Lào Cai](https://baolaocai.vn/doc-dao-lang-nghe-ban-cat-cat-sa-pa-post371271.html), [Vietnam.vn](https://www.vietnam.vn/nghe-se-lanh-det-vai-o-ban-cat-cat).
+- Nhà thờ đá: [Vietnam Tourism](https://vietnamtourism.gov.vn/en/post/12851), [VietNamNet](https://vietnamnet.vn/en/the-old-church-in-sapa-E87040.html). Năm xây mâu thuẫn (1895, hoặc 1926 đến 1935), trong game không ghi năm.
+- Cơm lam, cá hồi: [Báo Lào Cai](https://baolaocai.vn/8-mon-dac-san-sa-pa-nhac-den-la-them-post367434.html), [Znews](https://znews.vn/nhung-mon-dac-san-du-khach-khong-nen-bo-lo-khi-den-sa-pa-post1029034.html).
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
