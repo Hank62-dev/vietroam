@@ -19,9 +19,6 @@ const atTable = (table: number, side: 1 | -1, seed: number, act: Act, meal: stri
 const inCave = (section: number, aside: number, yaw: number, seed: number, act: Act): Stander => { const { at: [x, y, z], side } = CAVE[section]!; return { at: [x + side[0] * aside, y, z + side[1] * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: [7, 18] } }
 const posing = sand(-24, 14.5), taking = sand(-22.4, 17), child = sand(8, 23.4), other = sand(9.1, 23), parent = sand(8.7, 25.2)
 
-/** Benches that somebody already sits on. */
-export const TAKEN_BENCHES = [1]
-
 export const STANDERS: Stander[] = [
   // The beach
   { at: [BENCHES[1]![0] - 0.4, BENCHES[1]![1], BENCHES[1]![2] - 0.06], yaw: 0, look: someone(702, 'woman'), act: 'look', hours: DAY }, { at: [BENCHES[1]![0] + 0.42, BENCHES[1]![1], BENCHES[1]![2] - 0.06], yaw: 0, look: someone(707, 'man'), act: 'sit', hours: DAY },

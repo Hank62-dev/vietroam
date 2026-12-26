@@ -1,5 +1,5 @@
 export { Chairs } from './Chairs'
-export { AO_DAI, BA_BA, EDE, HMONG, inDress, someone, type Stander } from './folk'
+export { AO_DAI, BA_BA, EDE, HMONG, inDress, isKept, someone, takenHours, type Stander } from './folk'
 export { Meals } from './Meals'
 export { Standing } from './Standing'
 export { chairAt, mealSeats, type Table } from './tables'

@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
+import { besideBench } from '@/entities/player'
 import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/entities/physics'
 import { createWalker, type Walker } from '@/features/move-player/lib/walker'
 import { createVoyage } from '@/features/ride-boat/voyage'
@@ -40,6 +41,8 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
     it('carries the feet on every floor that one sees', () => expect(sinkings(world, shapeOf(stage), stage.parts, spots.map(({ position }) => position))).toEqual([]), 60_000)
     it.each([...spots.map(({ name, position }) => [name, position] as const), ...stops.map(({ name, ashore }) => [`landing ${name}`, ashore.position] as const), ...sketches.map(({ title, stand }) => [title, stand] as const)])('has firm ground at %s', (name, at) => stands(name, at))
     it('keeps everyone on solid ground', () => { for (const { at } of (stage.standers ?? []).filter(({ act }) => !['eat', 'table', 'sit'].includes(act))) stands(`somebody at ${at.map((v) => v.toFixed(1))}`, at); for (const { name, position } of region.people) stands(name, position) }, 60_000)
+    it('has room for the stool next to a bench that is taken', () => { for (const seat of region.benches) if (seat.taken) stands('the stool', besideBench(seat).position) })
+    it('knows who sits on which bench', () => plan.benches.forEach(({ taken }, i) => expect(!!region.benches[i]!.taken, `bench ${i}`).toBe(!!taken)))
     it('is a drawing on arrival', () => expectDrawing(shapeOf(stage), spots as [Spot, ...Spot[]], region.isLand))
     it('keeps those who walk on their way', () => {
       for (const { points } of stage.walks ?? []) for (let i = 1; i < points.length; i++) { const a = points[i - 1]!, b = points[i]!, parts = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 9); for (let k = 0; k <= parts; k++) { const at = a.map((v, n) => v + ((b[n]! - v) * k) / parts) as Vec3; stands(`the way at ${at.map((v) => v.toFixed(1))}`, at, 0.6) } }

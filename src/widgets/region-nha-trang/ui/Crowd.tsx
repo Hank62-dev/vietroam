@@ -4,7 +4,7 @@ import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
 import { playerView } from '@/entities/player'
 import { useQuality } from '@/entities/settings'
-import { Standing } from '@/features/locals'
+import { isKept, Standing } from '@/features/locals'
 import { dayClock } from '@/entities/time-of-day'
 import { gameClock } from '@/shared/lib/game-clock'
 import { isWithin } from '@/shared/lib/hours'
@@ -27,7 +27,7 @@ function Walking({ who, offset }: { who: Stroller; offset: number }) {
 
 /** People of the town and visitors: walking, running, eating, talking, looking at the sea. They arrive a few at a time, so that the game never stops for them. */
 export function Crowd() {
-  const low = useQuality() === 'low', strollers = useMemo(() => createStrollers(low ? 0.4 : 1), [low]), standers = useMemo(() => (low ? STANDERS.filter((_, i) => i % 2 === 0) : STANDERS), [low])
+  const low = useQuality() === 'low', strollers = useMemo(() => createStrollers(low ? 0.4 : 1), [low]), standers = useMemo(() => (low ? STANDERS.filter(isKept) : STANDERS), [low])
   const [here, setHere] = useState(0), total = Math.max(strollers.length, standers.length)
   useEffect(() => {
     if (here >= total) return

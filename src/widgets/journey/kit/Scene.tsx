@@ -4,7 +4,7 @@ import { useQuality } from '@/entities/settings'
 import type { Npc } from '@/entities/npc'
 import { Camp } from '@/features/camp'
 import { Daylight, PoolLights } from '@/features/daylight'
-import { Chairs, Meals, Standing, Talkers } from '@/features/locals'
+import { Chairs, isKept, Meals, Standing, Talkers } from '@/features/locals'
 import { LAYER } from '@/shared/config/scene'
 import { withDetail } from '@/shared/lib/detail'
 import { strips } from '@/shared/lib/mesh-kit'
@@ -48,7 +48,7 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
   // Before the first picture, because the shaders look into it.
   useMemo(() => land.bake(lamps ?? []), [land, lamps])
   useEffect(() => () => { bayUniforms.uGlintAt.value.forEach((at) => at.set(0, 5, 9999)) }, [])
-  const crowd = useMemo(() => (low ? standers.filter((_, i) => i % 2 === 0) : standers), [low, standers])
+  const crowd = useMemo(() => (low ? standers.filter(isKept) : standers), [low, standers])
   return (
     <>
       <Daylight mist={stage.mist} />

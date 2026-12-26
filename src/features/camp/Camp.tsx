@@ -105,6 +105,26 @@ function Splinters() {
   return <instancedMesh ref={mesh} args={[chip, SPLINTERS.dig, CHIPS]} frustumCulled={false} visible={false} />
 }
 
+/** Two crossed frames and a piece of canvas, as painters carry it. */
+const stool = (): BufferGeometry[] => [
+  ...[-0.19, 0.19].flatMap((x) => [-1, 1].map((lean) => rod(0.013, 0.013, 0.56, '#6f543b', { at: [x + lean * 0.012, 0.23, 0], turn: [lean * 0.62, 0, 0] }, 8))),
+  ...[-0.16, 0.16].flatMap((z) => [0.012, 0.45].map((y) => rod(0.013, 0.013, 0.42, '#5b4430', { at: [0, y, z], turn: [0, 0, Math.PI / 2] }, 8))),
+  loft(Array.from({ length: 9 }, (_, i): Vec3[] => { const v = i / 4 - 1; return [-0.19, 0.19].map((x): Vec3 => [x, 0.468 - 0.02 * (1 - v * v), v * 0.175]) }), '#7b6a45'), loft(Array.from({ length: 9 }, (_, i): Vec3[] => { const v = i / 4 - 1; return [0.19, -0.19].map((x): Vec3 => [x, 0.462 - 0.02 * (1 - v * v), v * 0.175]) }), '#5f5236'),
+]
+/** Stands there while somebody sits on it, and a moment longer until they are up. */
+function Stool() {
+  const group = useRef<Group>(null), left = useRef(0), shape = useMemo(() => merge(stool()), [])
+  useFrame(() => {
+    const { seat } = playerView, on = group.current!
+    left.current = seat ? (seat.stool ? 0.8 : 0) : left.current - gameClock.delta
+    on.visible = left.current > 0
+    if (!seat?.stool) return
+    on.position.set(...seat.position)
+    on.rotation.y = seat.yaw
+  })
+  return <group ref={group} visible={false}><mesh geometry={shape} material={surfaceMaterial} castShadow receiveShadow /></group>
+}
+
 /** What the player has set up: a fire, a hole in the sand, a hammock, and the basket boat on the water. */
 export function Camp() {
   const { fire, hole, log, hammock: net } = useCamp(), flame = useRef<Mesh>(null), float = useRef<Group>(null), dug = useRef<Mesh>(null), halfA = useRef<Mesh>(null), halfB = useRef<Mesh>(null), swing = useRef<Group>(null)
@@ -164,6 +184,7 @@ export function Camp() {
         </group>
       )}
       <Splinters />
+      <Stool />
       {net && cloth && <group position={net.middle} rotation-y={net.yaw}><group ref={swing} position-y={sway.high}><mesh geometry={cloth} material={surfaceMaterial} position-y={-sway.high} castShadow receiveShadow /></group></group>}
       <group ref={float}><mesh geometry={shapes.boat} material={surfaceMaterial} castShadow receiveShadow /></group>
     </group>

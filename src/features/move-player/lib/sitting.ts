@@ -1,11 +1,11 @@
-import type { Seat } from '@/entities/player'
+import { FRONT, type Seat } from '@/entities/player'
 import { clamp, smoothstep } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
 
 /** Strolling to a seat nearby, stepping out when it is further away. */
 const PACE = { stroll: 1.5, brisk: 3 }, WALK_SECONDS = 2.4, SIT_SECONDS = 0.75, TURN_SECONDS = 0.35
 /** Room that a bench or a chair takes, from its middle. */
-const BESIDE = 1.25, FRONT = 0.62, CHAIR_SIDE = 0.62
+const BESIDE = 1.25, CHAIR_SIDE = 0.62
 /** The body rests a little in front of the middle of the seat. */
 const FORWARD = 0.06
 

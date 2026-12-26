@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react'
-import { useSettings } from '@/entities/settings'
+import { KeyCap, useSettings } from '@/entities/settings'
 import { useSketchArt, type Sketch } from '@/entities/sketch'
 import { t } from '@/shared/i18n'
 import { keyName } from '@/shared/lib/bindings'
@@ -16,6 +16,8 @@ interface Props {
   /** Shown over the viewfinder after a photo. */
   message: ReactNode
   onClose: () => void
+  /** Sits down right here until the light is right. */
+  onWait: () => void
 }
 
 /** A click on the picture, unlike a drag that turns the camera, chooses what is sharp. */
@@ -36,12 +38,13 @@ function useFocusPoint() {
 }
 
 /** The back of the camera: screen in the middle, rings and dials beside it, or below it on a phone held upright. */
-export function PhotoPanel({ sketches, message, onClose }: Props) {
-  const { fov, roll, blur, ev, grid, overlay, busy, sketchId, hint, match, presses } = useLens()
+export function PhotoPanel({ sketches, message, onClose, onWait }: Props) {
+  const { fov, roll, blur, ev, grid, overlay, busy, sketchId, hint, match, early, presses } = useLens()
   const art = useSketchArt((all) => (sketchId ? all[sketchId] : undefined)), sketch = sketches.find(({ id }) => id === sketchId)
   const finder = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null)
   const set = useLens.setState, keys = useSettings((state) => state.keys)
   useShortcut('Escape', onClose)
+  useShortcut('act', onWait, early)
   useFocusPoint()
 
   // The renderer has to know where the viewfinder is.
@@ -88,6 +91,7 @@ export function PhotoPanel({ sketches, message, onClose }: Props) {
             )}
             <div className="flex flex-col gap-1.5">
               <p role="status" data-testid="sketch-hint" className={`w-fit rounded-sm px-2.5 py-1.5 text-sm font-semibold ${match ? 'bg-[#7dff8a] text-black' : 'bg-black/70 text-[#ffc24d]'}`}>{hint}</p>
+              {early && <button type="button" onClick={onWait} className="flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-md bg-[#ffc24d] px-3.5 font-bold text-black shadow-[0_2px_5px_#000b] active:translate-y-px">{t('Ngồi đợi ở đây')}<KeyCap action="act" /></button>}
               <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm text-sm [text-shadow:0_1px_2px_#000]">
                 <input type="checkbox" checked={overlay} onChange={(event) => set({ overlay: event.target.checked })} className="size-5 accent-seal" />
                 {t('Đặt tranh lên khung ngắm')}

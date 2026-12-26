@@ -3,7 +3,7 @@ import type { Line, Npc } from '@/entities/npc'
 import type { Seat } from '@/entities/player'
 import type { Sketch } from '@/entities/sketch'
 import { hintsFor, type Task } from '@/entities/task'
-import { mealSeats } from '@/features/locals'
+import { mealSeats, takenHours } from '@/features/locals'
 import type { SaveData } from '@/shared/config/save'
 import { language, t } from '@/shared/i18n'
 import type { Edge, Ground, SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
@@ -43,11 +43,11 @@ export function shapeOf({ land, blocks, grounds, karst: rocks, parts }: Stage): 
 export function createRegion(plan: PlacePlan) {
   const { id, stage, spots, sketches, landmarks, guide, foods } = plan, { land } = stage, stops = stage.boats?.ferry?.stops, rail = !!stage.boats?.ferry?.rail, onSand = plan.onSand ?? (() => false)
   const people: Npc[] = [{ ...guide.npc, lines: guideLines(id, guide.npc.id, guide, plan.tasks ?? []) }, ...plan.people]
-  const benches = plan.benches.map(({ at, yaw }): Seat => ({ position: at, yaw, view: { yaw: yaw + 0.55, pitch: 0.14, reach: 3.4 }, pack: [0.6, 0.47, 0.17] })).concat(plan.seats ?? []), tables = mealSeats(stage.tables ?? [])
+  const benches = plan.benches.map(({ at, yaw }): Seat => ({ position: at, yaw, taken: takenHours(stage.standers ?? [], at), view: { yaw: yaw + 0.55, pitch: 0.14, reach: 3.4 }, pack: [0.6, 0.47, 0.17] })).concat(plan.seats ?? []), tables = mealSeats(stage.tables ?? [])
   const targets: Interactable[] = [
     ...Object.entries(plan.boards).map(([landmarkId, { at }]): Interactable => ({ id: `board-${landmarkId}`, position: at, radius: 2.6, prompt: t('Đọc bảng giới thiệu'), action: { type: 'read', landmarkId } })),
     ...plan.counters,
-    ...benches.map(({ position }, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: t('Ngồi nghỉ'), action: { type: 'rest', seat: i } })).filter((_, i) => !plan.benches[i]?.taken),
+    ...benches.map(({ position }, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: t('Ngồi nghỉ'), action: { type: 'rest', seat: i } })),
     ...(stops ?? []).map(({ ashore }, i): Interactable => ({ id: `boat-${i}`, position: ashore.position, radius: 3.6, prompt: rail ? t('Lên tàu đi {0}', inSentence(stops![(i + 1) % stops!.length]!.name)) : t('Lên thuyền đi {0}', inSentence(stops![(i + 1) % stops!.length]!.name)), action: { type: 'sail', stop: i } })),
     ...people.filter(({ lines }) => lines).map(({ id: npcId, name, position }): Interactable => ({ id: `talk-${npcId}`, position, radius: 2.4, prompt: t('Nói chuyện với {0}', inSentence(name)), action: { type: 'talk', npcId } })),
   ]

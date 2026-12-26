@@ -17,6 +17,15 @@ export function someone(i: number, kind: 'any' | 'man' | 'woman' | 'runner' | 'c
 /** Someone who stays in one place. */
 export interface Stander { at: Vec3; yaw: number; look: Look; act: Act; hours?: Hours; meal?: string }
 
+const onSeat = ({ act }: Stander) => act === 'sit' || act === 'look'
+/** Half of them stay at home where drawing is slow, but nobody leaves a bench that has to look taken. */
+export const isKept = (who: Stander, i: number) => i % 2 === 0 || onSeat(who)
+/** When somebody sits on the bench that stands here. */
+export const takenHours = (standers: readonly Stander[], [x, , z]: Vec3): Hours | undefined => {
+  const who = standers.find((one) => onSeat(one) && Math.hypot(one.at[0] - x, one.at[2] - z) < 1)
+  return who && (who.hours ?? [0, 24])
+}
+
 /** Clothes of a region, and in which colours people like them. */
 export interface Dress { woman?: BodyName; man?: BodyName; shirts: readonly string[]; trousers: readonly string[]; /** How many of all wear them, from 0 to 1. */ share: number }
 export const AO_DAI: Dress = { woman: 'local-ao-dai', shirts: ['#6a3f86', '#e9e4d8', '#b8475f', '#2f6d6a', '#d9a63a', '#3f5f94'], trousers: ['#ece6d8'], share: 0.45 }

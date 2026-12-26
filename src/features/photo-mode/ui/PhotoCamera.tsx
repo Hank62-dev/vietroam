@@ -102,8 +102,8 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
 
     if (sketch && (state.sinceJudged += delta) > JUDGE_EVERY) {
       state.sinceJudged = 0
-      const { match, hint } = judgeSketch(view, sketch, dayClock.hour), shown = useLens.getState()
-      if (shown.match !== match || shown.hint !== hint) useLens.setState({ match, hint })
+      const { match, hint, early = false } = judgeSketch(view, sketch, dayClock.hour), shown = useLens.getState()
+      if (shown.match !== match || shown.hint !== hint) useLens.setState({ match, hint, early })
     }
 
     const pressed = presses !== state.presses || controls.jump

@@ -3,9 +3,10 @@ import type { Action, Interactable } from '@/entities/interactable'
 import { loadPerson, outfitOf, strokesOf, type OutfitId } from '@/entities/character'
 import { change, clearCamp, countOf, ITEMS, useCamp, type Hammock, type ItemId } from '@/entities/item'
 import { addPhoto } from '@/entities/photo'
-import { bike, coracle, parkBike, playerView, type Deed, type Travel } from '@/entities/player'
+import { besideBench, bike, coracle, parkBike, playerView, stoolBehind, type Deed, type Seat, type Travel } from '@/entities/player'
 import { askToKeep, updateProgress, useProgress, type SaveData } from '@/entities/progress'
 import { questStep } from '@/entities/quest'
+import { nearestSketch } from '@/entities/sketch'
 import { openJournal, openMap, openPhotoMode, openRest, openSubject, resetSession, resumeWalk, useSession } from '@/entities/session'
 import { dayClock } from '@/entities/time-of-day'
 import { endSkill } from '@/features/do-task'
@@ -76,6 +77,9 @@ export function goal(save: SaveData): string {
   }
 }
 
+const isTaken = ({ taken }: Seat) => !!taken && isWithin(dayClock.hour, taken)
+const freeSeat = (seat: Seat) => (isTaken(seat) ? besideBench(seat) : seat)
+
 export function act(action: Action) {
   switch (action.type) {
     case 'photo': return openPhotoMode()
@@ -83,7 +87,7 @@ export function act(action: Action) {
     case 'talk': return openSubject('talking', action.npcId)
     case 'work': return work(action.taskId, action.step, tell)
     case 'rest':
-      playerView.seat = region.benches[action.seat]!
+      playerView.seat = freeSeat(region.benches[action.seat]!)
       return openRest()
     case 'ride':
       playerView.seat = null
@@ -212,9 +216,29 @@ export function takeOut(id: ItemId) {
   }
 }
 
+/** Puts up the stool on the spot, and waits for the light in which grandfather drew. */
+export function waitHere() {
+  const { position: { x, y, z }, swim, rowing } = playerView
+  if (swim || rowing) return tell(t('Lên bờ rồi hãy ngồi đợi nhé.'))
+  playerView.seat = stoolBehind([x, y, z], controls.yaw)
+  openRest()
+}
+
+/** The hour of a drawing that waits for its light close by. */
+export function lightToCome(save: SaveData): number | null {
+  const { x, y, z } = playerView.position, sketch = nearestSketch(region.sketches, save.completedSketchIds, [x, y, z], 18)
+  return sketch && !isWithin(dayClock.hour, sketch.hours) ? sketch.drawnAt : null
+}
+
 /** Up from the bench. Otherwise the player stays there until walking off. */
 export function standUp() {
   playerView.seat = null
+  resumeWalk()
+}
+
+/** The hours have passed. Whoever comes to this bench every day wants to sit down now. */
+export function rested() {
+  if (playerView.seat && isTaken(playerView.seat)) playerView.seat = null
   resumeWalk()
 }
 

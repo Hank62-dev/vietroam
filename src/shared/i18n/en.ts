@@ -178,7 +178,10 @@ const en: Dictionary = {
   'Zoom ra rộng hơn': 'Zoom out',
   'Giữ máy cho thẳng': 'Hold the camera level',
   'Khớp rồi, bấm máy thôi!': 'It matches, take the photo!',
-  'Đúng chỗ rồi, nhưng ông vẽ lúc {0}. Ngồi ghế đá để đợi': 'The right spot, but grandfather drew at another hour: {0}. Rest on a bench to wait',
+  'Đúng chỗ rồi, nhưng ông vẽ lúc {0}. Ngồi đợi chút nhé': 'The right spot, but grandfather drew at another hour: {0}. Sit down and wait',
+  'Ngồi đợi ở đây': 'Sit and wait here',
+  'Giờ ông vẽ': 'His hour',
+  'Lên bờ rồi hãy ngồi đợi nhé.': 'Go ashore first, then sit down and wait.',
 
   // Journal
   'Sổ Tay Di Sản': 'The Heritage Journal',

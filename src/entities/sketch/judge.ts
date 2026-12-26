@@ -5,7 +5,7 @@ import type { Vec3 } from '@/shared/lib/world'
 /** A camera pose. Yaw 0 looks out to sea; a positive pitch looks down; all angles but `fov` are in radians. */
 export interface View { position: Vec3; yaw: number; pitch: number; roll: number; fov: number }
 
-export interface Verdict { match: boolean; hint: string }
+export interface Verdict { match: boolean; hint: string; /** Everything fits but the light: one only has to wait. */ early?: true }
 
 const DEGREE = Math.PI / 180
 const TOLERANCE = { ground: 2.2, height: 1.2, zoom: 0.13, roll: 6 * DEGREE }
@@ -41,5 +41,5 @@ export function judgeShot(view: View, shot: Omit<View, 'roll'>): Verdict {
 export function judgeSketch(view: View, { shot, hours, drawnAt }: { shot: Omit<View, 'roll'>; hours: Hours; drawnAt: number }, hour: number): Verdict {
   const verdict = judgeShot(view, shot)
   if (!verdict.match || isWithin(hour, hours)) return verdict
-  return { match: false, hint: t('Đúng chỗ rồi, nhưng ông vẽ lúc {0}. Ngồi ghế đá để đợi', partOfDay(drawnAt).toLowerCase()) }
+  return { match: false, early: true, hint: t('Đúng chỗ rồi, nhưng ông vẽ lúc {0}. Ngồi đợi chút nhé', partOfDay(drawnAt).toLowerCase()) }
 }

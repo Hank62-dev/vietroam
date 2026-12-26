@@ -39,11 +39,13 @@ interface Lens {
   sketchId: string | null
   hint: string
   match: boolean
+  /** Only the light is not right yet. */
+  early: boolean
   /** Viewfinder within the canvas, in CSS pixels. */
   frame: { x: number; y: number; width: number; height: number } | null
 }
 
-const FRESH = { fov: ZOOM.start, roll: 0, blur: 0, filter: 0, ev: 0, grid: false, point: { x: 0.5, y: 0.5, times: 0 }, last: null, taken: 0, overlay: true, presses: 0, busy: false, sketchId: null, hint: '', match: false }
+const FRESH = { fov: ZOOM.start, roll: 0, blur: 0, filter: 0, ev: 0, grid: false, point: { x: 0.5, y: 0.5, times: 0 }, last: null, taken: 0, overlay: true, presses: 0, busy: false, sketchId: null, hint: '', match: false, early: false }
 
 export const useLens = create<Lens>(() => ({ ...FRESH, frame: null }))
 /** Everything but the viewfinder, which belongs to the panel. */

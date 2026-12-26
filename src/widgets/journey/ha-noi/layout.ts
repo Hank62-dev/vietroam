@@ -138,7 +138,7 @@ const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], m
 const onBench = (index: number, aside: number, seed: number, act: Stander['act']): Stander => { const { at: [x, y, z], yaw } = BENCHES[index]!; return { at: [x + Math.cos(yaw) * aside, y, z - Math.sin(yaw) * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: DAY } }
 export const STANDERS: Stander[] = [
   ...group([-55, Y, 22], 3, 1), ...group([57, UP, -42], 2, 2), ...group([16, UP, LANE_Z + 0.6], 3, 3), ...group([-60, UP, LANE_Z + 0.4], 2, 4), ...group([LX - 4, UP, 14.4], 3, 5, [7, 18]), ...group([LX + 10, UP, -38], 2, 6, [7, 18]), ...group([20, UP, 110], 3, 7), ...group([-60, UP, WEST_Z - 60], 2, 8),
-  onBench(3, -0.4, 1100, 'look'), onBench(3, 0.4, 1104, 'sit'), onBench(4, 0.1, 1108, 'phone'), onBench(5, -0.4, 1112, 'sit'), onBench(5, 0.4, 1115, 'look'),
+  onBench(3, -0.4, 1100, 'look'), onBench(3, 0.4, 1104, 'sit'), onBench(4, 0.1, 1108, 'look'), onBench(5, -0.4, 1112, 'sit'), onBench(5, 0.4, 1115, 'look'),
   { at: [-51.4, UP, 41], yaw: -Math.PI / 2, look: someone(1120, 'woman'), act: 'picture', hours: DAY }, { at: [50, UP, -53], yaw: Math.PI / 2 + 0.3, look: someone(1123, 'man'), act: 'picture', hours: DAY }, { at: [LX + 2.4, UP, 32], yaw: 0, look: someone(1127, 'woman'), act: 'picture', hours: [7, 18] },
   // The calligrapher sits on his mat
   { at: [INK[0] - 1, Y, INK[2] + 1.6], yaw: 0.6, look: someone(1140, 'woman'), act: 'breathe', hours: [7, 18] },

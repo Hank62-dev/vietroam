@@ -53,6 +53,6 @@ it('finds the closest unfinished sketch within reach', () => {
 it('asks to wait when only the light is wrong', () => {
   const sketch = { shot, hours: [5, 9] as [number, number], drawnAt: 6 }
   expect(judgeSketch(from({}), sketch, 7).match).toBe(true)
-  expect(judgeSketch(from({}), sketch, 13)).toMatchObject({ match: false, hint: expect.stringContaining('bình minh') })
-  expect(judgeSketch(from({ yaw: 0.3 }), sketch, 13).hint).toBe('Quay máy sang phải')
+  expect(judgeSketch(from({}), sketch, 13)).toMatchObject({ match: false, early: true, hint: expect.stringContaining('bình minh') })
+  expect(judgeSketch(from({ yaw: 0.3 }), sketch, 13)).toEqual({ match: false, hint: 'Quay máy sang phải' })
 })

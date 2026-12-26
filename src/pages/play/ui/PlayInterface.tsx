@@ -31,7 +31,7 @@ import { knownSketches, linesOf } from '../favours'
 import { choosePin, chooseStep, dropPin, endGuidance, guide, pinsOf, stepsOf, useTracked } from '../guidance'
 import { HOME, region, travelTo } from '../region'
 import { startArrival, useArrival } from '../arrival'
-import { act, bringJournal, endTalk, endVisit, keepPlace, standUp, takeOut, tellEdge, tellRescue, useNews, visit, wear } from '../model'
+import { act, bringJournal, endTalk, endVisit, keepPlace, lightToCome, rested, standUp, takeOut, tellEdge, tellRescue, useNews, visit, waitHere, wear } from '../model'
 
 function News({ high = false }: { high?: boolean }) {
   const news = useNews((state) => state.news)
@@ -110,7 +110,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
           {!busy && <News high />}
         </>
       )}
-      {aiming && <PhotoPanel sketches={knownSketches(save)} message={<News />} onClose={resumeWalk} />}
+      {aiming && <PhotoPanel sketches={knownSketches(save)} message={<News />} onClose={resumeWalk} onWait={waitHere} />}
       {mode === 'journal' && <Journal place={hereName} sketches={sketches} landmarks={landmarks} foods={foods} map={<VietnamMap stampIds={save.stampIds} colours={save.colours} fresh={revealing} here={here} />} onClose={resumeWalk} />}
       {packed && <Bag bag={save.bag} outfit={save.outfit} onWear={wear} onUse={takeOut} onClose={resumeWalk} />}
       {mode === 'map' && !country && (
@@ -118,7 +118,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
       )}
       {mode === 'map' && country && <MapSheet stampIds={save.stampIds} colours={save.colours} here={here} onPick={(id) => (id === here ? setCountry(false) : travelTo(id))} onClose={closeMap} />}
       {mode === 'paused' && <SettingsPanel onClose={resumeWalk} onLeave={onLeave} />}
-      {mode === 'resting' && <RestMenu onClose={resumeWalk} onStandUp={standUp} />}
+      {mode === 'resting' && <RestMenu drawnAt={lightToCome(save)} onClose={rested} onStandUp={standUp} />}
       {board && <LandmarkCard landmark={board} onClose={resumeWalk} />}
       {dish && <DishCard dish={dish} onClose={resumeWalk} />}
       {person && person.lines && <Conversation key={person.id} name={person.name} lines={linesOf(person, save)} onEnd={() => endTalk(person.id)} />}

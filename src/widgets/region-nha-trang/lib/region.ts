@@ -2,7 +2,8 @@ import './place'
 import type { Vec3 } from '@/shared/lib/world'
 import type { Interactable } from '@/entities/interactable'
 import { language, t } from '@/shared/i18n'
-import { TAKEN_BENCHES } from './crowd'
+import { takenHours } from '@/features/locals'
+import { STANDERS } from './crowd'
 import { hammockAt, onSand } from './camping'
 import { COUNTERS, FOODS } from './foods'
 import { BOARDS, LANDMARKS } from './landmarks'
@@ -17,7 +18,8 @@ import { swellAt } from '@/shared/nature/lib/swell'
 import { BAR_COUNTER, CAFE_COUNTER } from './venues'
 import { soundMap } from './sound-map'
 
-const seats = BENCH_SEATS.map(({ position }, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: t('Ngồi nghỉ'), action: { type: 'rest', seat: i } })).filter((_, i) => !TAKEN_BENCHES.includes(i))
+const benches = BENCH_SEATS.map((seat) => ({ ...seat, taken: takenHours(STANDERS, seat.position) }))
+const seats = benches.map(({ position }, i): Interactable => ({ id: `bench-${i}`, position, radius: 2.2, prompt: t('Ngồi nghỉ'), action: { type: 'rest', seat: i } }))
 const gates = PLATFORMS.map(({ id, position }, i): Interactable => ({ id, position, radius: 4.5, prompt: t('Đi cáp treo tới {0}', PLATFORMS[i ? 0 : 1].name), action: { type: 'board', station: i ? 1 : 0 } }))
 /** “Bác Tư” becomes “bác Tư” inside a sentence. */
 const inSentence = (name: string) => (language() === 'vi' ? name[0]!.toLowerCase() + name.slice(1) : name)
@@ -49,7 +51,7 @@ export const nhaTrangData = {
   quest: { destinationId: 'nha-trang', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
   /** Things that can be used from the start. */
   targets: [...BOARDS, ...COUNTERS, ...shops, ...rides, ...seats, ...gates, ...talks],
-  benches: BENCH_SEATS,
+  benches,
   /** The chair where a dish is eaten. */
   mealSeat: (foodId: string) => MEAL_SEATS.find(({ mealId }) => mealId === foodId)!,
   /** Where the player's motorbike waits at the start. */

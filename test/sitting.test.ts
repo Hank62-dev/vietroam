@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Seat } from '@/entities/player'
+import { stoolBehind, type Seat } from '@/entities/player'
 import { createSitting } from '@/features/move-player/lib/sitting'
 import type { Vec3 } from '@/shared/lib/world'
 
@@ -24,6 +24,13 @@ describe('sitting down', () => {
     }
   })
 
+  it('needs no step to the stool behind oneself', () => {
+    const seat = stoolBehind([4, 1, -3], 0.7), { path, pose } = sit(seat, [4, 1, -3])
+    expect(pose.seated).toBe(true)
+    for (const [x, y, z] of path) expect(Math.hypot(x - 4, y - 1, z + 3)).toBeLessThan(0.6)
+    // Whoever sits looks the way they stood.
+    expect((4 - seat.position[0]) * -Math.sin(0.7) + (-3 - seat.position[2]) * -Math.cos(0.7)).toBeGreaterThan(0.6)
+  })
   it('walks around the bench instead of through it', () => {
     const { path } = sit(bench, [10.2, 2, 32])
     for (const [x, , z] of path) if (Math.abs(x - 10) < 0.9 && z > 30.05) expect(z).toBeGreaterThan(30.25)

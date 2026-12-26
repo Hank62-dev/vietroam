@@ -29,9 +29,6 @@ const atTable = (table: number, side: 1 | -1, seed: number, act: Act, meal: stri
 const onSand = (x: number, z: number): Vec3 => [x, groundHeight(x, z), z]
 const posing = onSand(16, 13), taking = onSand(16.6, 16.4), child = onSand(-9.5, 9.5), other = onSand(-8.4, 9.2), parent = onSand(-8.6, 11.2)
 
-/** Benches that somebody already sits on. */
-export const TAKEN_BENCHES = [2, 5, 7]
-
 export const STANDERS: Stander[] = [
   onBench(2, -0.42, 3, 'look', 'man'), onBench(2, 0.42, 14, 'sit', 'woman'), onBench(5, 0.1, 21, 'sit', 'man'), onBench(7, -0.4, 33, 'look'), onBench(7, 0.42, 38, 'look'),
   atTable(1, -1, 41, 'eat', 'bun-cha-ca', DAY), atTable(1, 1, 46, 'table', 'bun-cha-ca', DAY), atTable(3, 1, 52, 'eat', 'nem-nuong', DAY), atTable(3, -1, 57, 'table', 'nem-nuong', DAY),
