@@ -190,7 +190,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Đà Nẵng: bờ sông Hàn, Cầu Rồng đi bộ và chạy xe qua được, buổi tối rồng phun lửa rồi phun nước, biển Mỹ Khê với thuyền thúng, Ngũ Hành Sơn có hang nắng rọi xuống và sân chùa trên núi, làng đá Non Nước, tượng Quan Âm ở Sơn Trà nhìn từ xa; thuyền ghé ba bến; ba tranh, hai món (mì Quảng, bánh tráng cuốn thịt heo). Ông chưa từng tới, tranh vẽ theo lời bác thợ đá
 - [x] Hội An: hai bờ sông Hoài với dãy nhà cổ tường vàng, đường Trần Phú treo đèn lồng, đi bộ xuyên Chùa Cầu, hội quán Phúc Kiến, giếng Bá Lễ, tối thả hoa đăng trôi theo dòng, đi ghe xuống rừng dừa nước, ăn cao lầu và cơm gà. Các tuyến đường có test tự động (`test/hoi-an.test.ts`)
 - [x] Buôn Ma Thuột: buôn Ê Đê trên đất đỏ với nhà dài vào được, gõ chiêng, bến nước, rẫy cà phê ra hoa, thác Dray Nur, cầu treo và voi Buôn Đôn, phố cà phê, tối đốt lửa giữa buôn
-- [ ] Đà Lạt
+- [x] Đà Lạt: hồ Xuân Hương với hàng mai anh đào và thiên nga đạp nước, ga ba chóp có tàu hơi nước chở khách qua lại Trại Mát, nhà thờ Con Gà trên đồi, chợ lầu với cầu và cầu thang lên khu Hòa Bình, chợ đêm, vườn hoa nhà vòm, sương sớm trên hồ; ba tranh, ba món, sáu bảng giới thiệu
 - [ ] TP.HCM
 - [ ] Cái Răng
 - [ ] Phú Quốc
@@ -246,6 +246,16 @@ Tư liệu cho Buôn Ma Thuột:
 - Buôn Đôn: không còn cho khách cưỡi voi: [Tuổi Trẻ](https://tuoitre.vn/du-khach-tuoi-ngo-duoc-li-xi-ve-tham-quan-cau-treo-buon-don-20260219171053652.htm). Cầu treo có nguồn ghi dựng cuối 1998, đầu 1999, tức sau thời ông vẽ. Ông chưa tới đây, tranh là theo lời kể.
 - Hoa cà phê nở theo đợt sau khi tưới: [SGGP](https://www.sggp.org.vn/me-man-mua-hoa-ca-phe-tay-nguyen-post839996.html).
 - Buôn, thác và Buôn Đôn ngoài đời cách nhau hàng chục cây số, trong game kéo lại gần. Nhân vật và lời kể là hư cấu.
+
+Tư liệu cho Đà Lạt:
+
+- Ga: xây 1932 đến 1938, ba chóp mái, từng có đường ray răng cưa: [Nhân Dân](https://nhandan.vn/doc-dao-kien-truc-ga-da-lat-post968689.html). Đường còn lại chừng 7 km: [Tuổi Trẻ](https://tuoitre.vn/tren-7km-duong-ray-539282.htm). Thời ông vẽ thì tàu đã nghỉ, nên tranh của ông không có tàu.
+- Nhà thờ: xây 1931 đến 1942, tháp cao 47 m: [VietNamNet](https://vietnamnet.vn/en/da-lat-s-chicken-church-showcases-french-architecture-from-the-1930s-2393617.html). Trong game tháp cao chừng 38 m.
+- Hồ: đắp đập năm 1919, đổi tên năm 1953: [Wikipedia](https://en.wikipedia.org/wiki/Xu%C3%A2n_H%C6%B0%C6%A1ng_Lake). Trong game hồ thu nhỏ, đi một vòng chừng 500 m.
+- Chợ lầu xong năm 1960, có cầu nối khu Hòa Bình: [Kiến Thức](https://kienthuc.net.vn/kho-tri-thuc/cong-trinh-hinh-chiec-dan-piano-cua-cha-de-dinh-doc-lap-o-da-lat-1909829.html), [VOV](https://vov.vn/du-lich/nhung-cong-trinh-kien-truc-dac-biet-o-da-lat-ban-khong-the-bo-qua-786211.vov). Mốc 1929 của chợ gỗ chỉ có một nguồn ghi.
+- Lang Biang: chuyện tình kể cho khách khác với truyền thuyết của người K’Ho: [Tiền Phong](https://tienphong.vn/sang-tac-truyen-thuyet-sai-lech-ve-lang-biang-post1457559.tpo). Các nguồn ghi độ cao 2.167 m hoặc 2.169 m.
+- Mai anh đào nở chừng cuối tháng 12 tới tháng 2: [Nhân Dân](https://nhandan.vn/ocop/mai-anh-dao-bung-sang-pho-nui-da-lat-post350036.html). Trong game lúc nào cũng là mùa hoa.
+- Nhân vật và lời kể là hư cấu.
 
 ### M9. Soát lại toàn bộ game
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
