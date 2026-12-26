@@ -8,6 +8,8 @@ export interface Seat {
   yaw: number
   /** A chair at a table is taken from this side: 1 is the right hand of whoever sits. Without it, from the front. */
   side?: 1 | -1
+  /** A hammock: one sits down first, and then lies back. */
+  lie?: boolean
   /** What is served here. */
   mealId?: string
   /** Direction and distance of the camera. */

@@ -1,12 +1,12 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Euler, PerspectiveCamera, Quaternion, Vector3, type Group } from 'three'
-import { outfitOf, Person, type Holding, type Motion } from '@/entities/character'
+import { BOW_SECONDS, outfitOf, Person, type Holding, type Motion } from '@/entities/character'
 import { BY_HAND } from '@/entities/food'
 import type { CharacterWorld } from '@/entities/physics'
-import { bike, coracle, HANDLEBAR, obstacles, parkBike, playerView, SADDLE, takeTravel, usePlayerStore, type Seat, type Travel } from '@/entities/player'
+import { bike, coracle, haltBike, holdBar, obstacles, playerView, SADDLE, settleBike, sway, takeTravel, usePlayerStore, type Seat, type Travel } from '@/entities/player'
 import { useProgress } from '@/entities/progress'
-import { useSession } from '@/entities/session'
+import { speech, useSession } from '@/entities/session'
 import { LAYER } from '@/shared/config/scene'
 import { controls, listen, readMove, takeScroll } from '@/shared/lib/controls'
 import { gameClock } from '@/shared/lib/game-clock'
@@ -20,14 +20,20 @@ import { createWalker } from '../lib/walker'
 
 const EYE = 1.5, SEATED_EYE = 1.06, FADE_MS = 350, PITCH = 0.18
 const STILL = { x: 0, y: 0, run: false }
-const HANDS = { left: new Vector3(...HANDLEBAR.left), right: new Vector3(...HANDLEBAR.right) }
+const HANDS = { left: new Vector3(), right: new Vector3() }
+/** Seconds in which the body gets from one way of moving to another: into the saddle, onto the plank, back on its feet. */
+const CHANGE = 0.5
+/** The view in degrees, and how much wider it gets on the bike at full speed. */
+const VIEW = { still: 50, fast: 9 }
+/** Where the hip of someone in a hammock is, above the ground. */
+const CLOTH = 0.57
 /** Seconds after which the camera on the bike looks ahead again. */
 const LOOK_AROUND = 1.6
 /** Height of the hips, around which a swimmer turns. */
 const HIP = 0.95
 
 // Reused every frame. There is only ever one player.
-const eye: Vec3 = [0, 0, 0], back: Vec3 = [0, 0, 0], target = new Vector3(), place = new Vector3(), pair = new Vector3(), aside = new Vector3(), tilt = new Euler(0, 0, 0, 'YXZ'), attitude = new Quaternion(), offset = new Vector3()
+const eye: Vec3 = [0, 0, 0], back: Vec3 = [0, 0, 0], target = new Vector3(), place = new Vector3(), pair = new Vector3(), aside = new Vector3(), tilt = new Euler(0, 0, 0, 'YXZ'), attitude = new Quaternion(), offset = new Vector3(), reclined = new Quaternion(), level = new Quaternion(), upright = new Vector3(0, 1, 0), along = new Vector3(0, 0, 1)
 
 interface State {
   walker: ReturnType<typeof createWalker>
@@ -58,6 +64,16 @@ interface State {
   lift: number
   /** On the bike in the last frame. */
   mounted: boolean
+  /** 0 on the edge of the hammock, 1 stretched out in it, and the seconds since sitting down. */
+  lying: number
+  rested: number
+  /** Way of the boat through the water. */
+  drift: { x: number; z: number }
+  /** How the body moved in the last frame, where it was, and what is left of the way from there: 1 down to 0. */
+  way: string
+  body: { at: Vector3; turn: Quaternion }
+  change: { at: Vector3; turn: Quaternion; left: number }
+  zoom: number
 }
 
 interface Props {
@@ -89,7 +105,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   }, [])
 
   useFrame(({ camera }, delta) => {
-    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false, turned: 0, sitting: null, eye: EYE, aside: 0, view: null, yaw: spawn.yaw, untouched: 0, prone: 0, slant: 0, stroke: 0, lift: 0, mounted: false }
+    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false, turned: 0, sitting: null, eye: EYE, aside: 0, view: null, yaw: spawn.yaw, untouched: 0, prone: 0, slant: 0, stroke: 0, lift: 0, mounted: false, lying: 0, rested: 0, drift: { x: 0, z: 0 }, way: '', body: { at: new Vector3(), turn: new Quaternion() }, change: { at: new Vector3(), turn: new Quaternion(), left: 0 }, zoom: 0 }
     const state = game.current, { walker } = state, { mode } = useSession.getState()
 
     const travel = takeTravel()
@@ -144,7 +160,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     const seated = state.sitting
     let pose: Pose | null = null
     if (seated) {
-      if (!playerView.seat) seated.rise()
+      if (!playerView.seat && state.lying < 0.03) seated.rise()
       pose = seated.step(gameClock.delta)
       if (seated.done) {
         walker.placeAt(seated.entry)
@@ -152,6 +168,16 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       }
     }
     motion.current.act = pose?.seated ? (playerView.seat?.mealId ? (mode === 'tasting' ? 'eat' : 'table') : 'look') : null
+    // Down on the edge first, then the legs come up and the back goes down; and the other way round.
+    state.rested = pose?.seated ? state.rested + gameClock.delta : 0
+    state.lying = pose ? clamp(state.lying + ((playerView.seat?.lie && state.rested > 0.9 ? 1 : -1) * gameClock.delta) / 1.3, 0, 1) : 0
+    if (state.lying > 0.25) motion.current.act = 'lie'
+    sway.angle += ((state.lying > 0 ? 0.075 * Math.sin(gameClock.elapsed * 1.55) * state.lying : 0) - sway.angle) * easeShare(3, gameClock.delta)
+    // In a conversation the hands speak too: a bow first, then talking or listening.
+    if (mode === 'talking' && !pose && !riding && !carrier) {
+      motion.current.beat = gameClock.elapsed - speech.since
+      motion.current.act = speech.first && motion.current.beat < BOW_SECONDS ? 'bow' : speech.who === 'me' ? 'tell' : 'listen'
+    }
     motion.current.byHand = BY_HAND.has(playerView.seat?.mealId ?? '')
     const { deed } = playerView
     motion.current.holding = playerView.load && !riding && !carrier && !pose && !walker.swimming ? (playerView.load as Holding) : null
@@ -169,7 +195,9 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       if (!rescued) rideBike(world, bike, { throttle: move.y, steer: move.x, fast: move.run }, obstacles, gameClock.delta)
       for (const i of [0, 1, 2] as const) walker.feet[i] = walker.safe[i] = bike.position[i]
       motion.current.act = 'ride'
+      holdBar(bike.steer, HANDS)
       motion.current.hands = HANDS
+      motion.current.ride = { lean: bike.lean, steer: bike.steer, push: bike.nod, foot: bike.foot }
       state.mounted = true
     } else {
       motion.current.hands = perch?.hands
@@ -178,11 +206,17 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         // Off the bike, unless the player has just been taken somewhere else.
         state.mounted = false
         if (!travel) walker.placeAt(besideBike(world, bike))
-        parkBike(bike.position, bike.yaw)
+        haltBike()
       }
+      settleBike(world.lift(bike.position), gameClock.delta)
       if (!rescued && !carrier && !pose) {
-        const push = playerView.rowing ? 1.5 : !walker.swimming && move.run && gameClock.elapsed < playerView.freshUntil ? 1.22 : 1
-        walker.step({ x: x * push, z: z * push, run: move.run, jump: walking && controls.jump, dive: walking && !playerView.rowing && controls.held.has('dive'), rise: walking && controls.held.has('jump') }, gameClock.delta)
+        if (playerView.rowing) {
+          // The boat goes where its nose points, comes round slowly, runs with every stroke and glides on after the last one.
+          const wish = Math.hypot(x, z), nose = { x: -Math.sin(state.facing), z: -Math.cos(state.facing) }, ahead = wish > 0.05 ? Math.max((x * nose.x + z * nose.z) / wish, 0) * wish : 0, pull = 1.5 * (0.62 + 0.6 * Math.abs(Math.sin(state.stroke * Math.PI * 2)))
+          for (const axis of ['x', 'z'] as const) state.drift[axis] += (nose[axis] * ahead * pull - state.drift[axis]) * easeShare(1.5, gameClock.delta)
+        } else state.drift.x = state.drift.z = 0
+        const push = !walker.swimming && move.run && gameClock.elapsed < playerView.freshUntil ? 1.22 : 1
+        walker.step({ x: playerView.rowing ? state.drift.x : x * push, z: playerView.rowing ? state.drift.z : z * push, run: move.run, jump: walking && controls.jump, dive: walking && !playerView.rowing && controls.held.has('dive'), rise: walking && controls.held.has('jump') }, gameClock.delta)
         if (obstacles.length > 0) stepAside(world, walker.feet, obstacles)
         // A step closer or back, until the hands reach what there is to do.
         const work = playerView.deed?.at
@@ -204,7 +238,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     if (known.swimming !== (swimming && !rowing) || known.riding !== riding || known.rowing !== rowing) usePlayerStore.setState({ swimming: swimming && !rowing, riding, rowing })
     if (rowing) {
       const before = Math.floor(state.stroke), pace = walker.speed
-      state.stroke += gameClock.delta * (0.12 + pace * 0.33)
+      state.stroke += gameClock.delta * (Math.hypot(x, z) > 0.1 ? 0.62 : 0.05 + pace * 0.16)
       state.prone = state.slant = 0
       motion.current.act = 'row'
       motion.current.holding = 'paddle'
@@ -238,12 +272,12 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       else if (riding) state.facing = bike.yaw
       else if (Math.hypot(towards[0]!, towards[1]!) > 0.1) {
         const turn = Math.atan2(-towards[0]!, -towards[1]!) - state.facing
-        state.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(12, delta)
+        state.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(rowing ? 1.9 : 12, delta)
       }
       if (riding) {
-        attitude.setFromEuler(tilt.set(bike.pitch, bike.yaw, bike.lean))
+        attitude.setFromEuler(tilt.set(bike.pitch + bike.nod, bike.yaw, bike.lean))
         avatar.current.position.set(...SADDLE).applyQuaternion(attitude).add(offset.set(px, state.smoothY, pz))
-        bike.lift = py - feet
+        bike.lift = state.smoothY - feet                                // the bike goes over kerbs as softly as its rider
       } else if (rowing) {
         // Sits on the plank; the boat follows the waves, and its owner the boat.
         const at = (dx: number, dz: number) => swell?.(px + dx, pz + dz, gameClock.elapsed) ?? 0, high = (at(0.8, 0) + at(-0.8, 0) + at(0, 0.8) + at(0, -0.8)) / 4
@@ -261,6 +295,41 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         attitude.setFromEuler(tilt.set(0, state.facing, 0))
         avatar.current.position.set(px, state.smoothY, pz)
       }
+      if (pose && state.lying > 0) {
+        // On the back, along the cloth, and to and fro with it.
+        const soft = state.lying * state.lying * (3 - 2 * state.lying), across = state.facing + Math.PI / 2, pivot = pose.position[1] + sway.high
+        reclined.setFromEuler(tilt.set(Math.PI / 2, across, 0))
+        place.set(0, HIP, 0).applyQuaternion(reclined)
+        offset.set(pose.position[0], pose.position[1] + CLOTH, pose.position[2]).sub(place)
+        avatar.current.position.lerp(offset, soft)
+        attitude.slerp(reclined, soft)
+        level.setFromAxisAngle(along.set(Math.cos(state.facing), 0, -Math.sin(state.facing)), sway.angle * soft)
+        avatar.current.position.sub(offset.set(pose.position[0], pivot, pose.position[2])).applyQuaternion(level).add(offset)
+        attitude.premultiply(level)
+        // The backpack stays on the ground.
+        const [bx, by, bz] = playerView.seat?.pack ?? [1.1, 0, 0.5]
+        reclined.copy(attitude).invert()
+        level.setFromAxisAngle(upright, state.facing)
+        motion.current.pack!.set(bx, by, bz).applyQuaternion(level).add(offset.set(px, py, pz)).sub(avatar.current.position).applyQuaternion(reclined)
+        motion.current.packTurn = reclined.clone().multiply(level)
+      } else motion.current.packTurn = undefined
+      const way = carrier ? 'carried' : riding ? 'bike' : rowing ? 'boat' : 'feet', { body, change } = state
+      if (way !== state.way) {
+        // Not in one jump: what is still missing melts away.
+        change.left = !travel && !carrier && state.way !== '' && state.way !== 'carried' && body.at.distanceTo(avatar.current.position) < 2.5 ? 1 : 0
+        change.at.copy(body.at).sub(avatar.current.position)
+        change.turn.copy(attitude).invert().premultiply(body.turn)
+        state.way = way
+      }
+      if (change.left > 0) {
+        change.left = Math.max(change.left - delta / CHANGE, 0)
+        const soft = change.left * change.left * (3 - 2 * change.left)
+        avatar.current.position.addScaledVector(change.at, soft)
+        avatar.current.position.y += 0.16 * Math.sin(change.left * Math.PI)
+        attitude.premultiply(reclined.identity().slerp(change.turn, soft))
+      }
+      body.at.copy(avatar.current.position)
+      body.turn.copy(attitude)
       avatar.current.quaternion.copy(attitude)
     }
     playerView.facing = state.facing
@@ -322,6 +391,11 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     }
     camera.position.copy(place)
     camera.lookAt(target)
+    // On the bike the picture opens with the speed and leans a little into the turn.
+    state.zoom += ((riding ? Math.min(Math.abs(bike.speed) / 17, 1) : 0) - state.zoom) * easeShare(1.8, delta)
+    camera.rotateZ(state.zoom * bike.lean * 0.16)
+    const view = VIEW.still + VIEW.fast * state.zoom
+    if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - view) > 0.02) { camera.fov = view; camera.updateProjectionMatrix() }
   }, -50)
 
   const outfit = useProgress(({ save }) => save.outfit)

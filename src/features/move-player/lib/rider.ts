@@ -6,6 +6,8 @@ import type { Vec3 } from '@/shared/lib/world'
 /** `throttle` from -1 (brake, then backwards) to 1, `steer` from -1 (left) to 1. */
 export interface RideInput { throttle: number; steer: number; fast: boolean }
 
+/** How quickly a lean follows the turn, and how far the front wheel turns at walking pace. */
+const BALANCE = 8.5, LOCK = 0.55
 const TOP = 11.5, FAST = 17, BACKWARDS = 1.7, GRAVITY = 9.8, SUBSTEP = 1 / 60
 /** A motorbike does not go deeper into the sea than this. */
 const WET = -0.3
@@ -26,17 +28,24 @@ export function stepAside(world: CharacterWorld, feet: Vec3, obstacles: readonly
 
 /** Drives the bike over the ground: faster means wider turns, and more lean. */
 export function rideBike(world: CharacterWorld, bike: Bike, { throttle, steer, fast }: RideInput, obstacles: readonly Obstacle[], delta: number) {
-  const count = Math.ceil(delta / SUBSTEP - 1e-6), dt = delta / Math.max(count, 1), before: Vec3 = [0, 0, 0]
+  const count = Math.ceil(delta / SUBSTEP - 1e-6), dt = delta / Math.max(count, 1), began = bike.speed, before: Vec3 = [0, 0, 0]
   for (let i = 0; i < count; i++) {
     const top = fast ? FAST : TOP, v = bike.speed
-    if (throttle > 0.05) bike.speed += (v < 0 ? 9 : v > top ? -2.5 : 5.2 * throttle * (1.08 - v / top)) * dt
-    else if (throttle < -0.05) bike.speed = v > 0.2 ? Math.max(v - 10 * dt, 0) : Math.max(v - 2.5 * dt, -BACKWARDS)
+    bike.gas += (throttle - bike.gas) * easeShare(9, dt)
+    bike.bar += (-steer - bike.bar) * easeShare(steer === 0 ? 7 : 10, dt)
+    if (bike.gas > 0.05) bike.speed += (v < 0 ? 9 : v > top ? -2.5 : 5.2 * bike.gas * (1.08 - v / top)) * dt
+    else if (bike.gas < -0.05) bike.speed = v > 0.2 ? Math.max(v + 10 * bike.gas * dt, 0) : Math.max(v + 2.5 * bike.gas * dt, -BACKWARDS)
     else bike.speed = Math.sign(v) * Math.max(Math.abs(v) - (0.7 + 0.05 * Math.abs(v)) * dt, 0)
 
     // At walking pace the bar sets the turn, at speed the grip of the tyres does.
-    const turn = -steer * Math.sign(bike.speed) * Math.min(Math.abs(bike.speed) / 2.3, (GRAVITY * 0.62) / Math.max(Math.abs(bike.speed), 1))
+    const pace = Math.abs(bike.speed), slow = pace / 2.3, quick = (GRAVITY * 0.62) / Math.max(pace, 1)
+    const turn = bike.bar * Math.sign(bike.speed) * (slow > 0.001 ? (slow ** -4 + quick ** -4) ** -0.25 : 0)
     bike.yaw += turn * dt
-    bike.lean += (Math.atan((bike.speed * turn) / GRAVITY) * 0.95 - bike.lean) * easeShare(7, dt)
+    // At a stop the weight goes over to the leg that stands. The lean itself swings in softly, and never too far.
+    bike.foot += ((pace < 0.9 && bike.gas < 0.2 ? 1 : 0) - bike.foot) * easeShare(7, dt)
+    bike.leaning += ((Math.atan((bike.speed * turn) / GRAVITY) * 0.95 + 0.07 * bike.foot - bike.lean) * BALANCE * BALANCE - 2 * BALANCE * bike.leaning) * dt
+    bike.lean += bike.leaning * dt
+    bike.steer += ((bike.bar * LOCK) / (1 + (pace / 3.5) ** 2) + 0.12 * bike.foot - bike.steer) * easeShare(9, dt)
 
     for (const k of [0, 1, 2] as const) before[k] = bike.position[k]
     const step = bike.speed * dt, dx = -Math.sin(bike.yaw) * step, dz = -Math.cos(bike.yaw) * step
@@ -57,6 +66,7 @@ export function rideBike(world: CharacterWorld, bike: Bike, { throttle, steer, f
     if (went > 0.004) bike.pitch += ((grounded ? clamp(Math.atan2(moved[1], went) * Math.sign(bike.speed), -0.45, 0.45) : -0.1) - bike.pitch) * easeShare(6, dt)
     bike.rolled += step
   }
+  bike.nod += (clamp((bike.speed - began) / Math.max(delta, 0.001), -11, 6) * 0.0065 - bike.nod) * easeShare(6, delta)
 }
 
 /** The ground beside the bike, on the side of the stand. */

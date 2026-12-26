@@ -60,6 +60,8 @@ export const playerView = {
 export const usePlayerStore = create<{ present: boolean; rescued: boolean; riding: boolean; swimming: boolean; rowing: boolean; /** At the end of what one can walk to. */ edge: boolean }>(() => ({ present: false, rescued: false, riding: false, swimming: false, rowing: false, edge: false }))
 
 /** The basket boat of the player: where it floats, or far below when it is not in use. */
+/** How far the hammock has swung out, around the line between its knots, `high` metres above the ground. */
+export const sway = { angle: 0, high: 1.75 }
 export const coracle = { position: new Vector3(0, -60, 0), yaw: 0 }
 
 export interface Travel { position: Vec3; yaw: number; pitch?: number }
