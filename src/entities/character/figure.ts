@@ -1,7 +1,7 @@
 import { Bone, Color, CylinderGeometry, DetachedBindMode, type BufferGeometry, Group, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, Sphere, Vector2, Vector3, type SkinnedMesh } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import type { Look } from '@/shared/config/look'
+import { isWoman, type Look } from '@/shared/config/look'
 import { clamp, easeShare } from '@/shared/lib/math'
 import { ANKLE, COLLAR, WAIST, type BodyModel, type Gear } from './bodies'
 import { createHolding, staffOnPack, TOOL_REACH, type Holding } from './holdings'
@@ -90,7 +90,18 @@ function dress(material: MeshStandardMaterial, { rest, shirt, trousers, hip }: B
           diffuseColor.rgb = c;
         }`)
   }
-  material.customProgramCacheKey = () => 'person'
+  if (look.body.startsWith('local-')) material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms)
+    // The cloth of these is grey with folds, and marked: magenta is dyed like the shirt, cyan like the trousers, and darker marks give darker cloth.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTan; uniform vec3 uShirt, uTrousers;').replace('#include <color_fragment>', /* glsl */ `
+      {
+        vec3 c = diffuseColor.rgb; float main_ = step(0.15, vColor.r) * step(vColor.g, 0.04) * step(abs(vColor.r - vColor.b), 0.04), second = step(0.15, vColor.g) * step(vColor.r, 0.04) * step(abs(vColor.g - vColor.b), 0.04);
+        vec3 plain = c * vColor.rgb; float ratio = plain.r / max(plain.g, 0.001), warm = plain.g / max(plain.b, 0.001), skin = smoothstep(1.15, 1.3, ratio) * smoothstep(2.9, 2.4, ratio) * smoothstep(1.02, 1.12, warm) * smoothstep(0.02, 0.08, plain.r);
+        plain *= mix(vec3(1.0), vec3(0.70, 0.62, 0.55), skin * uTan);
+        diffuseColor.rgb = mix(mix(plain, c * uShirt * 1.05 * vColor.r, main_), c * uTrousers * 1.05 * vColor.g, second);
+      }`)
+  }
+  material.customProgramCacheKey = () => (look.body.startsWith('local-') ? 'local' : 'person')
   return material
 }
 
@@ -134,7 +145,7 @@ const SHADOW = 30
 export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Look, gear: Gear | null, offset: number) {
   // The skeleton stays out of the scene: three.js would walk through eighty bones for everyone in every frame. Its space is
   // that of the feet, and it is only worked out anew when the person moves.
-  const root = new Group(), scene = clone(body.scene), kind = look.body.includes('female') ? 'f' : 'm', size = body.hip / RECORDED_HIP[kind]
+  const root = new Group(), scene = clone(body.scene), kind = isWoman(look.body) ? 'f' : 'm', size = body.hip / RECORDED_HIP[kind]
   scene.rotation.y = Math.PI                                       // the models look towards +z
   // The costumes of the player have one level only, and perhaps a cap that comes off.
   const levels = new Map<string, SkinnedMesh>(), bones = new Map<string, Bone>(), material = dress(new MeshStandardMaterial({ map: body.colour, normalMap: body.relief, roughness: 0.78, alphaTest: 0.4, vertexColors: body.painted }), body, look)
