@@ -1,6 +1,7 @@
-// The costumes of the traveller: pictures first, then outfits.py sews, then everything is packed.
+// The costumes of the traveller and of the locals: pictures first, then outfits.py and locals.py sew, then everything is packed.
 //   node scripts/assets/build-outfits.mjs sheets <folder>
 //   blender -b --factory-startup --python scripts/assets/outfits.py -- <raw people> <folder> [look]
+//   blender -b --factory-startup --python scripts/assets/locals.py -- <raw people> <folder> [look]
 //   node scripts/assets/build-outfits.mjs pack <folder>
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { NodeIO } from '@gltf-transform/core'
@@ -12,6 +13,10 @@ import sharp from 'sharp'
 const [, , mode, FOLDER] = process.argv, RAW = 'assets-src/raw/rocketbox/people', TO = 'src/entities/character/assets', SIZE = 1024
 /** Whose clothes a costume is cut from. The head always stays the same. */
 const OUTFITS = { beach: ['Male_Adult_01', 17], highland: ['Male_Adult_10', 5], hue: ['Male_Adult_14', 5, [[-1, -1, 1024, 52]]], mekong: ['Male_Adult_09', 9, [[440, 530, 690, 710], [580, 780, 670, 880]]] }, HEAD = 'Male_Adult_10'
+/** What people wear at home: whose clothes, whose head. */
+const MAN = ['Male_Adult_09', 9, [[440, 530, 690, 710], [580, 780, 670, 880]]], WOMAN = ['Female_Adult_02', 9, []]
+const LOCALS = { 'ba-ba': [...WOMAN, 'Female_Adult_03'], 'ba-ba-man': [...MAN, 'Male_Adult_09'], 'ao-dai': [...WOMAN, 'Female_Adult_03'], 'ao-dai-man': [...MAN, 'Male_Adult_09'], hmong: [...WOMAN, 'Female_Adult_03'], 'hmong-man': [...MAN, 'Male_Adult_09'], ede: [...WOMAN, 'Female_Adult_03'] }
+const LOCAL_SIZE = 512
 
 function readTga(file) {
   const data = readFileSync(file), width = data.readUInt16LE(12), height = data.readUInt16LE(14), step = data[16] / 8, fromTop = (data[17] & 32) !== 0, start = 18 + data[0], out = Buffer.alloc(width * height * 4)
@@ -83,21 +88,49 @@ const TILES = [
   // Woollen scarf of the mountains
   `<rect width="128" height="128" fill="#a5673c"/>${every(4, (i) => `<rect x="${i * 32}" width="9" height="128" fill="#e6d2a4" opacity=".7"/><rect x="${i * 32 + 14}" width="7" height="128" fill="#5e6b3c" opacity=".8"/>`)}${every(4, (i) => `<rect y="${i * 32 + 4}" width="128" height="6" fill="#7a2f20" opacity=".75"/><rect y="${i * 32 + 18}" width="128" height="3" fill="#ecd9ad" opacity=".7"/>`)}`,
   `<rect width="128" height="128" fill="#d9d9d9"/>${every(14, (i) => `<path d="M${i * 9 + 3} 0q${(i % 3) * 3 - 3} 64 0 128" stroke="#a9a9a9" stroke-width="2" fill="none"/>`)}`,
+  // Cross-stitch on indigo
+  `<rect width="128" height="128" fill="#232a48"/><rect y="5" width="128" height="9" fill="#b7352c"/><rect y="114" width="128" height="9" fill="#b7352c"/><rect y="17" width="128" height="4" fill="#e5c35a"/><rect y="107" width="128" height="4" fill="#e5c35a"/>${every(4, (i) => `<g transform="translate(${i * 32 + 16} 64)"><path d="M0-34 14-20 0-6-14-20zM0 6 14 20 0 34-14 20z" fill="#d5503a"/><path d="M0-27 7-20 0-13-7-20zM0 13 7 20 0 27-7 20z" fill="#f1ead8"/><path d="M-16-9 -7 0-16 9M16-9 7 0 16 9" fill="none" stroke="#4f8f86" stroke-width="5"/><rect x="-3.5" y="-3.5" width="7" height="7" fill="#e5c35a"/></g>`)}`,
+  // Kteh, the woven border of the Ê Đê
+  `<rect width="128" height="128" fill="#17161a"/><rect y="8" width="128" height="16" fill="#a92b25"/><rect y="104" width="128" height="16" fill="#a92b25"/><rect y="27" width="128" height="3" fill="#e2b84c"/><rect y="98" width="128" height="3" fill="#e2b84c"/><rect y="40" width="128" height="48" fill="#a92b25"/>${every(8, (i) => `<path d="M${i * 16} 64 ${i * 16 + 8} 46 ${i * 16 + 16} 64 ${i * 16 + 8} 82z" fill="#17161a"/><path d="M${i * 16 + 4} 64 ${i * 16 + 8} 55 ${i * 16 + 12} 64 ${i * 16 + 8} 73z" fill="${i % 2 ? '#e2b84c' : '#efe8d8'}"/>`)}${every(16, (i) => `<rect x="${i * 8 + 2}" y="34" width="3" height="3" fill="#efe8d8"/><rect x="${i * 8 + 2}" y="91" width="3" height="3" fill="#efe8d8"/>`)}`,
+  // Lines that wax kept free of the dye. The white takes on the indigo of the piece.
+  `<rect width="128" height="128" fill="#fff"/>`,
 ]
+
+/** The colour of a face, for hands that belong to somebody else. */
+async function toneOf(png) {
+  const { data } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true }), sum = [0, 0, 0]
+  let count = 0
+  for (let i = 0; i < data.length; i += 3) {
+    const [r, g, b] = [linear(data[i]), linear(data[i + 1]), linear(data[i + 2])], ratio = r / Math.max(g, 0.001)
+    if (ratio > 1.3 && ratio < 2.6 && g / Math.max(b, 0.001) > 1.05 && r > 0.2) { sum[0] += r; sum[1] += g; sum[2] += b; count++ }
+  }
+  return sum.map((v) => v / Math.max(count, 1))
+}
+
 const atlas = () => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512">${TILES.map((tile, i) => `<svg x="${(i % 4) * T}" y="${Math.floor(i / 4) * T}" width="${T}" height="${T}" viewBox="0 0 128 128">${tile}</svg>`).join('')}</svg>`)).png().toBuffer()
 
 if (mode === 'sheets') {
-  const [head, hair, headRelief, hairRelief, cloth] = await Promise.all([part(HEAD, 'head', 'color', SIZE).then(tanned), part(HEAD, 'opacity', 'color', SIZE / 2), part(HEAD, 'head', 'normal', SIZE), sharp({ create: { width: 512, height: 512, channels: 3, background: '#8080ff' } }).png().toBuffer(), atlas()])
-  await Promise.all(Object.entries(OUTFITS).map(async ([name, [body, median, prints]]) => {
-    const [photo, relief] = await Promise.all([part(body, 'body', 'color', SIZE), part(body, 'body', 'normal', SIZE)]), sheet = { width: SIZE * 3.5, height: SIZE, channels: 4 }
-    await sharp({ create: { ...sheet, background: { r: 60, g: 45, b: 38, alpha: 0 } } }).composite([[await tanned(body === HEAD ? photo : await matched(photo, [0.62, 0.315, 0.145])), 0, 0], [head, SIZE, 0], [await folds(photo, median, prints), SIZE * 2, 0], [hair, SIZE * 3, 0], [cloth, SIZE * 3, SIZE / 2]].map(([input, left, top]) => ({ input, left, top }))).png().toFile(`${FOLDER}/${name}-colour.png`)
-    await sharp({ create: { ...sheet, channels: 3, background: '#8080ff' } }).composite([[relief, 0, 0], [headRelief, SIZE, 0], [relief, SIZE * 2, 0], [hairRelief, SIZE * 3, 0]].map(([input, left, top]) => ({ input, left, top }))).png().toFile(`${FOLDER}/${name}-relief.png`)
-  }))
+  const wanted = process.argv.slice(4), blank = (side, background) => sharp({ create: { width: side, height: side, channels: 4, background } }).png().toBuffer(), cloth = await atlas()
+  for (const [name, [body, median, prints, wearer = HEAD]] of Object.entries({ ...OUTFITS, ...LOCALS })) {
+    if (wanted.length && !wanted.includes(name)) continue
+    const traveller = name in OUTFITS, hairy = readdirSync(`${RAW}/${wearer}`).some((file) => file.includes('_opacity_')), plain = '#8080ff'
+    const [head, hair, headRelief, hairRelief, photo, relief] = await Promise.all([
+      part(wearer, 'head', 'color', SIZE).then((png) => (traveller ? tanned(png) : png)), hairy ? part(wearer, 'opacity', 'color', SIZE / 2) : blank(SIZE / 2, { r: 0, g: 0, b: 0, alpha: 0 }),
+      part(wearer, 'head', 'normal', SIZE), blank(SIZE / 2, plain), part(body, 'body', 'color', SIZE), part(body, 'body', 'normal', SIZE)])
+    const hands = traveller ? await tanned(body === HEAD ? photo : await matched(photo, [0.62, 0.315, 0.145])) : body === wearer ? photo : await matched(photo, await toneOf(head))
+    const lay = (pieces) => pieces.map(([input, left, top]) => ({ input, left, top })), sheet = { width: SIZE * 3.5, height: SIZE }
+    await Promise.all([
+      sharp({ create: { ...sheet, channels: 4, background: { r: 60, g: 45, b: 38, alpha: 0 } } }).composite(lay([[hands, 0, 0], [head, SIZE, 0], [await folds(photo, median, prints), SIZE * 2, 0], [hair, SIZE * 3, 0], [cloth, SIZE * 3, SIZE / 2]])).png().toFile(`${FOLDER}/${name}-colour.png`),
+      sharp({ create: { ...sheet, channels: 3, background: plain } }).composite(lay([[relief, 0, 0], [headRelief, SIZE, 0], [relief, SIZE * 2, 0], [hairRelief, SIZE * 3, 0]])).png().toFile(`${FOLDER}/${name}-relief.png`),
+    ])
+    console.log('sheet', name)
+  }
 } else {
   await MeshoptEncoder.ready
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
-  await Promise.all(Object.keys(OUTFITS).map(async (name) => {
-    const document = await io.read(`${FOLDER}/${name}.glb`), to = `${TO}/traveller-${name}.glb`, picture = async (kind, options) => document.createTexture(kind).setImage(await sharp(`${FOLDER}/${name}-${kind}.png`).webp(options).toBuffer()).setMimeType('image/webp')
+  await Promise.all(Object.keys({ ...OUTFITS, ...LOCALS }).filter((name) => process.argv.length < 5 || process.argv.includes(name)).map(async (name) => {
+    const traveller = name in OUTFITS, high = traveller ? SIZE : LOCAL_SIZE
+    const document = await io.read(`${FOLDER}/${name}.glb`), to = `${TO}/${traveller ? 'traveller' : 'local'}-${name}.glb`, picture = async (kind, options) => document.createTexture(kind).setImage(await sharp(`${FOLDER}/${name}-${kind}.png`).resize(high * 3.5, high).webp(options).toBuffer()).setMimeType('image/webp')
     document.createExtension(EXTTextureWebP).setRequired(true)
     const material = document.createMaterial('person').setRoughnessFactor(0.8).setMetallicFactor(0).setAlphaMode('MASK').setAlphaCutoff(0.4).setBaseColorTexture(await picture('colour', { quality: 82, alphaQuality: 80 })).setNormalTexture(await picture('relief', { quality: 78 }))
     for (const mesh of document.getRoot().listMeshes()) for (const one of mesh.listPrimitives()) one.setMaterial(material)
