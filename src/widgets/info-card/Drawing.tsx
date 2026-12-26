@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import type { Figure } from '@/entities/landmark'
 import { t } from '@/shared/i18n'
-import { Bridge, Chamber, ChamTower, Island, Islet, Jar, Person, Petal, Pylon, Raft, Roosters, Stele, Step, TurtleTower, Whale } from './shapes'
+import { Bridge, Chamber, ChamTower, Island, Islet, Jar, Person, Petal, Pylon, Raft, Roosters, Stele, Storey, Step, TurtleTower, Whale } from './shapes'
 
 type Scale = Extract<Figure, { kind: 'scale' }>
 const SHAPES: Record<Scale['shape'], () => ReactNode> = { 'cham-tower': ChamTower, whale: Whale, island: Island, bridge: Bridge, pylon: Pylon, roosters: Roosters, 'turtle-tower': TurtleTower }
-const COUNTED = { petal: Petal, jar: Jar, islet: Islet, chamber: Chamber, raft: Raft, step: Step, stele: Stele }
+const COUNTED = { petal: Petal, jar: Jar, islet: Islet, chamber: Chamber, raft: Raft, step: Step, stele: Stele, storey: Storey }
 /** Drawn along the paper instead of up. */
 const LYING = new Set<Scale['shape']>(['whale', 'bridge'])
 const NEIGHBOUR = { person: { shape: Person, metres: 1.7 }, 'cham-tower': { shape: ChamTower, metres: 23 } }
@@ -47,7 +47,7 @@ function ToScale({ shape, metres, beside, square }: Scale) {
 }
 
 function Counted({ shape, count }: Extract<Figure, { kind: 'count' }>) {
-  const One = COUNTED[shape], tower = shape === 'petal', few = count <= 4, columns = few ? count : 11, height = tower ? count * 1.7 + 2.6 : few ? 7.4 : Math.ceil(count / columns) * 2.6 + 1.6
+  const One = COUNTED[shape], tower = shape === 'petal' || shape === 'storey', few = count <= 4, columns = few ? count : 11, height = tower ? count * 1.7 + 2.6 : few ? 7.4 : Math.ceil(count / columns) * 2.6 + 1.6
   return (
     <Paper height={height}>
       <g className="stroke-ink" strokeLinejoin="round">

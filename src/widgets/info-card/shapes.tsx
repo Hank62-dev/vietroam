@@ -112,6 +112,13 @@ export const Stele = () => (
     <path d="M1.2 9.2Q1.2 6.8 5 6.8 8.4 6.8 8.6 8.6L9.7 7.8Q10.2 8.8 9 9.2Z" className="fill-[#8d8a6e]" />
   </g>
 )
+/** One storey of an eight-sided tower. Only its upper half shows once the next one stands in front. */
+export const Storey = () => (
+  <g>
+    <path d="M1.4 1.2H8.6V10H1.4Z" className="fill-[#dcc3a2]" /><path d="M3.3 1.2V10M6.7 1.2V10" fill="none" />
+    <path d="M.5 1.3Q1.4 1 1.9.1H8.1Q8.6 1 9.5 1.3Z" className="fill-[#a8664c]" /><path d="M4.4 4.4V2.9Q4.4 2.2 5 2.2 5.6 2.2 5.6 2.9V4.4Z" className="fill-[#5a3a2c]" />
+  </g>
+)
 /** Tháp Rùa, one unit high. */
 export const TurtleTower = () => (
   <g>
