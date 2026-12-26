@@ -19,6 +19,8 @@ export const bayUniforms = {
   uNight: { value: 0 },
   /** How far the eye opens: the sky is painted in real proportions, and at noon it is far too bright to look at. */
   uEye: { value: 0.17 },
+  /** Mist lying in a valley: light lost per metre at height 0. It thins out within some 12 m of height. */
+  uMist: { value: 0 },
   uSky: { value: null as Texture | null },
   uSkyBefore: { value: null as Texture | null },
   uSkyBlend: { value: 1 },
@@ -62,7 +64,7 @@ export const skyMapGlsl = /* glsl */ `
 `
 
 export const commonGlsl = /* glsl */ `
-  uniform float uTime, uDay, uNight, uSkyBlend, uEye;
+  uniform float uTime, uDay, uNight, uSkyBlend, uEye, uMist;
   uniform vec3 uSun, uSunColor, uAmbient;
   uniform sampler2D uSky, uSkyBefore;
   ${noiseGlsl}
@@ -94,8 +96,15 @@ export const commonGlsl = /* glsl */ `
     vec3 seen;
     if (cameraPosition.y < -0.1) seen = throughWater(color, toThing, away);
     else {
-      vec3 dir = normalize(vec3(toThing.x, max(toThing.y, 0.0) + 0.035 * length(toThing.xz), toThing.z)), clear = exp(-away * HAZE);
+      vec3 dir = normalize(vec3(toThing.x, max(toThing.y, 0.0) * 0.3 + 0.035 * length(toThing.xz), toThing.z)), clear = exp(-away * HAZE);
       seen = color * clear + skyColor(dir) * (1.0 - clear);
+      if (uMist > 0.0) {
+        // Summed up along the way, thicker further down, in banks that drift
+        float rise = toThing.y / 12.0, thick = uMist * exp(-max(cameraPosition.y, 0.0) / 12.0) * away * (abs(rise) < 0.01 ? 1.0 : (1.0 - exp(-rise)) / rise);
+        vec2 bank = (cameraPosition.xz + toThing.xz) * 0.011 + uTime * vec2(0.012, 0.004);
+        thick *= 0.35 + 1.3 * smoothstep(0.25, 0.75, noise(bank) * 0.65 + noise(bank * 2.7) * 0.35);
+        seen = mix(uAmbient * 0.55 + uSunColor * max(uSun.y, 0.0) * 0.4, seen, exp(-thick));
+      }
     }
     return seen;
   }

@@ -19,7 +19,7 @@ const AWAY = 140
 const SUN = 20
 const SHADOWS = { high: { range: 46, pixels: 2048 }, low: { range: 32, pixels: 1024 } }
 
-const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null; /** How dark it is indoors, 0 to 1. */ darkness: (x: number, z: number) => number } = { sun: null, fog: null, sky: null, gl: null, scene: null, darkness: () => 0 }
+const bay: { sun: DirectionalLight | null; fog: FogExp2 | null; sky: SkyMap | null; gl: WebGLRenderer | null; scene: Scene | null; /** How dark it is indoors, 0 to 1. */ darkness: (x: number, z: number) => number; mist: (hour: number) => number } = { sun: null, fog: null, sky: null, gl: null, scene: null, darkness: () => 0, mist: () => 0 }
 const now = createDaylight(), moon = new Color()
 
 /** Lights the whole bay for an hour of the day, with sharp shadows around `centre`. */
@@ -36,6 +36,7 @@ function lightBay(hour: number, centre: Readonly<Vector3>) {
   uDay.value = now.day
   uNight.value = now.night
   uEye.value = now.eye
+  bayUniforms.uMist.value = bay.mist(hour)
   // In the shade of a street the eye opens further than in the open; without this, shade is nearly black.
   if (bay.scene) bay.scene.environmentIntensity = (1 + 0.75 * now.day + 1.3 * now.night) * (1 - 0.9 * bay.darkness(centre.x, centre.z))
   if (sun) {
@@ -66,8 +67,8 @@ export function lightForDrawing(hour: number, centre: Readonly<Vector3>) {
   }
 }
 
-export function Daylight({ darkness = bay.darkness }: { darkness?: (x: number, z: number) => number }) {
-  useEffect(() => { bay.darkness = darkness }, [darkness])
+export function Daylight({ darkness = bay.darkness, mist = bay.mist }: { darkness?: (x: number, z: number) => number; /** Mist in the valley by the hour. */ mist?: (hour: number) => number }) {
+  useEffect(() => { bay.darkness = darkness; bay.mist = mist }, [darkness, mist])
   const quality = useQuality(), { range, pixels } = SHADOWS[quality], gl = useThree((state) => state.gl), scene = useThree((state) => state.scene)
   useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)) }, [quality])
   useEffect(() => {

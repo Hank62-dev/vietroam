@@ -14,6 +14,7 @@ import type { Look } from '@/shared/config/look'
 import type { Hours } from '@/shared/lib/hours'
 import type { Block, Ground, SoundMap, Spot, Vec3 } from '@/shared/lib/world'
 import type { PlantSpot } from '@/shared/nature/Copies'
+import type { Blades } from '@/shared/nature/Grass'
 import type { Stone } from '@/shared/nature/Karst'
 import type { Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -36,12 +37,16 @@ export interface Stage {
   land: Land
   blocks: Block[]
   parts: Part[]
+  /** Mist in the valley by the hour: light lost per metre at the bottom. */
+  mist?: (hour: number) => number
   /** Meshes to stand on besides the ground. */
   grounds?: () => Ground[]
   plants?: { make: () => Plant; spots: readonly PlantSpot[] }[]
   woods?: readonly Tree[][]
   /** Where blades of grass grow. */
   grass?: (x: number, z: number) => boolean
+  /** Rice and other things that grow there instead. */
+  blades?: Blades
   karst?: { near: readonly Stone[]; far: readonly Stone[] }
   tables?: readonly Table[]
   signs?: readonly Sign[]

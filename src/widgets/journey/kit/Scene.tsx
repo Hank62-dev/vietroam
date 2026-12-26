@@ -51,13 +51,13 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
   const crowd = useMemo(() => (low ? standers.filter((_, i) => i % 2 === 0) : standers), [low, standers])
   return (
     <>
-      <Daylight />
+      <Daylight mist={stage.mist} />
       <Ground land={land} />
       {karst && <Karst near={karst.near} far={karst.far} share={low ? 0.35 : 1} middle={land.plan.middle} />}
       <Parts of={parts} />
       {woods && <Woods woods={woods} share={low ? 0.5 : 1} />}
       {plants.map(({ make, spots }, i) => <Plants key={i} make={make} spots={spots} />)}
-      {!low && grass && <Grass grows={grass} height={land.height} />}
+      {!low && grass && <Grass grows={grass} height={land.height} blades={stage.blades} />}
       {tables && <><Suspense><Chairs tables={tables} /></Suspense><Meals tables={tables} /></>}
       {Old && <Old />}
       <Camp />
