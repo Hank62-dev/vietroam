@@ -3,6 +3,7 @@ export const PLACES = {
   'da-nang': async () => (await import('./da-nang')).region,
   'ha-giang': async () => (await import('./ha-giang')).region,
   'ha-noi': async () => (await import('./ha-noi')).region,
+  'ho-chi-minh': async () => (await import('./ho-chi-minh')).region,
   'da-lat': async () => (await import('./da-lat')).region,
   'buon-ma-thuot': async () => (await import('./buon-ma-thuot')).region,
   'hoi-an': async () => (await import('./hoi-an')).region,
