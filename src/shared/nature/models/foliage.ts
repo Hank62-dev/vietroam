@@ -15,20 +15,21 @@ function dice(seed: number) {
   return (from = 0, to = 1) => { state = (state * 16807) % 2147483647; return from + (state / 2147483647) * (to - from) }
 }
 
+const PLAIN: Vec3 = [1, 1, 1], /** Turns green leaves into white petals. */ BLOSSOM: Vec3 = [9, 4.6, 14]
 function sheets() {
   const positions: number[] = [], normals: number[] = [], uvs: number[] = [], colours: number[] = [], sways: number[] = [], index: number[] = []
-  const point = (p: Vector3, n: Vector3, u: number, v: number, shade: number, sway: number, warm = 0) => {
-    positions.push(p.x, p.y, p.z); normals.push(n.x, n.y, n.z); uvs.push(u, v); colours.push(shade * (1 + warm), shade, shade * (1 - warm)); sways.push(sway)
+  const point = (p: Vector3, n: Vector3, u: number, v: number, shade: number, sway: number, warm = 0, [r, g, b] = PLAIN) => {
+    positions.push(p.x, p.y, p.z); normals.push(n.x, n.y, n.z); uvs.push(u, v); colours.push(shade * (1 + warm) * r, shade * g, shade * (1 - warm) * b); sways.push(sway)
     return positions.length / 3 - 1
   }
   return {
     point, index,
     /** A flat card. `right` and `up` are half its width and height; its light comes from where `round` points away from. */
-    card(name: Card, at: Vector3, right: Vector3, up: Vector3, round: Vector3 | null, shade: number, sway: number, warm = 0) {
+    card(name: Card, at: Vector3, right: Vector3, up: Vector3, round: Vector3 | null, shade: number, sway: number, warm = 0, tint = PLAIN) {
       const { u0, u1, v0, v1 } = uvOf(name), flat = right.clone().cross(up).normalize(), corners: number[] = []
       for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
         const p = at.clone().addScaledVector(right, a).addScaledVector(up, b), n = round ? p.clone().sub(round).normalize().lerp(flat, 0.25).normalize() : flat
-        corners.push(point(p, n, a < 0 ? u0 : u1, b < 0 ? v0 : v1, shade, sway, warm))
+        corners.push(point(p, n, a < 0 ? u0 : u1, b < 0 ? v0 : v1, shade, sway, warm, tint))
       }
       const [a, b, c, d] = corners as [number, number, number, number]
       index.push(a, b, c, a, c, d)
@@ -126,6 +127,18 @@ export function bush(seed: number, blooming = false): Plant {
     const high = 1 - k / COUNT, angle = k * 2.399, flat = Math.sqrt(1 - high * high), out = new Vector3(Math.cos(angle) * flat, high, Math.sin(angle) * flat), flower = blooming && k % 3 === 0
     const [right, up] = across(out.clone().add(new Vector3(next(-0.4, 0.4), next(0, 0.4), next(-0.4, 0.4))).normalize(), next(0, 6.3), flower ? next(0.26, 0.36) : next(0.4, 0.55))
     cards.card(flower ? 'bougainvillea' : blooming ? 'hedge' : 'broad', out.multiplyScalar(flower ? 0.86 : next(0.6, 0.78)), right, up, middle, (0.45 + 0.5 * high) * next(0.88, 1.12), 0.015)
+  }
+  return { wood: null, leaves: cards.build() }
+}
+
+/** A coffee shrub, 2 m high: tiers of branches that reach out flat, with white blossom strung along them if it is `blooming`. */
+export function coffeeBush(seed: number, blooming = false): Plant {
+  const next = dice(seed), cards = sheets(), middle = new Vector3(0, 0.3, 0)
+  for (let k = 0; k < 26; k++) {
+    const high = k / 25, angle = k * 2.399 + next(-0.2, 0.2), reach = 0.82 * (1 - high) ** 0.6 + 0.1, at = new Vector3(Math.cos(angle) * reach, 0.35 + high * 1.45, Math.sin(angle) * reach)
+    const out = new Vector3(Math.cos(angle) * 0.7, 0.75, Math.sin(angle) * 0.7).normalize(), [right, up] = across(out, next(0, 6.3), next(0.4, 0.52))
+    cards.card('broad', at, right, up, middle, (0.3 + 0.26 * high) * next(0.85, 1.1), 0.015)
+    if (blooming && k < 23) { const [r, u] = across(out.clone().add(new Vector3(next(-0.3, 0.3), 0.2, next(-0.3, 0.3))).normalize(), next(0, 6.3), next(0.13, 0.21)); cards.card('broad', at.clone().addScaledVector(out, 0.1).add(new Vector3(next(-0.12, 0.12), 0.05, next(-0.12, 0.12))), r, u, middle, 1, 0.015, 0, BLOSSOM) }
   }
   return { wood: null, leaves: cards.build() }
 }
