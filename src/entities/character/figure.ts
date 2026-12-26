@@ -8,7 +8,12 @@ import { createHolding, staffOnPack, TOOL_REACH, type Holding } from './holdings
 import { BONES, PELVIS, RECORDED_HIP, type Clip } from './moves'
 
 /** Movements on the spot. Without one, people stand, walk or run, whatever their speed asks for. */
-export type Act = 'sit' | 'look' | 'table' | 'eat' | 'drink' | 'talk' | 'phone' | 'picture' | 'crouch' | 'work' | 'ride' | 'breathe' | 'swim' | 'tread' | 'snack' | 'dig' | 'chop' | 'light' | 'map' | 'row' | 'mount'
+export type Act = 'sit' | 'look' | 'table' | 'eat' | 'drink' | 'talk' | 'phone' | 'picture' | 'crouch' | 'work' | 'ride' | 'breathe' | 'swim' | 'tread' | 'snack' | 'dig' | 'chop' | 'light' | 'map' | 'row' | 'mount' | 'plant' | 'gather' | 'pour' | 'pick' | 'hang' | 'beat' | 'fish'
+/** What somebody with a rod is doing. */
+export type Angling = 'cast' | 'wait' | 'bite' | 'reel' | 'caught'
+
+/** The end of the player's fishing rod, in the world. */
+export const rodTip = new Vector3()
 
 export interface Motion {
   speed: number
@@ -26,6 +31,9 @@ export interface Motion {
   /** What is in the hands, and how many seconds ago it was taken. */
   holding?: Holding | null
   beat?: number
+  /** For someone who fishes: at what they are, and how tight the line is, 0 to 1. */
+  angling?: Angling
+  strain?: number
 }
 
 /** The hand in breaststroke, every quarter: outwards, towards the head, to the front. */
@@ -34,7 +42,7 @@ const aimAt = new Vector3(), crawling = new Vector3()
 
 const SEATED = new Set<Act>(['sit', 'look', 'table', 'eat', 'drink'])
 
-const CLIP: Partial<Record<Act, string>> = { eat: 'table', ride: 'sit', swim: 'idle', tread: 'idle', snack: 'idle', dig: 'idle', chop: 'idle', light: 'crouch', map: 'idle', row: 'sit', mount: 'sit' }
+const CLIP: Partial<Record<Act, string>> = { eat: 'table', ride: 'sit', swim: 'idle', tread: 'idle', snack: 'idle', dig: 'idle', chop: 'idle', light: 'crouch', map: 'idle', row: 'sit', mount: 'sit', plant: 'crouch', gather: 'crouch', pour: 'idle', pick: 'idle', hang: 'idle', beat: 'idle', fish: 'idle' }
 /** Only the men were recorded doing everything. The skeletons are the same. */
 const either = (moves: Map<string, Clip>, kind: 'm' | 'f', name: string) => moves.get(`${kind}-${name}`) ?? moves.get(`m-${name}`)!
 
@@ -227,7 +235,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     root,
     bones,
     /** `away` is the distance from the eye. */
-    update(delta: number, { speed, grounded, act, byHand, hands, pack, stroke = 0, crawl = 0, holding = null, beat = 0 }: Motion, away: number) {
+    update(delta: number, { speed, grounded, act, byHand, hands, pack, stroke = 0, crawl = 0, holding = null, beat = 0, angling = 'wait', strain = 0 }: Motion, away: number) {
       const level = away < NEAR || look.backpack || !levels.has('middle') ? 'near' : away < FAR ? 'middle' : 'far'
       for (const [name, mesh] of levels) { mesh.visible = name === level || mesh === cap; mesh.castShadow = away < SHADOW }
       for (const { mesh } of worn) mesh.castShadow = away < SHADOW
@@ -364,6 +372,69 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
         reach('R', aimAt.copy(low).add(want.set(0.04, 0.02, 0.06)), 1)
         thing.position.copy(top)
         thing.quaternion.setFromUnitVectors(want.set(0, 0, -1), way)
+      }
+      if (act === 'plant' || act === 'gather') {
+        // Down into the mud with both hands, a short push, and up again for the next one.
+        const round = (beat / 1.3) % 1, dip = Math.min(round / 0.42, (1 - round) / 0.4, 1), eased = dip * dip * (3 - 2 * dip), press = 0.02 * Math.sin(beat * 16) * (eased > 0.9 ? 1 : 0)
+        hold('Bip01_Spine').rotateZ(0.2 + 0.24 * eased)
+        hold('Bip01_Head').rotateZ(-0.2)
+        const at = new Vector3(0.02, 0.44 - 0.34 * eased + press, -0.52 - 0.08 * eased).multiplyScalar(size)
+        reach('R', aimAt.copy(at).add(want.set(0.05, 0.05, 0.07)), share)
+        reach('L', act === 'plant' ? aimAt.copy(at).add(want.set(-0.07, 0.04, 0.07)) : aimAt.set(-0.2, 0.42, -0.26).multiplyScalar(size), share)
+        if (thing) { thing.position.copy(at); thing.position.y -= 0.02; thing.visible = round < 0.5 }
+      }
+      if (thing && act === 'pour') {
+        const tip = Math.min(beat / 0.5, 1), sway = Math.sin(beat * 2.1)
+        hold('Bip01_Spine').rotateZ(0.12 * tip)
+        hold('Bip01_Head').rotateZ(-0.24 * tip)
+        thing.position.copy(aimAt.set(0.1 + 0.1 * sway, 1.02, -0.4).multiplyScalar(size))
+        thing.rotation.set(-0.62 * tip, -0.25 * sway, 0)
+        reach('R', aimAt.copy(thing.position).add(want.set(0.04, 0.02, 0.06)), share)
+        reach('L', aimAt.copy(thing.position).add(want.set(-0.1, -0.14, 0.08)), share)
+      }
+      if (act === 'pick') {
+        // One hand after the other goes into the leaves, and back to the bag at the belly.
+        const round = (beat / 0.86) % 2, first = round < 1, t_ = round % 1, out = Math.sin(Math.min(t_ / 0.72, 1) * Math.PI), side = first ? 'R' : 'L', way = first ? 1 : -1, high = 1.12 + 0.2 * Math.sin(Math.floor(beat / 0.86) * 2.3)
+        hold('Bip01_Spine').rotateZ(0.08 + 0.05 * out)
+        hold('Bip01_Head').rotateZ(-0.12)
+        reach(side, aimAt.set(way * 0.14, 0.94, -0.2).lerp(want.set(way * 0.16, high, -0.52), out).multiplyScalar(size), share)
+        reach(first ? 'L' : 'R', aimAt.set(-way * 0.13, 0.94, -0.2).multiplyScalar(size), share)
+      }
+      if (act === 'hang') {
+        const up = clamp(beat / 0.9, 0, 1), eased = up * up * (3 - 2 * up), fuss = beat > 0.9 ? 0.02 * Math.sin(beat * 9) : 0
+        hold('Bip01_Head').rotateZ(0.32 * eased)
+        for (const [side, way] of [['L', -1], ['R', 1]] as const) reach(side, aimAt.set(way * (0.09 + fuss), 1.02 + 0.86 * eased + fuss, -0.36).multiplyScalar(size), share)
+        if (thing) thing.position.copy(aimAt.set(0, 1.0 + 0.86 * eased + fuss, -0.38).multiplyScalar(size))
+      }
+      if (act === 'beat') {
+        // `beat` is counted from the last stroke: down at once, and slowly up again.
+        const down = beat < 0.09 ? beat / 0.09 : Math.max(1 - (beat - 0.14) / 0.45, 0), eased = down * down * (3 - 2 * down)
+        hold('Bip01_Spine').rotateZ(0.1 + 0.09 * eased)
+        hold('Bip01_Head').rotateZ(-0.16)
+        const at = new Vector3(0.24, 1.26, -0.24).lerp(want.set(0.1, 0.98, -0.44), eased).multiplyScalar(size)
+        reach('R', aimAt.copy(at).add(want.set(0.02, 0, 0.05)), share)
+        reach('L', aimAt.set(-0.17, 0.96, -0.4).multiplyScalar(size), share)
+        if (thing) { thing.position.copy(at); thing.rotation.set(0.9 - 1.5 * eased, 0.1, 0) }
+      }
+      if (thing && act === 'fish') {
+        // The angle of the rod above the ground. Straight up is a quarter turn.
+        const swing = clamp((beat - 0.55) / 0.22, 0, 1), back = clamp(beat / 0.5, 0, 1), wound = beat * 7
+        const angle = angling === 'cast' ? 0.45 + 1.75 * back * back * (3 - 2 * back) * (1 - swing) : angling === 'bite' ? 0.34 + 0.07 * Math.sin(beat * 21) : angling === 'reel' ? 0.72 + 0.35 * strain + 0.03 * Math.sin(beat * 13) * strain : angling === 'caught' ? 0.72 + 0.55 * Math.min(beat / 0.5, 1) : 0.4 + 0.012 * Math.sin(beat * 1.3)
+        const pull = angling === 'reel' ? 0.1 + 0.16 * strain : 0
+        hold('Bip01_Spine').rotateZ(0.04 - pull)
+        for (const side of ['L', 'R']) hold(`Bip01_${side}_Calf`).rotateZ(-pull * 0.5)
+        const grip = new Vector3(0.1, 1.02 + 0.06 * Math.min(angle, 1), -0.32).multiplyScalar(size), way = new Vector3(0, Math.sin(angle), -Math.cos(angle))
+        thing.position.copy(grip)
+        thing.quaternion.setFromUnitVectors(want.set(0, 0, -1), way)
+        reach('R', aimAt.copy(grip).addScaledVector(way, -0.06).add(want.set(0.03, 0, 0.05)), share)
+        reach('L', angling === 'reel' ? aimAt.copy(grip).add(want.set(-0.07, -0.05 + 0.045 * Math.sin(wound), -0.06 + 0.045 * Math.cos(wound))) : aimAt.copy(grip).addScaledVector(way, 0.16).add(want.set(-0.04, -0.03, 0.04)), share)
+        root.localToWorld(rodTip.copy(grip).addScaledVector(way, TOOL_REACH.rod))
+      }
+      if (thing && !act && holding === 'parcel') {
+        const at = new Vector3(0, 1.0, -0.37).multiplyScalar(size)
+        thing.position.copy(at)
+        thing.rotation.set(0, 0, 0)
+        for (const [side, way] of [['L', -1], ['R', 1]] as const) reach(side, aimAt.copy(at).add(want.set(way * 0.17, 0.02, 0.08)), 1)
       }
       if (hands) { reach('L', hands.left, 1); reach('R', hands.right, 1) }
       }

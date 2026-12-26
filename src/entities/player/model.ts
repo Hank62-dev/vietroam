@@ -4,7 +4,20 @@ import type { Vec3 } from '@/shared/lib/world'
 import type { Seat } from './seat'
 
 /** Something done on the spot with a thing in the hands. */
-export interface Deed { act: 'snack' | 'dig' | 'chop' | 'light' | 'map'; holding: string; seconds: number; spent: number; onDone: () => void }
+export interface Deed {
+  act: 'snack' | 'dig' | 'chop' | 'light' | 'map' | 'plant' | 'gather' | 'pour' | 'pick' | 'hang' | 'beat' | 'fish'
+  holding: string | null
+  seconds: number
+  spent: number
+  onDone: () => void
+  /** What the player turns to, and how far away from it they stand. */
+  at?: { x: number; z: number; reach: number }
+  /** Seconds since the last stroke, for what is done stroke by stroke. */
+  beat?: number
+  /** What somebody with a rod is at, and how tight the line is. */
+  angling?: 'cast' | 'wait' | 'bite' | 'reel' | 'caught'
+  strain?: number
+}
 
 /** How a passenger sits, when it is not simply standing in a cabin. */
 export interface Perch {
@@ -33,6 +46,8 @@ export const playerView = {
   /** In a round basket boat. */
   rowing: false,
   deed: null as Deed | null,
+  /** Carried in the arms while walking. */
+  load: null as string | null,
   /** Runs faster until then, by the game's clock. */
   freshUntil: 0,
   /** In deep water: how much air is left, 1 to 0, and whether the head is under the surface. Null on land. */

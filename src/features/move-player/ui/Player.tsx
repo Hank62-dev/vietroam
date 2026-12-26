@@ -154,13 +154,15 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     motion.current.act = pose?.seated ? (playerView.seat?.mealId ? (mode === 'tasting' ? 'eat' : 'table') : 'look') : null
     motion.current.byHand = BY_HAND.has(playerView.seat?.mealId ?? '')
     const { deed } = playerView
-    motion.current.holding = null
+    motion.current.holding = playerView.load && !riding && !carrier && !pose && !walker.swimming ? (playerView.load as Holding) : null
     if (deed && (riding || carrier || pose || walker.swimming)) playerView.deed = null
     else if (deed) {
       deed.spent += gameClock.delta
       motion.current.act = deed.act
-      motion.current.beat = deed.spent
-      motion.current.holding = deed.holding as Holding
+      motion.current.beat = deed.beat ?? deed.spent
+      motion.current.holding = deed.holding as Holding | null
+      motion.current.angling = deed.angling
+      motion.current.strain = deed.strain
       if (deed.spent >= deed.seconds) { playerView.deed = null; deed.onDone() }
     }
     if (riding) {
@@ -182,6 +184,12 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         const push = playerView.rowing ? 1.5 : !walker.swimming && move.run && gameClock.elapsed < playerView.freshUntil ? 1.22 : 1
         walker.step({ x: x * push, z: z * push, run: move.run, jump: walking && controls.jump, dive: walking && !playerView.rowing && controls.held.has('dive'), rise: walking && controls.held.has('jump') }, gameClock.delta)
         if (obstacles.length > 0) stepAside(world, walker.feet, obstacles)
+        // A step closer or back, until the hands reach what there is to do.
+        const work = playerView.deed?.at
+        if (work) {
+          const dx = work.x - walker.feet[0], dz = work.z - walker.feet[2], away = Math.hypot(dx, dz) || 1, step = clamp(away - work.reach, -1.4 * gameClock.delta, 1.4 * gameClock.delta)
+          if (Math.abs(step) > 0.002) world.move(walker.feet, [(dx / away) * step, 0, (dz / away) * step])
+        }
       }
     }
     // Whatever moves reports again until the next frame.
@@ -224,7 +232,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     state.smoothY = carrier ? py : state.smoothY + (py - state.smoothY) * easeShare(riding ? 11 : walker.grounded ? 14 : 40, delta)
 
     if (avatar.current) {
-      const towards = partner ? [partner[0] - px, partner[2] - pz] : [x, z]
+      const towards = partner ? [partner[0] - px, partner[2] - pz] : playerView.deed?.at ? [playerView.deed.at.x - px, playerView.deed.at.z - pz] : [x, z]
       if (pose) state.facing = pose.yaw
       else if (perch) state.facing = perch.yaw
       else if (riding) state.facing = bike.yaw
