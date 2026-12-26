@@ -10,6 +10,7 @@ import * as made from './layout'
 import { DRAGON_HALF, dragonBoat } from './models'
 import { BridgeLights } from './BridgeLights'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 
 const here = { destinationId: 'hue', provinceId: 'hue' }, { offShore } = land, UP = CITY + 0.06
 const tree = () => shadeTree(9), temple = () => frangipani(6), shrub = () => bush(3), flowers = () => bush(12, true)
@@ -74,7 +75,7 @@ export const PLAN: PlacePlan = {
     { id: 'bo-nam', name: t('Bờ nam sông Hương'), position: [4, UP, 47], yaw: 0 }, { id: 'ngo-mon', name: t('Trước Ngọ Môn'), position: [0, UP, -101], yaw: 0 }, { id: 'lau-ngu-phung', name: t('Trên lầu Ngũ Phụng'), position: [-9.4, made.TOP, made.NOON[2] + 11], yaw: Math.PI },
     { id: 'giua-cau', name: t('Giữa cầu Trường Tiền'), position: [BRIDGE_X - 4, DECK + 0.05, 4], yaw: Math.PI / 2 }, { id: 'thien-mu', name: t('Sân chùa Thiên Mụ'), position: [HILL.x + 5.6, HILL.y + 0.05, -65], yaw: 0.4 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'bun-bo', name: t('Bún bò Huế'), description: t('Sợi bún tròn, bắp bò, giò lợn, chan nước dùng đỏ au thơm mùi sả và mắm ruốc. Người Huế ăn cay thật, nên cứ thử nước trước rồi hãy thêm ớt.'),
@@ -108,6 +109,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Tối con ra đây, nghe người ta hò trên sông. Nghe xong rồi hãy đi, đừng vội hỉ.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'o-lan', name: t('O Lan'), position: [made.COUNTERS.bo[0], UP, made.COUNTERS.bo[2] + 1.1], yaw: 0, look: { body: 'female-adult-03', shirt: '#a8425a', tan: 0.4 } }, { id: 'o-be', name: t('O Bê'), position: [made.COUNTERS.hen[0], UP, made.COUNTERS.hen[2] + 1.1], yaw: 0, look: { body: 'female-adult-09', shirt: '#3f7a6a', tan: 0.5 } },
     { id: 'chu-tam', name: t('Chú Tâm'), position: [made.STALL[0], UP, made.STALL[2] - 1.1], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#4a6a9a', tan: 0.5 }, lines: () => [them(t('Sáu vài mười hai nhịp, em đếm đủ chưa? Tối đèn cầu đổi màu, đếm lại còn khó hơn.'))] },
   ],

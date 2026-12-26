@@ -7,6 +7,7 @@ import type { Npc } from '@/entities/npc'
 import type { Seat, Travel } from '@/entities/player'
 import type { Quest } from '@/entities/quest'
 import type { Sketch } from '@/entities/sketch'
+import type { Task } from '@/entities/task'
 import type { RidePanel } from '@/features/ride-cable-car'
 import { PLACES } from '@/widgets/journey'
 import { DESTINATIONS } from '@/shared/config/destinations'
@@ -26,6 +27,8 @@ export interface Region {
   spots: Spot[]
   landmarks: Landmark[]
   sketches: Sketch[]
+  /** Whom to help before each of them can be found. */
+  tasks: Task[]
   foods: Food[]
   people: Npc[]
   quest: Quest

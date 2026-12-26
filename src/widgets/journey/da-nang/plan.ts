@@ -12,6 +12,7 @@ import { CITY, DECK, FAR, land, NEAR, sandy, shoreZ, TERRACE } from './land'
 import * as made from './layout'
 import { TOUR_HALF, tourBoat } from './models'
 import { SIGNS } from './signs'
+import { TASKS } from './tasks'
 
 const here = { destinationId: 'da-nang', provinceId: 'da-nang' }, UP = CITY + 0.06, { onBeach } = made
 const tree = () => shadeTree(4), temple = () => frangipani(6), shrub = () => bush(3), flowers = () => bush(12, true)
@@ -81,7 +82,7 @@ export const PLAN: PlacePlan = {
     { id: 'bach-dang', name: t('Bờ sông Bạch Đằng'), position: [-34, UP, 71], yaw: -0.6 }, { id: 'my-khe', name: t('Bãi biển Mỹ Khê'), position: onBeach(-38, -129), yaw: 0.6 }, { id: 'ngu-hanh-son', name: t('Chân núi Ngũ Hành Sơn'), position: [112, UP, -40], yaw: 0 },
     { id: 'thuy-son', name: t('Sân chùa trên núi'), position: [TERRACE.x - 1, TERRACE.y + 0.06, -72], yaw: Math.PI * 0.9 }, { id: 'giua-cau', name: t('Trên Cầu Rồng'), position: [-8.1, DECK + 0.1, 22], yaw: Math.PI / 2 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'mi-quang', name: t('Mì Quảng'), description: t('Sợi mì gạo bản rộng chừng một phân, chan rất ít nước, ăn với gà, tôm, thịt hay cá, thêm đậu phộng, rau sống và bánh tráng nướng. Tri thức nấu mì Quảng là di sản phi vật thể quốc gia từ tháng 8 năm 2024.'),

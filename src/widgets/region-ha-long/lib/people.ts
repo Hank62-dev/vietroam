@@ -1,8 +1,9 @@
 import type { Line, Npc } from '@/entities/npc'
+import { hintsFor } from '@/entities/task'
 import type { SaveData } from '@/shared/config/save'
 import { t } from '@/shared/i18n'
 import { PIER, STALL, VILLAGE } from './layout'
-import { SKETCHES } from './sketches'
+import { HELPERS, TASKS } from './tasks'
 
 export const GUIDE_ID = 'chu-hai'
 
@@ -15,8 +16,8 @@ const HINTS: Record<string, string> = {
 }
 
 /** The boatman whose father once took grandfather around the bay. All of it is fiction. */
-function guideLines({ metNpcIds, completedSketchIds, stampIds }: SaveData): Line[] {
-  const missing = SKETCHES.filter(({ id }) => !completedSketchIds.includes(id)).map(({ id }) => HINTS[id]!)
+function guideLines(save: SaveData): Line[] {
+  const { metNpcIds, stampIds } = save, missing = hintsFor(HINTS, TASKS, save)
   if (stampIds.includes('ha-long')) return [them(t('Vịnh này mỗi ngày một khác. Hôm nào sương xuống, cháu quay lại, chú chở đi không lấy tiền.'))]
   if (!metNpcIds.includes(GUIDE_ID)) return [
     them(t('Lên thuyền không cháu? Ơ, cuốn sổ kia trông quen quá.')),
@@ -38,6 +39,7 @@ function guideLines({ metNpcIds, completedSketchIds, stampIds }: SaveData): Line
 }
 
 export const PEOPLE: Npc[] = [
+  ...HELPERS,
   { id: GUIDE_ID, name: t('Chú Hải'), position: [PIER.x + 2.7, PIER.y, PIER.to - 0.6], yaw: 2.4, look: { body: 'male-adult-09', shirt: '#2f5d62', trousers: '#3a3f45', tan: 0.9, hat: true }, lines: guideLines },
   { id: 'co-tham', name: t('Cô Thắm'), position: [VILLAGE.x + 3.4, VILLAGE.y, VILLAGE.z - 4], yaw: Math.PI, look: { body: 'female-adult-09', shirt: '#b8606a', tan: 0.7 } },
   { id: 'anh-vinh', name: t('Anh Vinh'), position: [VILLAGE.x + 6.4, VILLAGE.y, VILLAGE.z - 4], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#d8d2c2', tan: 0.8 } },

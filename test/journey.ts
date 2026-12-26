@@ -63,6 +63,17 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
       expect(feet[0]).toBeLessThanOrEqual(edge!.x[1])
       expect(world.atEdge(feet[0], feet[2])).toBe(true)
     })
+    it.each(region.tasks)('has room for the work at “$title”', ({ at, craft, yaw = 0, giverId }) => {
+      expect(region.people.find(({ id }) => id === giverId)?.lines, giverId).toBeDefined()
+      for (const [i, spot] of at.entries()) {
+        const name = `place ${i + 1} at ${spot.map((v) => v.toFixed(1))}`, walker = settle(spot), drawn = walker.feet[1] + world.lift(walker.feet)
+        expect(walker.grounded, name).toBe(true)
+        expect(Math.hypot(walker.feet[0] - spot[0], walker.feet[2] - spot[2]), `${name}: pushed aside`).toBeLessThan(0.15)
+        expect(Math.abs(drawn - spot[1]), `${name}: stands at ${drawn.toFixed(2)}`).toBeLessThan(0.12)
+        if (craft === 'fish') { for (const far of [3, 6, 8.5]) expect(stage.land.offShore(spot[0] - Math.sin(yaw) * far, spot[2] - Math.cos(yaw) * far), `${name}: water ${far} m ahead`).toBeGreaterThan(0.3); expect(world.sightDistance([spot[0], spot[1] + 1.4, spot[2]], [-Math.sin(yaw), -0.12, -Math.cos(yaw)], 8.5), `${name}: a clear cast`).toBeGreaterThan(8.4) }
+        else expect(Array.from({ length: 8 }, (_, k) => { const near = settle([spot[0] + Math.sin(k * 0.785) * 0.9, spot[1], spot[2] + Math.cos(k * 0.785) * 0.9], 20); return near.grounded && !near.swimming && Math.abs(near.feet[1] - walker.feet[1]) < 0.35 && Math.hypot(near.feet[0] - spot[0], near.feet[2] - spot[2]) < 1.2 }).filter(Boolean).length, `${name}: room around it`).toBeGreaterThan(3)
+      }
+    }, 60_000)
     it.each(routes)('leads %s', (_, from, points, end) => { const walker = createWalker(world, from); follow(walker, points); if (end !== undefined) expect(walker.feet[1]).toBeCloseTo(end, 0) }, 60_000)
     it('has everything one can use within reach', () => {
       for (const { id, position, radius } of [...counters, ...region.targets.filter(({ id }) => /^(talk|board)-/.test(id))]) {

@@ -11,6 +11,7 @@ import { CAROUSEL, inPark, WHEEL_AT } from './park'
 import { GUIDE_ID, PEOPLE } from './people'
 import { BENCH_SEATS, MEAL_SEATS } from './seats'
 import { SKETCHES, sketchSpot } from './sketches'
+import { TASKS } from './tasks'
 import { ISLAND, islandHeight, TOWN } from './terrain'
 import { swellAt } from '@/shared/nature/lib/swell'
 import { BAR_COUNTER, CAFE_COUNTER } from './venues'
@@ -43,7 +44,7 @@ export const nhaTrangData = {
   },
   /** In over the bay, past the wooden boats and the palms, and down behind An. */
   arrival: { seconds: 24, path: [[[-230, 66, -190], [30, 2, 10]], [[-120, 46, -140], [70, 6, 0]], [[-22, 30, -84], [96, 8, -10]], [[40, 19, -34], [120, 10, -160]], [[46, 11, 22], [44, 8, -260]], [[12, 5, 33], [8, 6, -160]]] as [Vec3, Vec3][] },
-  spots: SPOTS, landmarks: LANDMARKS, sketches: SKETCHES, foods: FOODS, people: PEOPLE,
+  spots: SPOTS, landmarks: LANDMARKS, sketches: SKETCHES, tasks: TASKS, foods: FOODS, people: PEOPLE,
   cable: { platforms: PLATFORMS },
   quest: { destinationId: 'nha-trang', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
   /** Things that can be used from the start. */

@@ -7,6 +7,7 @@ import type { Landmark } from '@/entities/landmark'
 import type { Line, Npc } from '@/entities/npc'
 import type { Seat } from '@/entities/player'
 import type { Sketch } from '@/entities/sketch'
+import type { Task } from '@/entities/task'
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
@@ -100,6 +101,8 @@ export interface PlacePlan {
   /** Where the board of each landmark stands. */
   boards: Record<string, { at: Vec3; turn: number }>
   sketches: Sketch[]
+  /** Whom to help before each of them can be found. */
+  tasks?: Task[]
   foods: Food[]
   /** Stalls, shops and whatever else can be used. */
   counters: Interactable[]

@@ -8,6 +8,7 @@ import { counter, from, me, them } from '../kit/region'
 import { BEACH, FAR, KNOLL, land, LANDING, LOOKOUT, NEAR, riverX, roadX, YARD } from './land'
 import * as made from './layout'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 
 const here = { destinationId: 'ha-giang', provinceId: 'tuyen-quang' }, { offShore } = land, TOP = 64, EDGE: [number, number, number] = [LOOKOUT.x + 5.8, TOP + 0.02, -20]
 const tree = () => shadeTree(5), shrub = () => bush(6), ferns = () => fern(3)
@@ -71,7 +72,7 @@ export const PLAN: PlacePlan = {
     { id: 'dung-chan', name: t('Chỗ dừng chân trên đèo'), position: [LOOKOUT.x - 2, TOP + 0.02, -20], yaw: -Math.PI / 2 }, { id: 'xom', name: t('Xóm trên đèo'), position: [YARD.x + 7, TOP, -22], yaw: Math.PI / 2 }, { id: 'loi-xuong', name: t('Lối xuống sông'), position: [roadX(58) + 1, TOP + 1.6, 57], yaw: -Math.PI / 2 },
     { id: 'ben-nho-que', name: t('Bến thuyền Nho Quế'), position: [LANDING.x - 1, LANDING.y, 100], yaw: -Math.PI / 2 }, { id: 'mom-da', name: t('Mỏm đá trên đèo'), position: [KNOLL[0], KNOLL[1], KNOLL[2] - 1], yaw: 0 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'chao-au-tau', name: t('Cháo ấu tẩu'), description: t('Cháo nấu từ gạo nương với chân giò và củ ấu tẩu. Củ này có độc, phải ngâm nước vo gạo rồi ninh bốn, năm tiếng mới ăn được, nên chỉ ăn ở chỗ người ta biết nấu. Vị hơi đắng, người ở đây hay ăn buổi tối.'),
@@ -105,6 +106,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Mùa hoa tam giác mạch, từ tháng Mười, cháu lên lại nhé. Ruộng đá mà hồng cả lên.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'chi-my', name: t('Chị Mỷ'), position: [made.COUNTERS.chao[0] - 1.6, TOP + 0.3, made.COUNTERS.chao[2]], yaw: -Math.PI / 2, look: { body: 'female-adult-03', shirt: '#8a2f5a', trousers: '#23283a', tan: 0.55 } }, { id: 'bac-pao', name: t('Bác Páo'), position: [made.COUNTERS.co[0] - 1.6, TOP, made.COUNTERS.co[2]], yaw: -Math.PI / 2, look: { body: 'male-adult-09', shirt: '#1f2433', trousers: '#1f2229', tan: 0.7 } },
     { id: 'em-dinh', name: t('Dính'), position: [made.STALL[0] - 0.95, TOP, made.STALL[2]], yaw: -Math.PI / 2, look: { body: 'female-adult-09', shirt: '#3f6a8a', trousers: '#23283a', tan: 0.55 }, lines: () => [them(t('Bạn đi từ xa tới à? Chạy xe trên đèo nhớ đi sát vào vách, nhường bên vực cho gió.'))] },
   ],

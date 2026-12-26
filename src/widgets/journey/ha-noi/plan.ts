@@ -7,6 +7,7 @@ import { counter, from, me, them } from '../kit/region'
 import { CITY, JADE, land, onLawn, TURTLE } from './land'
 import * as made from './layout'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 
 const here = { destinationId: 'ha-noi', provinceId: 'ha-noi' }, { offShore } = land, UP = CITY + 0.05
 const tree = () => shadeTree(3), shrub = () => bush(4), flowers = () => bush(9, true)
@@ -73,7 +74,7 @@ export const PLAN: PlacePlan = {
     { id: 'bo-ho', name: t('Bờ hồ Hoàn Kiếm'), position: [-53, UP, 48.6], yaw: -Math.PI / 2 }, { id: 'cau-the-huc', name: t('Cầu Thê Húc'), position: [60, UP, -57], yaw: Math.PI / 2 }, { id: 'den-ngoc-son', name: t('Đền Ngọc Sơn'), position: [JADE.x - 2, CITY, JADE.z + 3.2], yaw: 0 },
     { id: 'pho-co-spot', name: t('Phố cổ'), position: [-6, UP, -146], yaw: 0 }, { id: 'van-mieu-cong', name: t('Cổng Văn Miếu'), position: [px, UP, 70], yaw: 0 }, { id: 'gieng', name: t('Giếng Thiên Quang'), position: [px, UP, 13], yaw: Math.PI },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'pho-bo', name: t('Phở bò'), description: t('Bánh phở mềm, thịt bò thái mỏng, nước dùng ninh từ xương. Chưa ai chắc phở ra đời từ món nào, nhưng những người gánh phở từ Nam Định lên đã góp phần làm nên phở Hà Nội. Năm 2024 phở Hà Nội thành di sản văn hóa phi vật thể quốc gia.'),
@@ -109,6 +110,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Rảnh thì ra ngồi với cô. Hồ này ngồi cả đời chưa chán.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'bac-vinh', name: t('Bác Vinh'), position: [made.COUNTERS.pho[0], UP, made.COUNTERS.pho[2] - 1.12], yaw: Math.PI, look: { body: 'male-adult-09', shirt: '#e8e4da', tan: 0.4 } }, { id: 'chi-thoa', name: t('Chị Thoa'), position: [made.COUNTERS.cha[0], UP, made.COUNTERS.cha[2] - 1.12], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#b8606a', tan: 0.4 } }, { id: 'anh-dung', name: t('Anh Dũng'), position: [made.EGG[0], UP, made.EGG[2] - 0.75], yaw: Math.PI, look: { body: 'male-adult-01', shirt: '#4f6a5a', tan: 0.35 } },
     {
       id: 'ong-do-tuong', name: t('Ông đồ Tường'), position: [made.INK[0], CITY, made.INK[2] - 0.58], yaw: Math.PI, look: { body: 'male-adult-14', shirt: '#22262b', trousers: '#e8e4da', tan: 0.35 },

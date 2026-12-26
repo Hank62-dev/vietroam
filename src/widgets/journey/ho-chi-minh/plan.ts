@@ -10,6 +10,7 @@ import { CITY, land } from './land'
 import * as made from './layout'
 import { barge, WATERBUS_HALF, waterbus } from './models'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 
 const here = { destinationId: 'ho-chi-minh', provinceId: 'ho-chi-minh' }, { offShore } = land, Y = CITY, UP = Y + 0.06, S = Math.PI
 const tree = () => shadeTree(5), plumeria = () => frangipani(4), blooms = () => bush(6, true)
@@ -85,7 +86,7 @@ export const PLAN: PlacePlan = {
     { id: 'cho-ben-thanh', name: t('Chợ Bến Thành'), position: [-48, UP, 88], yaw: S / 2 }, { id: 'nguyen-hue', name: t('Phố đi bộ Nguyễn Huệ'), position: [-6, UP, 4], yaw: S / 2 }, { id: 'nha-tho', name: t('Nhà thờ Đức Bà và Bưu điện'), position: [-80.4, UP, -72], yaw: 1.2 },
     { id: 'hem', name: t('Trong hẻm'), position: [12, UP, -38], yaw: -S / 2 }, { id: 'bach-dang', name: t('Bến Bạch Đằng'), position: [94, UP, 4], yaw: -S / 2 }, { id: 'nha-rong', name: t('Bến Nhà Rồng'), position: [93, UP, 146], yaw: 2 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'com-tam', name: t('Cơm tấm sườn bì chả'), description: t('Tấm là hạt gạo bể, hồi xưa là phần của nhà nghèo. Giờ thành món Sài Gòn ai cũng ăn, sáng trưa chiều tối đều có: sườn nướng than, bì trộn thính, chả trứng hấp, mỡ hành, chan nước mắm chua ngọt.'),
@@ -127,6 +128,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Đói chưa? Vô hẻm sau đường Nguyễn Huệ ấy, đêm nghe lóc cóc là có hủ tiếu.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'ong-ba-vot', name: t('Ông Ba Vợt'), position: [made.COUNTERS.vot[0], UP, made.COUNTERS.vot[2] + 1.1], yaw: 0, look: { body: 'male-adult-14', shirt: '#d9d4c6', tan: 0.45 } }, { id: 'chi-tam-com', name: t('Chị Tư Cơm'), position: [made.COUNTERS.tam[0], UP, made.COUNTERS.tam[2] + 1.1], yaw: 0, look: { body: 'female-adult-09', shirt: '#c9607a', tan: 0.35 } }, { id: 'anh-go', name: t('Anh Út Gõ'), position: [made.COUNTERS.hutieu[0], UP, made.COUNTERS.hutieu[2] + 1.1], yaw: 0, look: { body: 'male-adult-01', shirt: '#3f5a6a', tan: 0.5 } }, { id: 'co-nam', name: t('Cô Năm'), position: [made.STALL[0], UP, made.STALL[2] + 1.1], yaw: 0, look: { body: 'female-adult-03', shirt: '#e0a032', tan: 0.35 } },
     { id: 'bac-tai', name: t('Bác Tài'), position: [-46.4, UP, 102.6], yaw: -S / 2, look: { body: 'male-adult-09', shirt: '#6a7a8a', trousers: '#3a3a32', tan: 0.6, hat: true }, lines: () => [them(t('Hồi trước xích lô chạy đầy đường. Giờ còn chở khách đi coi phố thôi, mà chậm vậy mới coi được.')), them(t('Muốn đi nhanh thì lấy xe máy. Nhớ nhường người ta, ở đây ai cũng tưởng mình đang trễ giờ.'))] },
     { id: 'chu-buyt', name: t('Chú Bảy'), position: [98, UP, -9.6], yaw: S / 2, look: { body: 'male-adult-14', shirt: '#1f5f94', trousers: '#22282b', tan: 0.45 }, lines: () => [them(t('Buýt sông đó con. Bước lên là đi, vòng ngoài sông coi mấy tòa nhà rồi ghé Nhà Rồng.')), them(t('Chiều tối đi là đẹp nhất, hai bên lên đèn hết.'))] },

@@ -8,6 +8,7 @@ import { counter, from, me, them } from '../kit/region'
 import { BRIDGE, BRIDGE_Y, land, SUMMIT, terraceGround, VIEW } from './land'
 import * as made from './layout'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 import { Wheel } from './Wheel'
 
 const here = { destinationId: 'sa-pa', provinceId: 'lao-cai' }, { offShore } = land, UP = VIEW.y + 0.02
@@ -72,7 +73,7 @@ export const PLAN: PlacePlan = {
     { id: 'dau-ban', name: t('Đầu bản'), position: [2, UP, 86], yaw: 0 }, { id: 'cau-treo', name: t('Cầu treo qua suối'), position: [4, BRIDGE_Y + 0.02, BRIDGE[0] + 0.8], yaw: 0 }, { id: 'dinh-ruong', name: t('Trên đỉnh ruộng'), position: [SUMMIT.x, SUMMIT.y, SUMMIT.z + 1.5], yaw: Math.PI },
     { id: 'quang-truong', name: t('Quảng trường nhà thờ'), position: [10, 30.05, 122], yaw: Math.PI },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'com-lam', name: t('Cơm lam, thịt nướng'), description: t('Gạo nếp cho vào ống tre rồi nướng trên than. Ngày trước người ta làm sẵn để mang theo những chuyến đi dài. Bóc lớp tre, chấm muối vừng, ăn kèm thịt lợn nướng.'),
@@ -106,6 +107,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Tháng Chín lúa chín hết, vàng từ suối lên tới rừng. Nhớ lên nhé.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'anh-pho', name: t('Anh Phó'), position: [made.COUNTERS.lam[0] - 1, 30.02, made.COUNTERS.lam[2]], yaw: -Math.PI / 2, look: { body: 'male-adult-09', shirt: '#2a3350', trousers: '#1f2229', tan: 0.6 } }, { id: 'chi-lien', name: t('Chị Liên'), position: [made.COUNTERS.hoi[0] + 1, 30.02, made.COUNTERS.hoi[2]], yaw: Math.PI / 2, look: { body: 'female-adult-03', shirt: '#7a4a5a', tan: 0.4 } },
     { id: 'chi-may', name: t('Chị Mẩy'), position: [made.STALLS[0]![0], 30.02, made.STALLS[0]![2] - 1], yaw: Math.PI, look: { body: 'female-adult-03', shirt: '#a8322a', trousers: '#1b2238', tan: 0.5 }, lines: () => [them(t('Người Dao mình thêu mặt trái mà hoa hiện mặt phải. Em nhìn kỹ xem có tin không?'))] },
   ],

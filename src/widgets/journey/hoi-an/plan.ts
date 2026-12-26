@@ -9,6 +9,7 @@ import { DriftingLights } from './DriftingLights'
 import { CITY, COVERED, inDelta, ISLET, land, MAIN_STREET } from './land'
 import * as made from './layout'
 import { SIGNS } from './signs'
+import { TASKS } from './tasks'
 
 const here = { destinationId: 'hoi-an', provinceId: 'da-nang' }, { offShore } = land, UP = CITY + 0.06, LOW = ISLET.y + 0.06
 const tree = () => shadeTree(4), shrub = () => bush(3), flowers = () => bush(12, true), nipa = () => nipaPalm(7), greenGhe = () => ghe('#2f6d6a')
@@ -78,7 +79,7 @@ export const PLAN: PlacePlan = {
     { id: 'bach-dang', name: t('Bờ sông Hoài'), position: [10, UP, -25.4], yaw: 1.7 }, { id: 'chua-cau', name: t('Trước Chùa Cầu'), position: [-63, UP, MAIN_STREET], yaw: Math.PI / 2 }, { id: 'tran-phu', name: t('Đường Trần Phú'), position: [2, UP, MAIN_STREET], yaw: Math.PI / 2 },
     { id: 'an-hoi', name: t('Trên cầu An Hội'), position: [-30, 3.95, 3], yaw: 0.6 }, { id: 'phuc-kien', name: t('Sân hội quán Phúc Kiến'), position: [26, UP, -68], yaw: 0 }, { id: 'rung-dua', name: t('Rừng dừa Cẩm Thanh'), position: [145, LOW, 24], yaw: 0 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'cao-lau', name: t('Cao lầu'), description: t('Sợi mì gạo dày, màu nâu nhạt vì gạo ngâm nước tro. Chan rất ít nước, ăn với xá xíu, tóp mỡ hoặc da heo giòn và rau Trà Quế. Người ta kể mì phải làm bằng nước giếng Bá Lễ mới đúng.'),

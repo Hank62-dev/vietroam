@@ -10,6 +10,7 @@ import * as made from './layout'
 import { engine, swan, wagon } from './models'
 import { Petals } from './Petals'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 import { Steam } from './Steam'
 
 const here = { destinationId: 'da-lat', provinceId: 'lam-dong' }, { offShore } = land, M = MARKET.y + 0.06, S = Math.PI
@@ -87,7 +88,7 @@ export const PLAN: PlacePlan = {
     { id: 'cho', name: t('Trước chợ Đà Lạt'), position: [-112, M, -52.8], yaw: 0.9 }, { id: 'hoa-binh', name: t('Khu Hòa Bình'), position: [-108, UPTOWN.y + 0.06, -101], yaw: 0.6 }, { id: 'doi-thong', name: t('Đồi thông nhìn xuống hồ'), position: [LOOKOUT.x, LOOKOUT.y + 0.05, LOOKOUT.z], yaw: 0.4 },
     { id: 'ga', name: t('Ga Đà Lạt'), position: [115, STATION.y + 0.06, 22], yaw: -S / 2 }, { id: 'nha-tho', name: t('Nhà thờ Con Gà'), position: [-62, CHURCH.y + 0.06, 77.4], yaw: S }, { id: 'vuon-hoa', name: t('Vườn hoa'), position: [40, GARDEN.y + 0.06, -68.6], yaw: 0.2 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'sua-dau-nanh', name: t('Sữa đậu nành nóng'), description: t('Đậu nành xay, nấu sôi, uống nóng với chút đường hay sữa đặc. Trời đêm se lạnh, cầm ly sữa ấm tay, ăn kèm bánh su kem.'),
@@ -129,6 +130,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Quàng khăn vô chưa? Tàu đi Trại Mát còn chuyến đó, ngồi bên trái ngó vườn hoa đẹp lắm.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'di-tam', name: t('Dì Tám'), position: [made.COUNTERS.sua[0], M, made.COUNTERS.sua[2] + 1.1], yaw: 0, look: { body: 'female-adult-12', shirt: '#4a6a7a', tan: 0.35 } }, { id: 'chi-suong', name: t('Chị Sương'), position: [made.COUNTERS.can[0], M, made.COUNTERS.can[2] + 1.2], yaw: 0, look: { body: 'female-adult-03', shirt: '#7a4a6a', tan: 0.3 } }, { id: 'anh-lam', name: t('Anh Lâm'), position: [made.COUNTERS.trang[0], M, made.COUNTERS.trang[2] + 1.2], yaw: 0, look: { body: 'male-adult-09', shirt: '#3a5a4a', tan: 0.4 } }, { id: 'anh-tho', name: t('Anh Thọ'), position: [made.STALL[0], M, made.STALL[2] - 1.2], yaw: S, look: { body: 'male-adult-01', shirt: '#5a4a3a', tan: 0.4 } },
     { id: 'bac-ga', name: t('Bác Chuông'), position: [123.6, STATION.y + 0.06, 19], yaw: S / 2, look: { body: 'male-adult-14', shirt: '#2c3e55', trousers: '#2c3e55', tan: 0.4 }, lines: () => [them(t('Ba tui gác ga này. Hồi hết tàu, sáng nào ông cũng quét sân, nói lỡ bữa nào có tàu về.')), them(t('Giờ có tàu rồi đó. Đi xuyên qua sảnh, ra sân ga là lên được, chạy tới Trại Mát rồi quay về.'))] },
     { id: 'chu-vuon', name: t('Chú Đông'), position: [47.6, GARDEN.y + 0.03, -70.4], yaw: S, look: { body: 'male-adult-14', shirt: '#6a7a4a', trousers: '#3a3a32', tan: 0.55, hat: true }, lines: () => [them(t('Mấy luống tím xanh kia là cẩm tú cầu. Đất chua thì ra bông xanh, bớt chua thì ngả hồng.')), them(t('Nhà vòm che mưa thôi, chứ hoa đẹp là nhờ trời lạnh.'))] },

@@ -10,6 +10,7 @@ import { bush, fern, frangipani, shadeTree } from '@/shared/nature/models/foliag
 import { insideTunnel } from '@/shared/nature/models/tunnel'
 import { Caves } from './Caves'
 import { SIGNS } from './signs'
+import { HELPERS, TASKS } from './tasks'
 
 const tree = () => shadeTree(3), temple = () => frangipani(2), shrub = () => bush(4), ferns = () => fern(7)
 const here = { destinationId: 'trang-an', provinceId: 'ninh-binh' }, { height, offShore } = land, FLAT = 1.96
@@ -76,7 +77,7 @@ export const PLAN: PlacePlan = {
     { id: 'ben-thuyen', name: t('Bến thuyền Tràng An'), position: [-8, FLAT, 116], yaw: 0 }, { id: 'phu-khong', name: t('Sân Phủ Khống'), position: [TEMPLE[0], TEMPLE[1] + 0.06, TEMPLE[2] + 11], yaw: 0 }, { id: 'dinh-giua-ho', name: t('Đình giữa hồ'), position: [ISLET[0], ISLET[1] + 0.6, ISLET[2] + 1], yaw: 0.8 },
     { id: 'chan-hang-mua', name: t('Chân núi Hang Múa'), position: [84, height(84, 133.6), 133.6], yaw: -Math.PI / 2 }, { id: 'dinh-hang-mua', name: t('Đỉnh Hang Múa'), position: [PEAK[0] - 1, PEAK[1], PEAK[2] + 1.8], yaw: 1 },
   ],
-  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, benches: made.BENCHES,
+  landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
     {
       ...here, id: 'com-chay', name: t('Cơm cháy'), description: t('Cơm nấu bằng gạo tẻ thơm, lấy lớp cháy vàng, phơi thật khô rồi chiên cho phồng. Người Ninh Bình chan sốt thịt dê và rau củ lên trên, ăn ngay khi miếng cháy còn kêu lách tách.'),
@@ -112,6 +113,7 @@ export const PLAN: PlacePlan = {
     later: [them(t('Mùa nào nước cũng khác. Tháng lúa chín cháu về, cô chở đi xem lúa vàng.'))],
   },
   people: [
+    ...HELPERS,
     { id: 'bac-khoat', name: t('Bác Khoát'), position: [made.HOUSE[0] + 3, made.HOUSE[1] + 0.4, made.HOUSE[2] + 4.95], yaw: 0, look: { body: 'male-adult-14', shirt: '#8a4a3a', tan: 0.7 } }, { id: 'chi-lua', name: t('Chị Lụa'), position: [made.HOUSE[0] - 3, made.HOUSE[1] + 0.4, made.HOUSE[2] + 4.95], yaw: 0, look: { body: 'female-adult-03', shirt: '#4f7f9c', tan: 0.4 } },
     { id: 'chi-sen', name: t('Chị Sen'), position: [made.STALL[0] + 0.3, made.STALL[1], made.STALL[2] + 1.2], yaw: 0, look: { body: 'female-adult-05', shirt: '#b8606a', tan: 0.5, hat: true } },
   ],

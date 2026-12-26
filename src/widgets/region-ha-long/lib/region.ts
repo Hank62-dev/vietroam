@@ -13,6 +13,7 @@ import { hammockAt } from './plants'
 import { STOPS } from './route'
 import { BENCH_SEATS, MEAL_SEATS } from './seats'
 import { SKETCHES, sketchSpot } from './sketches'
+import { TASKS } from './tasks'
 import { soundMap } from './sound-map'
 import { groundHeight, offShore, onSand } from './terrain'
 
@@ -30,7 +31,7 @@ export const haLongData = {
   },
   /** Between the towers, past Hòn Trống Mái and the boats, and down to the beach. */
   arrival: { seconds: 24, path: [[[176, 40, -330], [120, 8, -240]], [[92, 26, -246], [30, 14, -130]], [[34, 24, -176], [-10, 14, -60]], [[-40, 28, -92], [4, 26, 50]], [[-20, 12, -20], [10, 10, -100]], [[3, 4.6, 30.5], [0, 6, -120]]] as [Vec3, Vec3][] },
-  spots: SPOTS, landmarks: LANDMARKS, sketches: SKETCHES, foods: FOODS, people: PEOPLE, boat: { stops: STOPS },
+  spots: SPOTS, landmarks: LANDMARKS, sketches: SKETCHES, tasks: TASKS, foods: FOODS, people: PEOPLE, boat: { stops: STOPS },
   quest: { destinationId: 'ha-long', guideId: GUIDE_ID, sketchIds: SKETCHES.map(({ id }) => id) },
   targets: [...BOARDS, ...COUNTERS, ...seats, ...boats, ...talks],
   benches: BENCH_SEATS, mealSeat: (foodId: string) => MEAL_SEATS.find(({ mealId }) => mealId === foodId)!,

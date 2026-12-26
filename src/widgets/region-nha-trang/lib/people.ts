@@ -1,9 +1,10 @@
 import type { Line, Npc } from '@/entities/npc'
+import { hintsFor } from '@/entities/task'
 import type { SaveData } from '@/shared/config/save'
 import { t } from '@/shared/i18n'
 import type { Vec3 } from '@/shared/lib/world'
 import { MARKET_STALL, STALLS } from './layout'
-import { SKETCHES } from './sketches'
+import { HELPERS, TASKS } from './tasks'
 import { groundHeight, TOWN } from './terrain'
 
 export const GUIDE_ID = 'bac-tu'
@@ -17,8 +18,8 @@ const HINTS: Record<string, string> = {
 }
 
 /** The fisherman who knew grandfather. All of it is fiction. */
-function guideLines({ metNpcIds, completedSketchIds, stampIds }: SaveData): Line[] {
-  const missing = SKETCHES.filter(({ id }) => !completedSketchIds.includes(id)).map(({ id }) => HINTS[id]!)
+function guideLines(save: SaveData): Line[] {
+  const { metNpcIds, stampIds } = save, missing = hintsFor(HINTS, TASKS, save)
   if (stampIds.includes('nha-trang')) return [them(t('Biển đổi màu theo giờ đó con. Rảnh thì cứ ngồi lại mà coi.'))]
   if (!metNpcIds.includes(GUIDE_ID)) {
     const story = [
@@ -46,6 +47,7 @@ function guideLines({ metNpcIds, completedSketchIds, stampIds }: SaveData): Line
 const beside = ([x, , z]: Vec3): Vec3 => [x + 0.4, TOWN, z + 1.3]
 
 export const PEOPLE: Npc[] = [
+  ...HELPERS,
   { id: GUIDE_ID, name: t('Bác Tư'), position: [-22, groundHeight(-22, 12.6), 12.6], yaw: 0.5, look: { body: 'male-adult-14', shirt: '#3f6377', trousers: '#33373d', tan: 1, hat: true }, lines: guideLines },
   { id: 'co-lanh', name: t('Cô Lành'), position: beside(STALLS[0]), yaw: 0, look: { body: 'female-adult-03', shirt: '#a8455f', tan: 0.6 } },
   { id: 'anh-ba', name: 'Anh Ba', position: beside(STALLS[1]), yaw: 0, look: { body: 'wood-male-01', tan: 0.7 } },

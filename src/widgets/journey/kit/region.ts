@@ -2,6 +2,7 @@ import type { Interactable } from '@/entities/interactable'
 import type { Line, Npc } from '@/entities/npc'
 import type { Seat } from '@/entities/player'
 import type { Sketch } from '@/entities/sketch'
+import { hintsFor, type Task } from '@/entities/task'
 import { mealSeats } from '@/features/locals'
 import type { SaveData } from '@/shared/config/save'
 import { language, t } from '@/shared/i18n'
@@ -16,9 +17,9 @@ const inSentence = (name: string) => (language() === 'vi' ? name[0]!.toLowerCase
 export const them = (text: string): Line => ({ from: 'them', text })
 export const me = (text: string): Line => ({ from: 'me', text })
 
-function guideLines(destinationId: string, guideId: string, { hints, first, after, finish, later }: Guide) {
-  return ({ metNpcIds, completedSketchIds, stampIds }: SaveData): Line[] => {
-    const missing = Object.keys(hints).filter((id) => !completedSketchIds.includes(id)).map((id) => them(hints[id]!))
+function guideLines(destinationId: string, guideId: string, { hints, first, after, finish, later }: Guide, tasks: readonly Task[]) {
+  return (save: SaveData): Line[] => {
+    const { metNpcIds, stampIds } = save, missing = hintsFor(hints, tasks, save).map(them)
     if (stampIds.includes(destinationId)) return later
     if (!metNpcIds.includes(guideId)) return [...first, ...missing, ...after]
     return missing.length > 0 ? [them(t('Còn {0} tấm nữa nhỉ.', missing.length)), ...missing.slice(0, 2)] : finish
@@ -40,7 +41,7 @@ export function shapeOf({ land, blocks, grounds, karst: rocks, parts }: Stage): 
 /** Fills in everything that is the same at every destination. */
 export function createRegion(plan: PlacePlan) {
   const { id, stage, spots, sketches, landmarks, guide, foods } = plan, { land } = stage, stops = stage.boats?.ferry?.stops, rail = !!stage.boats?.ferry?.rail, onSand = plan.onSand ?? (() => false)
-  const people: Npc[] = [{ ...guide.npc, lines: guideLines(id, guide.npc.id, guide) }, ...plan.people]
+  const people: Npc[] = [{ ...guide.npc, lines: guideLines(id, guide.npc.id, guide, plan.tasks ?? []) }, ...plan.people]
   const benches = plan.benches.map(({ at, yaw }): Seat => ({ position: at, yaw, view: { yaw: yaw + 0.55, pitch: 0.14, reach: 3.4 }, pack: [0.6, 0.47, 0.17] })).concat(plan.seats ?? []), tables = mealSeats(stage.tables ?? [])
   const targets: Interactable[] = [
     ...Object.entries(plan.boards).map(([landmarkId, { at }]): Interactable => ({ id: `board-${landmarkId}`, position: at, radius: 2.6, prompt: t('Đọc bảng giới thiệu'), action: { type: 'read', landmarkId } })),
@@ -59,7 +60,7 @@ export function createRegion(plan: PlacePlan) {
     inside: () => false, ...plan.sounds,
   }
   return {
-    id, name: plan.name, view: plan.view, title: plan.title, goals: plan.goals, arrival: plan.arrival, spots, landmarks, sketches, foods, people, targets, benches, onSand, sounds,
+    id, name: plan.name, view: plan.view, title: plan.title, goals: plan.goals, arrival: plan.arrival, spots, landmarks, sketches, tasks: plan.tasks ?? [], foods, people, targets, benches, onSand, sounds,
     lost: plan.lost, bike: plan.bike, canDrive: plan.canDrive ?? (() => false), hammockAt: plan.hammockAt ?? (() => null), swell: swellAt,
     boat: stops && { stops: [...stops], rail },
     quest: { destinationId: id, guideId: guide.npc.id, sketchIds: sketches.map((sketch) => sketch.id) },
