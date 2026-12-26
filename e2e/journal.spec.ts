@@ -7,7 +7,7 @@ test('opens the journal, matches a drawing, sees it in colour, and keeps it afte
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const touch = project.name === 'mobile'
-  await enter(page)
+  await enter(page, undefined, '&helped')
 
   // Brought along from grandfather's loft
   if (touch) await page.getByRole('button', { name: /Sổ tay/ }).tap()

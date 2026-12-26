@@ -14,8 +14,8 @@ export async function place(page: Page) {
 }
 
 /** From the title screen to standing on the beach. */
-export async function enter(page: Page, button = 'Bắt đầu hành trình') {
-  await page.goto(DEBUG_URL)
+export async function enter(page: Page, button = 'Bắt đầu hành trình', more = '') {
+  await page.goto(DEBUG_URL + more)
   const start = page.getByRole('button', { name: button })
   await expect(start).toBeEnabled({ timeout: PATIENCE })
   await start.click()

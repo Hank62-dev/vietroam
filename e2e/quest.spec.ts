@@ -43,7 +43,7 @@ test('plays the whole story of Nha Trang, up to the golden stamp', async ({ page
   test.skip(project.name === 'mobile', 'the same on a phone')
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await enter(page)
+  await enter(page, undefined, '&helped')
   const journal = page.getByRole('dialog', { name: 'Sổ Tay Di Sản' })
 
   await page.keyboard.press('KeyJ')
