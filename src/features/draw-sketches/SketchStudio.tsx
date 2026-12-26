@@ -19,7 +19,7 @@ const STYLES = [
 ] as const
 
 /** Draws the scene as it looks from a sketch's spot, leaving out some groups. */
-function drawPicture(gl: WebGLRenderer, scene: Scene, { shot }: Sketch, { without }: (typeof STYLES)[number], pass: Pass) {
+function drawPicture(gl: WebGLRenderer, scene: Scene, { shot, blank }: Sketch, { without }: (typeof STYLES)[number], pass: Pass) {
   const camera = new PerspectiveCamera(shot.fov, PICTURE_ASPECT, NEAR, FAR)
   camera.position.set(...shot.position)
   camera.rotation.set(-shot.pitch, shot.yaw, 0, 'YXZ')
@@ -36,6 +36,7 @@ function drawPicture(gl: WebGLRenderer, scene: Scene, { shot }: Sketch, { withou
 
   pass.uniforms.tColor!.value = target.texture
   pass.uniforms.tDepth!.value = target.depthTexture
+  pass.uniforms.uBlank!.value = blank ?? -1
   const picture = passToCanvas(gl, pass, WIDTH, HEIGHT)
   target.dispose()
   return picture
@@ -48,7 +49,7 @@ type Light = (hour: number, centre: Vector3) => () => void
 export function SketchStudio({ on, sketches, light }: { on: boolean; sketches: readonly Sketch[]; light: Light }) {
   const frame = useRef(0), alive = useRef(true), passes = useRef<Pass[]>(null), gl = useThree((state) => state.gl)
   useEffect(() => {
-    const made = STYLES.map(({ shader }) => createPass({ tColor: { value: null }, tDepth: { value: null }, uSize: { value: new Vector2(WIDTH, HEIGHT) }, uRange: { value: new Vector2(NEAR, FAR) } }, shader))
+    const made = STYLES.map(({ shader }) => createPass({ tColor: { value: null }, tDepth: { value: null }, uSize: { value: new Vector2(WIDTH, HEIGHT) }, uRange: { value: new Vector2(NEAR, FAR) }, uBlank: { value: -1 } }, shader))
     alive.current = true
     for (const pass of made) pass.ask(gl)
     void shadersReady(gl).then(() => { if (alive.current) passes.current = made })

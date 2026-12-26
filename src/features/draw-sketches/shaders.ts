@@ -24,6 +24,7 @@ const linesGlsl = /* glsl */ `
 export const PENCIL = /* glsl */ `
   ${postGlsl}
   ${linesGlsl}
+  uniform float uBlank;
   float strokes(float along, float across, float width) {
     float wave = across + (noise(vec2(along * 5.0, across * 0.25)) - 0.5) * 1.1;
     return smoothstep(width, width * 0.35, abs(fract(wave) - 0.5) * 2.0) * (0.55 + 0.45 * noise(vec2(along * 14.0, floor(wave) * 3.1)));
@@ -36,6 +37,8 @@ export const PENCIL = /* glsl */ `
     float line = max(outline(vUv, 0.0), outline(vUv, 90.0) * 0.6);
     float grain = 0.7 + 0.3 * noise(vUv * uSize * 0.8);
     float graphite = clamp(line * 0.92 + hatch * 0.42, 0.0, 1.0) * grain * worked(0.12);
+    // Where he stopped, single lines still run on a little.
+    graphite *= smoothstep(-0.02, 0.05, vUv.x - uBlank + (fbm(vUv * vec2(3.0, 22.0)) - 0.5) * 0.3);
     gl_FragColor = vec4(mix(paper(), vec3(0.2, 0.2, 0.23), graphite), 1.0);
   }
 `

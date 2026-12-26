@@ -20,6 +20,8 @@ export interface Sketch {
   hours: Hours
   /** The hour it is drawn at. */
   drawnAt: number
+  /** He never finished it: the page is blank to the left of here, as a share of its width. */
+  blank?: number
 }
 
 export interface SketchArt { pencil: string; colour: string }
