@@ -23,6 +23,10 @@ import type { Lantern } from '@/shared/nature/PaperLanterns'
 import type { Sign } from '@/shared/nature/Signs'
 import type { Vessel } from './fleet'
 import type { Land } from './land'
+import type { Road } from './roads'
+
+/** A motorbike that nobody rides. */
+export interface Parked { at: Vec3; yaw: number; paint: string }
 
 /** People who walk up and down a way. */
 export interface Walk { points: Vec3[]; /** How many. */ count: number; seed: number; hours?: Hours; /** Metres to the side of the line. */ wide?: number; look?: Partial<Look> }
@@ -46,6 +50,7 @@ export interface Stage {
   pools?: readonly Pool[]
   standers?: readonly Stander[]
   walks?: readonly Walk[]
+  traffic?: { roads: readonly Road[]; parked?: readonly Parked[] }
   boats?: {
     models: Record<string, () => BufferGeometry[]>
     fleet: readonly Vessel[]

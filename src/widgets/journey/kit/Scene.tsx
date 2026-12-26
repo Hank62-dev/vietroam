@@ -20,6 +20,7 @@ import { SkyAndSea } from '@/shared/nature/SkyAndSea'
 import { Woods } from '@/shared/nature/Woods'
 import { Boats } from './Boats'
 import type { Stage } from './plan'
+import { Traffic } from './Driving'
 import { Walkers } from './Walkers'
 
 function Ground({ land }: Pick<Stage, 'land'>) {
@@ -43,7 +44,7 @@ function Glints({ glints }: { glints: NonNullable<Stage['glints']> }) {
 
 /** Draws a destination from its plan. */
 export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] }) {
-  const low = useQuality() === 'low', { land, parts, plants = [], woods, grass, karst, tables, signs, lanterns, lamps, pools = [], standers = [], walks, boats, glints, Old, Modern } = stage
+  const low = useQuality() === 'low', { land, parts, plants = [], woods, grass, karst, tables, signs, lanterns, lamps, pools = [], standers = [], walks, boats, traffic, glints, Old, Modern } = stage
   // Before the first picture, because the shaders look into it.
   useMemo(() => land.bake(lamps ?? []), [land, lamps])
   useEffect(() => () => { bayUniforms.uGlintAt.value.forEach((at) => at.set(0, 5, 9999)) }, [])
@@ -64,6 +65,7 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
         <Parts of={parts} modern />
         {signs && <Signs signs={signs} />}
         {boats && <Boats {...boats} />}
+        {traffic && <Traffic {...traffic} share={low ? 0.45 : 1} />}
         {lanterns && <PaperLanterns lanterns={lanterns} />}
         {Modern && <Modern low={low} />}
       </group>
