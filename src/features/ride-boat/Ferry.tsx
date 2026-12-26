@@ -14,6 +14,8 @@ interface Props {
   half: readonly [long: number, wide: number]
   /** Where the passenger sits, seen from the middle of the boat. */
   seat: Vec3
+  /** Its top speed in metres per second. */
+  pace?: number
   children: ReactNode
 }
 
@@ -22,7 +24,7 @@ const STAY = 9
 const floor = new Vector3(), at = { x: 0, z: 0, yaw: 0 }, perch: Perch = { yaw: 0, act: 'look', eye: 1.35, reach: 2.7 }
 
 /** A boat that takes the player around the bay from stop to stop. Otherwise it waits where the player is. */
-export function Ferry({ way, stops, half, seat, children }: Props) {
+export function Ferry({ way, stops, half, seat, pace, children }: Props) {
   const boat = useRef<Group>(null), voyage = useMemo(() => createVoyage(way, stops.map(({ berth }) => berth)), [way, stops]), run = useRef({ along: -1, speed: 0, stay: 0 })
   useEffect(() => () => { if (useBoat.getState().stage !== 'waiting') playerView.carrier = playerView.perch = null }, [])
 
@@ -41,7 +43,7 @@ export function Ferry({ way, stops, half, seat, children }: Props) {
       if (from !== null) { now.along = voyage.stops[from]!; now.speed = 0; useBoat.setState({ from: null }) }
       if (stage === 'sailing') {
         const togo = (((voyage.stops[stop]! - now.along) % voyage.length) + voyage.length) % voyage.length
-        now.speed = paceAt(now.speed, togo, delta)
+        now.speed = paceAt(now.speed, togo, delta, pace)
         if (togo < 0.4 || togo > voyage.length - 1) { now.along = voyage.stops[stop]!; now.speed = 0; now.stay = STAY; useBoat.setState({ stage: 'moored', left: STAY }) } else {
           now.along = (now.along + Math.min(now.speed * delta, togo)) % voyage.length
           const shown = Math.ceil(togo / 5) * 5

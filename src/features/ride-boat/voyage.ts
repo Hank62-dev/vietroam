@@ -23,4 +23,4 @@ export function createVoyage(points: readonly (readonly [x: number, z: number])[
 
 export const TOP_SPEED = 7.2
 /** Metres per second: off gently, and slower in time before the berth. */
-export const paceAt = (speed: number, left: number, delta: number) => Math.min(speed + 0.9 * delta, TOP_SPEED, 0.25 + Math.sqrt(Math.max(left, 0) * 1.1))
+export const paceAt = (speed: number, left: number, delta: number, top = TOP_SPEED) => Math.min(speed + 0.9 * delta, top, 0.25 + Math.sqrt(Math.max(left, 0) * 1.1))
