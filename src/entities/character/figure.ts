@@ -14,6 +14,8 @@ export interface Motion {
   speed: number
   grounded: boolean
   act?: Act | null
+  /** Eats without chopsticks. */
+  byHand?: boolean
   /** Where the hands hold on, seen from the feet. */
   hands?: { left: Vector3; right: Vector3 }
   /** Where the backpack stands while its owner sits, seen from the feet. */
@@ -225,7 +227,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     root,
     bones,
     /** `away` is the distance from the eye. */
-    update(delta: number, { speed, grounded, act, hands, pack, stroke = 0, crawl = 0, holding = null, beat = 0 }: Motion, away: number) {
+    update(delta: number, { speed, grounded, act, byHand, hands, pack, stroke = 0, crawl = 0, holding = null, beat = 0 }: Motion, away: number) {
       const level = away < NEAR || look.backpack || !levels.has('middle') ? 'near' : away < FAR ? 'middle' : 'far'
       for (const [name, mesh] of levels) { mesh.visible = name === level || mesh === cap; mesh.castShadow = away < SHADOW }
       for (const { mesh } of worn) mesh.castShadow = away < SHADOW
@@ -270,7 +272,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
         if (down) { put.position.copy(pack ?? put.position.set(0.55, 0, 0)); put.position.y -= packFoot; put.position.z -= 0.2 }
       }
       const thing = hold_(holding)
-      if (sticks) sticks.visible = act === 'eat' && share > 0.6
+      if (sticks) sticks.visible = act === 'eat' && !byHand && share > 0.6
       if (away < FAR) guideHands()
       scene.updateMatrixWorld(true)
       for (const { mesh, bone, at } of worn) mesh.matrix.multiplyMatrices(bone.matrixWorld, at)

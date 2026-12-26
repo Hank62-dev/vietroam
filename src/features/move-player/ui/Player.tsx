@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Euler, PerspectiveCamera, Quaternion, Vector3, type Group } from 'three'
 import { outfitOf, Person, type Holding, type Motion } from '@/entities/character'
+import { BY_HAND } from '@/entities/food'
 import type { CharacterWorld } from '@/entities/physics'
 import { bike, coracle, HANDLEBAR, obstacles, parkBike, playerView, SADDLE, takeTravel, usePlayerStore, type Seat, type Travel } from '@/entities/player'
 import { useProgress } from '@/entities/progress'
@@ -151,6 +152,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       }
     }
     motion.current.act = pose?.seated ? (playerView.seat?.mealId ? (mode === 'tasting' ? 'eat' : 'table') : 'look') : null
+    motion.current.byHand = BY_HAND.has(playerView.seat?.mealId ?? '')
     const { deed } = playerView
     motion.current.holding = null
     if (deed && (riding || carrier || pose || walker.swimming)) playerView.deed = null
