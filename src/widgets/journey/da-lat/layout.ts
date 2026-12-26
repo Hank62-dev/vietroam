@@ -66,7 +66,8 @@ const CHURCH_AT: Vec3 = [CHURCH.x, CHURCH.y, 86]
 
 export const BLOCKS: Block[] = [
   ...ROWS.flatMap(rowBlocks),
-  // The market with its terrace, the bridge and the stair to the upper town
+  // The market with its stalls, its terrace, the bridge and the stair to the upper town
+  ...range(10, (i) => wall([FRONT.x - HALL.w / 2 + 2.4 + i * 3.92, M, FRONT.z - 1.6], [3, 0.8, 1])),
   wall([FRONT.x, M, FRONT.z - 8.6], [HALL.w, HALL.h - 0.3, 11.2]), solid([FRONT.x, ROOF - 0.4, FRONT.z - 6.8], [HALL.w + 1, 0.4, HALL.d + 1.4], '#e2d8c2', { hidden: true }), ...range(11, (i) => wall([FRONT.x - HALL.w / 2 + 0.5 + (i * (HALL.w - 1)) / 10, M, FRONT.z + 0.1], [0.45, HALL.h - 0.4, 0.45])),
   wall([FRONT.x, ROOF, FRONT.z + 0.75], [HALL.w + 0.6, 1.1, 0.25]), ...[-1, 1].flatMap((k) => [wall([FRONT.x + k * (HALL.w / 2 + 0.3), ROOF, FRONT.z - 6.8], [0.25, 1.1, 15.4]), wall([FRONT.x + k * 11.2, ROOF, FRONT.z - 14.35], [18.6, 1.1, 0.25]), wall([FRONT.x + k * 1.75, ROOF, -87.6], [0.16, 1.1, 14.4])]),
   ...slopes([[FRONT.x, ROOF, FRONT.z - 14], [FRONT.x, U + 0.02, -95]], 3.4), ...slopes(STAIR, 5), ...[-1, 1].map((k) => wall([STAIR[0]![0] + k * 2.6, M, -88], [0.2, 8.4, 13])),

@@ -77,7 +77,10 @@ const cart = (at: Vec3, meat: boolean): BufferGeometry[] => move([box(1.5, 0.85,
 const pot = (at: Vec3) => move([box(0.62, 0.55, 0.62, '#b9c0c2', { at: [0, 1.18, 0], surface: 'steel' }), box(0.5, 0.02, 0.5, '#b8773a', { at: [0, 1.46, 0], surface: 'broth' })], { at })
 
 const solids = [...slopes(BRIDGE, 2.5), ...[-1, 1].flatMap((k) => slopes(BRIDGE.map(([x, y, z]): Vec3 => [x + 0.084 * k * 1.3, y + 1, z + k * 1.36]), 0.14).map((block): Block => ({ ...block, size: [block.size[0], 1.6, 0.14] })))]
+/** The kerb along the lake, which hangs over the water. */
+const brink = (() => { const points = ringAround(-0.1, 96); return points.map((from, i): Block => { const to = points[(i + 1) % points.length]!; return wall([(from[0] + to[0]) / 2, Y - 2.6, (from[2] + to[2]) / 2], [Math.hypot(to[0] - from[0], to[2] - from[2]) + 0.1, 2.7, 0.7], Math.atan2(from[2] - to[2], to[0] - from[0])) }) })()
 export const BLOCKS: Block[] = [
+  ...brink,
   ...ROWS.flatMap(rowBlocks), ...skylineBlocks(FAR.filter(({ at }) => Math.hypot(at[0], at[2]) < 330)), ...solids,
   // Ngọc Sơn: temple, pavilion, gate
   solid([TEMPLE[0], Y - 0.3, TEMPLE[2]], [10.6, 0.95, 8.6], STONE, { hidden: true }), ...slopes([[TEMPLE[0], Y, TEMPLE[2] + 6], [TEMPLE[0], Y + 0.62, TEMPLE[2] + 4.2]], 8), wall([TEMPLE[0], Y, TEMPLE[2] - 1.2], [9, 4, 4.4]), solid([WAVES[0], Y - 0.3, WAVES[2]], [5.4, 0.95, 5.4], STONE, { hidden: true }), ...slopes([[WAVES[0], Y, WAVES[2] - 4.4], [WAVES[0], Y + 0.6, WAVES[2] - 2.7]], 3),

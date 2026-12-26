@@ -80,6 +80,8 @@ const WALLS: Stretch[] = [between(12.4, -61, 12.4, -112, 2.6), between(39.6, -61
 export const CROSSING: Vec3[] = [-12.4, -REACH, -6.4, -3.2, 0, 3.2, 6.4, REACH, 12.4].map((x): Vec3 => [COVERED[0] + x, Math.abs(x) > REACH - 0.1 ? UP + (Math.abs(x) > 12 ? 0 : 0.08) : floorAt(x), COVERED[2]])
 const piers = [-1, 1].flatMap((k) => [-GATE.w * 0.429, -GATE.w * 0.151].map((x) => ({ x: ENTRY[0] + k * x * GATE.scale, w: 1.7 * GATE.scale })))
 export const BLOCKS: Block[] = [
+  // The kerbs along the creek
+  ...[-85.2, -74.8].map((x) => wall([x, Y - 3, -90], [0.8, 3.02, 52])),
   ...[...TOWN, ...BEHIND].flatMap(rowBlocks), ...skylineBlocks(FAR.filter(({ at }) => Math.hypot(at[0], at[2]) < 330)), ...LANDINGS.flatMap(quay),
   ...slopes(CROSSING, WALK * 2 + 0.6), ...[-1.98, 1.98].map((z) => wall([COVERED[0], Y, COVERED[2] + z], [REACH * 2, 2.6, 0.2])), ...[-1, 1].flatMap((k) => [-2, 2].map((z) => wall([COVERED[0] + k * (REACH + 0.05), Y, COVERED[2] + z], [0.5, 3, 1.5]))), wall([COVERED[0], -1, COVERED[2] - 4.7], [6, 8, 4.9]),
   ...slopes(FOOTBRIDGE, 5), ...[-1, 1].flatMap((k) => slopes(FOOTBRIDGE.map(([x, y, z]): Vec3 => [x + k * 2.45, y + 1.1, z]), 0.16).map((block): Block => ({ ...block, size: [block.size[0], 2.2, 0.16] }))), ...[-8, 8].map((z) => wall([-30, -1.9, z], [4, 5, 1.2])),

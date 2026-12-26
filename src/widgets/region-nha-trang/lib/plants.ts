@@ -1,7 +1,7 @@
 import { noise2 } from '@/shared/lib/noise'
 import type { Vec3 } from '@/shared/lib/world'
 import type { PlantSpot } from '@/shared/nature/Copies'
-import { BLOCKS } from './layout'
+import { BLOCKS, PLANTERS } from './layout'
 import { LOTUS, onLotusSquare } from './lotus'
 import { inPark, PARK_BEDS, PARK_TREES } from './park'
 import { onVenue } from './venues'
@@ -19,7 +19,7 @@ export const SHADE_TREES: PlantSpot[] = [
 export const FRANGIPANIS: PlantSpot[] = [...[[-16, -9], [16, -11], [18, 11], [-17, 1], [3, 15]].map(([x, z]) => onLand(TEMPLE_HILL.x + x!, TEMPLE_HILL.z + z!)), [362, TOWN, 60] as Vec3, [418, TOWN, 60] as Vec3].map((at, i) => ({ at, turn: i * 2.1, scale: 1.05 + (i % 3) * 0.15 }))
 
 /** Hedges between promenade and road, 14 m long, and two on the island. */
-export const HEDGES = { long: range(11, (i): PlantSpot => ({ at: [-118 + i * 40, TOWN, 43.2], turn: i % 2 ? Math.PI : 0, scale: 1 })), short: PARK_BEDS.map(({ x, z, turn }): PlantSpot => ({ at: inPark(x, z), turn, scale: 1 })),
+export const HEDGES = { long: PLANTERS.map((at, i): PlantSpot => ({ at, turn: i % 2 ? Math.PI : 0, scale: 1 })), short: PARK_BEDS.map(({ x, z, turn }): PlantSpot => ({ at: inPark(x, z), turn, scale: 1 })),
   // Beds on the lotus square
   beds: [-1, 1].map((side): PlantSpot => ({ at: [LOTUS[0] + side * 7.2, TOWN + 0.02, LOTUS[2] + 8.6], turn: 0, scale: 0.76 })), borders: [-1, 1].map((side): PlantSpot => ({ at: [LOTUS[0] + side * 16.8, TOWN + 0.02, LOTUS[2] - 1], turn: Math.PI / 2, scale: 0.92 })) }
 

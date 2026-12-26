@@ -200,7 +200,11 @@ const boards = [
   ...board(222, TOWN, 57.5), ...board(DX + 12, DY, DZ + 1.6, 0.4), ...board(EX - 6, TOWN, 61.5), ...board(EX + 5.4, TOWN + 0.2, EZ - 3),
 ]
 
-export const BLOCKS: Block[] = [...street, ...beach, ...temple, ...modern(cable), ...modern(honTre), ...museum, ...boards, ...walls, ...palmTrunks, ...lampPoles, ...VENUE_BLOCKS]
+/** Planters between the pavement and the road, 14 m long, one every 40 m. */
+export const PLANTERS: Vec3[] = Array.from({ length: 11 }, (_, i): Vec3 => [-118 + i * 40, TOWN, 43.2])
+const planters = PLANTERS.map((position): Block => ({ shape: 'box', position, size: [14, 0.6, 1], color: '#000000', hidden: true }))
+
+export const BLOCKS: Block[] = [...planters, ...street, ...beach, ...temple, ...modern(cable), ...modern(honTre), ...museum, ...boards, ...walls, ...palmTrunks, ...lampPoles, ...VENUE_BLOCKS]
 
 export const SPOTS: Spot[] = [
   { id: 'beach', name: t('Biển Trần Phú'), position: [0, groundHeight(0, 20), 20], yaw: 0 },
