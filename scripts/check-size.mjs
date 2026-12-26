@@ -1,5 +1,5 @@
 // Fails when a player has to download more than the budgets in docs/ARCHITECTURE.md allow.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { extname } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
@@ -13,6 +13,10 @@ const STAGES = [
   { name: 'Start playing', budget: 4 * MB, entries: PLAY, awaited: true },
   { name: 'All of Nha Trang', budget: 20 * MB, entries: PLAY, awaited: false },
 ]
+
+/** Clothes of other regions are only fetched where somebody wears them. */
+const NHA_TRANG = 'src/widgets/region-nha-trang', worn = readdirSync(NHA_TRANG, { recursive: true }).filter((file) => /\.tsx?$/.test(file)).map((file) => readFileSync(`${NHA_TRANG}/${file}`, 'utf8')).join('\n')
+const elsewhere = (file) => { const [name] = file.match(/local-[a-z-]+?(?=-[\w-]{8}\.glb$)/) ?? []; return !!name && !worn.includes(name) }
 
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
 
@@ -33,7 +37,7 @@ const size = (file) => {
 
 let failed = false
 for (const { name, budget, entries, awaited } of STAGES) {
-  const files = new Set(entries.flatMap((entry) => [...collect(entry)]).filter((file) => !awaited || AWAITED.has(extname(file))))
+  const files = new Set(entries.flatMap((entry) => [...collect(entry)]).filter((file) => (awaited ? AWAITED.has(extname(file)) : !elsewhere(file))))
   const total = [...files].reduce((sum, file) => sum + size(file), 0)
   console.log(`${total > budget ? 'OVER' : 'ok  '} ${name}: ${(total / 1024).toFixed(0)} KB of ${budget / 1024} KB`)
   failed ||= total > budget
