@@ -98,7 +98,7 @@ const patternGlsl = /* glsl */ `
         float drawn = step(0.45, fract(r * 23.1)), folds = 0.72 + 0.28 * sin(at.x * 34.0 + 2.0 * sin(at.y * 1.3)), spot = length((inside - vec2(0.3 + 0.4 * fract(r * 9.7), 0.80)) * vec2(1.0, 1.3));
         float cupboard = step(inside.y, 0.36 + 0.2 * fract(r * 41.0)) * step(abs(inside.x - 0.25 - 0.5 * fract(r * 17.0)), 0.1);
         float bright = mix((0.16 + 0.95 * exp(-spot * spot * 14.0)) * (1.0 - 0.75 * cupboard), 0.36 * folds, drawn) * (1.0 - 0.8 * smoothstep(0.02, 0.0, abs(inside.x - 0.5) - pixel.x / ROOM.x * 0.5));
-        glow = uNight * mix(glass * lit * (0.4 + 0.6 * fract(r * 5.3)) * (1.0 - 0.7 * rail) * warm * bright, vec3(0.075, 0.052, 0.03), far);
+        glow = uNight * mix(glass * lit * (0.4 + 0.6 * fract(r * 5.3)) * (1.0 - 0.7 * rail) * warm * bright * 1.35, vec3(0.13, 0.09, 0.05) * (0.2 + 1.7 * smoothstep(0.35, 0.75, noise(cell * vec2(0.55, 0.8) + seed))), far);
         // Hotels show off at night with lines of light up their fronts
         float tone = fract(seed * 3.7), every = 2.0 + floor(tone * 3.0), strip = line(abs(fract(cell.x / every) - 0.5) * every * ROOM.x - every * ROOM.x * 0.5, 0.05, pixel.x);
         vec3 led = 0.5 + 0.5 * cos(6.2831853 * (tone * 3.0 + uTime * 0.012 - at.y * 0.012 + vec3(0.0, 0.33, 0.67)));

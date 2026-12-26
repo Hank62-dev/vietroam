@@ -67,6 +67,9 @@ export const SKETCHED = /* glsl */ `
     vec3 thin = page * mix(vec3(1.0), tint / max(mix(1.0, max(max(tint.r, tint.g), tint.b), 0.5), 0.2), 0.62 * bloom), wash = page * tint;
     vec3 color = mix(thin, wash, smoothstep(0.02, 0.5, wet));
     color = mix(color, real.rgb, smoothstep(0.3, 0.95, wet));
+    // Lamps and lit windows shine through the paper after dark.
+    float lamp = (1.0 - uDay) * smoothstep(0.3, 0.72, max(real.r, max(real.g, real.b)));
+    color = mix(color, max(color, real.rgb), lamp * 0.92);
     gl_FragColor = vec4(color, 1.0);
   }
 `
