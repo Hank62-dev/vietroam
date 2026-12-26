@@ -17,6 +17,8 @@ function group(x: number, z: number, r: number, h: number, others: number): Towe
 /** Bồ Hòn island with Hang Sửng Sốt inside. */
 const CAVE_ISLAND = [
   tower(-141, -172, 25, 47), tower(-150, -200, 33, 66), tower(-187, -212, 38, 92), tower(-228, -212, 41, 80), tower(-262, -196, 32, 63), tower(-257, -171, 25, 52), tower(-205, -178, 27, 54), tower(-172, -178, 24, 44), tower(-120, -212, 20, 38), tower(-296, -214, 24, 46),
+  // Over the biggest chamber, and around both mouths, so that the cave shows nowhere outside
+  { x: -235, z: -177, r: 22, h: 47, seed: 39.2 }, { x: -141, z: -160, r: 22, h: 38, seed: 40.2 }, { x: -259, z: -161, r: 22, h: 43, seed: 41.2 },
 ]
 
 /** What stands around the boat's way and the floating village. */

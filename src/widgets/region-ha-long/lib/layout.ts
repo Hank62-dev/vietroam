@@ -29,7 +29,7 @@ const cave: Block[] = [
   box([(WALK.from + WALK.to) / 2, WALK.y - 0.2, WALK.z], [WALK.to - WALK.from, 0.2, WALK.deep], DECK), box([JETTY.x, WALK.y - 0.75, (JETTY.from + JETTY.to) / 2 + 1], [5, 0.2, JETTY.to - JETTY.from - 3], DECK),
   box([JETTY.x, WALK.y - 0.45, JETTY.from + 3.6], [5, 0.2, 1], DECK),
   ...CAVE_STAIRS.map(({ from, to }) => ramp(from, to, 3)), box([-115, WALK.y - 0.2, -132], [2.6, 0.2, 4], DECK), box([-230, WALK.y - 0.2, -132], [2.6, 0.2, 4], DECK),
-  ...LANDINGS.map(({ x, y, z }): Block => ({ shape: 'box', position: [x, y - 0.5, z], size: [10.4, 0.5, 8], color: '#9a9282', surface: 'concrete' })),
+  ...LANDINGS.map(({ x, y, z }): Block => ({ shape: 'box', position: [x, y - 0.5, z - 0.9], size: [10.4, 0.5, 9.8], color: '#9a9282', surface: 'concrete' })),
   // Railings that keep people out of the water
   wall([(WALK.from + JETTY.x) / 2 - 1.3, WALK.y, WALK.z + WALK.deep / 2], [JETTY.x - WALK.from - 2.6, 1, 0.1]), wall([(WALK.to + JETTY.x) / 2 + 1.3, WALK.y, WALK.z + WALK.deep / 2], [WALK.to - JETTY.x - 2.6, 1, 0.1]),
   ...LANDINGS.map(({ x, y, z }) => wall([x - 1.5, y, z + 4], [7.4, 1, 0.1])),

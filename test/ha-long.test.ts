@@ -1,8 +1,9 @@
+import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createCharacterWorld, loadPhysics, type CharacterWorld } from '@/entities/physics'
 import { createWalker, type Walker } from '@/features/move-player/lib/walker'
 import { createVoyage, paceAt, TOP_SPEED } from '@/features/ride-boat/voyage'
-import { CAVE, insideCave, SECTIONS } from '@/widgets/region-ha-long/lib/cave'
+import { CAVE, insideCave, MOUTHS, SECTIONS } from '@/widgets/region-ha-long/lib/cave'
 import { STANDERS } from '@/widgets/region-ha-long/lib/crowd'
 import { courseOf, FLEET } from '@/widgets/region-ha-long/lib/fleet'
 import { NEAR } from '@/widgets/region-ha-long/lib/islands'
@@ -12,6 +13,7 @@ import { haLongData } from '@/widgets/region-ha-long/lib/region'
 import { STOPS, WAY } from '@/widgets/region-ha-long/lib/route'
 import { CLIMB, PEAK } from '@/widgets/region-ha-long/lib/terrain'
 import { createLand } from '@/widgets/region-ha-long/lib/world-shape'
+import { caveShell } from '@/widgets/region-ha-long/models/cave'
 import { karst } from '@/shared/nature/models/karst'
 import { pavedShape } from '@/widgets/region-ha-long/lib/paved'
 import { SCENERY } from '@/widgets/region-ha-long/lib/scenery'
@@ -110,6 +112,17 @@ describe('Hạ Long', () => {
     expect(insideCave(-200, 40, -190)).toBeLessThan(0)
     expect(insideCave(0, 3, 20)).toBeLessThan(0)
   })
+  it('hides the cave in the rock, except at its mouths', () => {
+    const rocks = NEAR.find(({ hollow }) => hollow)!.towers.map((tower) => ({ tower, mesh: new Mesh(karst([tower], 'far'), new MeshBasicMaterial({ side: DoubleSide })) })), ray = new Raycaster(), way = new Vector3(0.9, 0.05, 0.43).normalize()
+    const covered = (point: Vector3) => rocks.some(({ tower, mesh }) => { ray.set(point, way); return Math.hypot(point.x - tower.x, point.z - tower.z) < tower.r * 1.8 && ray.intersectObject(mesh).length % 2 === 1 })
+    const shell = caveShell().getAttribute('position'), across = shell.count / CAVE.length, open: number[][] = []
+    for (let i = 0; i < CAVE.length; i += 2) for (let j = 20; j < across; j += 4) {
+      const point = new Vector3().fromBufferAttribute(shell, i * across + j)
+      if (MOUTHS.every(({ at: [x, , z] }) => Math.hypot(point.x - x, point.z - z) > 9) && !covered(point)) open.push(point.toArray().map(Math.round))
+    }
+    expect(open).toEqual([])
+  })
+
   it('gives help far out, and leaves swimmers near the islands alone', () => {
     expect(haLongData.lost(0, -1, 400)).toBe(true)
     for (const [x, z] of [[20, 0], [100, -160], [-196, -105], [100, -262]] as const) expect(haLongData.lost(x, -1, z), `${x}, ${z}`).toBe(false)

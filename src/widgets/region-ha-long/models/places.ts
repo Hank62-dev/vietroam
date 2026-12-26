@@ -72,8 +72,8 @@ export function cliffWalk(): BufferGeometry[] {
     ...[-1, 1].flatMap((side) => range(3, (i) => rod(0.14, 0.16, 9.4, '#5d4a38', { at: [JETTY.x + side * 2.3, WALK.y - 5, JETTY.from + 5 + i * 5], surface: 'bark' }, 7))), ...[-1, 1].map((side) => rod(0.13, 0.13, 0.5, '#33383c', { at: [JETTY.x + side * 1.9, WALK.y - 0.3, JETTY.to - 0.6] }, 10)),
     ...CAVE_STAIRS.flatMap(({ from, to }, k) => {
       const dx = to[0] - from[0], dy = to[1] - from[1], count = Math.round(dy / 0.17), wide = 3
-      return [...range(count, (i) => box(Math.abs(dx) / count + 0.06, 0.4, wide, STONE, { at: [from[0] + (dx * (i + 0.5)) / count, from[1] + (dy * (i + 0.6)) / count - 0.2, from[2]], surface: 'concrete' })), ...railing([from[0], from[1], from[2] + wide / 2 - 0.12], [to[0], to[1], to[2] + wide / 2 - 0.12], '#7d7566'),
-        ...range(4, (i) => { const t = (i + 0.7) / 4, y = from[1] + dy * t; return box(0.6, y + 4, wide - 0.4, '#8f8778', { at: [from[0] + dx * t, (y - 4.4) / 2, from[2]], surface: 'concrete' }) }), ...railing([MOUTHS[k]!.at[0] - 5.4, MOUTHS[k]!.at[1], -130.6], [MOUTHS[k]!.at[0] + 2.4, MOUTHS[k]!.at[1], -130.6], '#7d7566')]
+      return [...range(count, (i) => { const top = from[1] + (dy * (i + 0.6)) / count, foot = from[1] - 0.5; return box(Math.abs(dx) / count + 0.06, top - foot, wide, STONE, { at: [from[0] + (dx * (i + 0.5)) / count, (top + foot) / 2, from[2]], surface: 'concrete' }) }), ...railing([from[0], from[1], from[2] + wide / 2 - 0.12], [to[0], to[1], to[2] + wide / 2 - 0.12], '#7d7566'),
+        ...range(4, (i) => { const t = (i + 0.7) / 4, y = from[1] - 0.4; return box(0.8, y + 4, wide - 0.4, '#8f8778', { at: [from[0] + dx * t, (y - 4) / 2, from[2]], surface: 'concrete' }) }), ...railing([MOUTHS[k]!.at[0] - 5.4, MOUTHS[k]!.at[1], -130.6], [MOUTHS[k]!.at[0] + 2.4, MOUTHS[k]!.at[1], -130.6], '#7d7566')]
     }),
   ]
 }
