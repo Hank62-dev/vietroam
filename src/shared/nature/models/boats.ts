@@ -69,3 +69,10 @@ export const coracle = (): BufferGeometry[] => [
   turned([[0.05, -0.2], [0.55, -0.16], [0.88, 0.05], [1.02, 0.42], [0.96, 0.42], [0.82, 0.1], [0.5, -0.08], [0.05, -0.1]], '#a07a48', { surface: 'planks' }, 24), ring(1, 0.05, '#7a5a34', { at: [0, 0.42, 0], turn: [Math.PI / 2, 0, 0] }, 24), box(0.3, 0.08, 1.75, PALE_WOOD, { at: [-0.35, 0.3, 0] }),
   rod(0.022, 0.022, 1.7, PALE_WOOD, { at: [0.75, 0.55, 0.5], turn: [0.4, 0, -0.9] }, 6), soft(0.4, 0.03, 0.18, PALE_WOOD, { at: [1.42, 0.05, 0.72], turn: [0.4, 0, 0.7] }), ball(0.28, '#3f7f56', { at: [0.35, 0.1, -0.35], scale: [1, 0.5, 1] }, 8), capsule(0.12, 0.18, '#e7772c', { at: [0.1, 0.15, 0.5] }), cone(0.2, 0.2, '#d9c48c', { at: [0.35, 0.28, -0.35] }, 10),
 ]
+
+/** A slim rowing boat of bamboo, tarred black, 4.6 m long. */
+export const sampan = (): BufferGeometry[] => {
+  const ribs: [number, number, number, number][] = [[-2.3, 0.35, 0.12, 0.5], [-1.5, 0.58, -0.05, 0.4], [0, 0.66, -0.1, 0.36], [1.5, 0.55, -0.04, 0.42], [2.35, 0.2, 0.2, 0.6]]
+  const side = (grow: number) => ribs.map(([x, half, keel, rim]): Vec3[] => [[x, rim, half + grow], [x, (keel + rim) / 2, half * 0.92 + grow], [x, keel, half * 0.55], [x, keel, -half * 0.55], [x, (keel + rim) / 2, -half * 0.92 - grow], [x, rim, -half - grow]])
+  return [loft(side(0), '#2f2a24'), loft(side(-0.03).map((rib) => rib.reverse()), '#8a6a42', { surface: 'planks' }), box(0.24, 0.04, 1.2, '#8a6a42', { at: [-0.6, 0.3, 0] }), box(0.24, 0.04, 1.15, '#8a6a42', { at: [0.9, 0.3, 0] }), ...[-1, 1].map((z) => rod(0.02, 0.025, 2.4, '#b98a5a', { at: [0.25, 0.45, z * 1.15], turn: [z * 1.15, 0, 0.1] }, 6)), ...[-1, 1].map((z) => soft(0.16, 0.5, 0.03, '#b98a5a', { at: [0.32, 0, z * 2.25], turn: [z * 1.15, 0, 0] }))]
+}

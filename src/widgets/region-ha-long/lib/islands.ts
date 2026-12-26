@@ -1,5 +1,5 @@
 import { noise2 } from '@/shared/lib/noise'
-import type { Tower } from '../models/karst'
+import type { Tower } from '@/shared/nature/models/karst'
 
 export interface Island { id: string; towers: Tower[]; /** Near enough to swim to or to stand under. */ solid?: boolean; /** The cave runs through it. */ hollow?: boolean }
 

@@ -1,7 +1,7 @@
 import type { BufferGeometry } from 'three'
 import { ball, box, loft, move, ring, rod, soft } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
-import { beam } from './places'
+import { beam } from '@/shared/nature/models/build'
 
 // The old sailing boats of Hạ Long: dark varnished wood and brown sails with ribs, like the wings of a bat. The bow points to +x.
 
@@ -49,11 +49,4 @@ export function junk(): BufferGeometry[] {
     box(0.9, 1.9, 0.09, SPAR, { at: [-7.95, 0.2, 0] }), rod(0.035, 0.04, 2, SPAR, { at: [-6.9, 2.25, 0], turn: [0, 0, 1.45] }, 6), ...move([ring(0.27, 0.06, '#c9b98f', { turn: [Math.PI / 2, 0, 0] }, 14), ring(0.24, 0.06, '#c9b98f', { at: [0, 0.09, 0], turn: [Math.PI / 2, 0, 0] }, 14)], { at: [5.9, deck + 0.42, 0] }),
     ...[-4, 0.5, 3.6].flatMap((x) => [-1, 1].map((side) => ring(0.29, 0.1, '#1d1f21', { at: [x, 0.75, side * (x > 3 ? 1.95 : 2.28)] }, 12))), rod(0.025, 0.03, 2.2, '#e9e6dc', { at: [-7.4, 3.1, 0] }, 6), box(0.9, 0.6, 0.02, '#d3222a', { at: [-7.88, 3.85, 0] }),
   ]
-}
-
-/** A slim rowing boat of bamboo, tarred black, 4.6 m long. */
-export const sampan = (): BufferGeometry[] => {
-  const ribs: [number, number, number, number][] = [[-2.3, 0.35, 0.12, 0.5], [-1.5, 0.58, -0.05, 0.4], [0, 0.66, -0.1, 0.36], [1.5, 0.55, -0.04, 0.42], [2.35, 0.2, 0.2, 0.6]]
-  const side = (grow: number) => ribs.map(([x, half, keel, rim]): Vec3[] => [[x, rim, half + grow], [x, (keel + rim) / 2, half * 0.92 + grow], [x, keel, half * 0.55], [x, keel, -half * 0.55], [x, (keel + rim) / 2, -half * 0.92 - grow], [x, rim, -half - grow]])
-  return [loft(side(0), '#2f2a24'), loft(side(-0.03).map((rib) => rib.reverse()), '#8a6a42', { surface: 'planks' }), box(0.24, 0.04, 1.2, '#8a6a42', { at: [-0.6, 0.3, 0] }), box(0.24, 0.04, 1.15, '#8a6a42', { at: [0.9, 0.3, 0] }), ...[-1, 1].map((z) => rod(0.02, 0.025, 2.4, '#b98a5a', { at: [0.25, 0.45, z * 1.15], turn: [z * 1.15, 0, 0.1] }, 6)), ...[-1, 1].map((z) => soft(0.16, 0.5, 0.03, '#b98a5a', { at: [0.32, 0, z * 2.25], turn: [z * 1.15, 0, 0] }))]
 }

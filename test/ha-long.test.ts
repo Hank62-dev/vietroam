@@ -12,7 +12,7 @@ import { haLongData } from '@/widgets/region-ha-long/lib/region'
 import { STOPS, WAY } from '@/widgets/region-ha-long/lib/route'
 import { CLIMB, PEAK } from '@/widgets/region-ha-long/lib/terrain'
 import { createLand } from '@/widgets/region-ha-long/lib/world-shape'
-import { karst } from '@/widgets/region-ha-long/models/karst'
+import { karst } from '@/shared/nature/models/karst'
 
 let world: CharacterWorld
 beforeAll(async () => {

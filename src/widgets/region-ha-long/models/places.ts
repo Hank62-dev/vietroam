@@ -1,23 +1,13 @@
 import type { BufferGeometry } from 'three'
 import { ball, box, loft, move, ring, rod, turned } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
+import { beam, infoBoards, railing } from '@/shared/nature/models/build'
 import { MOUTHS } from '../lib/cave'
 import { BOARD_SPOTS, CAVE_STAIRS, GANGWAY, JETTY, PAVILION, PIER, POSTS, TERRACE, VILLAGE, WALK } from '../lib/layout'
 import { CLIMB, groundHeight, PEAK } from '../lib/terrain'
 
 const STONE = '#a59c8a', WOOD = '#6f4f36', RED = '#9c3b2c', TILE = '#a5553f', TAU = Math.PI * 2
 const range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
-
-/** A straight beam between two places. */
-export function beam(a: Vec3, b: Vec3, thick: number, color: string): BufferGeometry {
-  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], flat = Math.hypot(dx, dz)
-  return box(Math.hypot(flat, dy), thick, thick, color, { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], turn: [0, Math.atan2(-dz, dx), Math.atan2(dy, flat)] })
-}
-/** Posts with two rails along a line. */
-function railing(a: Vec3, b: Vec3, color = WOOD, step = 2.2): BufferGeometry[] {
-  const count = Math.max(Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / step), 1), up = ([x, y, z]: Vec3, h: number): Vec3 => [x, y + h, z]
-  return [...range(count + 1, (i) => { const t = i / count; return rod(0.05, 0.06, 1.02, color, { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + 0.51, a[2] + (b[2] - a[2]) * t] }, 6) }), beam(up(a, 0.98), up(b, 0.98), 0.08, color), beam(up(a, 0.52), up(b, 0.52), 0.05, color)]
-}
 
 /** Four hundred steps, they say. Here there are some fewer, of rough stone, with a rail on the side of the drop. */
 export function climb(): BufferGeometry[] {
@@ -99,8 +89,5 @@ export function gangway(): BufferGeometry[] {
   ]
 }
 
-/** A slanted panel on two legs, as at every sight. */
-export const boards = (): BufferGeometry[] => Object.values(BOARD_SPOTS).flatMap(({ at, turn }) => move([
-  ...[-0.42, 0.42].map((x) => rod(0.04, 0.045, 1.1, WOOD, { at: [x, 0.55, 0.08] }, 7)), box(1.14, 0.78, 0.05, '#5b4632', { at: [0, 1.2, 0], turn: [0.5, 0, 0] }), box(1.02, 0.66, 0.02, '#f3e9d0', { at: [0, 1.215, -0.03], turn: [0.5, 0, 0] }),
-  box(0.5, 0.3, 0.012, '#7fa0a4', { at: [-0.2, 1.25, -0.022], turn: [0.5, 0, 0] }), ...range(5, (i) => box(0.36, 0.018, 0.012, '#6b5a48', { at: [0.28, 1.36 - i * 0.055, 0.045 - i * 0.03], turn: [0.5, 0, 0] })), box(1.3, 0.05, 0.5, '#7a4a33', { at: [0, 1.66, 0.12], turn: [0.2, 0, 0] }),
-], { at, turn: [0, turn, 0] }))
+/** One at every sight. */
+export const boards = () => infoBoards(Object.values(BOARD_SPOTS))

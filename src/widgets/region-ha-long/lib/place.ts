@@ -11,6 +11,8 @@ setPlace({
   const vec3 HAZE = vec3(0.00105, 0.00118, 0.00140), UNDER_WATER = vec3(0.012, 0.105, 0.095);
   const vec3 LAMP_AT[${CAVE_LAMPS.length}] = vec3[](${CAVE_LAMPS.map(({ at }) => vec(at)).join(', ')});
   const vec3 LAMP_LIGHT[${CAVE_LAMPS.length}] = vec3[](${CAVE_LAMPS.map(({ paint }) => vec(paint.map((part) => part * 0.05))).join(', ')});
+  /** The cave looks after its own dark, see shaders/cavern.ts. */
+  float indoorsAt(vec3 at) { return 0.0; }
   /** The lamps in the cave, which burn by day as well. */
   vec3 lampLight(vec3 at, vec3 normal) {
     if (at.x < -274.0 || at.x > -128.0 || at.z > -136.0 || at.z < -214.0 || at.y < 3.0 || at.y > 30.0) return vec3(0.0);

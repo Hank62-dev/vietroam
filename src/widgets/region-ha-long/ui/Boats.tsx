@@ -9,13 +9,13 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { merge } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
 import { afloat } from '@/shared/nature/lib/afloat'
-import { ghe, trawler } from '@/shared/nature/models/boats'
+import { ghe, sampan, trawler } from '@/shared/nature/models/boats'
 import { bayUniforms, GLINTS } from '@/shared/nature/shaders/common'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 import { courseOf, FLEET } from '../lib/fleet'
 import { PIER, VILLAGE } from '../lib/layout'
 import { STOPS, WAY } from '../lib/route'
-import { JUNK, junk, sampan } from '../models/junk'
+import { JUNK, junk } from '../models/junk'
 
 /** Lamps that lie on the water as long streaks at night. */
 const glints: { at: Vec3; paint: Vec3; away: number }[] = [

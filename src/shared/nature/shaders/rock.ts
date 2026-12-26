@@ -69,3 +69,15 @@ export const createKarstMaterial = (green = 1) => createRock(`karst ${green}`, /
   green *= ${green.toFixed(2)};
   color = mix(color, leaves * (0.65 + 0.7 * noise(flat_ * 1.4 + vAir.y)), green); shine = mix(shine, 0.85, green);
   diffuseColor.rgb = max(color, 0.0);`)
+
+/** Dripstone in the light of hidden lamps. `light` may take away what is left of the day. */
+export const createCavern = (light = '') => createRock(`cavern ${light.length}`, /* glsl */ `
+  Rock near = rock(vAir, out_, 5.5, CAVERN, CAVERN_MEAN), wide = rock(vAir + 13.0, out_, 21.0, KARST, KARST_MEAN);
+  float flow = noise(vec2(vAir.x * 1.3 + vAir.z * 1.1, vAir.y * 0.16)), damp = smoothstep(0.55, 0.8, noise(vAir.xz * 0.23 + vAir.y * 0.15));
+  vec3 color = mix(vec3(0.33, 0.27, 0.19), vec3(0.56, 0.48, 0.36), flow) * mix(vec3(1.0), near.color, 0.75) * mix(vec3(1.0), wide.color, 0.45);
+  color = mix(color, vec3(0.30, 0.17, 0.08), 0.4 * smoothstep(0.6, 0.85, noise(vAir.zy * 0.31 + 8.0)));
+  bump = near.bump * 0.8 + wide.bump * 0.7;
+  float floor_ = smoothstep(0.75, 0.95, out_.y);
+  color = mix(color, vec3(0.15, 0.115, 0.08) * near.color, floor_ * 0.7);
+  shine = mix(0.62, 0.26, damp);
+  diffuseColor.rgb = max(color, 0.0);`, light)
