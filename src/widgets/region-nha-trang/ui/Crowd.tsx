@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
-import { playerView } from '@/entities/player'
+import { playerView, reportBody } from '@/entities/player'
 import { useQuality } from '@/entities/settings'
 import { isKept, Standing } from '@/features/locals'
 import { dayClock } from '@/entities/time-of-day'
@@ -19,6 +19,7 @@ function Walking({ who, offset }: { who: Stroller; offset: number }) {
     const on = group.current!
     on.visible = Math.hypot(camera.position.x - who.x, camera.position.z - who.z) < SEEN && isWithin(dayClock.hour, OUT[who.path])
     on.position.set(who.x, who.y, who.z)
+    if (on.visible) reportBody(who.x, who.y, who.z)
     on.rotation.y = who.yaw
     motion.current.speed = who.speed
   })

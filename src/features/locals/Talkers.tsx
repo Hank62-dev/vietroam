@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
 import type { Group } from 'three'
 import { HAIL_SECONDS, Person, type Motion } from '@/entities/character'
-import { playerView } from '@/entities/player'
+import { playerView, reportBody } from '@/entities/player'
 import { speech, useSession } from '@/entities/session'
 import { gameClock } from '@/shared/lib/game-clock'
 import { easeShare } from '@/shared/lib/math'
@@ -15,6 +15,7 @@ function Talker({ person, i }: { person: Npc; i: number }) {
   const group = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true, act: null, beat: 0 }), met = useRef({ hailed: -Infinity, seen: -Infinity }), { id, position, yaw, look } = person
   useFrame(() => {
     if (!group.current) return
+    reportBody(...position)
     const { mode, subject } = useSession.getState(), { x, z } = playerView.position, [px, , pz] = position, away = Math.hypot(x - px, z - pz), talking = mode === 'talking' && subject === id, now = gameClock.elapsed, moves = motion.current
     const turn = (away < GREETING.near || talking ? Math.atan2(px - x, pz - z) : yaw) - group.current.rotation.y
     group.current.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(4, gameClock.delta)

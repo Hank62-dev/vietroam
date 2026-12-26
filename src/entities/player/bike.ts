@@ -2,6 +2,7 @@ import { Matrix4, type Vector3 } from 'three'
 import { easeShare } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
 import { steering } from '@/shared/nature/lib/steering'
+import { playerView } from './model'
 
 /** The player's own motorbike. It stays where it was left. Changes every frame while it is ridden. */
 export interface Bike {
@@ -71,5 +72,14 @@ export function holdBar(angle: number, hands: { left: Vector3; right: Vector3 })
 
 /** Something that moves and is in the way: its middle, and half its length along x and z. */
 export interface Obstacle { x: number; z: number; halfX: number; halfZ: number }
+/** Somebody standing or walking, by the floor they are on. */
+export interface Body { x: number; y: number; z: number }
+/** The people near the player. Everyone who can be bumped into reports here, frame by frame. */
+export const bodies: Body[] = []
+/** Says that somebody is here, if the player is close enough for it to matter. */
+export function reportBody(x: number, y: number, z: number) {
+  const { position } = playerView
+  if (Math.abs(position.x - x) < 3 && Math.abs(position.z - z) < 3) bodies.push({ x, y, z })
+}
 /** The vehicles near the player. The street keeps this up to date. */
 export const obstacles: Obstacle[] = []

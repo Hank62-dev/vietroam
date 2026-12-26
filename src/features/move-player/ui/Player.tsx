@@ -4,7 +4,7 @@ import { Euler, PerspectiveCamera, Quaternion, Vector3, type Group } from 'three
 import { BOW_SECONDS, outfitOf, Person, type Holding, type Motion } from '@/entities/character'
 import { BY_HAND } from '@/entities/food'
 import type { CharacterWorld } from '@/entities/physics'
-import { bike, coracle, haltBike, holdBar, obstacles, playerView, SADDLE, settleBike, sway, takeTravel, usePlayerStore, type Seat, type Travel } from '@/entities/player'
+import { bike, bodies, coracle, haltBike, holdBar, obstacles, playerView, SADDLE, settleBike, sway, takeTravel, usePlayerStore, type Seat, type Travel } from '@/entities/player'
 import { useProgress } from '@/entities/progress'
 import { speech, useSession } from '@/entities/session'
 import { LAYER } from '@/shared/config/scene'
@@ -14,7 +14,7 @@ import { PLAYER } from '@/shared/config/player'
 import { clamp, easeShare } from '@/shared/lib/math'
 import { playEffect } from '@/shared/lib/sound'
 import type { Vec3 } from '@/shared/lib/world'
-import { besideBike, rideBike, stepAside } from '../lib/rider'
+import { besideBike, rideBike, squeezePast, stepAside } from '../lib/rider'
 import { createSitting, type Pose, type Sitting } from '../lib/sitting'
 import { createWalker } from '../lib/walker'
 
@@ -218,6 +218,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         const push = !walker.swimming && move.run && gameClock.elapsed < playerView.freshUntil ? 1.22 : 1
         walker.step({ x: playerView.rowing ? state.drift.x : x * push, z: playerView.rowing ? state.drift.z : z * push, run: move.run, jump: walking && controls.jump, dive: walking && !playerView.rowing && controls.held.has('dive'), rise: walking && controls.held.has('jump') }, gameClock.delta)
         if (obstacles.length > 0) stepAside(world, walker.feet, obstacles)
+        if (bodies.length > 0 && !walker.swimming) squeezePast(world, walker.feet, bodies, gameClock.delta)
         // A step closer or back, until the hands reach what there is to do.
         const work = playerView.deed?.at
         if (work) {
@@ -227,7 +228,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       }
     }
     // Whatever moves reports again until the next frame.
-    obstacles.length = 0
+    obstacles.length = bodies.length = 0
     const swimming = !carrier && !pose && !riding && walker.swimming, under = swimming && walker.feet[1] < -PLAYER.floatDepth - 0.5
     // Back in shallow water the boat stays behind.
     if (!swimming) playerView.rowing = false

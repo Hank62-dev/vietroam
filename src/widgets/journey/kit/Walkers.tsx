@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { Suspense, useMemo, useRef } from 'react'
 import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
-import { playerView } from '@/entities/player'
+import { playerView, reportBody } from '@/entities/player'
 import { dayClock } from '@/entities/time-of-day'
 import { someone } from '@/features/locals'
 import type { Look } from '@/shared/config/look'
@@ -37,6 +37,7 @@ function Walker({ walk, look, start, aside, reach, pace, hours, offset }: { walk
     gone.current += speed.current * delta
     on.visible = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours))
     on.position.set(at[0] + Math.cos(yaw) * step.current, at[1], at[2] - Math.sin(yaw) * step.current)
+    if (on.visible) reportBody(on.position.x, on.position.y, on.position.z)
     const turn = yaw - on.rotation.y
     on.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(6, delta)
     motion.current.speed = speed.current

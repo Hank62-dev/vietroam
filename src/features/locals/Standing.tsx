@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { Suspense, useRef } from 'react'
 import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
+import { reportBody } from '@/entities/player'
 import { dayClock } from '@/entities/time-of-day'
 import { isWithin } from '@/shared/lib/hours'
 import { merge } from '@/shared/lib/mesh-kit'
@@ -22,7 +23,12 @@ function dishOf(id: string) {
 /** Someone who stays in one place, at the hours they are there. */
 export function Standing({ who: { at, yaw, look, act, hours, meal: dish }, offset }: { who: Stander; offset: number }) {
   const group = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true, act })
-  useFrame(({ camera }) => { group.current!.visible = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours)) })
+  const seated = act === 'sit' || act === 'eat' || act === 'table'
+  useFrame(({ camera }) => {
+    const here = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours))
+    group.current!.visible = here
+    if (here && !seated) reportBody(...at)
+  })
   return (
     <group ref={group} position={at} rotation-y={yaw} visible={false}>
       <Suspense><Person look={look} motion={motion} offset={offset} /></Suspense>

@@ -1,5 +1,5 @@
 import type { CharacterWorld } from '@/entities/physics'
-import type { Bike, Obstacle } from '@/entities/player'
+import type { Bike, Body, Obstacle } from '@/entities/player'
 import { clamp, easeShare } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
 
@@ -24,6 +24,19 @@ export function stepAside(world: CharacterWorld, feet: Vec3, obstacles: readonly
     world.move(feet, inX < inZ ? [Math.sign(dx || 1) * inX, 0, 0] : [0, 0, Math.sign(dz || 1) * inZ])
   }
   return touched
+}
+
+/** How close two people come to each other, and how fast one is moved aside, in m/s: slower than anybody walks, so that a crowd in a narrow lane never locks somebody in. */
+const NEAR = 0.46, YIELD = 1.5
+/** Slides the feet around people instead of through them. */
+export function squeezePast(world: CharacterWorld, feet: Vec3, bodies: readonly Body[], delta: number) {
+  for (const { x, y, z } of bodies) {
+    const dx = feet[0] - x, dz = feet[2] - z, away = Math.hypot(dx, dz), deep = NEAR - away
+    if (deep <= 0 || Math.abs(feet[1] - y) > 1.3) continue
+    // Straight into somebody's back: to their right, as one does.
+    const [nx, nz] = away > 0.04 ? [dx / away, dz / away] : [1, 0], turn = 0.6, step = Math.min(deep, YIELD * delta)
+    world.move(feet, [(nx - nz * turn) * step, 0, (nz + nx * turn) * step])
+  }
 }
 
 /** Drives the bike over the ground: faster means wider turns, and more lean. */
