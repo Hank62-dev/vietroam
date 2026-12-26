@@ -3,6 +3,7 @@ import type { Sketch } from '@/entities/sketch'
 import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
 import { sampan } from '@/shared/nature/models/boats'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, coffeeBush, fern, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -80,7 +81,7 @@ export const PLAN: PlacePlan = {
   stage: {
     mist: (hour) => 0.012 * smoothstep(3, 5.5, hour) * (1 - smoothstep(6.6, 8.6, hour)),
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Wild,
-    plants: [{ make: coffee, spots: made.COFFEE }, { make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: ferns, spots: made.FERNS }], boats: { models: { dugout: sampan }, fleet: made.FLEET },
+    plants: [{ make: coffee, spots: made.COFFEE }, { make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: ferns, spots: made.FERNS }], boats: { models: { dugout: sampan }, fleet: made.FLEET },
   },
   spots: [
     { id: 'buon', name: t('Trước nhà dài'), position: [27, UP, 0], yaw: 1.2 }, { id: 'thac', name: t('Dưới chân thác Dray Nur'), position: [VIEW.x, VIEW.y, VIEW.z + 0.5], yaw: -0.62 }, { id: 'cau-treo', name: t('Đầu cầu treo'), position: [WEST.x + 1, WEST.y, WEST.z], yaw: -Math.PI / 2 },

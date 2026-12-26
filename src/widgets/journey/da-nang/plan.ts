@@ -2,6 +2,7 @@ import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
 import { t } from '@/shared/i18n'
 import { coracle, ghe, trawler } from '@/shared/nature/models/boats'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, coconutPalm, frangipani, shadeTree } from '@/shared/nature/models/foliage'
 import { groundOf } from '@/shared/nature/lib/paving'
 import type { PlacePlan } from '../kit/plan'
@@ -75,7 +76,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 26, path: [[[150, 60, -260], [120, 10, -80]], [[60, 30, -210], [40, 6, -110]], [[-30, 20, -176], [-60, 4, -120]], [[-70, 34, -120], [0, 10, -20]], [[-60, 26, -40], [0, 12, 10]], [[-70, 15, 30], [0, 12, 20]], [[-46, 7, 72], [0, 11, 22]]] },
   stage: {
     Old: Cave, Modern: DragonShow, land, blocks: made.BLOCKS, parts: made.SCENERY, karst: { near: NEAR, far: FAR }, grounds: () => [groundOf(caveRock())], woods: [made.WOOD], grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
-    plants: [{ make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: temple, spots: made.FRANGIPANIS }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
+    plants: [{ make: coconutPalm, spots: made.PALMS, trunk: TRUNK.coconut }, { make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: temple, spots: made.FRANGIPANIS, trunk: TRUNK.frangipani }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
     boats: { models: { tour: tourBoat, coracle, ghe: () => ghe('#2f7f9d'), trawler: () => trawler('#1f6f94', '#e8e2d0'), blue: () => trawler('#2f7d55', '#d9e4e6') }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'tour', half: TOUR_HALF, seat: [2.2, 0.5, 0.62], pace: 4.4, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#e8ecee', trousers: '#22303d', tan: 0.6 }, act: 'scull' } } },
   },
   spots: [

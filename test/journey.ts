@@ -42,6 +42,27 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
     it.each([...spots.map(({ name, position }) => [name, position] as const), ...stops.map(({ name, ashore }) => [`landing ${name}`, ashore.position] as const), ...sketches.map(({ title, stand }) => [title, stand] as const)])('has firm ground at %s', (name, at) => stands(name, at))
     it('keeps everyone on solid ground', () => { for (const { at } of (stage.standers ?? []).filter(({ act }) => !['eat', 'table', 'sit'].includes(act))) stands(`somebody at ${at.map((v) => v.toFixed(1))}`, at); for (const { name, position } of region.people) stands(name, position) }, 60_000)
     it('has room for the stool next to a bench that is taken', () => { for (const seat of region.benches) if (seat.taken) stands('the stool', besideBench(seat).position) })
+    it('plants no tree where somebody stands, walks or drives, and none that one can walk through', () => {
+      const wrong: string[] = [], say = (what: string, [x, , z]: Vec3) => wrong.push(`${what} at ${x.toFixed(1)}, ${z.toFixed(1)}`)
+      for (const { make, spots: trees, trunk } of stage.plants ?? []) {
+        const { wood } = make()
+        wood?.computeBoundingBox()
+        const [x, , z] = trees[0]?.at ?? [0, 0, 0], solid = trunk || stage.blocks.some(({ position, size }) => Math.hypot(position[0] - x, position[2] - z) < size[0] / 2 + 0.1)
+        if (wood && wood.boundingBox!.max.y > 2 && !solid) say('a hollow tree', trees[0]!.at)
+        if (trunk) for (const { at, scale } of trees) {
+          const near = ([x, y, z]: Vec3, room: number) => Math.abs(y - at[1]) < 2 && Math.hypot(x - at[0], z - at[2]) < trunk * scale + room
+          for (const { at: spot } of stage.standers ?? []) if (near(spot, 0.3)) say('somebody in a tree', at)
+          for (const { position } of [...region.people, ...spots]) if (near(position, 0.4)) say('a person or a start in a tree', at)
+          for (const { stand } of sketches) if (near(stand, 0.5)) say('a drawing spot in a tree', at)
+          for (const { at: bench } of benches) if (near(bench, 0.3)) say('a bench in a tree', at)
+          for (const { points, wide = 0 } of stage.walks ?? []) for (let i = 1; i < points.length; i++) {
+            const a = points[i - 1]!, b = points[i]!, dx = b[0] - a[0], dz = b[2] - a[2], t = Math.min(Math.max(((at[0] - a[0]) * dx + (at[2] - a[2]) * dz) / (dx * dx + dz * dz || 1), 0), 1)
+            if (near([a[0] + dx * t, a[1] + (b[1] - a[1]) * t, a[2] + dz * t], 0.2 + wide)) say('a tree in the way of those who walk', at)
+          }
+        }
+      }
+      expect(wrong).toEqual([])
+    })
     it('knows who sits on which bench', () => plan.benches.forEach(({ taken }, i) => expect(!!region.benches[i]!.taken, `bench ${i}`).toBe(!!taken)))
     it('is a drawing on arrival', () => expectDrawing(shapeOf(stage), spots as [Spot, ...Spot[]], region.isLand))
     it('keeps those who walk on their way', () => {

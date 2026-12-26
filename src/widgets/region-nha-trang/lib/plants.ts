@@ -10,10 +10,22 @@ import { groundHeight, shoreZ, TEMPLE_HILL, TOWN } from './terrain'
 const range = <T>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i))
 const onLand = (x: number, z: number): Vec3 => [x, groundHeight(x, z), z]
 
+/** Metres to the side of the stairs up to the towers; only in front of the hill. */
+const besideStairs = (x: number, z: number) => (z < TEMPLE_HILL.z ? Math.abs(x - TEMPLE_HILL.x) : Infinity)
+/** Around the hill of the towers, from its foot to the edge of the yard. */
+const aroundHill = (count: number, seed: number, from: number, to: number, aside: number, sizes: [number, number]): PlantSpot[] => range(count, (i): PlantSpot => {
+  const angle = i * 2.39996 + seed, away = from + (to - from) * noise2(i * 3.7 + seed, 5), x = TEMPLE_HILL.x + Math.sin(angle) * away, z = TEMPLE_HILL.z + Math.cos(angle) * away
+  return { at: onLand(x, z), turn: angle * 3, scale: sizes[0] + (sizes[1] - sizes[0]) * noise2(i * 5.1, seed) }
+}).filter(({ at: [x, , z] }) => besideStairs(x, z) > aside && z > 31 && z < 112)
+const HILL_TREES = aroundHill(26, 1.3, 23, 42, 8.5, [0.75, 1.05])
+/** Shrubs on the slopes, and bougainvillea along the stairs and the way into the museum. */
+export const SHRUBS = [...aroundHill(150, 0.4, 19.5, 45, 4.6, [0.7, 1.5])]
+export const FLOWERS: PlantSpot[] = [...range(24, (i): Vec3 => onLand(TEMPLE_HILL.x + (i % 2 ? 4.5 : -4.5), TEMPLE_HILL.z - 43 + Math.floor(i / 2) * 2)), ...range(10, (i): Vec3 => [390 + (i % 2 ? 3.3 : -3.3), TOWN, 56 + Math.floor(i / 2) * 1.9])].map((at, i) => ({ at, turn: i * 2.1, scale: 0.75 + noise2(i * 2.7, 3) * 0.4 }))
+
 /** Along the shops, and around the square on the island. */
 export const SHADE_TREES: PlantSpot[] = [
   ...range(17, (i): Vec3 => [-146 + i * 21.5, TOWN, i % 2 ? 56.8 : 58]), ...PARK_TREES,
-].map((at, i) => ({ at, turn: i * 1.7, scale: 0.88 + ((i * 7) % 5) * 0.08 }))
+].map((at, i): PlantSpot => ({ at, turn: i * 1.7, scale: 0.88 + ((i * 7) % 5) * 0.08 })).concat(HILL_TREES)
 
 /** In the yard of the towers and in front of the museum. */
 export const FRANGIPANIS: PlantSpot[] = [...[[-16, -9], [16, -11], [18, 11], [-17, 1], [3, 15]].map(([x, z]) => onLand(TEMPLE_HILL.x + x!, TEMPLE_HILL.z + z!)), [362, TOWN, 60] as Vec3, [418, TOWN, 60] as Vec3].map((at, i) => ({ at, turn: i * 2.1, scale: 1.05 + (i % 3) * 0.15 }))

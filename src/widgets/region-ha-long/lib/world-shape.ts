@@ -3,11 +3,13 @@ import { smoothstep } from '@/shared/lib/math'
 import { fbm2 } from '@/shared/lib/noise'
 import type { Ground, WorldShape } from '@/shared/lib/world'
 import { caveShell } from '../models/cave'
+import { TRUNK, trunks } from '@/shared/nature/lib/trunks'
 import { karst } from '@/shared/nature/models/karst'
 import { roosters } from '../models/roosters'
 import { insideCave } from './cave'
 import { NEAR } from './islands'
 import { BLOCKS, ROOSTERS } from './layout'
+import { PALMS, SHADE_TREES } from './plants'
 import { BED, groundHeight, offShore, onSand } from './terrain'
 
 const DRY = new Color('#e8dcbc'), WET = new Color('#b39d74'), GRASS = new Color('#6f8f45'), FOREST = new Color('#2c5a3a'), ROCK = new Color('#87826f')
@@ -46,7 +48,7 @@ const ground = (geometry: BufferGeometry): Ground => ({ positions: new Float32Ar
 export function createLand() {
   const island = createIsland(), seaBed = createSeaBed(), cave = caveShell()
   const stones = NEAR.filter(({ solid }) => solid).map(({ towers, hollow: open }) => karst(towers, 'solid', open ? hollow(3) : undefined)), pair = roosters().translate(...ROOSTERS)
-  const shape: WorldShape = { grounds: [island, seaBed, cave, ...stones, pair].map(ground), blocks: BLOCKS, edge: { x: [-345, 345], z: [-475, 215] } }
+  const shape: WorldShape = { grounds: [island, seaBed, cave, ...stones, pair].map(ground), blocks: [...BLOCKS, ...trunks(PALMS, TRUNK.coconut), ...trunks(SHADE_TREES, TRUNK.shade)], edge: { x: [-345, 345], z: [-475, 215] } }
   return { island, seaBed, cave, pair, shape }
 }
 export const haLongLand = createLand()

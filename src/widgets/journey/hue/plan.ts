@@ -3,6 +3,7 @@ import type { Sketch } from '@/entities/sketch'
 import { AO_DAI, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { rowingBoat } from '@/shared/nature/models/boats'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, frangipani, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -69,7 +70,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 26, path: [[[-210, 60, 30], [-120, 14, -60]], [[-168, 34, 14], [-136, 16, -72]], [[-92, 24, 8], [-10, 10, -80]], [[-30, 30, -20], [0, 8, -130]], [[40, 26, 10], [60, 6, -40]], [[52, 14, 48], [110, 6, 0]], [[16, 8, 60], [0, 6, 0]]] },
   stage: {
     Modern: BridgeLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, AO_DAI), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
-    plants: [{ make: tree, spots: made.TREES }, { make: temple, spots: made.FRANGIPANIS }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
+    plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: temple, spots: made.FRANGIPANIS, trunk: TRUNK.frangipani }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
     boats: { models: { dragon: dragonBoat, boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'dragon', half: DRAGON_HALF, seat: [2.2, 0.5, 0.62], pace: 4.2, crew: { at: [-4.6, 0.77, 0], look: { body: 'male-adult-14', shirt: '#3a3f57', trousers: '#1f2229', tan: 0.6 }, act: 'scull' } } },
   },
   spots: [

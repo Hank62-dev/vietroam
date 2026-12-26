@@ -1,7 +1,9 @@
 import type { BufferGeometry } from 'three'
 import type { Ground, WorldShape } from '@/shared/lib/world'
+import { TRUNK, trunks } from '@/shared/nature/lib/trunks'
 import { createHonTreGeometry, createMainlandGeometry, createSeaBedGeometry } from './land-geometry'
 import { BLOCKS } from './layout'
+import { FRANGIPANIS, SHADE_TREES } from './plants'
 
 const ground = (geometry: BufferGeometry): Ground => ({
   positions: new Float32Array(geometry.getAttribute('position').array),
@@ -11,7 +13,7 @@ const ground = (geometry: BufferGeometry): Ground => ({
 /** Physics uses the same meshes that are drawn, so feet always meet the picture. */
 export function createLand() {
   const mainland = createMainlandGeometry(), honTre = createHonTreGeometry(), seaBed = createSeaBedGeometry()
-  const shape: WorldShape = { grounds: [ground(mainland), ground(honTre), ground(seaBed)], blocks: BLOCKS, edge: { x: [-450, 700], z: [-1250, 296] } }
+  const shape: WorldShape = { grounds: [ground(mainland), ground(honTre), ground(seaBed)], blocks: [...BLOCKS, ...trunks(SHADE_TREES, TRUNK.shade), ...trunks(FRANGIPANIS, TRUNK.frangipani)], edge: { x: [-450, 700], z: [-1250, 296] } }
   return { mainland, honTre, seaBed, shape }
 }
 

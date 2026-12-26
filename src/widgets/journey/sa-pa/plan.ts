@@ -3,6 +3,7 @@ import type { Sketch } from '@/entities/sketch'
 import { HMONG, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, fern, frangipani, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -68,7 +69,7 @@ export const PLAN: PlacePlan = {
   stage: {
     // Thick at dawn, gone by the time the tea is
     mist: (hour) => 0.004 + 0.075 * smoothstep(4, 5.5, hour) * (1 - smoothstep(6.6, 9.6, hour)) + 0.03 * smoothstep(17.5, 20, hour), land, grounds: terraceGround, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, blades: made.blades, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: inDress(made.STANDERS, HMONG, false), walks: made.WALKS, traffic: { roads: [], parked: made.PARKED }, Old: Wheel,
-    plants: [{ make: tree, spots: made.TREES }, { make: peach, spots: made.PEACH }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
+    plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: peach, spots: made.PEACH, trunk: TRUNK.frangipani }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
   },
   spots: [
     { id: 'dau-ban', name: t('Đầu bản'), position: [2, UP, 86], yaw: 0 }, { id: 'cau-treo', name: t('Cầu treo qua suối'), position: [4, BRIDGE_Y + 0.02, BRIDGE[0] + 0.8], yaw: 0 }, { id: 'dinh-ruong', name: t('Trên đỉnh ruộng'), position: [SUMMIT.x, SUMMIT.y, SUMMIT.z + 1.5], yaw: Math.PI },

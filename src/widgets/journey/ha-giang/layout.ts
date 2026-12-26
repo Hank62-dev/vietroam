@@ -88,7 +88,7 @@ const free = (x: number, z: number, margin = 2.4) => offShore(x, z) < -3 && Math
 const on = (x: number, z: number): Vec3 => [x, height(x, z) - 0.1, z]
 const strew = (count: number, seed: number, scale: number, most: number): PlantSpot[] => range(count, (i) => { const x = -170 + noise2(i * 12.98 + seed, seed * 7.1) * 200, z = -180 + noise2(i * 7.77 + seed * 3, i * 0.37 + 9) * 360; return { at: on(x, z), turn: i * 2.3, scale: scale * (0.7 + chance(i + seed) * 0.7) } }).filter(({ at: [x, , z] }) => free(x, z) && steep(x, z) < most)
 export const BUSHES = strew(620, 1, 1, 1.6), FERNS = strew(520, 2, 0.85, 2)
-export const TREES: PlantSpot[] = [[-103, -22], [-104, 4], [-84, -47], [-104, -46], [LANDING.x - 5, 112], [BEACH.x - 5, -130]].map(([x, z], i) => ({ at: on(x!, z!), turn: i * 1.9, scale: 0.6 + chance(i) * 0.25 }))
+export const TREES: PlantSpot[] = [[-103, -22], [-104, 4], [-84, -47], [-104, -46], [LANDING.x - 7.5, 115], [BEACH.x - 5, -130]].map(([x, z], i) => ({ at: on(x!, z!), turn: i * 1.9, scale: 0.6 + chance(i) * 0.25 }))
 export const WOOD = scatter(900, 3, [-186, -20], [-186, 186], height, (y, x, z) => y > 6 && free(x, z, 4) && steep(x, z) < 1.35 && !(x > -100 && x < roadX(z) + 26 && Math.abs(z + 20) < 34) && Math.hypot(x - KNOLL[0], z - KNOLL[2]) > 22).map((tree) => ({ ...tree, size: tree.size * 0.6 }))
 export const grass = (x: number, z: number) => offShore(x, z) < -4 && x < -14 && Math.abs(x - roadX(z)) > 4.6 && trailAt(x, z).away > 1.8 && climbAt(x, z).away > 1.6 && !inLevel(YARD, x, z) && !inLevel(LOOKOUT, x, z) && !inLevel(FIELD, x, z) && !inLevel(LANDING, x, z) && !inLevel(BEACH, x, z) && steep(x, z) < 1.15
 

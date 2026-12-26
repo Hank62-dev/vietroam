@@ -15,7 +15,7 @@ import { carouselYard, castle, castleFar, gate, promenade, rainbowSlide, squareF
 import { house, planter } from '../models/town'
 import { bar, barFar, cafe, cafeFar } from '../models/venues'
 import { AQUARIUM } from './aquarium'
-import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, COLUMNS, FOUNTAIN, HOTELS, CRATE, LAMPS, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STALLS, TOWERS, WHALE, WHEEL_AXLE } from './layout'
+import { BASKETS, BENCHES, BLOCKS, BOATS, CABLE, COLUMNS, FOUNTAIN, HOTELS, CRATE, LAMPS, LOOKOUT, LOTUS, MARKET, MUSEUM, PLATFORMS, PYLON_TOPS, STAIRS, STALLS, TOWERS, WHALE, WHEEL_AXLE } from './layout'
 import { inPark, PARASOLS, PARK_BEDS } from './park'
 import { HEDGES } from './plants'
 import { TABLES } from './tables'
@@ -55,6 +55,8 @@ export const SCENERY: Part[] = [
   ]),
   part('temple', false, 150, () => [
     ...plain(false, -1000, -160), ...TOWERS.flatMap(chamTower), ...yard((x, z) => [TEMPLE_HILL.x + x, TOWN + TEMPLE_HILL.height + 0.05, TEMPLE_HILL.z + z]), ...mandapa(COLUMNS), ...bench(BENCHES[9]!),
+    // A lighter edge on every step, so that one sees where to put the foot
+    ...STAIRS.map(({ y, z }) => box(6, 0.06, 0.09, '#cdc4b2', { at: [TEMPLE_HILL.x, y - 0.02, z + 0.035], surface: 'concrete' })),
     // Low walls along the stairs
     ...[-3.4, 3.4].flatMap((side) => range(27, (i) => { const z = TEMPLE_HILL.z - TEMPLE_HILL.foot + i + 0.5; return box(0.5, 0.9, 1.04, '#9c6b56', { at: [TEMPLE_HILL.x + side, groundHeight(TEMPLE_HILL.x, z) + 0.42, z], surface: 'brick' }) })),
   ], () => TOWERS.flatMap(({ at: [x, y, z], width, height }) => [box(width, height * 0.45, width, '#a06f59', { at: [x, y + height * 0.22, z] }), cone(width * 0.62, height * 0.58, '#a06f59', { at: [x, y + height * 0.7, z], turn: [0, Math.PI / 4, 0] }, 4)])),

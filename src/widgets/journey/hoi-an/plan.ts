@@ -3,6 +3,7 @@ import type { Sketch } from '@/entities/sketch'
 import { AO_DAI, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { BOAT_HALF, coracle, ghe, rowingBoat } from '@/shared/nature/models/boats'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, coconutPalm, nipaPalm, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -73,7 +74,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 26, path: [[[214, 46, -30], [120, 6, 10]], [[168, 20, 12], [96, 4, 0]], [[96, 9, 4], [20, 5, -6]], [[24, 8, 6], [-40, 5, -20]], [[-30, 13, 12], [-76, 4, -50]], [[-56, 8, -26], [-80, 4, -57]], [[-30, 7, -8], [6, 4, -28]]] },
   stage: {
     Modern: DriftingLights, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.3 }), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
-    plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
+    plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS, trunk: TRUNK.coconut }, { make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }],
     boats: { models: { boat: rowingBoat, ghe: greenGhe, coracle }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [0.5, 0.42, 0], pace: 3.8, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-12', shirt: '#7a4a6a', trousers: '#2a2c34', tan: 0.6, hat: true }, act: 'scull' } } },
   },
   spots: [

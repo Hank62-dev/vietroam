@@ -45,7 +45,8 @@ export interface Stage {
   mist?: (hour: number) => number
   /** Meshes to stand on besides the ground. */
   grounds?: () => Ground[]
-  plants?: { make: () => Plant; spots: readonly PlantSpot[] }[]
+  /** `trunk`: how thick the trees are, in metres from the middle; whatever has none can be walked through. */
+  plants?: { make: () => Plant; spots: readonly PlantSpot[]; trunk?: number }[]
   woods?: readonly Tree[][]
   /** The woods are pines. */
   pines?: boolean

@@ -4,6 +4,7 @@ import { BA_BA, inDress } from '@/features/locals'
 import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
 import { BOAT_HALF, rowingBoat } from '@/shared/nature/models/boats'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, coconutPalm, hyacinth, nipaPalm, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -76,7 +77,7 @@ export const PLAN: PlacePlan = {
     // Fog on the river before the sun is up
     mist: (hour) => 0.009 * smoothstep(3, 5, hour) * (1 - smoothstep(6.2, 8, hour)),
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, BA_BA), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
-    plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS }, { make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: floating, spots: made.HYACINTHS }],
+    plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS, trunk: TRUNK.coconut }, { make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: floating, spots: made.HYACINTHS }],
     boats: {
       old: true,
       models: {

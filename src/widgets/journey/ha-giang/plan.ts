@@ -2,6 +2,7 @@ import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
 import { t } from '@/shared/i18n'
 import { BOAT_HALF, rowingBoat } from '@/shared/nature/models/boats'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, fern, shadeTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -65,7 +66,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 24, path: [[[2, 150, 170], [-20, 60, 40]], [[-6, 118, 120], [-20, 50, 0]], [[-10, 96, 70], [-30, 52, -30]], [[-22, 84, 34], [-50, 58, -34]], [[-38, 74, 8], [-66, 63, -30]], [[-52, 68, -4], [-78, 64, -24]]] },
   stage: {
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, karst: { near: NEAR, far: FAR }, woods: [made.WOOD], tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: made.STANDERS, walks: made.WALKS,
-    plants: [{ make: tree, spots: made.TREES }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }, { make: shrub, spots: made.LEAVES }], traffic: { roads: made.ROADS, parked: made.PARKED },
+    plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }, { make: shrub, spots: made.LEAVES }], traffic: { roads: made.ROADS, parked: made.PARKED },
     boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: made.WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 5, crew: { at: [-2.1, 0.12, 0], look: { body: 'male-adult-09', shirt: '#2c3a5a', trousers: '#22262b', tan: 0.7 }, act: 'scull' } } },
   },
   spots: [

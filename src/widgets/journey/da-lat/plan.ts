@@ -2,6 +2,7 @@ import type { Landmark } from '@/entities/landmark'
 import type { Sketch } from '@/entities/sketch'
 import { t } from '@/shared/i18n'
 import { smoothstep } from '@/shared/lib/math'
+import { TRUNK } from '@/shared/nature/lib/trunks'
 import { bush, cherryTree, fern, pineTree } from '@/shared/nature/models/foliage'
 import type { PlacePlan } from '../kit/plan'
 import { counter, from, me, them } from '../kit/region'
@@ -81,7 +82,7 @@ export const PLAN: PlacePlan = {
   stage: {
     mist: (hour) => 0.016 * smoothstep(3, 5, hour) * (1 - smoothstep(6.4, 9, hour)) + 0.0035 * smoothstep(16.5, 19, hour),
     land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, pines: true, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Petals,
-    plants: [{ make: pine, spots: made.PINES }, { make: pineToo, spots: made.PINES_TOO }, { make: cherry, spots: made.CHERRIES }, { make: hydrangea, spots: made.HYDRANGEAS }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
+    plants: [{ make: pine, spots: made.PINES, trunk: TRUNK.pine }, { make: pineToo, spots: made.PINES_TOO, trunk: TRUNK.pine }, { make: cherry, spots: made.CHERRIES, trunk: TRUNK.cherry }, { make: hydrangea, spots: made.HYDRANGEAS }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
     boats: { models: { swan, engine, wagon }, fleet: made.FLEET, ferry: { way: RAIL.map(([x, , z]) => [x, z] as const), stops: made.STOPS, kind: 'wagon', half: made.WAGON_HALF, seat: [0.6, 1.05, -0.86], pace: 6, guests: made.GUESTS, rail: { height: railHeight, cars: made.CARS, Steam } } },
   },
   spots: [

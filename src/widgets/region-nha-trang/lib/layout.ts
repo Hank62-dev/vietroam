@@ -120,11 +120,10 @@ const tower = ({ at: [x, , z], width, height, roof }: Tower) => [
   box(x, HILL_TOP - 0.3, z, width, height * 0.5 + 0.3, width, BRICK, SOLID),
   ...range(4, (i) => box(x, HILL_TOP + height * (0.5 + i * 0.125), z, width * (0.82 - i * 0.18), height * 0.125, width * (0.82 - i * 0.18), BRICK, SOLID)),
 ]
+/** The front edge of every step up to the towers. */
+export const STAIRS = range(Math.ceil((foot - top) / STAIR_RUN), (i) => { const z = HZ - foot + i * STAIR_RUN; return { y: groundHeight(HX, z + STAIR_RUN) + 0.05, z } })
 const temple = [
-  ...range(Math.ceil((foot - top) / STAIR_RUN), (i) => {
-    const z = HZ - foot + i * STAIR_RUN, y = groundHeight(HX, z + STAIR_RUN) + 0.05
-    return box(HX, y - 1, z + STAIR_RUN / 2, 6, 1, STAIR_RUN, '#a99f8f', { surface: 'plaster' })
-  }),
+  ...STAIRS.map(({ y, z }, i) => box(HX, y - 1, z + STAIR_RUN / 2, 6, 1, STAIR_RUN, i % 3 ? '#aca290' : '#a39885', { surface: 'concrete' })),
   ...TOWERS.flatMap(tower), ...COLUMNS.map(({ at, height, diameter }) => cylinder(...at, diameter, height, BRICK, SOLID)),
   cylinder(HX, HILL_TOP - 0.2, HZ, 35, 0.25, '#b3b1a8', { surface: 'tiles' }), cylinder(HX + YARD.urn[0], HILL_TOP, HZ + YARD.urn[1], 1.2, 1.4, BRICK, SOLID),
   ...YARD.pots.map(([x, z]) => cylinder(HX + x, HILL_TOP, HZ + z, 1, 1.5, BRICK, SOLID)),
@@ -153,6 +152,8 @@ const station = (x: number, y: number, z: number, sea: 1 | -1) => {
   ]
 }
 const cable = [
+  // Pavement from the road to the steps
+  box(230, TOWN - 0.15, 57.9, 20, 0.2, 7.8, '#cfc3ae', { surface: 'paving' }),
   ...station(230, TOWN, 72, -1),
   ...range(PYLONS, (i) => {
     const [x, y, z] = CABLE.ropeAt((i + 1) / (PYLONS + 1))
@@ -175,6 +176,8 @@ const EX = 390, EZ = 78, EW = 44, ED = 26, EH = 9
 export const WHALE: Vec3 = [EX, TOWN + 0.2, EZ + 1.4]
 export const MUSEUM = { at: [EX, TOWN, EZ] as Vec3, size: [EW, EH, ED] as Vec3 }
 const museum = [
+  // Pavement from the road to the door
+  box(EX, TOWN - 0.15, 59.6, 5, 0.2, 11.2, '#cbbf9f', { surface: 'paving' }),
   box(EX, TOWN - 0.5, EZ, EW, 0.7, ED, '#cdbf9f', SOLID),
   ...[-1, 1].map((side) => box(EX + side * (EW / 2), TOWN, EZ, 0.5, EH, ED, CREAM, SOLID)),
   ...[-1, 1].flatMap((end) => [...[-1, 1].map((side) => box(EX + side * (EW / 4 + 1), TOWN, EZ + (end * ED) / 2, EW / 2 - 2, EH, 0.5, CREAM, SOLID)), box(EX, TOWN + 3.2, EZ + (end * ED) / 2, 4, EH - 3.2, 0.5, CREAM, SOLID)]),
@@ -210,6 +213,6 @@ export const SPOTS: Spot[] = [
   { id: 'beach', name: t('Biển Trần Phú'), position: [0, groundHeight(0, 20), 20], yaw: 0 },
   { id: 'temple', name: t('Tháp Bà Ponagar'), position: [HX, groundHeight(HX, 18), 18], yaw: Math.PI },
   { id: 'cable', name: t('Ga cáp treo'), position: [230, TOWN + 0.1, 50], yaw: Math.PI },
-  { id: 'island', name: t('Đảo Hòn Tre'), position: [DX, DY + 0.05, DZ + 2], yaw: 0 },
+  { id: 'island', name: t('Đảo Hòn Tre'), position: [DX, DY + 0.05, DZ - 1.6], yaw: 0 },
   { id: 'museum', name: t('Viện Hải dương học'), position: [EX, TOWN + 0.1, 52], yaw: Math.PI },
 ]
