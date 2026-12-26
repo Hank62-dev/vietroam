@@ -1,17 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Line } from '@/entities/npc'
 import { speech } from '@/entities/session'
 import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Icon } from '@/shared/ui/icons'
-import { answer } from './script'
+import { answer, LETTERS, pickedBy } from './script'
 
 /** One line at a time at the bottom of the screen. An answer decides what comes after it. */
 export function Conversation({ name, lines, onEnd }: { name: string; lines: readonly Line[]; onEnd: () => void }) {
   const [script, setScript] = useState(lines), [answered, setAnswered] = useState(false), [at, setAt] = useState(0)
   const line = script[at], first = useRef<HTMLButtonElement>(null)
   const go = () => { if (at + 1 < script.length) setAt(at + 1); else onEnd() }
+  const pick = (i: number) => { setScript(answer(script, at, i)); setAnswered(true); setAt(0) }
+  const choose = useEffectEvent((event: KeyboardEvent) => {
+    const picked = event.repeat || event.ctrlKey || event.metaKey || event.altKey ? null : pickedBy(event, line?.choices?.length ?? 0)
+    if (picked === null) return
+    event.preventDefault()
+    pick(picked)
+  })
+  useEffect(() => {
+    const listen = (event: KeyboardEvent) => choose(event)
+    addEventListener('keydown', listen)
+    return () => removeEventListener('keydown', listen)
+  }, [])
   useShortcut('act', go, !line?.choices)
   useShortcut('Escape', onEnd)
   useEffect(() => {
@@ -28,9 +40,10 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
   return (
     <section aria-label={t('Trò chuyện với {0}', name)} className="absolute inset-x-3 bottom-3 mx-auto w-fit max-w-[min(38rem,calc(100vw-1.5rem))] rounded-2xl bg-ink/85 py-3 pr-3 pl-5 text-paper shadow-lg sm:bottom-6">
       {line.choices ? (
-        <div className="flex flex-wrap gap-2 py-0.5 pr-2">
+        <div className="flex flex-col gap-1.5 py-0.5 pr-2 pointer-coarse:flex-row pointer-coarse:flex-wrap">
           {line.choices.map(({ text }, i) => (
-            <button key={text} ref={i === 0 ? first : undefined} type="button" onClick={() => { setScript(answer(script, at, i)); setAnswered(true); setAt(0) }} className="min-h-11 cursor-pointer rounded-full bg-paper px-4 py-1.5 text-left font-semibold text-ink hover:bg-white">
+            <button key={text} ref={i === 0 ? first : undefined} type="button" aria-keyshortcuts={LETTERS[i]} onClick={() => pick(i)} className="group flex min-h-11 cursor-pointer items-center gap-3 rounded-full bg-paper py-1.5 pr-5 pl-1.5 text-left font-semibold text-ink hover:bg-white pointer-coarse:pl-4">
+              <kbd aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-ink font-sans font-bold text-paper group-hover:bg-[#b3261e] pointer-coarse:hidden">{LETTERS[i]}</kbd>
               {text}
             </button>
           ))}
