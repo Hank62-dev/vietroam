@@ -11,7 +11,7 @@ const ground = (geometry: BufferGeometry): Ground => ({
 /** Physics uses the same meshes that are drawn, so feet always meet the picture. */
 export function createLand() {
   const mainland = createMainlandGeometry(), honTre = createHonTreGeometry(), seaBed = createSeaBedGeometry()
-  const shape: WorldShape = { grounds: [ground(mainland), ground(honTre), ground(seaBed)], blocks: BLOCKS }
+  const shape: WorldShape = { grounds: [ground(mainland), ground(honTre), ground(seaBed)], blocks: BLOCKS, edge: { x: [-450, 700], z: [-1250, 296] } }
   return { mainland, honTre, seaBed, shape }
 }
 

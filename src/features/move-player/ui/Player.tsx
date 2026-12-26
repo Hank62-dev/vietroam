@@ -191,7 +191,8 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     if (!swimming) playerView.rowing = false
     const { rowing } = playerView
     playerView.swim = swimming && !rowing ? { breath: walker.breath, under } : null
-    const known = usePlayerStore.getState()
+    const known = usePlayerStore.getState(), edge = !carrier && world.atEdge(walker.feet[0], walker.feet[2])
+    if (known.edge !== edge) usePlayerStore.setState({ edge })
     if (known.swimming !== (swimming && !rowing) || known.riding !== riding || known.rowing !== rowing) usePlayerStore.setState({ swimming: swimming && !rowing, riding, rowing })
     if (rowing) {
       const before = Math.floor(state.stroke), pace = walker.speed
@@ -213,7 +214,8 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     } else state.prone = state.slant = 0
     if (mode !== 'photo') controls.jump = false
 
-    const [px, py, pz] = carrier ? carrier.toArray() : pose ? pose.position : walker.feet
+    const [px, feet, pz] = carrier ? carrier.toArray() : pose ? pose.position : walker.feet
+    const py = carrier || pose || swimming || (!walker.grounded && !riding) ? feet : feet + world.lift([px, feet, pz])
     playerView.position.set(px, py, pz)
     playerView.safe = walker.safe
     motion.current.speed = carrier || riding || swimming ? 0 : pose ? pose.speed : walker.speed
@@ -233,7 +235,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       if (riding) {
         attitude.setFromEuler(tilt.set(bike.pitch, bike.yaw, bike.lean))
         avatar.current.position.set(...SADDLE).applyQuaternion(attitude).add(offset.set(px, state.smoothY, pz))
-        bike.position[1] = py
+        bike.lift = py - feet
       } else if (rowing) {
         // Sits on the plank; the boat follows the waves, and its owner the boat.
         const at = (dx: number, dz: number) => swell?.(px + dx, pz + dz, gameClock.elapsed) ?? 0, high = (at(0.8, 0) + at(-0.8, 0) + at(0, 0.8) + at(0, -0.8)) / 4

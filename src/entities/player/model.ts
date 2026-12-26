@@ -42,7 +42,7 @@ export const playerView = {
 }
 
 /** What the interface needs to know about the player. Changes rarely. */
-export const usePlayerStore = create<{ present: boolean; rescued: boolean; riding: boolean; swimming: boolean; rowing: boolean }>(() => ({ present: false, rescued: false, riding: false, swimming: false, rowing: false }))
+export const usePlayerStore = create<{ present: boolean; rescued: boolean; riding: boolean; swimming: boolean; rowing: boolean; /** At the end of what one can walk to. */ edge: boolean }>(() => ({ present: false, rescued: false, riding: false, swimming: false, rowing: false, edge: false }))
 
 /** The basket boat of the player: where it floats, or far below when it is not in use. */
 export const coracle = { position: new Vector3(0, -60, 0), yaw: 0 }

@@ -18,6 +18,7 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { controls } from '@/shared/lib/controls'
 import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
+import { beyond, type WorldShape } from '@/shared/lib/world'
 import { strikeGong } from '@/shared/lib/sound/gong'
 import { region as currentRegion } from './region'
 
@@ -29,9 +30,11 @@ const REVEAL_AFTER_MS = 1500
 
 /** Short news at the bottom of the screen: what the last photo brought, or why something is not possible now. */
 export const useNews = create<{ news: { id: number; text: string; good: boolean } | null }>(() => ({ news: null }))
-const tell = (text: string, good = false) => useNews.setState({ news: { id: performance.now(), text, good } })
+export const tell = (text: string, good = false) => useNews.setState({ news: { id: performance.now(), text, good } })
 
 export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, kéo bạn vào bờ.'))
+
+export const tellEdge = () => tell(t('Ông chỉ vẽ tới đây. Phía ngoài chưa có trong sổ, mình quay lại nha.'))
 
 const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
 
@@ -42,7 +45,8 @@ export function bringJournal() {
   askToKeep()
 }
 
-export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId !== region.id ? region.spots[0]! : region.lost(...place.position) ? region.refuge(...place.position) : place)
+const { edge }: WorldShape = region.shape
+export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId !== region.id ? region.spots[0]! : region.lost(...place.position) || (edge && beyond(edge, place.position[0], place.position[2])) ? region.refuge(...place.position) : place)
 
 const openSketches = ({ completedSketchIds }: SaveData) => region.sketches.filter(({ id }) => !completedSketchIds.includes(id)).map(region.sketchSpot)
 const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
@@ -213,9 +217,7 @@ export function standUp() {
 /** Someone has said all there was to say. */
 export function endTalk(npcId: string) {
   resumeWalk()
-  const { save } = useProgress.getState()
-  if (npcId !== region.quest.guideId) return
-  const finished = questStep(region.quest, save) === 'return'
+  const { save } = useProgress.getState(), finished = npcId === region.quest.guideId && questStep(region.quest, save) === 'return'
   updateProgress(({ metNpcIds, stampIds }) => ({ metNpcIds: add(metNpcIds, npcId), stampIds: finished ? add(stampIds, region.id) : stampIds }))
   if (finished) openJournal('map', region.id)
 }

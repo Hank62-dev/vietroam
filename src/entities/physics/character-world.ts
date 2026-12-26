@@ -1,7 +1,8 @@
 import RAPIER from '@dimforge/rapier3d-compat'
 import { Euler, Quaternion } from 'three'
 import { PLAYER } from '@/shared/config/player'
-import type { Vec3, WorldShape } from '@/shared/lib/world'
+import { clamp } from '@/shared/lib/math'
+import { beyond, type Vec3, type WorldShape } from '@/shared/lib/world'
 
 export interface MoveResult { grounded: boolean; moved: Vec3 }
 
@@ -12,16 +13,22 @@ export interface CharacterWorld {
   clearDistance(from: Vec3, direction: Vec3, distance: number): number
   /** How far a thin line of sight reaches along the unit vector `direction`. */
   sightDistance(from: Vec3, direction: Vec3, distance: number): number
+  /** How far the drawn floor lies above the feet, in metres. */
+  lift(feet: Vec3): number
+  /** Whether something at this place stands at the edge of the world. */
+  atEdge(x: number, z: number): boolean
   free(): void
 }
 
 let loading: Promise<void> | undefined
 export const loadPhysics = () => (loading ??= RAPIER.init())
 
+/** Metres above the feet up to which a floor still counts. */
+const HIGHEST = 0.8
 const GAP = 0.02, CAMERA_RADIUS = 0.22
 
 /** Nothing in the world moves by itself, so physics only answers two questions: where can I walk, and what can I see. */
-export function createCharacterWorld({ grounds, blocks }: WorldShape): CharacterWorld {
+export function createCharacterWorld({ grounds, blocks, paving, edge }: WorldShape): CharacterWorld {
   const world = new RAPIER.World({ x: 0, y: 0, z: 0 })
 
   for (const { positions, indices } of grounds) world.createCollider(RAPIER.ColliderDesc.trimesh(positions, indices, RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES))
@@ -31,6 +38,10 @@ export function createCharacterWorld({ grounds, blocks }: WorldShape): Character
     const collider = shape === 'box' ? RAPIER.ColliderDesc.cuboid(w / 2, h / 2, d / 2) : RAPIER.ColliderDesc.cylinder(h / 2, w / 2)
     world.createCollider(collider.setTranslation(x, y + h / 2, z).setRotation(turn.setFromEuler(euler.set(...(rotation ?? [0, 0, 0])))))
   }
+
+  const floors = paving?.indices.length ? new RAPIER.World({ x: 0, y: 0, z: 0 }) : null
+  floors?.createCollider(RAPIER.ColliderDesc.trimesh(paving!.positions, paving!.indices))
+  floors?.step()
 
   const half = PLAYER.height / 2, body = world.createCollider(RAPIER.ColliderDesc.capsule(half - PLAYER.radius, PLAYER.radius))
   const controller = world.createCharacterController(GAP)
@@ -49,9 +60,9 @@ export function createCharacterWorld({ grounds, blocks }: WorldShape): Character
       else controller.enableSnapToGround(0.3)
       controller.computeColliderMovement(body, { x: dx, y: dy, z: dz }, undefined, undefined, notSelf)
       const { x, y, z } = controller.computedMovement()
-      feet[0] += x
+      feet[0] = edge ? clamp(feet[0] + x, ...edge.x) : feet[0] + x
       feet[1] += y
-      feet[2] += z
+      feet[2] = edge ? clamp(feet[2] + z, ...edge.z) : feet[2] + z
       return { grounded: controller.computedGrounded(), moved: [x, y, z] }
     },
     clearDistance([x, y, z], [dx, dy, dz], distance) {
@@ -63,7 +74,13 @@ export function createCharacterWorld({ grounds, blocks }: WorldShape): Character
       ray.dir = { x: dx, y: dy, z: dz }
       return world.castRay(ray, distance, true, undefined, undefined, body)?.timeOfImpact ?? distance
     },
-    free() { world.free() },
+    lift([x, y, z]) {
+      ray.origin = { x, y: y + HIGHEST, z }
+      ray.dir = { x: 0, y: -1, z: 0 }
+      return HIGHEST - (floors?.castRay(ray, HIGHEST, true)?.timeOfImpact ?? HIGHEST)
+    },
+    atEdge: (x, z) => edge !== undefined && beyond(edge, x, z, 0.5),
+    free() { world.free(); floors?.free() },
   }
 }
 

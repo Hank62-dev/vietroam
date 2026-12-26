@@ -46,7 +46,7 @@ const ground = (geometry: BufferGeometry): Ground => ({ positions: new Float32Ar
 export function createLand() {
   const island = createIsland(), seaBed = createSeaBed(), cave = caveShell()
   const stones = NEAR.filter(({ solid }) => solid).map(({ towers, hollow: open }) => karst(towers, 'solid', open ? hollow(3) : undefined)), pair = roosters().translate(...ROOSTERS)
-  const shape: WorldShape = { grounds: [island, seaBed, cave, ...stones, pair].map(ground), blocks: BLOCKS }
+  const shape: WorldShape = { grounds: [island, seaBed, cave, ...stones, pair].map(ground), blocks: BLOCKS, edge: { x: [-345, 345], z: [-475, 215] } }
   return { island, seaBed, cave, pair, shape }
 }
 export const haLongLand = createLand()

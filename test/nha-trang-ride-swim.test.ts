@@ -16,7 +16,7 @@ beforeAll(async () => {
 })
 
 const STEP = 1 / 60
-const bikeAt = (x: number, y: number, z: number, yaw: number): Bike => ({ position: [x, y, z], yaw, lean: 0, pitch: 0, speed: 0, rolled: 0, blocked: 0, paint: '#fff' })
+const bikeAt = (x: number, y: number, z: number, yaw: number): Bike => ({ position: [x, y, z], yaw, lift: 0, lean: 0, pitch: 0, speed: 0, rolled: 0, blocked: 0, paint: '#fff' })
 const drive = (bike: Bike, seconds: number, throttle: number, steer = 0, fast = false) => { for (let t = 0; t < seconds; t += STEP) rideBike(world, bike, { throttle, steer, fast }, [], STEP) }
 
 describe('The motorbike', () => {

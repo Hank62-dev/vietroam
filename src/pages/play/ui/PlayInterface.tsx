@@ -22,7 +22,7 @@ import { SettingsPanel } from '@/widgets/settings-panel'
 import { MapSheet, VietnamMap } from '@/widgets/vietnam-map'
 import { HOME, region, travelTo } from '../region'
 import { startArrival, useArrival } from '../arrival'
-import { act, bringJournal, endTalk, endVisit, goal, keepPlace, standUp, tellRescue, takeOut, useNews, visit, wear } from '../model'
+import { act, bringJournal, endTalk, endVisit, goal, keepPlace, standUp, takeOut, tellEdge, tellRescue, useNews, visit, wear } from '../model'
 
 function News({ high = false }: { high?: boolean }) {
   const news = useNews((state) => state.news)
@@ -46,7 +46,7 @@ function testSpots(): Spot[] {
 
 /** The part of the game that is ordinary web page, laid over the canvas. */
 export default function PlayInterface({ debug, arriving, onLeave }: { debug: boolean; arriving: boolean; onLeave: () => void }) {
-  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing, { riding, swimming, rowing, rescued } = usePlayerStore()
+  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing, { riding, swimming, rowing, rescued, edge } = usePlayerStore()
   const { spots, landmarks, foods, people, sketches, cable, boat, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
   const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
 
@@ -56,6 +56,7 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
   const flying = mode === 'arriving', titled = useArrival((state) => state.titled), [fresh] = useState(arriving)
   useEffect(() => { if (!flying) stopTheme() }, [flying])
   useEffect(() => { if (rescued) tellRescue() }, [rescued])
+  useEffect(() => { if (edge) tellEdge() }, [edge])
   useEffect(() => { if (aiming) useNews.setState({ news: null }) }, [aiming])
   useShortcut('photo', () => (aiming ? resumeWalk() : openPhotoMode()), walking || aiming)
   useShortcut('journal', () => openJournal(), walking)

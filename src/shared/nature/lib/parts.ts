@@ -11,4 +11,8 @@ export interface Part {
   /** What is left of it from there on. */
   buildFar?: () => BufferGeometry
 }
-export const part = (id: string, modern: boolean, reach: number, build: () => BufferGeometry[], far?: () => BufferGeometry[]): Part => ({ id, modern, reach, build: () => merge(build()), buildFar: far && (() => merge(far())) })
+export function part(id: string, modern: boolean, reach: number, build: () => BufferGeometry[], far?: () => BufferGeometry[]): Part {
+  // Both the picture and the physics want it.
+  let made: BufferGeometry | undefined
+  return { id, modern, reach, build: () => (made ??= merge(build())), buildFar: far && (() => merge(far())) }
+}

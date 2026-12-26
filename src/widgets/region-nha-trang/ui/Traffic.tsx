@@ -45,7 +45,7 @@ function Vehicles({ all }: { all: Vehicle[] }) {
     show.begin(camera)
     const dark = dayClock.hour < 6 || dayClock.hour > 17.7
     // The player's own
-    place.position.set(...bike.position)
+    place.position.set(bike.position[0], bike.position[1] + bike.lift, bike.position[2])
     place.rotation.set(bike.pitch, bike.yaw, playerView.riding ? bike.lean : 0.16, 'YXZ')
     show.vehicle('bike', bike.paint, bike.rolled, dark && playerView.riding)
     if (near) {

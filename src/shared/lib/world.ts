@@ -21,8 +21,18 @@ export interface Block {
 
 export interface Ground { positions: Float32Array; indices: Uint32Array }
 
+/** The part that is made to be walked in. What lies beyond is there to be looked at. */
+export interface Edge { x: readonly [from: number, to: number]; z: readonly [from: number, to: number] }
+
 /** Everything the player can stand on or bump into. */
-export interface WorldShape { grounds: Ground[]; blocks: Block[] }
+export interface WorldShape {
+  grounds: Ground[]
+  blocks: Block[]
+  /** Streets and floors drawn a little above the ground. Nobody bumps into them; they only lift the feet. */
+  paving?: Ground
+  edge?: Edge
+}
+export const beyond = (edge: Edge, x: number, z: number, margin = 0) => x < edge.x[0] + margin || x > edge.x[1] - margin || z < edge.z[0] + margin || z > edge.z[1] - margin
 
 export interface Spot { id: string; name: string; position: Vec3; yaw: number }
 

@@ -5,10 +5,10 @@ import type { Sketch } from '@/entities/sketch'
 import { mealSeats } from '@/features/locals'
 import type { SaveData } from '@/shared/config/save'
 import { language, t } from '@/shared/i18n'
-import type { SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
+import type { Edge, Ground, SoundMap, Vec3, WorldShape } from '@/shared/lib/world'
 import { swellAt } from '@/shared/nature/lib/swell'
 import { karst } from '@/shared/nature/models/karst'
-import { groundOf } from './land'
+import { groundOf, pavingOf } from './land'
 import type { Guide, PlacePlan, Stage } from './plan'
 
 /** “Chú Hải” becomes “chú Hải” inside a sentence. */
@@ -28,10 +28,14 @@ function guideLines(destinationId: string, guideId: string, { hints, first, afte
 /** Where to stand for a drawing, and what the camera sees from there. */
 export const from = (stand: Vec3, yaw: number, pitch: number, fov: number, eye = 1.5): Pick<Sketch, 'stand' | 'shot'> => ({ stand, shot: { position: [stand[0], stand[1] + eye, stand[2]], yaw, pitch, fov } })
 
+const edgeOf = ({ middle: [x, z], half }: Stage['land']['plan']): Edge => ({ x: [x - half + 5, x + half - 5], z: [z - half + 5, z + half - 5] })
 /** What one can stand on and bump into. */
-export const shapeOf = ({ land, blocks, grounds, karst: rocks }: Stage): WorldShape => ({
-  grounds: [land.near(), land.around(), ...(rocks?.near ?? []).filter(({ solid }) => solid).map(({ towers, hollow }) => karst(towers, 'solid', hollow?.(3)))].map(groundOf).concat(grounds?.() ?? []), blocks,
-})
+export function shapeOf({ land, blocks, grounds, karst: rocks, parts }: Stage): WorldShape {
+  let made: Ground[] | undefined, paved: Ground | undefined
+  const make = () => [land.near(), land.around(), ...(rocks?.near ?? []).filter(({ solid }) => solid).map(({ towers, hollow }) => karst(towers, 'solid', hollow?.(3)))].map(groundOf).concat(grounds?.() ?? [])
+  // Only when somebody goes there: it takes everything that is built.
+  return { get grounds() { return (made ??= make()) }, get paving() { return (paved ??= pavingOf(parts, land.height)) }, blocks, edge: edgeOf(land.plan) }
+}
 
 /** Fills in everything that is the same at every destination. */
 export function createRegion(plan: PlacePlan) {

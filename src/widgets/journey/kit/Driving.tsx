@@ -38,7 +38,7 @@ function Vehicles({ all, tracks, parked }: { all: Vehicle[]; tracks: Track[]; pa
     const { x, z } = playerView.position, { place } = show, dark = dayClock.hour < 6 || dayClock.hour > 17.7
     stepTraffic(all, tracks, [{ x, z, ...(playerView.riding && { vx: -Math.sin(bike.yaw) * bike.speed, vz: -Math.cos(bike.yaw) * bike.speed }) }], Math.min(gameClock.delta, 0.1))
     show.begin(camera)
-    place.position.set(...bike.position)
+    place.position.set(bike.position[0], bike.position[1] + bike.lift, bike.position[2])
     place.rotation.set(bike.pitch, bike.yaw, playerView.riding ? bike.lean : 0.16, 'YXZ')
     show.vehicle('bike', bike.paint, bike.rolled, dark && playerView.riding)
     for (const vehicle of all) {

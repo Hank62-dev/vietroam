@@ -4,6 +4,7 @@ import { createWalker, type Walker } from '@/features/move-player/lib/walker'
 import { createVoyage } from '@/features/ride-boat/voyage'
 import type { Vec3 } from '@/shared/lib/world'
 import { karst } from '@/shared/nature/models/karst'
+import { groundOf } from '@/widgets/journey/kit/land'
 import { courseOf } from '@/widgets/journey/kit/fleet'
 import type { PlacePlan } from '@/widgets/journey/kit/plan'
 import { createRegion, shapeOf } from '@/widgets/journey/kit/region'
@@ -38,6 +39,30 @@ export function checkPlace(plan: PlacePlan, routes: Route[]) {
     it('keeps those who walk on their way', () => {
       for (const { points } of stage.walks ?? []) for (let i = 1; i < points.length; i++) { const a = points[i - 1]!, b = points[i]!, parts = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 9); for (let k = 0; k <= parts; k++) { const at = a.map((v, n) => v + ((b[n]! - v) * k) / parts) as Vec3; stands(`the way at ${at.map((v) => v.toFixed(1))}`, at, 0.6) } }
     }, 60_000)
+    it('lets nobody sink into what is drawn', () => {
+      const drawn = createCharacterWorld({ grounds: stage.parts.map(({ build }) => groundOf(build())), blocks: [] }), depth = (of: CharacterWorld, [x, y, z]: Vec3) => of.sightDistance([x, y + 0.55, z], [0, -1, 0], 3)
+      const sunk: string[] = []
+      for (const { position } of spots) for (let k = 0; k < 6; k++) {
+        const walker = createWalker(world, position), turn = (k / 6) * Math.PI * 2, here: string[] = []
+        for (let i = 0; i < 14 * 30 && !walker.swimming; i++) {
+          walker.step({ x: Math.sin(turn), z: Math.cos(turn), run: true, jump: false }, 1 / 30)
+          // At half a metre it is a crate or a bush that stands in the way of the ray.
+          if (i % 6) continue
+          const deep = !walker.grounded ? 0 : depth(world, walker.feet) - depth(drawn, walker.feet) - world.lift(walker.feet)
+          if (deep > 0.2 && deep < 0.45) here.push(walker.feet.map((v) => v.toFixed(1)).join(' '))
+          else here.length = 0
+          // Once is the foot of a lamp or the rim of a terrace.
+          if (here.length > 2) sunk.push(...here)
+        }
+      }
+      expect(sunk.slice(0, 5)).toEqual([])
+    }, 60_000)
+    it('ends where the page ends', () => {
+      const { edge } = shapeOf(stage), feet: Vec3 = [edge!.x[1] - 1, 60, (edge!.z[0] + edge!.z[1]) / 2]
+      for (let i = 0; i < 90; i++) world.move(feet, [0.2, 0, 0])
+      expect(feet[0]).toBeLessThanOrEqual(edge!.x[1])
+      expect(world.atEdge(feet[0], feet[2])).toBe(true)
+    })
     it.each(routes)('leads %s', (_, from, points, end) => { const walker = createWalker(world, from); follow(walker, points); if (end !== undefined) expect(walker.feet[1]).toBeCloseTo(end, 0) }, 60_000)
     it('has everything one can use within reach', () => {
       for (const { id, position, radius } of [...counters, ...region.targets.filter(({ id }) => /^(talk|board)-/.test(id))]) {

@@ -4,6 +4,8 @@ import type { Vec3 } from '@/shared/lib/world'
 export interface Bike {
   /** On the ground between the wheels. Always the same array, so that others can follow it. */
   readonly position: Vec3
+  /** How far the drawn road lies above the ground that carries the wheels. */
+  lift: number
   yaw: number
   /** To the left. */
   lean: number
@@ -17,7 +19,7 @@ export interface Bike {
   paint: string
 }
 
-export const bike: Bike = { position: [0, -60, 0], yaw: 0, lean: 0, pitch: 0, speed: 0, rolled: 0, blocked: 0, paint: '#b3282d' }
+export const bike: Bike = { position: [0, -60, 0], lift: 0, yaw: 0, lean: 0, pitch: 0, speed: 0, rolled: 0, blocked: 0, paint: '#b3282d' }
 
 export function parkBike(position: Readonly<Vec3>, yaw: number) {
   for (const i of [0, 1, 2] as const) bike.position[i] = position[i]
