@@ -1,7 +1,7 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
 import { chairAt, someone } from '@/features/locals'
-import { blob, box, move, rod } from '@/shared/lib/mesh-kit'
+import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
 import type { PlantSpot } from '@/shared/nature/Copies'
@@ -10,6 +10,7 @@ import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
 import { scatter } from '@/shared/nature/lib/scatter'
 import { bench, stall } from '@/shared/nature/models/beach'
+import { boulder } from '@/shared/nature/models/boulder'
 import { chance, infoBoards, railing, range } from '@/shared/nature/models/build'
 import { table } from '@/shared/nature/models/meal'
 import { before, drawRow, oldLamp, parkedAlong, row, rowBlocks, type Placed } from '@/shared/nature/models/street'
@@ -57,7 +58,7 @@ export const SCENERY: Part[] = [
   part('yards', false, 170, () => HOMES.flatMap(({ x, y, z, hx, hz }, i) => [...dryWall([x - hx - 0.6, y, z + hz], [x - hx - 0.6, y, z - hz], 0.8), ...dryWall([x + hx + 0.6, y, z + hz], [x + hx + 0.6, y, z - 1], 0.8), ...basket([x + 2.4, y, z - 3.4], i % 2 ? 'corn' : 'greens')])),
   part('kitchen', true, 100, () => [...move(grill([0, 0, 0]), { at: COUNTERS.lam, turn: [0, Math.PI / 2, 0] }), ...move(grill([0, 0, 0]), { at: COUNTERS.hoi, turn: [0, -Math.PI / 2, 0] }), ...stall(STALLS[0]!, '#2e5d8b', 'fruit'), ...stall(STALLS[1]!, '#8a3a2e', 'clay')]),
   part('tables', true, 90, () => TABLES.flatMap(({ at }) => table(at))), part('benches', true, 90, () => BENCHES.flatMap(({ at, yaw }) => move(bench([0, 0, 0]), { at, turn: [0, yaw, 0] }))), part('boards', true, 90, () => infoBoards(Object.values(BOARD_SPOTS))), part('lamps', false, 160, () => LAMP_POSTS.flatMap(oldLamp)),
-  part('stream stones', false, 170, () => range(150, (i) => { const x = -165 + i * 2.2, side = i % 2 ? 1 : -1, r = 0.25 + chance(i) ** 2 * 1.1, z = streamZ(x) + side * (1.2 + chance(i + 60) * 5); return blob(r, ['#98948a', '#85827a', '#a8a498'][i % 3]!, { at: [x, Math.max(height(x, z), -0.7) + r * 0.3, z], turn: [i, i * 2, 0], scale: [1.1, 0.66, 0.9], surface: 'concrete' }, 2) }).filter((_, i) => Math.abs(-165 + i * 2.2 - BRIDGE_X) > 3 && Math.abs(-165 + i * 2.2 - WHEEL[0]) > 4)),
+  part('stream stones', false, 170, () => range(150, (i) => { const x = -165 + i * 2.2, side = i % 2 ? 1 : -1, r = 0.25 + chance(i) ** 2 * 1.1, z = streamZ(x) + side * (1.2 + chance(i + 60) * 5); return boulder(r, i, ['#98948a', '#85827a', '#a8a498'][i % 3]!, { at: [x, Math.max(height(x, z), -0.7) + r * 0.3, z], turn: [0, i * 2, 0], scale: [1.15, 0.7, 0.95] }, r > 0.6 ? 4 : 2) }).filter((_, i) => Math.abs(-165 + i * 2.2 - BRIDGE_X) > 3 && Math.abs(-165 + i * 2.2 - WHEEL[0]) > 4)),
 ]
 
 const free = (x: number, z: number, margin = 2) => offShore(x, z) < -1.5 && !onTerrace(x, z) && onWay(x, z) > margin && ![TOWN, VIEW, SUMMIT, ...HOMES].some((level) => inLevel(level, x, z, 1))

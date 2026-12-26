@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three'
 import { ball, blob, box, copies, ring, rod, turned } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
+import { boulder } from '@/shared/nature/models/boulder'
 import { beam, chance, range } from '@/shared/nature/models/build'
 import { hall } from '@/shared/nature/models/temple'
 
@@ -43,7 +44,7 @@ export const BOULDERS: { at: Vec3; r: number }[] = [
   ...range(15, (i) => { const a = i * 0.419 + 0.2, far = 6.6 + chance(i) * 1.6; return { at: [Math.cos(a) * far, 0.4 + chance(i + 4) * 2.4, 6.6 + Math.sin(a) * far * 1.04] as Vec3, r: 2.7 + chance(i + 9) * 1.5 } }).filter(({ at: [x, , z] }) => !(Math.abs(x) < 4.6 && z < 1.5)),
   ...[[-4.3, 2.4, -1.4, 2.4], [4.4, 2.2, -1.2, 2.5], [-3.6, 0.8, -5, 1.7], [3.8, 0.6, -5.4, 1.8], [-12, -0.4, 8, 2.6], [12.6, -0.6, 10, 3], [9, -0.8, 17, 2.4], [-7, -0.6, 18.6, 2.8], [16.6, -1, 4, 1.8]].map(([x, y, z, r]) => ({ at: [x, y, z] as Vec3, r: r! })),
 ]
-export const boulders = () => BOULDERS.map(({ at, r }, i) => blob(r, ['#8d8478', '#9a8f80', '#7f776c'][i % 3]!, { at, scale: [1.05 + chance(i) * 0.3, 0.82 + chance(i + 3) * 0.25, 1 + chance(i + 6) * 0.25], turn: [chance(i + 1), i * 1.7, chance(i + 2)], surface: 'stone' }, 3))
+export const boulders = () => BOULDERS.map(({ at, r }, i) => boulder(r, i, ['#8d8478', '#9a8f80', '#7f776c'][i % 3]!, { at, scale: [1.05 + chance(i) * 0.3, 0.82 + chance(i + 3) * 0.25, 1 + chance(i + 6) * 0.25], turn: [0, i * 1.7, 0] }, r > 1 ? 6 : 3))
 /** The shrine of the fishermen on top of the rocks. Its front faces +z before it is turned. */
 export const shrine = () => [
   ...hall(5.6, 4.2, { base: 0.45, wall: '#e6c987', wood: '#7a2f22', doors: '#8a4a2c', bays: 3, porch: 1.4, high: 2.7, roof: 1.5, tile: '#a5583c', curl: 0.3 }), box(2, 0.42, 0.06, '#a8322a', { at: [0, 2.95, 2.2] }), box(2.1, 0.05, 0.07, '#d3a544', { at: [0, 3.18, 2.2] }), box(2.1, 0.05, 0.07, '#d3a544', { at: [0, 2.72, 2.2] }),

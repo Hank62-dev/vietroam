@@ -70,6 +70,19 @@ export const wagon = (): BufferGeometry[] => [
 
 // ——— The cathedral ———
 export const NAVE = { w: 14, d: 42, wall: 9 }, TOWER = 38
+/** The way in: two leaves of oak with iron straps below a half wheel of coloured glass, in an arch that steps back twice. */
+function portal(pale: string): BufferGeometry[] {
+  const HALF = 1.2, FOOT = 0.5, SPRING = 3.9, IRON = '#2a2522', round = (r: number, from = 0, to = 1) => range(17, (i): [number, number] => { const a = Math.PI * (from + ((to - from) * i) / 16); return [Math.cos(a) * r, SPRING + Math.sin(a) * r] })
+  const band = (inner: number, outer: number, deep: number, color: string, z: number) => slab([[outer, FOOT], ...round(outer), [-outer, FOOT], [-inner, FOOT], ...round(inner).reverse(), [inner, FOOT]], deep, color, { at: [0, 0, z], surface: 'plaster' })
+  return [
+    slab([[HALF, FOOT], ...round(HALF), [-HALF, FOOT]], 0.06, '#1f1712', { at: [0, 0, 2.93] }), band(HALF, HALF + 0.24, 0.46, pale, 3.02), band(HALF + 0.24, HALF + 0.5, 0.28, '#b98f72', 2.98), band(HALF + 0.5, HALF + 0.62, 0.4, pale, 3),
+    ...range(8, (i) => box(0.285, SPRING - FOOT - 0.12, 0.09, i % 3 ? '#5b3a24' : '#4d3120', { at: [-HALF + 0.15 + i * 0.3, (SPRING + FOOT) / 2 - 0.05, 3], surface: 'bark' })),
+    ...[-1, 1].flatMap((k) => [...[1.05, 2.2, 3.35].flatMap((y) => [box(0.86, 0.075, 0.03, IRON, { at: [k * 0.72, y, 3.06] }), ball(0.055, IRON, { at: [k * 0.28, y, 3.06] }, 6)]), ring(0.085, 0.016, IRON, { at: [k * 0.17, 1.62, 3.09] }, 14)]),
+    box(HALF * 2 + 0.1, 0.17, 0.24, '#4d3120', { at: [0, SPRING, 3.03], surface: 'bark' }), box(0.05, SPRING - FOOT, 0.12, '#3c2618', { at: [0, (SPRING + FOOT) / 2, 3.01] }),
+    ...range(7, (i) => slab([...round(HALF - 0.08, i / 7 + 0.012, (i + 1) / 7 - 0.012), ...round(0.36, i / 7 + 0.03, (i + 1) / 7 - 0.03).reverse()], 0.05, GLASS[i % 4]!, { at: [0, 0.09, 2.98], surface: 'glass' })),
+    slab(round(0.27), 0.05, GLASS[2]!, { at: [0, 0.09, 2.98], surface: 'glass' }), slab([...round(0.38), ...round(0.27).reverse()], 0.09, pale, { at: [0, 0.09, 2.99] }), ...range(6, (i) => { const a = (Math.PI * (i + 1)) / 7; return box(0.8, 0.045, 0.09, pale, { at: [Math.cos(a) * 0.76, SPRING + 0.09 + Math.sin(a) * 0.76, 2.99], turn: [0, 0, a] }) }),
+  ]
+}
 /** One tall tower in front, a cock on its cross. The front looks to +z. */
 export function cathedral(): BufferGeometry[] {
   const { w, d, wall } = NAVE, SKIN = '#cf9f7f', PALE = '#ead9c0', arched = (x: number, y: number, z: number, wide: number, high: number, seed: number, turn = 0) => move([box(wide + 0.3, high, 0.12, PALE, { at: [0, high / 2, 0] }), rod(wide / 2 + 0.15, wide / 2 + 0.15, 0.12, PALE, { at: [0, high, 0], turn: [Math.PI / 2, 0, 0] }, 20), ...range(Math.round(high / 0.55), (k) => range(3, (i) => box(wide / 3 - 0.05, 0.48, 0.05, GLASS[(k * 2 + i + seed) % 4]!, { at: [(i - 1) * (wide / 3), 0.3 + k * 0.55, 0.08], surface: 'glass' }))).flat(), rod(wide / 2 - 0.04, wide / 2 - 0.04, 0.05, GLASS[seed % 4]!, { at: [0, high, 0.08], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 20)], { at: [x, y, z], turn: [0, turn, 0] })
@@ -83,7 +96,7 @@ export function cathedral(): BufferGeometry[] {
     // The cock turns with the wind.
     ...move([ball(0.3, '#6a4a30', { scale: [1.25, 0.8, 0.45] }, 10), ball(0.15, '#6a4a30', { at: [0.38, 0.3, 0] }, 8), cone(0.05, 0.16, '#c9973c', { at: [0.56, 0.3, 0], turn: [0, 0, -Math.PI / 2] }, 6), slab([[0, 0], [0.06, 0.16], [0.13, 0.05], [0.2, 0.17], [0.26, 0]], 0.04, '#a63226', { at: [0.26, 0.42, 0] }), ...range(4, (i) => slab([[0, 0], [-0.22, 0.44 - i * 0.05], [-0.42, 0.38 - i * 0.14], [-0.16, -0.08]], 0.04, i % 2 ? '#6a4a30' : '#4a3424', { at: [-0.26, 0.02, 0] }))], { at: [0, 37.7, -0.4], turn: [0, 0.6, 0] }),
     // Door, rose window and steps
-    ...arched(0, 0.5, 2.92, 2.4, 3.4, 1), box(2.2, 3.3, 0.14, TIMBER, { at: [0, 2.05, 3.02], surface: 'planks' }), rod(1.25, 1.25, 0.12, PALE, { at: [0, 8.8, 2.94], turn: [Math.PI / 2, 0, 0] }, 28), ...range(8, (i) => rod(0.36, 0.36, 0.06, GLASS[i % 4]!, { at: [Math.cos(i * 0.785) * 0.76, 8.8 + Math.sin(i * 0.785) * 0.76, 3.02], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 14)), ...range(3, (i) => box(8 - i * 1.2, 0.18, 3 - i * 0.8, STONE, { at: [0, 0.09 + i * 0.18, 3.6 - i * 0.2], surface: 'stone' })),
+    ...portal(PALE), rod(1.25, 1.25, 0.12, PALE, { at: [0, 8.8, 2.94], turn: [Math.PI / 2, 0, 0] }, 28), ...range(8, (i) => rod(0.36, 0.36, 0.06, GLASS[i % 4]!, { at: [Math.cos(i * 0.785) * 0.76, 8.8 + Math.sin(i * 0.785) * 0.76, 3.02], turn: [Math.PI / 2, 0, 0], surface: 'glass' }, 14)), ...range(3, (i) => box(8 - i * 1.2, 0.18, 3 - i * 0.8, STONE, { at: [0, 0.09 + i * 0.18, 3.6 - i * 0.2], surface: 'stone' })),
   ]
 }
 

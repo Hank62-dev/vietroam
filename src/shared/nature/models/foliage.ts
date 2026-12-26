@@ -176,10 +176,10 @@ export function cherryTree(seed: number): Plant {
 export function coffeeBush(seed: number, blooming = false): Plant {
   const next = dice(seed), cards = sheets(), middle = new Vector3(0, 0.3, 0)
   for (let k = 0; k < 26; k++) {
-    const high = k / 25, angle = k * 2.399 + next(-0.2, 0.2), reach = 0.82 * (1 - high) ** 0.6 + 0.1, at = new Vector3(Math.cos(angle) * reach, 0.35 + high * 1.45, Math.sin(angle) * reach)
+    const high = k / 25, angle = k * 2.399 + next(-0.2, 0.2), reach = 0.74 * (1 - high ** 2.4) ** 0.6 * (0.84 + 0.16 * Math.min(high * 4, 1)) + 0.06, at = new Vector3(Math.cos(angle) * reach, 0.42 + high * 1.12, Math.sin(angle) * reach)
     const out = new Vector3(Math.cos(angle) * 0.7, 0.75, Math.sin(angle) * 0.7).normalize(), [right, up] = across(out, next(0, 6.3), next(0.4, 0.52))
     cards.card('broad', at, right, up, middle, (0.3 + 0.26 * high) * next(0.85, 1.1), 0.015)
-    if (blooming && k < 23) { const [r, u] = across(out.clone().add(new Vector3(next(-0.3, 0.3), 0.2, next(-0.3, 0.3))).normalize(), next(0, 6.3), next(0.13, 0.21)); cards.card('broad', at.clone().addScaledVector(out, 0.1).add(new Vector3(next(-0.12, 0.12), 0.05, next(-0.12, 0.12))), r, u, middle, 1, 0.015, 0, BLOSSOM) }
+    if (blooming && k < 23) { const [r, u] = across(out.clone().add(new Vector3(next(-0.3, 0.3), 0.2, next(-0.3, 0.3))).normalize(), next(0, 6.3), next(0.075, 0.12)); cards.card('broad', at.clone().addScaledVector(out, 0.1).add(new Vector3(next(-0.12, 0.12), 0.05, next(-0.12, 0.12))), r, u, middle, 1, 0.015, 0, BLOSSOM) }
   }
   return { wood: null, leaves: cards.build() }
 }

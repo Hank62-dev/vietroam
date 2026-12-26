@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three'
-import { ball, blob, box, loft, move, piece, ring, rod, slab, turned } from '@/shared/lib/mesh-kit'
+import { ball, box, loft, move, piece, ring, rod, slab, turned } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
+import { boulder } from '@/shared/nature/models/boulder'
 import { beam, chance, range } from '@/shared/nature/models/build'
 import { BROW, POOL } from './land'
 
@@ -69,7 +70,7 @@ export const campfire = (at: Vec3): BufferGeometry[] => move([...range(9, (i) =>
 export const SPOUTS = range(5, (i) => -2.4 + i * 1.2)
 /** Water comes out of a bank of stones through bamboo pipes. The front looks to +x. */
 export const spring = (at: Vec3): BufferGeometry[] => move([
-  ...range(46, (i) => { const r = 0.32 + chance(i) * 0.26; return blob(r * 1.15, ['#6d685f', '#7a756b', '#615c54'][i % 3]!, { at: [-0.35 - chance(i + 9) * 0.5, 0.15 + Math.floor(i / 12) * 0.48, -3.3 + (i % 12) * 0.6 + chance(i + 4) * 0.2], scale: [1, 0.8, 1.15], turn: [i, i, 0], surface: 'concrete' }, 1) }),
+  ...range(46, (i) => { const r = 0.32 + chance(i) * 0.26; return boulder(r * 1.15, i, ['#6d685f', '#7a756b', '#615c54'][i % 3]!, { at: [-0.35 - chance(i + 9) * 0.5, 0.15 + Math.floor(i / 12) * 0.48, -3.3 + (i % 12) * 0.6 + chance(i + 4) * 0.2], scale: [1, 0.8, 1.15], turn: [0, i, 0] }, 2) }),
   ...SPOUTS.map((z) => rod(0.06, 0.06, 1.1, BAMBOO, { at: [0.25, 1.32, z], turn: [0, 0, Math.PI / 2 - 0.12] }, 8)), box(1.2, 0.08, 6.6, '#5d594f', { at: [0.7, 0.03, 0], surface: 'stone' }), ...[0.12, 1.3].map((x) => box(0.14, 0.24, 6.6, '#7a756b', { at: [x, 0.1, 0], surface: 'stone' })), box(1.05, 0.04, 6.4, '#46565a', { at: [0.7, 0.12, 0], surface: 'pool' }),
   ...range(4, (i) => turned([[0.05, 0], [0.13, 0.08], [0.14, 0.2], [0.05, 0.36], [0.045, 0.44], [0, 0.44]], '#8a5a30', { at: [1.8 + (i % 2) * 0.35, 0, -1.6 + i * 0.4] }, 12)),
 ], { at })
@@ -84,7 +85,7 @@ export const basalt = (): BufferGeometry[] => range(190, (i) => {
   const t = (i % 95) / 94, back = i >= 95, [x, z] = browAt(t + (back ? 0.005 : 0), back ? -2 : -0.3 - chance(i) * 0.7), wet = CURTAINS.some(([a, b]) => t > a - 0.01 && t < b + 0.01), high = back ? BROW + chance(i) * 1.1 : wet ? BROW - 0.4 - chance(i + 5) * 0.8 : BROW * (0.45 + chance(i + 5) * 0.55)
   return rod(0.95, 1.05, high + 3, ['#4d4b48', '#585550', '#45443f', '#625e55'][i % 4]!, { at: [x, high / 2 - 1.5, z], turn: [0, i, 0], surface: 'stone' }, 6)
 })
-export const boulders = (): BufferGeometry[] => range(70, (i) => { const t = 0.02 + ((i * 0.618) % 1) * 0.96, [x, z] = browAt(t, 1 + chance(i) * 3.4), r = 0.6 + chance(i + 3) ** 2 * 1.9; return ball(r, ['#4a4844', '#57534c', '#3f3e3a'][i % 3]!, { at: [x, -0.4 + r * 0.25, z], scale: [1.2, 0.75, 1], turn: [i, i * 2, i], surface: 'stone' }, 9) })
+export const boulders = (): BufferGeometry[] => range(70, (i) => { const t = 0.02 + ((i * 0.618) % 1) * 0.96, [x, z] = browAt(t, 1 + chance(i) * 3.4), r = 0.6 + chance(i + 3) ** 2 * 1.9; return boulder(r, i, ['#4a4844', '#57534c', '#3f3e3a'][i % 3]!, { at: [x, -0.4 + r * 0.25, z], scale: [1.2, 0.75, 1], turn: [0, i * 2, 0] }, 4) })
 
 // ——— Elephants ———
 type Section = [y: number, z: number, rx: number, ry: number]

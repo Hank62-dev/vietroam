@@ -2,7 +2,7 @@ import type { BufferGeometry } from 'three'
 import type { Thing } from '@/entities/task'
 import { ball, blob, box, cone, frustum, merge, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 import { coffeeBush, shadeTree, type Plant } from '@/shared/nature/models/foliage'
-import { bowlOfCoals, fishShape, hatShape, squidShape } from './shapes'
+import { bowlOfCoals, flowerBed, fishShape, hatShape, squidShape } from './shapes'
 
 const range = <T,>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i)), chance = (i: number) => { const s = Math.sin(i * 63.1 + 2.3) * 7919.7; return s - Math.floor(s) }
 const WOOD = '#7a5636'
@@ -13,14 +13,7 @@ const mound = (r: number, color = '#5d4430') => blob(r, color, { scale: [1, 0.32
 /** Earth thrown up around a hole. */
 const dug = () => [rod(0.24, 0.2, 0.03, '#2c1f15', { at: [0, 0.012, 0] }, 16), ...range(16, (i) => { const a = i * 0.393 + chance(i) * 0.2, far = 0.32 + chance(i + 5) * 0.12; return blob(0.075 + chance(i + 9) * 0.05, i % 3 ? '#5d4430' : '#6e523a', { at: [Math.cos(a) * far, 0.02, Math.sin(a) * far], scale: [1.2, 0.6, 1.1] }, 1) })]
 /** Ripe among the leaves of a coffee bush, close to where its branches end. */
-const cherries = (seed: number) => range(46, (i) => { const high = chance(i * 5 + seed), a = i * 2.399, far = (0.82 * (1 - high) ** 0.6 + 0.1) * (0.86 + chance(i) * 0.3); return ball(0.021, i % 6 ? '#c22a24' : '#dc7a2e', { at: [Math.cos(a) * far, 0.42 + high * 1.3, Math.sin(a) * far] }, 7) })
-const bed = (seed: number, fresh: boolean) => [
-  soft(1.1, 0.16, 0.7, '#4f3a29', { at: [0, 0.05, 0] }, 0.07),
-  ...range(10, (i) => {
-    const x = ((i % 5) - 2) * 0.2 + (chance(i + seed) - 0.5) * 0.06, z = (Math.floor(i / 5) - 0.5) * 0.3, tall = 0.34 + chance(i * 3 + seed) * 0.1, lean = fresh ? 0.1 : 0.95, a = i * 1.9, head: [number, number, number] = [x + Math.sin(lean) * tall * Math.cos(a), 0.1 + Math.cos(lean) * tall, z + Math.sin(lean) * tall * Math.sin(a)]
-    return [rod(0.007, 0.009, tall, fresh ? '#5f9a3a' : '#8a8a4a', { at: [(x + head[0]) / 2, 0.1 + (Math.cos(lean) * tall) / 2, (z + head[2]) / 2], turn: [Math.sin(a) * lean, 0, -Math.cos(a) * lean] }, 5), ...range(6, (k) => ball(fresh ? 0.036 : 0.024, fresh ? ['#e0508a', '#f2b632', '#f4f0e4', '#c03a48'][i % 4]! : '#a89a76', { at: [head[0] + Math.cos(k * 1.05) * 0.034, head[1], head[2] + Math.sin(k * 1.05) * 0.034], scale: [1, 0.5, 1] }, 6)), ball(0.022, fresh ? '#f0c23a' : '#7d6a48', { at: head }, 6)]
-  }).flat(),
-]
+const cherries = (seed: number) => range(46, (i) => { const high = chance(i * 5 + seed), a = i * 2.399, far = (0.74 * (1 - high ** 2.4) ** 0.6 + 0.06) * (0.86 + chance(i) * 0.3); return ball(0.021, i % 6 ? '#c22a24' : '#dc7a2e', { at: [Math.cos(a) * far, 0.44 + high * 1.12, Math.sin(a) * far] }, 7) })
 const lantern = (color: string, lit: boolean, y: number) => [turned([[0.02, 0.36], [0.13, 0.3], [0.22, 0.17], [0.22, 0.09], [0.13, -0.05], [0.03, -0.1]], color, { at: [0, y, 0], surface: lit ? 'lamp' : 'plain' }, 14), rod(0.07, 0.07, 0.03, '#3a2418', { at: [0, y + 0.34, 0] }, 10), rod(0.05, 0.05, 0.025, '#3a2418', { at: [0, y - 0.09, 0] }, 10), rod(0.004, 0.012, 0.2, '#c23a2c', { at: [0, y - 0.2, 0] }, 6)]
 const pole = () => [rod(0.03, 0.045, 2.55, '#a5824a', { at: [0, 1.27, -0.32], surface: 'planks' }), rod(0.018, 0.018, 0.5, '#a5824a', { at: [0, 2.42, -0.12], turn: [Math.PI / 2, 0, 0], surface: 'planks' }), turned([[0.24, 0], [0.22, 0.07], [0.06, 0.1]], '#8f8674', { at: [0, 0, -0.32], surface: 'stone' }, 14)]
 const pineapple = (at: [number, number, number]) => move([ball(0.08, '#d39a34', { scale: [1, 1.35, 1] }, 10), ...range(6, (i) => cone(0.022, 0.15, i % 2 ? '#5f8a44' : '#7a9c50', { at: [Math.cos(i * 1.05) * 0.028, 0.15, Math.sin(i * 1.05) * 0.028], turn: [Math.sin(i * 1.05) * 0.4, 0, -Math.cos(i * 1.05) * 0.4], surface: 'leaves' }, 4))], { at })
@@ -34,7 +27,7 @@ type Look = (done: boolean, seed: number) => BufferGeometry[] | null
 export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
   rice: (done) => [box(1.62, 0.04, 1.62, done ? '#6b6a4a' : '#7d7a62', { at: [0, 0.015, 0], surface: 'paddy' }), ...(done ? rice(0.42) : [])],
   sapling: (done) => (done ? [mound(0.4), rod(0.014, 0.014, 1.05, '#c0a063', { at: [0.12, 0.5, 0], turn: [0, 0, 0.1] }, 6)] : dug()),
-  flowers: (done, seed) => bed(seed, done),
+  flowers: (done, seed) => flowerBed(seed, done),
   coffee: (done, seed) => (done ? null : cherries(seed)),
   litter: (done, seed) => (done ? null : [turned([[0, 0], [0.034, 0.005], [0.034, 0.14], [0.014, 0.19], [0.014, 0.21]], '#a8cfdc', { at: [0.1, 0.035, 0], turn: [Math.PI / 2, 0, chance(seed) * 3] }, 10), blob(0.1, '#e8e6e0', { at: [-0.12, 0.05, 0.06], scale: [1.3, 0.5, 1] }, 1), box(0.1, 0.02, 0.14, '#c8503a', { at: [0.02, 0.02, -0.16], turn: [0, chance(seed + 1) * 3, 0.1] })]),
   driftwood: (done, seed) => (done ? null : range(3, (i) => rod(0.03, 0.045, 0.7 + chance(i + seed) * 0.4, '#a08b70', { at: [0, 0.05 + i * 0.05, (i - 1) * 0.12], turn: [Math.PI / 2, i * 0.5 + seed, 0], surface: 'trunk' }, 7))),

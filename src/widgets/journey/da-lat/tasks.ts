@@ -19,7 +19,7 @@ export const TASKS: Task[] = [
   {
     id: 'da-lat-hoa', sketchId: 'con-ga-tren-thap', giverId: 'chu-vuon', craft: 'water', thing: 'flowers', prompt: t('Tưới hoa'),
     title: t('Tưới hoa cho chú Đông'), goal: t('Tưới ba luống hoa đang rũ, cho vườn kịp thắp lại màu.'), where: t('Vườn hoa phía bắc hồ'),
-    at: [[52, 6.47, -69], [41.6, 6.47, -69], [55.1, 6.47, -72]],
+    at: [[52, 6.47, -69], [42.4, 6.47, -69.2], [55.1, 6.47, -72]],
     rumour: t('Con gà thì ở trên nóc nhà thờ. Muốn biết đứng đâu cho đẹp, con hỏi chú Đông trồng hoa, người sáng nào cũng chở mùa xuân ngang qua đó.'),
     ask: [them(t('Sáng nay giao hoa cho nhà thờ nên chú về trễ, mấy luống này đợi tới gục luôn.')), them(t('Con tưới giùm chú. Đi dọc luống, tưới vô gốc, nhẹ như nói lời xin lỗi.'))],
     remind: t('Còn luống nào rũ là còn đợi con đó.'),

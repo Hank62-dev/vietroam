@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three'
 import { ball, blob, box, cone, frustum, move, ring, rod, turned } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
+import { boulder } from '@/shared/nature/models/boulder'
 import { beam, chance, range } from '@/shared/nature/models/build'
 import { curvedRoof, GOLD, LACQUER, LIME, STONE } from '@/shared/nature/models/temple'
 
@@ -38,7 +39,7 @@ export function redBridge(): BufferGeometry[] {
 
 /** Tháp Bút: a square tower on a pile of rocks, with a brush at its tip. */
 export const penTower = (): BufferGeometry[] => [
-  ...range(16, (i) => { const a = i * 2.4, out = 2.9 * Math.sqrt((i + 0.5) / 16), size = 1.5 - out * 0.2 + chance(i) * 0.5; return blob(size, ['#8f897a', '#7d786c', '#9a9484'][i % 3]!, { at: [Math.cos(a) * out, 2.6 - out * 0.85 + chance(i + 4) * 0.4, Math.sin(a) * out], turn: [i, i * 2, 0], scale: [1, 1.25, 1], surface: 'concrete' }, 2) }),
+  ...range(16, (i) => { const a = i * 2.4, out = 2.9 * Math.sqrt((i + 0.5) / 16), size = 1.5 - out * 0.2 + chance(i) * 0.5; return boulder(size, i, ['#8f897a', '#7d786c', '#9a9484'][i % 3]!, { at: [Math.cos(a) * out, 2.6 - out * 0.85 + chance(i + 4) * 0.4, Math.sin(a) * out], turn: [0, i * 2, 0], scale: [1, 1.25, 1] }, 4) }),
   ...range(5, (i) => { const w = 2 - i * 0.24, y = 3.6 + i * 1.62; return [box(w, 1.5, w, OLD, { at: [0, y + 0.75, 0], surface: 'plaster' }), box(w + 0.34, 0.14, w + 0.34, OLD, { at: [0, y + 1.55, 0], surface: 'plaster' }), box(w * 0.3, 0.7, w + 0.03, '#6f6652', { at: [0, y + 0.75, 0] }), box(w + 0.03, 0.7, w * 0.3, '#6f6652', { at: [0, y + 0.75, 0] })] }).flat(),
   turned([[0.5, 0], [0.36, 0.3], [0.3, 0.9], [0.42, 1.3], [0.3, 1.9], [0.02, 2.7]], '#a89c80', { at: [0, 11.7, 0], surface: 'concrete' }, 14),
 ]

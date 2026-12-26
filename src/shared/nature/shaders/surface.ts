@@ -44,6 +44,8 @@ const patternGlsl = /* glsl */ `
 
     else if ${is('stone')} { uv = at / 1.6; layer = CONCRETE; mean = CONCRETE_MEAN; strength = 0.9; bite = 1.4; worn = at * 0.4; wear = vec2(0.76, 0.46); }
 
+    else if ${is('rock')} { uv = at / 1.7; layer = ASPHALT; mean = ASPHALT_MEAN; strength = 0.75; bite = 1.8; worn = at * 0.55; wear = vec2(0.6, 0.72); }
+
     vec3 photo = texture(uColours, vec3(uv, max(layer, 0.0))).rgb, slope = texture(uReliefs, vec3(uv, max(layer, 0.0))).xyz;
     float grime = texture(uFoam, worn * 0.125).b, stain = texture(uFoam, (at * vec2(0.5, 0.16) + 9.0) * 0.125).b;
     glow = vec3(0.0); bump = vec3(0.0, 0.0, 0.72);
@@ -123,6 +125,12 @@ const patternGlsl = /* glsl */ `
       vec3 own = mix(vec3(0.72, 0.76, 0.82), vec3(1.32, 1.14, 0.95), r) * (0.82 + 0.36 * fract(r * 7.3));
       color *= mix(own * (1.0 - 0.5 * gap), vec3(0.92), far);
       bump.xy += (1.0 - far) * 0.55 * vec2(smoothstep(0.10, 0.0, inside.x) - smoothstep(0.90, 1.0, inside.x), smoothstep(0.16, 0.0, inside.y) - smoothstep(0.84, 1.0, inside.y)); bump.z = 0.78;
+    } else if ${is('rock')} {
+      // Cracks, dark runs of rain, and lichen in patches
+      float crack = abs(noise(at * vec2(0.9, 1.5) + 3.0 * noise(at * 0.7)) - 0.5), patches = noise(at * 1.3 + 17.0) * noise(at * 5.1);
+      color *= 1.0 - 0.45 * smoothstep(0.035, 0.0, crack) * smoothstep(0.12, 0.02, pixel.x);
+      color = mix(color, vec3(0.05, 0.055, 0.04), 0.4 * smoothstep(0.5, 0.75, stain));
+      color = mix(color, vec3(0.30, 0.31, 0.22), 0.5 * smoothstep(0.3, 0.45, patches)); bump.z = 0.82;
     } else if ${is('pool')} {
       // Blue tiles under moving nets of light; lamps in the walls at night
       vec2 sway = at * 0.13 + 0.03 * vec2(sin(uTime * 0.6 + at.y * 0.7), cos(uTime * 0.5 + at.x * 0.7));

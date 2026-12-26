@@ -3,7 +3,7 @@ import type { Stander, Table } from '@/features/locals'
 import { chairAt, someone } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
-import { blob, box, move, rod } from '@/shared/lib/mesh-kit'
+import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
 import type { PlantSpot } from '@/shared/nature/Copies'
@@ -12,6 +12,7 @@ import type { Lamp } from '@/shared/nature/lib/place-map'
 import { scatter } from '@/shared/nature/lib/scatter'
 import { bench, stall } from '@/shared/nature/models/beach'
 import { BOAT_HALF } from '@/shared/nature/models/boats'
+import { boulder } from '@/shared/nature/models/boulder'
 import { chance, infoBoards, railing, range } from '@/shared/nature/models/build'
 import { table } from '@/shared/nature/models/meal'
 import type { Vessel } from '../kit/fleet'
@@ -79,8 +80,8 @@ export const SCENERY: Part[] = [
   part('baskets', false, 70, () => [...basket([-91.6, TOP, -38.8], 'corn'), ...basket([-90.9, TOP, -39.2], 'greens'), ...basket([-85.6, TOP, -19.6], 'corn'), ...basket([-85.4, TOP, -18.9]), ...basket([-92, TOP, -4.4], 'greens')]),
   part('kitchen', true, 90, () => [...pan(COUNTERS.chao, '#6f5a4a'), ...pan(COUNTERS.co, '#8a5a34'), ...move(stall([0, 0, 0], '#7a4f86', 'fruit'), { at: STALL, turn: [0, Math.PI / 2, 0] })]), part('tables', true, 90, () => TABLES.flatMap(({ at }) => table(at))),
   part('benches', true, 90, () => BENCHES.flatMap(({ at, yaw }) => move(bench([0, 0, 0]), { at, turn: [0, yaw, 0] }))), part('boards', true, 90, () => infoBoards(Object.values(BOARD_SPOTS))),
-  part('trail', false, 200, () => [ribbon(dense(TRAIL, 3), 2.7, '#a79d8a', 'paving', 0.05)]), part('climb', false, 200, () => steps(CLIMB, 2.2, STONE, { rail: '#7d786c' })), part('landings', true, 260, () => [...deck(DOCK, 5), ...deck(NORTH, 4)]),
-  part('river stones', false, 200, () => riverStones.map(({ at: [x, y, z], r }, i) => blob(r, ['#a7a296', '#8f8b80', '#b5b0a3'][i % 3]!, { at: [x, y + r * 0.25, z], turn: [i, i * 2, 0], scale: [1, 0.68, 0.9], surface: 'concrete' }, 2))),
+  part('trail', false, 200, () => [ribbon(dense(TRAIL, 3), 2.7, '#b3a68f', 'asphalt', 0.05)]), part('climb', false, 200, () => steps(CLIMB, 2.2, STONE, { rail: '#7d786c' })), part('landings', true, 260, () => [...deck(DOCK, 5), ...deck(NORTH, 4)]),
+  part('river stones', false, 200, () => riverStones.map(({ at: [x, y, z], r }, i) => boulder(r, i, ['#a7a296', '#8f8b80', '#b5b0a3'][i % 3]!, { at: [x, y + r * 0.25, z], turn: [0, i * 2, 0], scale: [1.1, 0.72, 0.95] }, r > 0.6 ? 4 : 2))),
   part('lamps', true, 200, () => LAMP_POSTS.flatMap(([x, y, z]) => [rod(0.06, 0.09, 3.4, '#4a4640', { at: [x, y + 1.7, z] }, 8), rod(0.24, 0.05, 0.2, '#3a3733', { at: [x, y + 3.5, z] }, 12), rod(0.15, 0.15, 0.06, '#ffdca0', { at: [x, y + 3.38, z], surface: 'lamp' }, 12)])),
 ]
 
