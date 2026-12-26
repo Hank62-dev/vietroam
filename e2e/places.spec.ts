@@ -7,6 +7,7 @@ test.describe.configure({ timeout: 150_000 + PATIENCE * 2 })
 const PLACES = [
   { id: 'ha-noi', guide: 'Cô Nhàn', order: 'Gọi một bát phở bò', dish: 'Phở bò' },
   { id: 'ha-giang', guide: 'Chú Sính', order: 'Gọi một bát thắng cố', dish: 'Thắng cố' },
+  { id: 'sa-pa', guide: 'Cô Dợ', order: 'Gọi cơm lam, thịt nướng', dish: 'Cơm lam, thịt nướng' },
 ]
 for (const { id, guide, order, dish } of PLACES) test(`meets someone and eats in ${id}`, async ({ page }, { project }) => {
   test.skip(project.name === 'mobile', 'the same on a phone')
