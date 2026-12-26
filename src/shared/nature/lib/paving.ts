@@ -17,6 +17,7 @@ const APRON = { across: 1.4, level: 0.03, low: 0.25, high: 1.2, out: 0.3, long: 
 /** A slab goes on from another one when it is as close as this, and no higher than a step. */
 const JOINED = { cell: 1, step: 0.3, rounds: 6 }
 
+const ROUGH = 0.6
 /** Metres above and below a slab in which something solid counts as carrying it. */
 const BORNE = { over: 0.3, under: 1.2 }
 /** Metres between the treads of a stair, up and along: the ground or a ramp below carries people there, and the eye sees them on the treads. */
@@ -69,7 +70,14 @@ function bearers(blocks: readonly Block[]) {
 }
 
 export function floorsOf(parts: readonly Part[], height: (x: number, z: number) => number, blocks: readonly Block[] = []): Floors {
-  const lies = ([x, y, z]: Vec3, high: number) => { const above = y - height(x, z); return above > PAVED.low && above < high }, deep = (x: number, y: number, z: number) => y - Math.max(height(x, z), -0.6)
+  const lies = ([x, y, z]: Vec3, high: number) => { const above = y - height(x, z); return above > PAVED.low && above < high }
+  // Heights are slow to work out. Whether the ground falls away near a slab is asked often, and may be roughly right.
+  const rough = new Map<number, number>(), deep = (x: number, y: number, z: number) => {
+    const i = Math.round(x / ROUGH), k = Math.round(z / ROUGH), key = i * 100_003 + k
+    let low = rough.get(key)
+    if (low === undefined) rough.set(key, (low = Math.max(height(i * ROUGH, k * ROUGH), -0.6)))
+    return y - low
+  }
   /** Bare ground right beside a wide slab leads on to it. */
   const beside = (x: number, y: number, z: number) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => { const above = y - height(x + dx!, z + dz!); return above > -0.15 && above < JOINED.step })
   const laid: Slab[] = []
