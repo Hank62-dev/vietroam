@@ -1,5 +1,5 @@
 import type { BufferGeometry } from 'three'
-import { ball, box, loft, move, rod, turned, type Surface } from '@/shared/lib/mesh-kit'
+import { ball, box, loft, move, rod, slab, turned, type Surface } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
 import { beam, range } from './build'
 
@@ -76,10 +76,12 @@ export function twoRoofs(w: number, { base = 0.6, high = 2.9, wood = LACQUER, ti
 /** A gate with three ways through: masonry, an attic with a name, a roof over each part. Its front looks to +z. */
 export function threeGates(w: number, h: number, { wall = LIME, tile = TILE, trim = '#b9ae98' }: { wall?: string; tile?: string; trim?: string } = {}): BufferGeometry[] {
   const mid = w * 0.34, low = h * 0.66, side = (w - mid) / 2, deep = 1.7
+  const round = (r: number) => range(21, (i): [number, number] => { const a = Math.PI * (1 - i / 20); return [Math.cos(a) * r, Math.sin(a) * r] })
   const arch = (cx: number, wide: number, tall: number, high: number): BufferGeometry[] => {
     const open = tall * 0.6, hole = wide * 0.5, r = hole / 2
-    return [...[-1, 1].map((k) => box((wide - hole) / 2, high, deep, wall, { at: [cx + k * (hole / 2 + (wide - hole) / 4), high / 2, 0], surface: 'plaster' })), box(hole, high - open - r, deep, wall, { at: [cx, (high + open + r) / 2, 0], surface: 'plaster' }),
-      ...range(12, (i) => { const a = ((i + 0.5) / 12) * Math.PI, x = Math.cos(a) * r, y = Math.sin(a) * r; return box(r / 5.2, r - y + 0.02, deep, wall, { at: [cx + x, open + (r + y) / 2, 0], surface: 'plaster' }) })]
+    return [...[-1, 1].map((k) => box((wide - hole) / 2, high, deep, wall, { at: [cx + k * (hole / 2 + (wide - hole) / 4), high / 2, 0], surface: 'plaster' })), slab([...round(r).map(([x, y]): [number, number] => [x, y + open]), [r, high], [-r, high]], deep, wall, { at: [cx, 0, 0], surface: 'plaster' }),
+      // A raised band follows the opening, on both sides
+      slab([[-r - 0.16, 0.02], [-r, 0.02], ...round(r).map(([x, y]): [number, number] => [x, y + open]), [r, 0.02], [r + 0.16, 0.02], ...round(r + 0.16).map(([x, y]): [number, number] => [x, y + open]).reverse()], deep + 0.14, trim, { at: [cx, 0, 0], surface: 'plaster' })]
   }
   return [
     ...arch(0, mid, h * 0.72, h), ...[-1, 1].flatMap((k) => arch(k * (mid / 2 + side / 2), side, low, low)), ...[-w / 2, -mid / 2, mid / 2, w / 2].map((x) => box(0.42, (Math.abs(x) < w / 2 ? h : low) + 0.15, deep + 0.3, trim, { at: [x, ((Math.abs(x) < w / 2 ? h : low) + 0.15) / 2, 0], surface: 'plaster' })),

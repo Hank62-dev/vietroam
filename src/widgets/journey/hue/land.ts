@@ -12,7 +12,9 @@ export const MOAT = { hx: 88, z0: -122, z1: -107 }
 export const HILL = { x: -140, z: -90, hx: 24, hz: 27, y: 8 }
 const beside = (x: number, z: number) => Math.max(Math.abs(x - HILL.x) - HILL.hx, Math.abs(z - HILL.z) - HILL.hz)
 export const onHill = (x: number, z: number, margin = 0) => beside(x, z) < margin
-const offShore = (x: number, z: number) => Math.max(RIVER + (Math.abs(x) > 100 ? (noise2(x * 0.05, z > 0 ? 3 : 8) - 0.5) * 5 * smoothstep(100, 130, Math.abs(x)) : 0) - Math.abs(z), Math.min(MOAT.hx - Math.abs(x), (MOAT.z1 - MOAT.z0) / 2 - Math.abs(z - (MOAT.z0 + MOAT.z1) / 2)))
+/** Far upstream and downstream the river winds, as it does in life, and hides where it comes from. */
+const winding = (x: number) => 420 * smoothstep(-320, -900, x) - 300 * smoothstep(340, 900, x)
+const offShore = (x: number, z: number) => Math.max(RIVER + (Math.abs(x) > 100 ? (noise2(x * 0.05, z > 0 ? 3 : 8) - 0.5) * 5 * smoothstep(100, 130, Math.abs(x)) : 0) - Math.abs(z - winding(x)), Math.min(MOAT.hx - Math.abs(x), (MOAT.z1 - MOAT.z0) / 2 - Math.abs(z - (MOAT.z0 + MOAT.z1) / 2)))
 
 /** Steps from the landing up to the tower. */
 export const CLIMB: Vec3[] = [[HILL.x, 2.05, -44], [HILL.x, 2.05, -48], [HILL.x, 5, -54.5], [HILL.x, 5, -57], [HILL.x, HILL.y, -63.4]]
@@ -31,7 +33,7 @@ export const land = createLand({
     if (x < -88) y = lerp(HILL.y, y + 1.5 * fbm2(x * 0.03, z * 0.03) * smoothstep(-100, -130, x) * smoothstep(-58, -70, z), smoothstep(0, 16, beside(x, z)))
     // Hills in the west, where the river comes from
     const away = Math.hypot(x, z + 40)
-    return y + smoothstep(420, 1300, away) * smoothstep(-0.3, 0.7, (-x + z * 0.35) / away) * 330 * (0.35 + fbm2(x * 0.0035 + 2, z * 0.0035))
+    return y + smoothstep(420, 1300, away) * smoothstep(-0.3, 0.7, (-x + z * 0.35) / away) * smoothstep(0, 420, Math.abs(z - winding(x)) - RIVER) * 190 * (0.25 + fbm2(x * 0.0035 + 2, z * 0.0035))
   },
   shallows: [0.034, 0.072, 0.045], deep: [0.024, 0.06, 0.05], haze: [0.00088, 0.00096, 0.0011], underWater: [0.03, 0.085, 0.05],
   paint: (x, y, z, off) => (off > -0.6 ? MUD : y > 24 ? FOREST : lawn(x, z) ? GRASS : EARTH),

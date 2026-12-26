@@ -14,7 +14,9 @@ export const CITY = 2.2, COAST = -150
 export const RIVER = { z: 20, half: 42 }, SAND = 26
 export const shoreZ = (x: number) => COAST + 3 * Math.sin(x * 0.021) + 1.5 * Math.sin(x * 0.057 + 1) - 66 * smoothstep(-104, -196, x)
 const sea = (x: number, z: number) => shoreZ(x) - z
-const river = (x: number, z: number) => RIVER.half + (noise2(x * 0.05, z > RIVER.z ? 3 : 8) - 0.5) * 6 * smoothstep(152, 172, Math.abs(x)) - Math.abs(z - RIVER.z)
+/** Far away the river winds between the hills instead of running straight to the horizon. */
+const winding = (x: number) => 420 * smoothstep(-360, -950, x) + 260 * smoothstep(380, 950, x)
+const river = (x: number, z: number) => RIVER.half + (noise2(x * 0.05, z > RIVER.z ? 3 : 8) - 0.5) * 6 * smoothstep(152, 172, Math.abs(x)) - Math.abs(z - RIVER.z - winding(x))
 
 /** The bridge along z, its deck, and where the ramps end. */
 export const DECK = 8, BRIDGE = { z0: -46, z1: 86, half: 9 }, RAMP = 36
@@ -51,7 +53,7 @@ export const land = createLand({
     y = steps.y - 0.25 + (y - steps.y + 0.25) * smoothstep(2.4, 5.5, steps.away)
     // Bà Nà and the pass of Hải Vân behind the city
     const away = Math.hypot(x, z + 40)
-    return y + smoothstep(600, 1700, away) * smoothstep(-0.05, 0.75, (z * 0.85 - x * 0.45) / away) * 560 * (0.3 + fbm2(x * 0.0026 + 2, z * 0.0026))
+    return y + smoothstep(600, 1700, away) * smoothstep(-0.05, 0.75, (z * 0.85 - x * 0.45) / away) * smoothstep(0, 520, Math.abs(z - RIVER.z - winding(x)) - RIVER.half) * 430 * (0.3 + fbm2(x * 0.0026 + 2, z * 0.0026))
   },
   isles: sonTra,
   shallows: [0.016, 0.1, 0.1], deep: [0.006, 0.042, 0.062], haze: [0.00058, 0.00068, 0.00082], underWater: [0.012, 0.085, 0.095],

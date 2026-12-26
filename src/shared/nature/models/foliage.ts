@@ -273,10 +273,18 @@ export function hedge(width: number, depth: number, seed: number): Plant {
   return { wood: null, leaves: cards.build() }
 }
 
-/** Two crossed cards of blades, one unit wide and high. */
+/** A green place without holes on the sheet. */
+const GREEN = [364 / 2048, 1 - 311 / 2048] as const
+/** Single blades, one unit wide and high, that lean out and bend over. Seen from above they are a tuft too, which crossed cards are not. */
 export function tuft() {
-  const cards = sheets()
-  for (const angle of [0.3, 1.9]) cards.card('grass', new Vector3(0, 0.46, 0), new Vector3(Math.cos(angle) * 0.5, 0, Math.sin(angle) * 0.5), UP.clone().multiplyScalar(0.5), new Vector3(0, -3, 0), 0.52, 0.05)
+  const cards = sheets(), next = dice(5), COUNT = 11
+  for (let i = 0; i < COUNT; i++) {
+    const turn = i * 2.399, from = 0.42 * Math.sqrt((i + 0.5) / COUNT), out = new Vector3(Math.cos(turn + 0.6), 0, Math.sin(turn + 0.6)), side = new Vector3(-out.z, 0, out.x).multiplyScalar(next(0.017, 0.03)), root = new Vector3(Math.cos(turn) * from, 0, Math.sin(turn) * from)
+    const tall = next(0.55, 1), lean = next(0.08, 0.3), warm = next(-0.02, 0.12), middle = root.clone().addScaledVector(out, lean * 0.35).setY(tall * 0.6), tip = root.clone().addScaledVector(out, lean).setY(tall)
+    const put = (at: Vector3, shade: number, sway: number) => cards.point(at, UP, ...GREEN, shade, sway, warm)
+    const a = put(root.clone().sub(side), 0.42, 0), b = put(root.clone().add(side), 0.42, 0), c = put(middle.clone().addScaledVector(side, 0.8), 0.8, 0.02), d = put(middle.clone().addScaledVector(side, -0.8), 0.8, 0.02), e = put(tip, 1.08, 0.05)
+    cards.index.push(a, b, c, a, c, d, d, c, e)
+  }
   return cards.build()
 }
 
