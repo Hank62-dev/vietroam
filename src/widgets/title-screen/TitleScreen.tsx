@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { changeLanguage } from '@/entities/settings'
 import { language, t } from '@/shared/i18n'
 import { Icon } from '@/shared/ui/icons'
-import logo from '@/shared/ui/logo.svg'
+import { Logo } from '@/shared/ui/Logo'
 
 interface Props {
   ready: boolean
@@ -38,9 +38,9 @@ export function TitleScreen({ ready, started, place, pages, stamps, onStart, onR
       <div role="group" aria-label={t('Ngôn ngữ')} className="pointer-events-auto absolute top-4 right-4 z-1 flex gap-1 sm:top-6 sm:right-8">
         {LANGUAGES.map(({ id, name }) => <button key={id} type="button" lang={id} aria-pressed={id === language()} onClick={() => { if (id !== language()) changeLanguage(id) }} className="pick">{name}</button>)}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-5 max-sm:pt-12 sm:justify-center sm:gap-8 sideways:flex-row sideways:items-center sideways:justify-start sideways:gap-10">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-5 max-sm:pt-12 sm:justify-center sm:gap-6 sideways:flex-row sideways:items-center sideways:justify-start sideways:gap-10">
         <h1 className="shrink max-sm:mx-auto">
-          <img src={logo} alt={t('VietRoam: Dấu Chân Việt')} width={1160} height={640} className="h-auto w-[min(84vw,60svh,34rem)] drop-shadow-[0_0.6rem_1.2rem_rgb(0_0_0/0.35)] sideways:w-[42vw]" />
+          <Logo className="w-[min(74vw,43svh,28rem)] max-sm:w-[min(74vw,36svh)] sideways:w-[min(38vw,72svh)]" />
         </h1>
         <nav aria-label={t('Màn đầu')} onKeyDown={walk} className="pointer-events-auto flex w-full max-w-sm flex-col gap-2.5 max-sm:mx-auto sm:ml-3 sm:w-80 sideways:ml-0 sideways:gap-2">
           {asking && <p className="mb-1 max-w-sm font-semibold text-pretty text-shadow-md">{t('Các trang đã tô màu, địa danh, món ăn và con dấu trong sổ sẽ trở lại như lúc đầu. Ảnh trong album vẫn còn.')}</p>}
