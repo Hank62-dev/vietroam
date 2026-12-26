@@ -235,6 +235,16 @@ export function nipaPalm(seed: number): Plant {
   return { wood: null, leaves: cards.build() }
 }
 
+/** Water hyacinth: round leaves and pale purple flowers that drift on a river. A patch 1.5 m across. */
+export function hyacinth(seed: number): Plant {
+  const next = dice(seed), cards = sheets(), middle = new Vector3(0, -0.6, 0)
+  for (let k = 0; k < 16; k++) {
+    const r = Math.sqrt((k + 0.5) / 16) * 0.72, angle = k * 2.39996, out = new Vector3(Math.cos(angle) * 0.35, 1, Math.sin(angle) * 0.35).normalize(), turn = next(0, 6.3), size = next(0.17, 0.25), right = new Vector3(Math.cos(turn), 0, Math.sin(turn)).multiplyScalar(size)
+    cards.card('hyacinth', new Vector3(Math.cos(angle) * r, size * 0.8, Math.sin(angle) * r), right, out.multiplyScalar(size), middle, next(0.7, 1), 0.01, next(-0.03, 0.05))
+  }
+  return { wood: null, leaves: cards.build() }
+}
+
 /** A clipped hedge with bougainvillea growing over it, along x. Its stone border is part of the scenery. */
 export function hedge(width: number, depth: number, seed: number): Plant {
   const next = dice(seed), cards = sheets(), HIGH = 0.72, middle = new Vector3()
