@@ -137,6 +137,12 @@ const patternGlsl = /* glsl */ `
       float nets = min(texture(uFoam, sway + uTime * vec2(0.012, 0.008)).g, texture(uFoam, sway.yx * 1.23 - uTime * vec2(0.010, -0.011)).g), grid = max(line(fract(at.x / 0.3) - 0.5, 0.03, pixel.x / 0.3), line(fract(at.y / 0.3) - 0.5, 0.03, pixel.y / 0.3)) * smoothstep(0.12, 0.03, pixel.x);
       color *= (0.72 + 0.12 * grid) * (1.0 + 2.2 * nets); glow = color * uNight * 0.85;
       bump = vec3((vec2(noise(at * 1.7 + uTime * 0.5), noise(at * 1.7 - uTime * 0.45 + 9.0)) - 0.5) * 0.22, 0.05);
+    } else if ${is('weave')} {
+      // Split bamboo, over and under; from afar only its colour is left
+      vec2 strip = at / vec2(0.03, 0.018), cell = floor(strip), on = fract(strip) - 0.5; float far = smoothstep(0.25, 0.9, max(pixel.x / 0.03, pixel.y / 0.018)), over = mod(cell.x + cell.y, 2.0);
+      float round_ = mix(1.0 - 2.6 * on.x * on.x, 1.0 - 2.6 * on.y * on.y, over), dip = mix(abs(on.y), abs(on.x), over);
+      color *= mix((0.5 + 0.62 * round_ * (1.0 - 0.9 * dip * dip * 2.0)) * (0.86 + 0.28 * hash(cell + seed)), 0.82, far) * (0.8 + 0.3 * noise(at * 3.0));
+      bump = vec3(mix(vec2(on.x, 0.0), vec2(0.0, on.y), over) * 0.9 * (1.0 - far), 0.86);
     } else if ${is('rice')} {
       // Ears close to one another, seen from above
       float ears = noise(at * vec2(5.0, 9.0)), fine = noise(at * 23.0);

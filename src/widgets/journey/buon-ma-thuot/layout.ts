@@ -139,6 +139,6 @@ export const STANDERS: Stander[] = [
 ]
 const up = (points: readonly Vec3[]) => points.map(([x, y, z]): Vec3 => [x, y + 0.03, z])
 export const WALKS: Walk[] = [
-  { points: [[-126, Y, 1], [40, Y, 1]], count: 12, seed: 2300, hours: DAY, wide: 1.2 }, { points: [[-118, FLOOR + 0.1, 99.6], [8, FLOOR + 0.1, 99.6]], count: 10, seed: 2330, hours: DAY, wide: 0.4 }, { points: [[8, FLOOR + 0.1, 109.2], [-138, FLOOR + 0.1, 109.2]], count: 10, seed: 2360, hours: DAY, wide: 0.4 },
+  { points: [[-126, Y, 1], [40, Y, 1]], count: 12, seed: 2300, hours: DAY, wide: 1.2 }, { points: [[-118, FLOOR + 0.1, 99.3], [8, FLOOR + 0.1, 99.3]], count: 10, seed: 2330, hours: DAY, wide: 0.3 }, { points: [[8, FLOOR + 0.1, 109.2], [-138, FLOOR + 0.1, 109.2]], count: 10, seed: 2360, hours: DAY, wide: 0.4 },
   { points: up(TO_BRIDGE.slice(1)), count: 3, seed: 2390, hours: DAY, wide: 0.3 }, { points: [[-30, height(-30, -60) + 0.05, -60], [-30, height(-30, -74) + 0.05, -74], [-30, height(-30, -100) + 0.05, -100]], count: 4, seed: 2410, hours: [6, 17.5], wide: 0.3, look: { hat: true } },
 ]

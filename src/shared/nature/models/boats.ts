@@ -66,7 +66,7 @@ export function ghe(paint: string): BufferGeometry[] {
 
 /** A round basket boat the right way up, with its paddle. */
 export const coracle = (): BufferGeometry[] => [
-  turned([[0.05, -0.2], [0.55, -0.16], [0.88, 0.05], [1.02, 0.42], [0.96, 0.42], [0.82, 0.1], [0.5, -0.08], [0.05, -0.1]], '#a07a48', { surface: 'planks' }, 24), ring(1, 0.05, '#7a5a34', { at: [0, 0.42, 0], turn: [Math.PI / 2, 0, 0] }, 24), box(0.3, 0.08, 1.75, PALE_WOOD, { at: [-0.35, 0.3, 0] }),
+  turned([[0.05, -0.2], [0.55, -0.16], [0.88, 0.05], [1.02, 0.42], [0.96, 0.42], [0.82, 0.1], [0.5, -0.08], [0.05, -0.1]], '#a07a48', { surface: 'weave' }, 24), ring(1, 0.05, '#7a5a34', { at: [0, 0.42, 0], turn: [Math.PI / 2, 0, 0] }, 24), box(0.3, 0.08, 1.75, PALE_WOOD, { at: [-0.35, 0.3, 0] }),
   rod(0.022, 0.022, 1.7, PALE_WOOD, { at: [0.75, 0.55, 0.5], turn: [0.4, 0, -0.9] }, 6), soft(0.4, 0.03, 0.18, PALE_WOOD, { at: [1.42, 0.05, 0.72], turn: [0.4, 0, 0.7] }), ball(0.28, '#3f7f56', { at: [0.35, 0.1, -0.35], scale: [1, 0.5, 1] }, 8), capsule(0.12, 0.18, '#e7772c', { at: [0.1, 0.15, 0.5] }), cone(0.2, 0.2, '#d9c48c', { at: [0.35, 0.28, -0.35] }, 10),
 ]
 

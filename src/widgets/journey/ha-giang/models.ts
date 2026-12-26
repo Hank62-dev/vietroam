@@ -24,7 +24,7 @@ export const dryWall = (a: Vec3, b: Vec3, high = 0.95): BufferGeometry[] => {
 
 /** A basket for the back, woven, with two straps and whatever is in it. */
 export const basket = (at: Vec3, load: 'corn' | 'greens' | 'none' = 'none'): BufferGeometry[] => move([
-  turned([[0.13, 0], [0.16, 0.12], [0.25, 0.5], [0.28, 0.56], [0.26, 0.55], [0.2, 0.3], [0, 0.28]], '#b98f52', { surface: 'planks' }, 14), ...[0.14, 0.3, 0.46].map((y) => rod(0.165 + y * 0.2, 0.16 + y * 0.2, 0.025, '#8f6a38', { at: [0, y, 0] }, 14)),
+  turned([[0.13, 0], [0.16, 0.12], [0.25, 0.5], [0.28, 0.56], [0.26, 0.55], [0.2, 0.3], [0, 0.28]], '#b98f52', { surface: 'weave' }, 14), ...[0.14, 0.3, 0.46].map((y) => rod(0.165 + y * 0.2, 0.16 + y * 0.2, 0.025, '#8f6a38', { at: [0, y, 0] }, 14)),
   ...(load === 'none' ? [] : range(load === 'corn' ? 14 : 18, (i) => (load === 'corn' ? rod(0.03, 0.035, 0.18, '#e5b03a', { at: [Math.cos(i * 2.4) * 0.14, 0.55, Math.sin(i * 2.4) * 0.14], turn: [i, 0, i * 2] }, 6) : ball(0.09, i % 2 ? '#4f7f38' : '#6b9a45', { at: [Math.cos(i * 2.4) * 0.15, 0.56 + chance(i) * 0.1, Math.sin(i * 2.4) * 0.15], scale: [1, 0.7, 1] }, 6)))),
 ], { at })
 

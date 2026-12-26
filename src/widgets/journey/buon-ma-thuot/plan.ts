@@ -85,7 +85,7 @@ export const PLAN: PlacePlan = {
   },
   spots: [
     { id: 'buon', name: t('Trước nhà dài'), position: [27, UP, 0], yaw: 1.2 }, { id: 'thac', name: t('Dưới chân thác Dray Nur'), position: [VIEW.x, VIEW.y, VIEW.z + 0.5], yaw: -0.62 }, { id: 'cau-treo', name: t('Đầu cầu treo'), position: [WEST.x + 1, WEST.y, WEST.z], yaw: -Math.PI / 2 },
-    { id: 'bai-voi', name: t('Bãi voi bên kia sông'), position: [GROVE.x - 13, GROVE.y, GROVE.z], yaw: -Math.PI / 2 }, { id: 'ray', name: t('Giữa rẫy cà phê'), position: [-30, land.height(-30, -70) + 0.06, -70], yaw: 0.4 }, { id: 'pho', name: t('Phố cà phê'), position: [-24, UP, 98.6], yaw: Math.PI / 2 },
+    { id: 'bai-voi', name: t('Bãi voi bên kia sông'), position: [GROVE.x - 13, GROVE.y, GROVE.z], yaw: -Math.PI / 2 }, { id: 'ray', name: t('Giữa rẫy cà phê'), position: [-30, land.height(-30, -70) + 0.06, -70], yaw: 0.4 }, { id: 'pho', name: t('Phố cà phê'), position: [-60, UP, 98.6], yaw: Math.PI / 2 },
   ],
   landmarks: LANDMARKS, boards: made.BOARD_SPOTS, sketches: SKETCHES, tasks: TASKS, benches: made.BENCHES,
   foods: [
