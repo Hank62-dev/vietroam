@@ -1,11 +1,14 @@
 import { useFrame } from '@react-three/fiber'
-import { useMemo } from 'react'
-import { AdditiveBlending, Color, DoubleSide, ShaderMaterial } from 'three'
+import { useMemo, useRef } from 'react'
+import { AdditiveBlending, Color, DoubleSide, ShaderMaterial, type Group } from 'three'
 import type { Interactable } from '@/entities/interactable'
+import { playerView } from '@/entities/player'
 import { useSession } from '@/entities/session'
 import { LAYER } from '@/shared/config/scene'
 
 const HEIGHT = 16
+/** Metres. */
+const ARRIVED = 3.2
 
 const time = { value: 0 }
 const createGlow = () => new ShaderMaterial({
@@ -37,11 +40,15 @@ const createGlow = () => new ShaderMaterial({
 
 /** Pillars of light over the things worth walking to. */
 export function Guides({ targets }: { targets: readonly Interactable[] }) {
-  const glow = useMemo(() => createGlow(), []), visible = useSession((state) => state.mode !== 'photo')
+  const group = useRef<Group>(null), glow = useMemo(() => createGlow(), []), visible = useSession((state) => state.mode !== 'photo')
   // Real time: they keep shimmering whatever the game clock does.
-  useFrame((_, delta) => { time.value += delta })
+  useFrame((_, delta) => {
+    time.value += delta
+    // Whoever has arrived needs no light any more, and it would only stand in the way.
+    for (const pillar of group.current?.children ?? []) pillar.visible = Math.hypot(pillar.position.x - playerView.position.x, pillar.position.z - playerView.position.z) > ARRIVED
+  })
   return (
-    <group name={LAYER.guides} visible={visible}>
+    <group ref={group} name={LAYER.guides} visible={visible}>
       {targets.map(({ id, position: [x, y, z] }) => (
         <mesh key={id} position={[x, y + HEIGHT / 2, z]} material={glow} renderOrder={2} frustumCulled={false}>
           <cylinderGeometry args={[0.5, 0.5, HEIGHT, 20, 1, true]} />

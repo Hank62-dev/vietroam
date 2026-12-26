@@ -1,0 +1,56 @@
+import type { BufferGeometry } from 'three'
+import type { Thing } from '@/entities/task'
+import { ball, blob, box, cone, frustum, merge, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
+import { coffeeBush, shadeTree, type Plant } from '@/shared/nature/models/foliage'
+import { bowlOfCoals, fishShape, hatShape } from './shapes'
+
+const range = <T,>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i)), chance = (i: number) => { const s = Math.sin(i * 63.1 + 2.3) * 7919.7; return s - Math.floor(s) }
+const WOOD = '#7a5636'
+
+/** A clump of rice in wet mud. */
+const rice = (tall: number) => range(9, (i) => range(6, (k) => { const x = ((i % 3) - 1) * 0.24, z = (Math.floor(i / 3) - 1) * 0.24, a = k * 1.05 + i; return cone(0.009, tall * (0.8 + chance(i * 7 + k) * 0.4), k % 2 ? '#7fb53f' : '#93c855', { at: [x + Math.cos(a) * 0.03, tall * 0.42, z + Math.sin(a) * 0.03], turn: [Math.sin(a) * 0.22, 0, -Math.cos(a) * 0.22], surface: 'leaves' }, 4) })).flat()
+const mound = (r: number, color = '#5d4430') => blob(r, color, { scale: [1, 0.32, 1], at: [0, 0.02, 0] }, 2)
+/** Earth thrown up around a hole. */
+const dug = () => [rod(0.24, 0.2, 0.03, '#2c1f15', { at: [0, 0.012, 0] }, 16), ...range(16, (i) => { const a = i * 0.393 + chance(i) * 0.2, far = 0.32 + chance(i + 5) * 0.12; return blob(0.075 + chance(i + 9) * 0.05, i % 3 ? '#5d4430' : '#6e523a', { at: [Math.cos(a) * far, 0.02, Math.sin(a) * far], scale: [1.2, 0.6, 1.1] }, 1) })]
+/** Ripe among the leaves of a coffee bush, close to where its branches end. */
+const cherries = (seed: number) => range(46, (i) => { const high = chance(i * 5 + seed), a = i * 2.399, far = (0.82 * (1 - high) ** 0.6 + 0.1) * (0.86 + chance(i) * 0.3); return ball(0.021, i % 6 ? '#c22a24' : '#dc7a2e', { at: [Math.cos(a) * far, 0.42 + high * 1.3, Math.sin(a) * far] }, 7) })
+const bed = (seed: number, fresh: boolean) => [
+  soft(1.1, 0.16, 0.7, '#4f3a29', { at: [0, 0.05, 0] }, 0.07),
+  ...range(10, (i) => {
+    const x = ((i % 5) - 2) * 0.2 + (chance(i + seed) - 0.5) * 0.06, z = (Math.floor(i / 5) - 0.5) * 0.3, tall = 0.34 + chance(i * 3 + seed) * 0.1, lean = fresh ? 0.1 : 0.95, a = i * 1.9, head: [number, number, number] = [x + Math.sin(lean) * tall * Math.cos(a), 0.1 + Math.cos(lean) * tall, z + Math.sin(lean) * tall * Math.sin(a)]
+    return [rod(0.007, 0.009, tall, fresh ? '#5f9a3a' : '#8a8a4a', { at: [(x + head[0]) / 2, 0.1 + (Math.cos(lean) * tall) / 2, (z + head[2]) / 2], turn: [Math.sin(a) * lean, 0, -Math.cos(a) * lean] }, 5), ...range(6, (k) => ball(fresh ? 0.036 : 0.024, fresh ? ['#e0508a', '#f2b632', '#f4f0e4', '#c03a48'][i % 4]! : '#a89a76', { at: [head[0] + Math.cos(k * 1.05) * 0.034, head[1], head[2] + Math.sin(k * 1.05) * 0.034], scale: [1, 0.5, 1] }, 6)), ball(0.022, fresh ? '#f0c23a' : '#7d6a48', { at: head }, 6)]
+  }).flat(),
+]
+const lantern = (color: string, lit: boolean, y: number) => [turned([[0.02, 0.36], [0.13, 0.3], [0.22, 0.17], [0.22, 0.09], [0.13, -0.05], [0.03, -0.1]], color, { at: [0, y, 0], surface: lit ? 'lamp' : 'plain' }, 14), rod(0.07, 0.07, 0.03, '#3a2418', { at: [0, y + 0.34, 0] }, 10), rod(0.05, 0.05, 0.025, '#3a2418', { at: [0, y - 0.09, 0] }, 10), rod(0.004, 0.012, 0.2, '#c23a2c', { at: [0, y - 0.2, 0] }, 6)]
+const pole = () => [rod(0.03, 0.045, 2.55, '#a5824a', { at: [0, 1.27, -0.32], surface: 'planks' }), rod(0.018, 0.018, 0.5, '#a5824a', { at: [0, 2.42, -0.12], turn: [Math.PI / 2, 0, 0], surface: 'planks' }), turned([[0.24, 0], [0.22, 0.07], [0.06, 0.1]], '#8f8674', { at: [0, 0, -0.32], surface: 'stone' }, 14)]
+const parcel = (at: [number, number, number], turn: number) => move([box(0.34, 0.22, 0.25, '#b98d5a', { at: [0, 0.11, 0] }), box(0.05, 0.226, 0.254, '#8a2f24', { at: [0, 0.11, 0] }), box(0.344, 0.226, 0.03, '#8a2f24', { at: [0, 0.11, 0] })], { at, turn: [0, turn, 0] })
+const stand = (w = 0.9, d = 0.6, h = 0.72) => [box(w, 0.05, d, '#8a6a48', { at: [0, h, 0], surface: 'planks' }), ...[-1, 1].flatMap((a) => [-1, 1].map((b) => rod(0.025, 0.03, h, WOOD, { at: [a * (w / 2 - 0.06), h / 2, b * (d / 2 - 0.06)] }, 7)))]
+
+type Look = (done: boolean, seed: number) => BufferGeometry[] | null
+/** How each looks before and after the hands have been at it. Null is nothing at all. The front is -z. */
+export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
+  rice: (done) => [box(1.62, 0.04, 1.62, done ? '#6b6a4a' : '#7d7a62', { at: [0, 0.015, 0], surface: 'paddy' }), ...(done ? rice(0.42) : [])],
+  sapling: (done) => (done ? [mound(0.4), rod(0.014, 0.014, 1.05, '#c0a063', { at: [0.12, 0.5, 0], turn: [0, 0, 0.1] }, 6)] : dug()),
+  flowers: (done, seed) => bed(seed, done),
+  coffee: (done, seed) => (done ? null : cherries(seed)),
+  litter: (done, seed) => (done ? null : [turned([[0, 0], [0.034, 0.005], [0.034, 0.14], [0.014, 0.19], [0.014, 0.21]], '#a8cfdc', { at: [0.1, 0.035, 0], turn: [Math.PI / 2, 0, chance(seed) * 3] }, 10), blob(0.1, '#e8e6e0', { at: [-0.12, 0.05, 0.06], scale: [1.3, 0.5, 1] }, 1), box(0.1, 0.02, 0.14, '#c8503a', { at: [0.02, 0.02, -0.16], turn: [0, chance(seed + 1) * 3, 0.1] })]),
+  driftwood: (done, seed) => (done ? null : range(3, (i) => rod(0.03, 0.045, 0.7 + chance(i + seed) * 0.4, '#a08b70', { at: [0, 0.05 + i * 0.05, (i - 1) * 0.12], turn: [Math.PI / 2, i * 0.5 + seed, 0], surface: 'trunk' }, 7))),
+  lantern: (done) => [...pole(), ...(done ? lantern('#d9382c', true, 2.02) : [])],
+  cloth: (done) => [...[-0.8, 0.8].map((x) => rod(0.028, 0.035, 2.1, '#a5824a', { at: [x, 1.05, -0.2], surface: 'planks' })), rod(0.018, 0.018, 1.8, '#a5824a', { at: [0, 2.05, -0.2], turn: [0, 0, Math.PI / 2] }), ...(done ? range(7, (i) => box(0.21, 1.45, 0.02, '#2c3f73', { at: [(i - 3) * 0.2, 1.31, -0.2 + (i % 2) * 0.035], turn: [0, i % 2 ? 0.16 : -0.16, 0] })) : [turned([[0.24, 0], [0.32, 0.22], [0.3, 0.23]], '#c9a35c', { at: [0, 0, 0.1], surface: 'planks' }, 16)])],
+  fish: () => null,
+  cakes: () => [...bowlOfCoals(), ring(0.24, 0.006, '#8d9396', { at: [0, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 24), ...range(5, (i) => rod(0.003, 0.003, 0.46, '#8d9396', { at: [(i - 2) * 0.09, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 5)), rod(0.17, 0.17, 0.008, '#efe0b8', { at: [0, 0.515, 0] }, 24), ...range(14, (i) => blob(0.012 + chance(i) * 0.01, i % 3 ? '#d99a3a' : '#7fa83a', { at: [Math.cos(i * 2.4) * chance(i + 2) * 0.13, 0.525, Math.sin(i * 2.4) * chance(i + 2) * 0.13] }, 0))],
+  coals: () => [...bowlOfCoals(), turned([[0, 0], [0.13, 0], [0.19, 0.16], [0.17, 0.17]], '#5a5e60', { at: [0, 0.47, 0] }, 20)],
+  hats: () => [...stand(), hatShape('#e2cf9a', { at: [0, 0.76, 0] }), ...range(4, (i) => hatShape('#dcc78f', { at: [0.72, i * 0.055, 0.1] }))],
+  stones: () => [...stand(0.95, 0.65, 0.55), soft(0.4, 0.42, 0.34, '#d8d3c8', { at: [0, 0.79, 0], surface: 'stone' }, 0.1), ball(0.13, '#e2ded4', { at: [0, 1.06, -0.03], surface: 'stone' }, 12), ...range(9, (i) => blob(0.02 + chance(i) * 0.025, '#cfcabe', { at: [(chance(i + 3) - 0.5) * 1.2, 0.02, (chance(i + 9) - 0.5) * 0.9] }, 0))],
+  gongs: () => [...[-0.62, 0.62].map((x) => rod(0.035, 0.045, 1.6, WOOD, { at: [x, 0.8, 0], surface: 'trunk' })), rod(0.03, 0.03, 1.5, WOOD, { at: [0, 1.58, 0], turn: [0, 0, Math.PI / 2] }), ...[-0.34, 0.12, 0.44].map((x, i) => move([turned([[0, 0.05], [0.05, 0.05], [0.07, 0.02], [0.24 - i * 0.05, 0.015], [0.26 - i * 0.05, -0.05], [0.25 - i * 0.05, -0.05]], '#a8792e', { turn: [-Math.PI / 2, 0, 0], surface: 'steel' }, 28)], { at: [x, 1.12, 0] })).flat(), ...[-0.34, 0.12, 0.44].map((x) => rod(0.004, 0.004, 0.24, '#3a2a1a', { at: [x, 1.45, 0] }, 4))],
+  parcel: (done, seed) => (done ? parcel([0, 0, 0], chance(seed) - 0.5) : [ring(0.34, 0.012, '#e9dcc0', { at: [0, 0.02, 0], turn: [Math.PI / 2, 0, 0] }, 28)]),
+}
+/** What has leaves of its own, and how large it is. */
+export const LEAFY: Partial<Record<Thing, (done: boolean, seed: number) => { plant: Plant; scale: number } | null>> = {
+  sapling: (done, seed) => (done ? { plant: shadeTree(seed), scale: 0.27 } : null), coffee: (_, seed) => ({ plant: coffeeBush(seed), scale: 0.95 }),
+}
+/** What lies there until the hands take it up. */
+export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { lantern: () => lantern('#d9382c', false, 0.14), cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
+/** The pile from which parcels are taken. */
+export const pile = () => [...parcel([0, 0, 0], 0.1), ...parcel([0.4, 0, 0.06], -0.2), ...parcel([0.18, 0.225, 0.02], 0.35), frustum(1.1, 0.7, 1.1, 0.7, 0.02, '#8a6a48', { at: [0.18, -0.01, 0.02], surface: 'planks' })]
+export const catchOfTheDay = () => merge(fishShape())
