@@ -1,6 +1,6 @@
 import type { Hours } from '@/shared/lib/hours'
 
-export type Ingredient = 'noodles' | 'fishcake' | 'fish' | 'herbs' | 'skewer' | 'rice-paper' | 'roll' | 'sauce' | 'mould' | 'egg' | 'shrimp' | 'squid' | 'rice' | 'crust' | 'meat' | 'lime' | 'parcel' | 'bread' | 'coffee' | 'corn' | 'chilli' | 'crab' | 'milk'
+export type Ingredient = 'noodles' | 'fishcake' | 'fish' | 'herbs' | 'skewer' | 'rice-paper' | 'roll' | 'sauce' | 'mould' | 'egg' | 'shrimp' | 'squid' | 'rice' | 'crust' | 'meat' | 'lime' | 'parcel' | 'bread' | 'coffee' | 'corn' | 'potato' | 'chilli' | 'crab' | 'milk'
 
 /** Eaten or drunk without chopsticks. */
 export const BY_HAND: ReadonlySet<string> = new Set(['ca-phe-phin', 'ca-phe-vot', 'sua-dau-nanh', 'banh-trang-nuong', 'banh-trang-cuon', 'nem-nuong', 'com-lam', 'ga-nuong', 'com-chay'])
