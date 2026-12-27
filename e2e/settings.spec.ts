@@ -52,7 +52,7 @@ test('speaks English, and Vietnamese again', async ({ page }) => {
   await page.goto(DEBUG_URL)
   await page.getByRole('button', { name: 'English' }).click()
   await page.getByRole('button', { name: 'Start the journey' }).click({ timeout: PATIENCE })
-  await expect(page.getByText('Open the notebook to see what grandfather left')).toBeVisible({ timeout: PATIENCE })
+  await expect(page.getByRole('button', { name: /Meet Bác Tư/ })).toBeVisible({ timeout: PATIENCE })
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await page.getByRole('button', { name: 'Pause' }).click()
   await page.getByRole('button', { name: 'Title screen' }).click()

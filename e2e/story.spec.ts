@@ -18,7 +18,7 @@ test('tells the story from the loft to the beach, and can tell it again', async 
   }).toPass({ timeout: 60_000 })
   // The flight along the shore can be cut short as well.
   await page.getByRole('button', { name: 'Bỏ qua' }).click({ timeout: PATIENCE })
-  await expect(page.getByText('Mở Sổ Tay Di Sản xem ông để lại gì')).toBeVisible({ timeout: PATIENCE })
+  await expect(page.getByRole('button', { name: /Gặp bác Tư/ })).toBeVisible({ timeout: PATIENCE })
 
   await page.getByRole('button', { name: 'Tạm dừng' }).click()
   await page.getByRole('button', { name: 'Về màn đầu' }).click()
