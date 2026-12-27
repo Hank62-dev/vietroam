@@ -1,7 +1,7 @@
 import type { BufferGeometry } from 'three'
 import type { Thing } from '@/entities/task'
 import { ball, blob, box, cone, frustum, merge, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
-import { coffeeBush, shadeTree, type Plant } from '@/shared/nature/models/foliage'
+import { bush, coffeeBush, shadeTree, teaRow, type Plant } from '@/shared/nature/models/foliage'
 import { bowlOfCoals, flowerBed, fishShape, hatShape, squidShape } from './shapes'
 
 const range = <T,>(count: number, make: (i: number) => T) => Array.from({ length: count }, (_, i) => make(i)), chance = (i: number) => { const s = Math.sin(i * 63.1 + 2.3) * 7919.7; return s - Math.floor(s) }
@@ -47,6 +47,14 @@ export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
   // The small vats by which the master judges the big ones
   vat: (done) => [turned([[0.56, 0], [0.62, 0.95], [0.56, 0.95], [0.54, 0.86], [0, 0.86]], '#8a6444', { surface: 'planks' }, 24), ...[0.2, 0.28, 0.68, 0.76].map((y) => ring(0.59 + y * 0.05, 0.026, '#b08a52', { at: [0, y, 0], turn: [Math.PI / 2, 0, 0] }, 24)), done ? rod(0.55, 0.55, 0.012, '#9a4a18', { at: [0, 0.9, 0], surface: 'broth' }, 24) : rod(0.55, 0.55, 0.012, '#c9bfae', { at: [0, 0.875, 0], surface: 'concrete' }, 24), ...range(34, (i) => box(0.05, 0.008, 0.014, i % 3 ? '#a8b0b4' : '#e9e6dc', { at: [Math.cos(i * 2.4) * 0.085 * Math.sqrt(i), done ? 0.899 : 0.884, Math.sin(i * 2.4) * 0.085 * Math.sqrt(i)], turn: [0, i * 1.7, 0] }))],
   squid: () => null,
+  // Dry cones on a bed of needles that would burn like paper
+  cones: (done, seed) => (done ? null : [
+    ...range(46, (i) => { const a = i * 2.4 + seed, far = 0.42 * Math.sqrt((i + 0.5) / 46); return rod(0.0035, 0.0035, 0.2 + chance(i) * 0.1, i % 3 ? '#a5672f' : '#c08a4a', { at: [Math.cos(a) * far, 0.012 + (i % 5) * 0.004, Math.sin(a) * far], turn: [Math.PI / 2, 0, i * 1.7] }, 3) }),
+    ...range(6, (i) => { const a = i * 1.2 + seed, far = 0.1 + chance(i + seed) * 0.24; return move([ball(0.04, '#6b4426', { scale: [1, 1.3, 1] }, 9), ...range(5, (r) => ring(0.043 - Math.abs(r - 1.6) * 0.008, 0.009, r % 2 ? '#8a5a34' : '#7a4c2a', { at: [0, -0.036 + r * 0.02, 0], turn: [Math.PI / 2, 0, 0] }, 9))], { at: [Math.cos(a) * far, 0.05, Math.sin(a) * far], turn: [1.2, i * 1.9, 0.3] }) }).flat(),
+  ]),
+  // Young shoots, much brighter than the old leaves under them
+  tea: (done, seed) => (done ? null : range(44, (i) => { const x = (chance(i + seed) - 0.5) * 1.3, z = (chance(i * 3 + seed) - 0.5) * 0.62; return [-1, 0, 1].map((k) => cone(0.013, 0.1 - Math.abs(k) * 0.02, k ? '#b9dc5e' : '#dcf08a', { at: [x + k * 0.022, 0.8 - z * z * 0.5 - x * x * 0.06, z], turn: [0.1, i, -k * 0.6], surface: 'leaves' }, 4)) }).flat()),
+  potatoes: (done, seed) => [mound(0.42, '#8a4a2c'), ...(done ? [...range(9, (i) => blob(0.06 + chance(i) * 0.04, '#7c4026', { at: [Math.cos(i * 0.7) * 0.42, 0.03, Math.sin(i * 0.7) * 0.42], scale: [1.2, 0.6, 1] }, 1)), ...range(6, (i) => ball(0.062, i % 2 ? '#a8506a' : '#8f4258', { at: [Math.cos(i * 1.1 + seed) * 0.15, 0.16 + (i % 2) * 0.05, Math.sin(i * 1.1 + seed) * 0.15], scale: [1.9, 0.9, 0.9], turn: [0, i * 1.3, 0.2] }, 9))] : [])],
   fish: () => null,
   cakes: () => [...bowlOfCoals(), ring(0.24, 0.006, '#8d9396', { at: [0, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 24), ...range(5, (i) => rod(0.003, 0.003, 0.46, '#8d9396', { at: [(i - 2) * 0.09, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 5)), rod(0.17, 0.17, 0.008, '#efe0b8', { at: [0, 0.515, 0] }, 24), ...range(14, (i) => blob(0.012 + chance(i) * 0.01, i % 3 ? '#d99a3a' : '#7fa83a', { at: [Math.cos(i * 2.4) * chance(i + 2) * 0.13, 0.525, Math.sin(i * 2.4) * chance(i + 2) * 0.13] }, 0))],
   coals: () => [...bowlOfCoals(), turned([[0, 0], [0.13, 0], [0.19, 0.16], [0.17, 0.17]], '#5a5e60', { at: [0, 0.47, 0] }, 20)],
@@ -58,6 +66,7 @@ export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
 /** What has leaves of its own, and how large it is. */
 export const LEAFY: Partial<Record<Thing, (done: boolean, seed: number) => { plant: Plant; scale: number } | null>> = {
   sapling: (done, seed) => (done ? { plant: shadeTree(seed), scale: 0.27 } : null), coffee: (_, seed) => ({ plant: coffeeBush(seed), scale: 0.95 }), fruit: (_, seed) => ({ plant: shadeTree(seed), scale: 0.44 }),
+  tea: (_, seed) => ({ plant: teaRow(seed, 1.5), scale: 1 }), potatoes: (done, seed) => (done ? null : { plant: bush(seed), scale: 0.4 }),
 }
 /** What lies there until the hands take it up. */
 export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { lantern: () => lantern('#d9382c', false, 0.14), gourds: () => [ball(0.13, '#c8752c', { at: [-0.06, 0.2, 0.1], scale: [1, 0.72, 1] }, 12), ...pineapple([0.12, 0.2, 0.1])], cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
