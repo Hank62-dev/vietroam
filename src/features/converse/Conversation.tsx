@@ -3,9 +3,10 @@ import type { Line } from '@/entities/npc'
 import { speech } from '@/entities/session'
 import { t } from '@/shared/i18n'
 import { gameClock } from '@/shared/lib/game-clock'
+import { LETTERS, useLetters } from '@/shared/lib/letters'
 import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Icon } from '@/shared/ui/icons'
-import { answer, LETTERS, pickedBy, spokenFor } from './script'
+import { answer, spokenFor } from './script'
 
 /** One line at a time at the bottom of the screen. An answer decides what comes after it. */
 export function Conversation({ name, lines, onEnd }: { name: string; lines: readonly Line[]; onEnd: () => void }) {
@@ -13,17 +14,7 @@ export function Conversation({ name, lines, onEnd }: { name: string; lines: read
   const line = script[at], first = useRef<HTMLButtonElement>(null)
   const go = () => { if (at + 1 < script.length) setAt(at + 1); else onEnd() }
   const pick = (i: number) => { setScript(answer(script, at, i)); setAnswered(true); setAt(0) }
-  const choose = useEffectEvent((event: KeyboardEvent) => {
-    const picked = event.repeat || event.ctrlKey || event.metaKey || event.altKey ? null : pickedBy(event, line?.choices?.length ?? 0)
-    if (picked === null) return
-    event.preventDefault()
-    pick(picked)
-  })
-  useEffect(() => {
-    const listen = (event: KeyboardEvent) => choose(event)
-    addEventListener('keydown', listen)
-    return () => removeEventListener('keydown', listen)
-  }, [])
+  useLetters(line?.choices?.length ?? 0, pick)
   useShortcut('act', go, !line?.choices)
   // What An says needs no button: the other one just replies.
   const mine = line?.from === 'me' && !line.choices ? line.text : null, reply = useEffectEvent(go), picked = answered && at === 0

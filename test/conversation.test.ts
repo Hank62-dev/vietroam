@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Line } from '@/entities/npc'
 import { answer } from '@/features/converse'
-import { pickedBy, spokenFor } from '@/features/converse/script'
+import { spokenFor } from '@/features/converse/script'
+import { pickedBy } from '@/shared/lib/letters'
 
 const them = (text: string): Line => ({ from: 'them', text })
 const ask: Line = { from: 'me', text: '...', choices: [{ text: 'Yes', then: [them('Good')] }, { text: 'No', then: [] }] }
