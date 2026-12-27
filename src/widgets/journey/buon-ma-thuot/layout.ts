@@ -10,6 +10,7 @@ import type { Lamp } from '@/shared/nature/lib/place-map'
 import { scatter } from '@/shared/nature/lib/scatter'
 import { bench, stall } from '@/shared/nature/models/beach'
 import { chance, infoBoards, railing, range } from '@/shared/nature/models/build'
+import { campfire, drying, mortar, sacks, spring } from '@/shared/nature/models/highland'
 import { table } from '@/shared/nature/models/meal'
 import { before, drawRow, oldLamp, parkedAlong, row, rowBlocks, type Placed } from '@/shared/nature/models/street'
 import type { Vessel } from '../kit/fleet'
@@ -19,7 +20,7 @@ import { dense, post, ribbon, slopes, solid, wall } from '../kit/ways'
 import { basket } from '../ha-giang/models'
 import { grill, hangingBridge } from '../sa-pa/models'
 import { bare, BRIDGE, BRIDGE_Y, BRIDGE_Z, FLOOR, GROVE, inCoffee, inLevel, land, onWay, PATHS, POOL, riverX, SHORE, SOUTH, SPRING, TO_BRIDGE, TOWN, VIEW, VILLAGE, WEST } from './land'
-import { basalt, boulders, campfire, DECK, drying, GONGS_AT, household, longHouse, mortar, PORCH, sacks, spring, STAIR, WIDE } from './models'
+import { basalt, boulders, DECK, GONGS_AT, household, longHouse, PORCH, STAIR, WIDE } from './models'
 
 const { height, offShore } = land, Y = FLOOR + 0.02, S = Math.PI
 
@@ -54,6 +55,7 @@ export const TABLES: Table[] = [
   { at: [-30, Y, 24], foodId: 'ga-nuong', view: Math.PI * 0.25, chairs: '#6a4a2e' }, { at: [-22, Y, 24], chairs: '#6a4a2e' }, { at: [27.4, Y, -7], foodId: 'ca-phe-phin', view: Math.PI * 0.6, chairs: '#6a4a2e' }, { at: [33, Y, -7], chairs: '#6a4a2e' },
   { at: [-46, Y, 98], foodId: 'bun-do', view: Math.PI * 0.8, chairs: '#c23a2c' }, { at: [-34, Y, 98], chairs: '#2d63a8' }, { at: [-29, Y, 98], chairs: '#c23a2c' },
 ]
+export const SPRING_AT: Vec3 = [SPRING.x - 2.9, SPRING.y, SPRING.z]
 export const FIRE: Vec3 = [-25, FLOOR, 14]
 export const BOARD_SPOTS: Record<string, { at: Vec3; turn: number }> = {
   'nha-dai': { at: [20, FLOOR, -5], turn: S }, 'cong-chieng': { at: [-31, FLOOR, 8.6], turn: 0 }, 'ben-nuoc': { at: [62.6, SPRING.y, 11.6], turn: S }, 'dray-nur': { at: [VIEW.x - 3.4, VIEW.y, VIEW.z - 1.6], turn: S / 2 + 2.2 }, 'ca-phe': { at: [-26.6, FLOOR, -33], turn: S }, 'buon-don': { at: [WEST.x + 1, WEST.y, WEST.z - 4.4], turn: S },
@@ -86,7 +88,7 @@ const urnsOfBroth = ([x, y, z]: Vec3): BufferPieces => [rod(0.3, 0.28, 0.42, '#b
 const roasts = ([x, y, z]: Vec3): BufferPieces => [...range(5, (i) => rod(0.14, 0.11, 0.3, ['#2f1c12', '#4a2c18', '#6a4022', '#8a5a30', '#a98a5a'][i]!, { at: [x - 1 + i * 0.38, y + 1.12, z], surface: 'concrete' }, 14)), ...range(4, (i) => rod(0.05, 0.04, 0.09, '#b9c0c4', { at: [x + 0.92 + (i % 2) * 0.16, y + 1.02, z - 0.12 + Math.floor(i / 2) * 0.2], surface: 'steel' }, 12))]
 export const SCENERY: Part[] = [
   part('main house', false, 260, () => move([...longHouse(MAIN.long, 1, true), ...household()], { at: [MAIN.x, FLOOR, MAIN.z] })), ...HOMES.map(({ x, z, long, turn }, i) => part(`long house ${i}`, false, 260, () => move(longHouse(long, i + 2), { at: [x, FLOOR, z], turn: [0, turn, 0] }))),
-  part('basalt', false, 420, basalt), part('boulders', false, 260, boulders), part('spring', false, 160, () => spring([SPRING.x - 2.9, SPRING.y, SPRING.z])),
+  part('basalt', false, 420, basalt), part('boulders', false, 260, boulders), part('spring', false, 160, () => spring(SPRING_AT)),
   part('bridge', false, 300, () => move(hangingBridge(0, 0, [deckLong / 2, -deckLong / 2]), { at: [middle, BRIDGE_Y, BRIDGE_Z], turn: [0, S / 2, 0] })),
   // The roots of an old fig hold the near end of the bridge.
   part('banyan', false, 260, () => range(26, (i) => { const a = i * 2.4, r = 0.3 + chance(i) * 1.5, high = 5 + chance(i + 5) * 2.6; return rod(0.1 + chance(i + 9) * 0.14, 0.14 + chance(i + 9) * 0.22, high, i % 3 ? '#7d6d5a' : '#6b5c4b', { at: [BANYAN[0] + Math.cos(a) * r * 0.8, BANYAN[1] + high / 2 - 0.3, BANYAN[2] + Math.sin(a) * r * 0.8], turn: [Math.sin(a) * -0.09 * r, 0, Math.cos(a) * 0.09 * r], surface: 'bark' }, 8) })),

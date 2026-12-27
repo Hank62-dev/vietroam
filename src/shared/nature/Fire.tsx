@@ -1,10 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, type Points } from 'three'
-import { chance } from '@/shared/nature/models/build'
-import { bayUniforms } from '@/shared/nature/shaders/common'
-import { sizeSparkle } from '@/shared/nature/shaders/sparkle'
-import { FIRE } from './layout'
+import type { Vec3 } from '@/shared/lib/world'
+import { chance } from './models/build'
+import { bayUniforms } from './shaders/common'
+import { sizeSparkle } from './shaders/sparkle'
 
 const COUNT = 120
 const flames = new ShaderMaterial({
@@ -19,15 +19,15 @@ const flames = new ShaderMaterial({
     }`,
   fragmentShader: /* glsl */ `varying vec4 vTint; void main() { float d = length(gl_PointCoord * 2.0 - 1.0); gl_FragColor = vec4(vTint.rgb * vTint.a * pow(max(1.0 - d, 0.0), 1.5), 1.0); }`,
 })
-const sparks = () => {
+const sparks = (fire: Vec3) => {
   const at = new Float32Array(COUNT * 3), luck = new Float32Array(COUNT * 3)
-  for (let i = 0; i < COUNT; i++) { at.set(FIRE, i * 3); luck.set([chance(i), chance(i + 300), chance(i + 700)], i * 3) }
+  for (let i = 0; i < COUNT; i++) { at.set(fire, i * 3); luck.set([chance(i), chance(i + 300), chance(i + 700)], i * 3) }
   return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3)).setAttribute('luck', new BufferAttribute(luck, 3))
 }
 
-/** The logs in the yard burn from dusk on. */
-export function Fire() {
-  const points = useRef<Points>(null), geometry = useMemo(() => sparks(), [])
+/** Logs in the open that burn from dusk on. `at` must stay the same. */
+export function Fire({ at }: { at: Vec3 }) {
+  const points = useRef<Points>(null), geometry = useMemo(() => sparks(at), [at])
   useFrame(() => { if (points.current) points.current.visible = bayUniforms.uNight.value > 0.05 })
   return <points ref={points} geometry={geometry} material={flames} onBeforeRender={sizeSparkle} frustumCulled={false} visible={false} />
 }
