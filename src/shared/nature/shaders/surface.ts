@@ -279,6 +279,8 @@ export function createLandMaterial() {
           vec3 grain = ground(at, 8.0, KARST) / KARST_MEAN;
           vec3 face = mix(grain, vec3(dot(grain, vec3(0.3, 0.5, 0.2))), 0.65) * mix(vec3(0.235, 0.232, 0.215), vec3(0.42, 0.405, 0.36), smoothstep(0.3, 0.7, patches(at * 0.05 + 3.0)));
           face *= mix(1.0, 0.45, smoothstep(0.5, 0.8, specks(vec2(at.x * 0.42, at.y * 0.035)) * 0.7 + 0.35 * specks(vec2(at.x * 1.9, at.y * 0.11))));
+          // Where the earth is red or golden, the hill below it is old lava and not limestone.
+          face = mix(face, dot(grain, vec3(0.3, 0.5, 0.2)) * mix(vec3(0.10, 0.075, 0.06), diffuseColor.rgb * 0.75, 0.6), 0.85 * smoothstep(0.10, 0.26, diffuseColor.r - diffuseColor.b));
           color = mix(color, face, steep); bump = mix(bump, bumps(at, 8.0, KARST), steep);
         }
         if (edge > 0.01) {
