@@ -192,6 +192,7 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] Huế: bờ nam sông Hương với hàng quán và phố, thuyền rồng ghé ba bến, cầu Trường Tiền sáu nhịp lên đèn ban đêm, Kỳ Đài và tường thành, hồ sen, Ngọ Môn lên được tới lầu Ngũ Phụng, điện Thái Hòa, chùa Thiên Mụ trên đồi; ba tranh, hai món (bún bò, cơm hến)
 - [x] Đà Nẵng: bờ sông Hàn, Cầu Rồng đi bộ và chạy xe qua được, buổi tối rồng phun lửa rồi phun nước, biển Mỹ Khê với thuyền thúng, Ngũ Hành Sơn có hang nắng rọi xuống và sân chùa trên núi, làng đá Non Nước, tượng Quan Âm ở Sơn Trà nhìn từ xa; thuyền ghé ba bến; ba tranh, hai món (mì Quảng, bánh tráng cuốn thịt heo). Ông chưa từng tới, tranh vẽ theo lời bác thợ đá
 - [x] Hội An: hai bờ sông Hoài với dãy nhà cổ tường vàng, đường Trần Phú treo đèn lồng, đi bộ xuyên Chùa Cầu, hội quán Phúc Kiến, giếng Bá Lễ, tối thả hoa đăng trôi theo dòng, đi ghe xuống rừng dừa nước, ăn cao lầu và cơm gà. Các tuyến đường có test tự động (`test/hoi-an.test.ts`)
+- [x] Pleiku (Gia Lai): Biển Hồ giữa rừng thông, núi lửa Chư Đăng Ya nở kín dã quỳ, nhà rông Jrai vào được, giọt nước, hàng thông trăm tuổi, đồi chè, phố núi; leo vòng lên miệng núi rồi mặc dù lượn bay xuống hồ, bay tới đâu đất lên màu tới đó; ba tranh, ba món (phở khô, bún mắm cua, khoai nướng). Test: `test/pleiku.test.ts`, `test/glider.test.ts`
 - [x] Buôn Ma Thuột: buôn Ê Đê trên đất đỏ với nhà dài vào được, gõ chiêng, bến nước, rẫy cà phê ra hoa, thác Dray Nur, cầu treo và voi Buôn Đôn, phố cà phê, tối đốt lửa giữa buôn
 - [x] Đà Lạt: hồ Xuân Hương với hàng mai anh đào và thiên nga đạp nước, ga ba chóp có tàu hơi nước chở khách qua lại Trại Mát, nhà thờ Con Gà trên đồi, chợ lầu với cầu và cầu thang lên khu Hòa Bình, chợ đêm, vườn hoa nhà vòm, sương sớm trên hồ; ba tranh, ba món, sáu bảng giới thiệu
 - [x] TP.HCM: chợ Bến Thành đi vào được với các sạp hàng, bưu điện có sảnh mái vòm, nhà thờ, trụ sở Ủy ban nhìn xuống phố đi bộ, hẻm có cà phê vợt, cơm tấm, hủ tiếu gõ, buýt sông từ Bạch Đằng qua Nhà Rồng, Cầu Mống, xe chạy khắp phố. Tranh của ông chỉ có nửa cái chợ, nửa kia để trắng.
@@ -240,6 +241,16 @@ Tư liệu cho Hội An:
 - Đèn lồng: nghề phát triển từ đầu những năm 1990: [Nhân Dân](https://nhandan.vn/giu-thuong-hieu-den-long-hoi-an-post1009814.html). Vì vậy tranh của ông không có đèn lồng, chỉ có đèn dầu.
 - Rừng dừa Bảy Mẫu: ngoài đời cách phố cổ vài cây số, trong game kéo lại gần để đi ghe vài phút là tới: [Báo Quốc tế](https://baoquocte.vn/lac-thuyen-thung-dac-san-moi-cua-du-lich-quang-nam-196450.html).
 - Mặt bằng phố là thu gọn, không đúng tỉ lệ. Tên hiệu trên bảng là từ chung, không phải tiệm có thật.
+
+Tư liệu cho Pleiku:
+
+- Biển Hồ (T’Nưng): hồ miệng núi lửa, thắng cảnh quốc gia năm 1988: [VnExpress](https://vnexpress.net/bien-ho-pleiku-4071746.html), [Tạp chí Công Thương](https://tapchicongthuong.vn/bien-ho-to-nung-1648.htm). Các nguồn ghi diện tích và độ sâu khác nhau nên game không nói con số.
+- Chư Đăng Ya: nghĩa là củ gừng dại, dã quỳ nở tháng 11, trồng khoai lang, bí đỏ, dong riềng: [VnExpress](https://vnexpress.net/len-nui-lua-o-gia-lai-ngam-hoa-da-quy-3497038.html), [VietnamPlus](https://www.vietnamplus.vn/me-dam-ve-dep-hoang-so-cua-nui-lua-chu-dang-ya-giua-dai-ngan-post907903.vnp).
+- Dù lượn từ miệng núi trong mùa hoa: [Pháp Luật TP.HCM](https://plo.vn/ngam-hoa-da-quy-va-bay-du-luon-tren-mot-trong-10-mieng-nui-lua-dep-nhat-the-gioi-post707532.html), [Nhân Dân](https://nhandan.vn/post-724533.html).
+- Nhà rông, mái Jrai mảnh như lưỡi rìu: [Nhân Dân](https://nhandan.vn/nha-rong-va-nha-rong-van-hoa-post383934.html), [MIA](https://mia.vn/cam-nang-du-lich/nha-rong-tay-nguyen-bieu-tuong-van-hoa-cua-buon-lang-19855).
+- Hàng thông trồng năm 1917, đồi chè từ những năm 1920: [Người Quan Sát](https://nguoiquansat.vn/ngam-nhin-con-duong-voi-hang-thong-tram-tuoi-tuyet-dep-nhu-trong-phim-han-tai-vung-dat-dai-ngan-cua-viet-nam-101474.html), [Tuổi Trẻ](https://tuoitre.vn/giu-62-7ha-che-tai-bien-ho-de-tao-canh-quan-du-lich-khong-cho-pha-de-trong-ca-phe-20260422161138413.htm).
+- Lễ cúng giọt nước: [Đại Đoàn Kết](https://daidoanket.vn/nguoi-jrai-voi-le-cung-giot-nuoc-10189352.html). Khoảng cách trong game kéo gần lại: ngoài đời núi cách Pleiku chừng 30 km, cách hồ cũng xa.
+- Không dựng nhà mồ và tượng mồ, vì đó là chỗ thiêng của người đã khuất.
 
 Tư liệu cho Buôn Ma Thuột:
 
@@ -292,7 +303,7 @@ Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùn
 
 - [x] Thế giới tô màu, phần trăm đã lên màu cho mỗi nơi
 - [x] Bản đồ Việt Nam cũng là nét chì: mỗi nơi, Hoàng Sa và Trường Sa lên màu theo những gì đã làm, có phần trăm cho cả nước
-- [x] 42 việc ở 14 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, gỡ ghẹ, đảo thùng nước mắm, câu mực, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
+- [x] 45 việc ở 15 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, gỡ ghẹ, đảo thùng nước mắm, câu mực, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
 - [x] Câu cá có bốn bước: quăng, chờ phao chìm, giật đúng lúc, thu dây mà không để đứt; việc gõ nhịp canh kim vào giữa
 - [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
@@ -321,7 +332,7 @@ Lộ trình sau Nha Trang, theo đơn vị hành chính hiện nay:
 | 1. Miền Bắc | Hà Nội; Hạ Long (Quảng Ninh); Tràng An (Ninh Bình) |
 | 2. Vùng cao | Sa Pa (Lào Cai); Mã Pí Lèng (Tuyên Quang, trước là Hà Giang) |
 | 3. Miền Trung | Huế; Đà Nẵng; Hội An (Đà Nẵng, trước là Quảng Nam) |
-| 4. Tây Nguyên | Đà Lạt (Lâm Đồng); Buôn Ma Thuột (Đắk Lắk) |
+| 4. Tây Nguyên | Đà Lạt (Lâm Đồng); Buôn Ma Thuột (Đắk Lắk); Pleiku (Gia Lai) |
 | 5. Miền Nam | TP. Hồ Chí Minh; Cái Răng (Cần Thơ); Phú Quốc (An Giang, trước là Kiên Giang) |
 
 Pack 1 đang làm (M8). Các pack sau lên kế hoạch chi tiết khi tới lượt.
