@@ -14,7 +14,7 @@ const at = (id) => project(DESTINATIONS.find((place) => place.id === id).at)
 
 // The country in ink. Labels go to the side where there is room, and some a little away from their dot.
 const SHIFT = { 'ha-long': [6, 6], 'da-nang': [3, -3], 'hoi-an': [3, 9], 'nha-trang': [15, 0], 'phu-quoc': [2, -9], 'cai-rang': [0, 7], 'ho-chi-minh': [0, -3] }
-const LEFT = new Set(['sa-pa', 'ha-noi', 'trang-an', 'hue', 'buon-ma-thuot', 'ho-chi-minh', 'cai-rang', 'phu-quoc', 'da-lat'])
+const LEFT = new Set(['sa-pa', 'ha-noi', 'trang-an', 'hue', 'pleiku', 'buon-ma-thuot', 'ho-chi-minh', 'cai-rang', 'phu-quoc', 'da-lat'])
 const country = (ink, wash, size) => {
   return `
     <path d="${line([...points.coast, ...points.border.slice(1)], 'Z')}" fill="${wash}" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/>
