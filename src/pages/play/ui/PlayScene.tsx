@@ -32,7 +32,7 @@ export const loadTraveller = () => loadPerson(outfitOf(useProgress.getState().sa
 export default function PlayScene() {
   use(loadPhysics())
   const world = worldOf(here.shape), save = useProgress((state) => state.save), { mode, subject } = useSession(), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing
-  const [spawn] = useState(() => { parkBike(here.bike?.position ?? [0, -60, 0], here.bike?.yaw ?? 0); return startPlace(save) }), riding = usePlayerStore((state) => state.riding || state.swimming || state.rowing), hammock = useCamp((state) => state.hammock)
+  const [spawn] = useState(() => { parkBike(here.bike?.position ?? [0, -60, 0], here.bike?.yaw ?? 0); return startPlace(save) }), riding = usePlayerStore((state) => state.riding || state.swimming || state.rowing || state.gliding), hammock = useCamp((state) => state.hammock)
   const targets = useMemo(() => openTargets(save, hammock), [save, hammock]), lights = useMemo(() => guides(save), [save])
   const still = ['journal', 'bag', 'map', 'paused'].includes(mode)
   useEffect(() => {

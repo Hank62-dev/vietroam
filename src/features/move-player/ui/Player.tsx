@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Euler, PerspectiveCamera, Quaternion, Vector3, type Group } from 'three'
 import { BOW_SECONDS, outfitOf, Person, type Holding, type Motion } from '@/entities/character'
 import { BY_HAND } from '@/entities/food'
@@ -13,7 +13,11 @@ import { gameClock } from '@/shared/lib/game-clock'
 import { PLAYER } from '@/shared/config/player'
 import { clamp, easeShare } from '@/shared/lib/math'
 import { playEffect } from '@/shared/lib/sound'
+import { merge } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
+import { BRAKES, SUNNY, wing } from '@/shared/nature/models/glider'
+import { surfaceMaterial } from '@/shared/nature/shaders/surface'
+import { fly, startGlide, type Glide } from '../lib/glider'
 import { besideBike, rideBike, squeezePast, stepAside } from '../lib/rider'
 import { createSitting, type Pose, type Sitting } from '../lib/sitting'
 import { createWalker } from '../lib/walker'
@@ -31,6 +35,8 @@ const CLOTH = 0.57
 const LOOK_AROUND = 1.6
 /** Height of the hips, around which a swimmer turns. */
 const HIP = 0.95
+/** Metres down to the ground that a flyer wants to know about. */
+const DEEP = 90
 
 // Reused every frame. There is only ever one player.
 const eye: Vec3 = [0, 0, 0], back: Vec3 = [0, 0, 0], target = new Vector3(), place = new Vector3(), pair = new Vector3(), aside = new Vector3(), tilt = new Euler(0, 0, 0, 'YXZ'), attitude = new Quaternion(), offset = new Vector3(), reclined = new Quaternion(), level = new Quaternion(), upright = new Vector3(0, 1, 0), along = new Vector3(0, 0, 1)
@@ -67,6 +73,8 @@ interface State {
   /** 0 on the edge of the hammock, 1 stretched out in it, and the seconds since sitting down. */
   lying: number
   rested: number
+  /** The flight under the paraglider. */
+  glide: Glide | null
   /** Way of the boat through the water. */
   drift: { x: number; z: number }
   /** How the body moved in the last frame, where it was, and what is left of the way from there: 1 down to 0. */
@@ -91,7 +99,7 @@ interface Props {
 
 export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   const canvas = useThree((state) => state.gl.domElement), short = useThree((state) => state.size.height < 500)
-  const game = useRef<State>(null), avatar = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true })
+  const game = useRef<State>(null), avatar = useRef<Group>(null), canopy = useRef<Group>(null), sail = useMemo(() => merge(wing(SUNNY)), []), motion = useRef<Motion>({ speed: 0, grounded: true })
 
   useEffect(() => {
     controls.yaw = spawn.yaw
@@ -105,14 +113,14 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   }, [])
 
   useFrame(({ camera }, delta) => {
-    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false, turned: 0, sitting: null, eye: EYE, aside: 0, view: null, yaw: spawn.yaw, untouched: 0, prone: 0, slant: 0, stroke: 0, lift: 0, mounted: false, lying: 0, rested: 0, drift: { x: 0, z: 0 }, way: '', body: { at: new Vector3(), turn: new Quaternion() }, change: { at: new Vector3(), turn: new Quaternion(), left: 0 }, zoom: 0 }
+    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false, turned: 0, sitting: null, eye: EYE, aside: 0, view: null, yaw: spawn.yaw, untouched: 0, prone: 0, slant: 0, stroke: 0, lift: 0, mounted: false, glide: null, lying: 0, rested: 0, drift: { x: 0, z: 0 }, way: '', body: { at: new Vector3(), turn: new Quaternion() }, change: { at: new Vector3(), turn: new Quaternion(), left: 0 }, zoom: 0 }
     const state = game.current, { walker } = state, { mode } = useSession.getState()
 
     const travel = takeTravel()
     if (travel) {
       playerView.carrier = playerView.seat = null
       playerView.riding = playerView.rowing = false
-      playerView.deed = null
+      playerView.deed = playerView.gliding = null
       state.sitting = null
       walker.placeAt(travel.position)
       controls.yaw = state.facing = travel.yaw
@@ -178,6 +186,8 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       motion.current.beat = gameClock.elapsed - speech.since
       motion.current.act = speech.first && motion.current.beat < BOW_SECONDS ? 'bow' : speech.who === 'me' ? 'tell' : 'listen'
     }
+    if (playerView.gliding && (riding || carrier || pose || rescued)) playerView.gliding = null
+    const { gliding } = playerView
     motion.current.byHand = BY_HAND.has(playerView.seat?.mealId ?? '')
     const { deed } = playerView
     motion.current.holding = playerView.load && !riding && !carrier && !pose && !walker.swimming ? (playerView.load as Holding) : null
@@ -209,7 +219,24 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         haltBike()
       }
       settleBike(world.lift(bike.position), gameClock.delta)
-      if (!rescued && !carrier && !pose) {
+      if (gliding) {
+        // W dives, S brakes, A and D lean into a turn.
+        const flight = (state.glide ??= startGlide(walker.feet, gliding.yaw)), end = fly(world, flight, { steer: move.x, push: move.y }, gameClock.delta), ground = world.floor(walker.feet[0], walker.feet[1], walker.feet[2], DEEP)
+        gliding.high = walker.feet[1] - Math.max(ground ?? walker.feet[1] - DEEP, 0)
+        gliding.far = flight.far
+        motion.current.act = 'ride'
+        motion.current.ride = undefined
+        HANDS.left.set(-BRAKES.x, BRAKES.y - Math.max(-flight.bank, 0) * 0.55 - Math.max(-move.y, 0) * 0.3, BRAKES.z)
+        HANDS.right.set(BRAKES.x, BRAKES.y - Math.max(flight.bank, 0) * 0.55 - Math.max(-move.y, 0) * 0.3, BRAKES.z)
+        motion.current.hands = HANDS
+        state.facing = flight.yaw
+        if (end) {
+          playerView.gliding = null
+          if (end === 'land') walker.placeAt([...walker.feet])
+          else playEffect('step-water')
+        }
+      } else if (!rescued && !carrier && !pose) {
+        state.glide = null
         if (playerView.rowing) {
           // The boat goes where its nose points, comes round slowly, runs with every stroke and glides on after the last one.
           const wish = Math.hypot(x, z), nose = { x: -Math.sin(state.facing), z: -Math.cos(state.facing) }, ahead = wish > 0.05 ? Math.max((x * nose.x + z * nose.z) / wish, 0) * wish : 0, pull = 1.5 * (0.62 + 0.6 * Math.abs(Math.sin(state.stroke * Math.PI * 2)))
@@ -229,14 +256,15 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     }
     // Whatever moves reports again until the next frame.
     obstacles.length = bodies.length = 0
-    const swimming = !carrier && !pose && !riding && walker.swimming, under = swimming && walker.feet[1] < -PLAYER.floatDepth - 0.5
+    const swimming = !carrier && !pose && !riding && !playerView.gliding && walker.swimming, under = swimming && walker.feet[1] < -PLAYER.floatDepth - 0.5
     // Back in shallow water the boat stays behind.
     if (!swimming) playerView.rowing = false
     const { rowing } = playerView
     playerView.swim = swimming && !rowing ? { breath: walker.breath, under } : null
     const known = usePlayerStore.getState(), edge = !carrier && world.atEdge(walker.feet[0], walker.feet[2])
     if (known.edge !== edge) usePlayerStore.setState({ edge })
-    if (known.swimming !== (swimming && !rowing) || known.riding !== riding || known.rowing !== rowing) usePlayerStore.setState({ swimming: swimming && !rowing, riding, rowing })
+    const aloft = playerView.gliding !== null, flight = aloft ? state.glide : null
+    if (known.swimming !== (swimming && !rowing) || known.riding !== riding || known.rowing !== rowing || known.gliding !== aloft) usePlayerStore.setState({ swimming: swimming && !rowing, riding, rowing, gliding: aloft })
     if (rowing) {
       const before = Math.floor(state.stroke), pace = walker.speed
       state.stroke += gameClock.delta * (Math.hypot(x, z) > 0.1 ? 0.62 : 0.05 + pace * 0.16)
@@ -258,11 +286,12 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     if (mode !== 'photo') controls.jump = false
 
     const [px, feet, pz] = carrier ? carrier.toArray() : pose ? pose.position : walker.feet
-    const py = carrier || pose || swimming || (!walker.grounded && !riding) ? feet : feet + world.lift([px, feet, pz])
+    const py = carrier || pose || swimming || aloft || (!walker.grounded && !riding) ? feet : feet + world.lift([px, feet, pz])
     playerView.position.set(px, py, pz)
     playerView.safe = walker.safe
-    motion.current.speed = carrier || riding || swimming ? 0 : pose ? pose.speed : walker.speed
-    playerView.grounded = motion.current.grounded = carrier !== null || pose !== null || swimming || riding || walker.grounded
+    motion.current.speed = carrier || riding || swimming || aloft ? 0 : pose ? pose.speed : walker.speed
+    motion.current.grounded = carrier !== null || pose !== null || swimming || riding || aloft || walker.grounded
+    playerView.grounded = motion.current.grounded && !aloft
     // Steps lift the feet at once; the eye follows a little later so that stairs do not shake the picture.
     state.smoothY = carrier ? py : state.smoothY + (py - state.smoothY) * easeShare(riding ? 11 : walker.grounded ? 14 : 40, delta)
 
@@ -271,6 +300,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       if (pose) state.facing = pose.yaw
       else if (perch) state.facing = perch.yaw
       else if (riding) state.facing = bike.yaw
+      else if (flight) state.facing = flight.yaw
       else if (Math.hypot(towards[0]!, towards[1]!) > 0.1) {
         const turn = Math.atan2(-towards[0]!, -towards[1]!) - state.facing
         state.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(rowing ? 1.9 : 12, delta)
@@ -279,6 +309,10 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         attitude.setFromEuler(tilt.set(bike.pitch + bike.nod, bike.yaw, bike.lean))
         avatar.current.position.set(...SADDLE).applyQuaternion(attitude).add(offset.set(px, state.smoothY, pz))
         bike.lift = state.smoothY - feet                                // the bike goes over kerbs as softly as its rider
+      } else if (flight) {
+        // Swings out under the wing in a turn, and forward or back when it slows down or dives.
+        attitude.setFromEuler(tilt.set(clamp((8.6 - flight.speed) * 0.035, -0.2, 0.14), state.facing, -flight.bank))
+        avatar.current.position.set(px, state.smoothY, pz)
       } else if (rowing) {
         // Sits on the plank; the boat follows the waves, and its owner the boat.
         const at = (dx: number, dz: number) => swell?.(px + dx, pz + dz, gameClock.elapsed) ?? 0, high = (at(0.8, 0) + at(-0.8, 0) + at(0, 0.8) + at(0, -0.8)) / 4
@@ -314,7 +348,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         motion.current.pack!.set(bx, by, bz).applyQuaternion(level).add(offset.set(px, py, pz)).sub(avatar.current.position).applyQuaternion(reclined)
         motion.current.packTurn = reclined.clone().multiply(level)
       } else motion.current.packTurn = undefined
-      const way = carrier ? 'carried' : riding ? 'bike' : rowing ? 'boat' : 'feet', { body, change } = state
+      const way = carrier ? 'carried' : flight ? 'wing' : riding ? 'bike' : rowing ? 'boat' : 'feet', { body, change } = state
       if (way !== state.way) {
         // Not in one jump: what is still missing melts away.
         change.left = !travel && !carrier && state.way !== '' && state.way !== 'carried' && body.at.distanceTo(avatar.current.position) < 2.5 ? 1 : 0
@@ -332,6 +366,11 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       body.at.copy(avatar.current.position)
       body.turn.copy(attitude)
       avatar.current.quaternion.copy(attitude)
+      if (canopy.current) {
+        // The wing fills from the middle outwards.
+        canopy.current.visible = flight !== null
+        if (flight) { canopy.current.position.copy(avatar.current.position); canopy.current.quaternion.copy(attitude); canopy.current.scale.set(0.25 + 0.75 * flight.open, 0.55 + 0.45 * flight.open, 1) }
+      }
     }
     playerView.facing = state.facing
     if (mode === 'photo') return                                    // the photo camera has taken over
@@ -345,22 +384,26 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       state.reach += (state.view.reach - state.reach) * share
       if (pose?.seated && Math.abs(off) < 0.03) state.view = null
     }
-    if (riding && Math.abs(controls.yaw - state.yaw) < 0.0005) state.untouched += delta
+    if ((riding || flight) && Math.abs(controls.yaw - state.yaw) < 0.0005) state.untouched += delta
     else state.untouched = 0
     if (riding && state.untouched > LOOK_AROUND && Math.abs(bike.speed) > 0.8) {
       // Behind the bike again, faster the faster it goes.
       const turn = bike.yaw - controls.yaw
       controls.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(1 + Math.abs(bike.speed) * 0.22, delta)
     }
+    if (flight && state.untouched > LOOK_AROUND * 0.6) {
+      const turn = flight.yaw - controls.yaw
+      controls.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(1.7, delta)
+    }
     state.yaw = controls.yaw
-    state.eye += ((perch ? perch.eye : pose?.seated ? SEATED_EYE : rowing ? PLAYER.floatDepth + 1.15 : swimming ? (under ? 1.15 : PLAYER.floatDepth + 0.42) : riding ? 1.42 : EYE) - state.eye) * easeShare(4, delta)
+    state.eye += ((perch ? perch.eye : pose?.seated ? SEATED_EYE : rowing ? PLAYER.floatDepth + 1.15 : swimming ? (under ? 1.15 : PLAYER.floatDepth + 0.42) : riding ? 1.42 : flight ? 2.4 : EYE) - state.eye) * easeShare(4, delta)
     if (carrier) state.cabinReach = zoom > 0 && state.cabinReach < 2.5 ? 6 : state.cabinReach < 5 && zoom < 0 ? 0 : clamp(state.cabinReach * Math.exp(zoom * 0.001), 0, 14)
     else state.reach = clamp(state.reach * Math.exp(zoom * 0.001), 2.2, 10)
     const flat = Math.cos(controls.pitch)
     eye[0] = px; eye[1] = state.smoothY + state.eye; eye[2] = pz
     back[0] = sin * flat; back[1] = Math.sin(controls.pitch); back[2] = cos * flat
     // Someone who sits has the back of a bench right behind the eyes, so the way is measured from above it.
-    const clear = perch ? state.cabinReach : world.clearDistance(pose ? [px, state.smoothY + EYE, pz] : eye, back, carrier ? state.cabinReach : riding ? state.reach + 0.6 + Math.abs(bike.speed) * 0.09 : state.reach)
+    const clear = perch ? state.cabinReach : world.clearDistance(pose ? [px, state.smoothY + EYE, pz] : eye, back, carrier ? state.cabinReach : riding ? state.reach + 0.6 + Math.abs(bike.speed) * 0.09 : flight ? state.reach + 6 * flight.open : state.reach)
     // In at once when something is in the way, out again gently.
     state.distance = clear < state.distance ? clear : state.distance + (clear - state.distance) * easeShare(5, delta)
     if (avatar.current) avatar.current.visible = state.distance > 1
@@ -393,12 +436,17 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     camera.position.copy(place)
     camera.lookAt(target)
     // On the bike the picture opens with the speed and leans a little into the turn.
-    state.zoom += ((riding ? Math.min(Math.abs(bike.speed) / 17, 1) : 0) - state.zoom) * easeShare(1.8, delta)
-    camera.rotateZ(state.zoom * bike.lean * 0.16)
+    state.zoom += ((riding ? Math.min(Math.abs(bike.speed) / 17, 1) : flight ? Math.min(flight.speed / 13.5, 1) : 0) - state.zoom) * easeShare(1.8, delta)
+    camera.rotateZ(state.zoom * (flight ? -flight.bank * 0.3 : bike.lean * 0.16))
     const view = VIEW.still + VIEW.fast * state.zoom
     if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - view) > 0.02) { camera.fov = view; camera.updateProjectionMatrix() }
   }, -50)
 
   const outfit = useProgress(({ save }) => save.outfit)
-  return <Person ref={avatar} name={LAYER.avatar} look={outfitOf(outfit).look} motion={motion} />
+  return (
+    <>
+      <Person ref={avatar} name={LAYER.avatar} look={outfitOf(outfit).look} motion={motion} />
+      <group ref={canopy} visible={false}><mesh geometry={sail} material={surfaceMaterial} castShadow /></group>
+    </>
+  )
 }

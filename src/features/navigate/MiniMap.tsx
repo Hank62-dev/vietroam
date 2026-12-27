@@ -85,7 +85,7 @@ export function MiniMap({ marks }: { marks: readonly { x: number; z: number }[] 
   useEffect(() => {
     const timer = setInterval(() => {
       if (!canvas.current || document.hidden) return
-      reach.current += ((playerView.riding ? REACH.bike : REACH.foot) - reach.current) * 0.12
+      reach.current += ((playerView.riding || playerView.gliding ? REACH.bike : REACH.foot) - reach.current) * 0.12
       draw(canvas.current, reach.current, marks)
     }, 60)
     return () => clearInterval(timer)

@@ -46,6 +46,21 @@ function BoatPanel() {
   return <Dock><KeyButton onPress={leaveBoat}>{t('Nhảy xuống nước')}</KeyButton><Lesson of="row">{t('Chèo vào bờ là tự bước xuống')}</Lesson></Dock>
 }
 
+/** Under the paraglider: how high it still is. */
+function GlidePanel() {
+  const high = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const timer = setInterval(() => { if (high.current && playerView.gliding) high.current.textContent = String(Math.max(Math.round(playerView.gliding.high), 0)) }, 150)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <Dock>
+      <p className="px-4 text-sm tabular-nums"><span ref={high} data-testid="height" className="mr-1 inline-block min-w-7 text-right text-xl/none font-bold">0</span>{t('m trên mặt đất')}</p>
+      <Lesson of="glide">{t('A D nghiêng cánh, W lao xuống, S thả chậm')}</Lesson>
+    </Dock>
+  )
+}
+
 /** In the sea: the air that is left, and the keys. */
 function SwimPanel() {
   const bar = useRef<HTMLDivElement>(null), keys = useSettings((state) => state.keys)
@@ -68,6 +83,6 @@ function SwimPanel() {
 
 /** What matters while the player is not simply on foot. */
 export function MovePanel() {
-  const { riding, swimming, rowing } = usePlayerStore()
-  return riding ? <BikePanel /> : rowing ? <BoatPanel /> : swimming ? <SwimPanel /> : null
+  const { riding, swimming, rowing, gliding } = usePlayerStore()
+  return riding ? <BikePanel /> : rowing ? <BoatPanel /> : gliding ? <GlidePanel /> : swimming ? <SwimPanel /> : null
 }

@@ -12,6 +12,8 @@ export type Action =
   | { type: 'board'; station: 0 | 1 }
   | { type: 'ride' }
   | { type: 'hammock' }
+  /** Flies off with a paraglider, first in that direction. */
+  | { type: 'glide'; yaw: number }
   | { type: 'fair'; ride: 'horse' | 'wheel' }
   /** Boards the sailing boat at one of its stops. */
   | { type: 'sail'; stop: number }

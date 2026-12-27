@@ -37,6 +37,9 @@ export const tell = (text: string, good = false) => useNews.setState({ news: { i
 
 export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, dịu dàng kéo bạn vào bờ.'))
 
+/** At the end of a flight. */
+export const tellFlight = (metres: number, wet: boolean) => tell(wet ? t('Bạn vừa bay {0} mét rồi đáp vào giữa mắt hồ. Ướt hết áo, mà lòng thì ráo hoảnh.', Math.round(metres / 10) * 10) : metres < 60 ? t('Chân lại chạm đất rồi. Leo lên lần nữa đi, gió vẫn còn chờ.') : t('Bạn vừa bay {0} mét, nhẹ như một cánh dã quỳ. Đất đỏ đón chân bạn về.', Math.round(metres / 10) * 10), true)
+
 export const tellEdge = () => tell(t('Nét chì của ông dừng ở đây. Phía ngoài còn là khoảng trời chưa kể, mình quay lại nha.'))
 
 const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
@@ -94,6 +97,10 @@ export function act(action: Action) {
       playerView.riding = true
       return
     case 'hammock': return lieDown()
+    case 'glide':
+      playerView.seat = null
+      playerView.gliding = { yaw: action.yaw, high: 0, far: 0 }
+      return
     case 'fair': return startFair(action.ride)
     case 'sail': return boardBoat(action.stop, region.boat!.stops.length)
     case 'float':
@@ -166,6 +173,7 @@ export function takeOut(id: ItemId) {
     return
   }
   if (afloat) return tell(t('Lên bờ rồi hãy lấy ra dùng.'))
+  if (playerView.gliding) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
   if (playerView.riding) return id === 'xe-may' ? undefined : tell(t('Xuống xe đã.'))
   if (id === 'xe-may') {
     if (playerView.position.y < 0.4) return tell(t('Lên chỗ đất khô hơn rồi gọi xe.'))
@@ -220,6 +228,7 @@ export function takeOut(id: ItemId) {
 export function waitHere() {
   const { position: { x, y, z }, swim, rowing } = playerView
   if (swim || rowing) return tell(t('Lên bờ rồi hãy ngồi đợi nhé.'))
+  if (playerView.gliding) return tell(t('Đang bay mà, đáp xuống rồi hãy ngồi.'))
   playerView.seat = stoolBehind([x, y, z], controls.yaw)
   openRest()
 }
@@ -281,7 +290,7 @@ export function endVisit() {
   endBoat()
   playerView.seat = playerView.swim = null
   playerView.riding = playerView.rowing = false
-  playerView.deed = playerView.load = null
+  playerView.deed = playerView.load = playerView.gliding = null
   endSkill()
   playerView.freshUntil = 0
   coracle.position.y = -60
