@@ -7,6 +7,7 @@ import { setHour } from '@/entities/time-of-day'
 import { t } from '@/shared/i18n'
 import { chosenRegion, HOME, justArrived, loadRegion, travelTo } from '@/pages/play'
 import { TELL } from '@/shared/config/debug'
+import { fillScreen, fillScreenAgain } from '@/shared/lib/fill-screen'
 import { hasWebGL2 } from '@/shared/lib/webgl'
 import { hideLoader, nameLoader, showLoader } from '@/shared/ui/loader'
 import { Loft } from '@/widgets/intro'
@@ -28,6 +29,7 @@ const SUPPORTED = hasWebGL2()
 
 void loadProgress().then(() => setHour(useProgress.getState().save.hour))
 void loadPhotos()
+if (justArrived()) fillScreenAgain()
 
 export function App() {
   const [ready, setReady] = useState(false), [scene, setScene] = useState<'title' | 'loft' | 'play'>(() => (justArrived() ? 'play' : 'title')), playing = scene === 'play', [panel, setPanel] = useState<'map' | 'settings' | null>(null)
@@ -36,7 +38,7 @@ export function App() {
   const close = () => setPanel(null)
   const onReady = useCallback(() => setReady(true), []), onLeave = useCallback(() => { setArriving(false); setScene('title') }, [])
   const loaded = useProgress((state) => state.loaded), started = useProgress((state) => state.save.hasJournal || state.save.place !== null), stampIds = useProgress((state) => state.save.stampIds), colours = useProgress((state) => state.save.colours), deliveredIds = useProgress((state) => state.save.deliveredIds), pages = useProgress((state) => state.save.completedSketchIds.length)
-  const start = () => { close(); setScene('play') }, tell = () => { close(); setScene('loft') }
+  const start = () => { close(); setScene('play') }, tell = () => { close(); setScene('loft') }, touched = (go: () => void) => () => { fillScreen(); go() }
   const present = usePlayerStore((state) => state.present)
   useEffect(() => {
     if (light && present) {
@@ -55,7 +57,7 @@ export function App() {
       <Suspense>
         <Stage playing={playing && ready && loaded} asleep={scene === 'loft'} arriving={arriving} onReady={onReady} onLeave={onLeave} />
       </Suspense>
-      {scene === 'title' && <TitleScreen ready={ready && loaded} started={started} place={PLACE} pages={pages} stamps={stampIds.length} onStart={started || !TELL ? start : tell} onStory={tell} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); (TELL ? tell : start)() }} />}
+      {scene === 'title' && <TitleScreen ready={ready && loaded} started={started} place={PLACE} pages={pages} stamps={stampIds.length} onStart={touched(started || !TELL ? start : tell)} onStory={touched(tell)} onMap={() => setPanel('map')} onSettings={() => setPanel('settings')} onRestart={() => { resetProgress(); setHour(emptySave().hour); (TELL ? tell : start)() }} />}
       {scene === 'loft' && <Loft onEnd={() => { if (PLACE.id !== HOME) return travelTo(HOME); arrive(); setArriving(true); setLight(true); start() }} onSkip={() => { setArriving(false); start() }} />}
       <div aria-hidden className={`intro-light pointer-events-none fixed inset-0 z-10 ${light ? '' : 'opacity-0'}`} />
       {panel === 'settings' && <SettingsPanel onClose={close} onLoaded={() => { setHour(useProgress.getState().save.hour); close() }} />}
