@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber'
-import { Suspense, useRef } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
 import { reportBody } from '@/entities/player'
@@ -9,6 +9,7 @@ import { merge } from '@/shared/lib/mesh-kit'
 import { meal } from '@/shared/nature/models/meal'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 import type { Stander } from './folk'
+import { createPresence } from './presence'
 import { isRainedOn, umbrellaOf } from './umbrella'
 
 /** Metres. Beyond this nobody can tell whether someone is there. */
@@ -24,10 +25,11 @@ function dishOf(id: string) {
 /** Someone who stays in one place, at the hours they are there. */
 export function Standing({ who: { at, yaw, look, act, hours, meal: dish }, offset }: { who: Stander; offset: number }) {
   const group = useRef<Group>(null), motion = useRef<Motion>({ speed: 0, grounded: true, act })
-  const own = umbrellaOf(offset)
+  const own = umbrellaOf(offset), [present] = useState(createPresence)
   const seated = act === 'sit' || act === 'eat' || act === 'table'
   useFrame(({ camera }) => {
-    const here = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours))
+    // Whoever sits leaves on time, as the player may want the seat.
+    const due = !hours || isWithin(dayClock.hour, hours), here = (seated || act === 'look' ? due : present(due, camera, at)) && Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN
     group.current!.visible = here
     if (here && !act) motion.current.holding = own && isRainedOn(offset, ...at) ? own : null
     if (here && !seated) reportBody(...at)

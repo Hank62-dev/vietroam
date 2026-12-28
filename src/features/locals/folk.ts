@@ -18,8 +18,8 @@ export function someone(i: number, kind: 'any' | 'man' | 'woman' | 'runner' | 'c
 export interface Stander { at: Vec3; yaw: number; look: Look; act: Act; hours?: Hours; meal?: string }
 
 const onSeat = ({ act }: Stander) => act === 'sit' || act === 'look'
-/** Half of them stay at home where drawing is slow, but nobody leaves a bench that has to look taken. */
-export const isKept = (who: Stander, i: number) => i % 2 === 0 || onSeat(who)
+/** Half of them stay at home where drawing is slow, but nobody leaves a bench that has to look taken, or lets go of a kite. */
+export const isKept = (who: Stander, i: number) => i % 2 === 0 || onSeat(who) || who.act === 'kite'
 /** When somebody sits on the bench that stands here. */
 export const takenHours = (standers: readonly Stander[], [x, , z]: Vec3): Hours | undefined => {
   const who = standers.find((one) => onSeat(one) && Math.hypot(one.at[0] - x, one.at[2] - z) < 1)
