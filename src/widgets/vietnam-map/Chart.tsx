@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { carried } from '@/entities/parcel'
 import { DESTINATIONS } from '@/shared/config/destinations'
 import { t } from '@/shared/i18n'
 import { clamp } from '@/shared/lib/math'
@@ -44,6 +45,13 @@ function Seal({ fresh }: { fresh: boolean }) {
 
 const HALO = { stroke: '#f7efdc', strokeWidth: 3.4, strokeLinejoin: 'round', paintOrder: 'stroke' } as const
 const PLACE = 'text-[13px] max-sm:text-[18px] [@media(max-height:34rem)]:text-[17px]', SMALL = 'text-[10.5px] max-sm:text-[14px] [@media(max-height:34rem)]:text-[14px]'
+
+/** A small parcel tied with red string: somebody is waiting for it here. */
+const Gift = () => (
+  <g transform="translate(-23 -17) scale(1.25)" stroke="#12343a" strokeWidth={0.9} strokeLinejoin="round">
+    <path d="M-8 -5.5H8V7H-8Z" fill="#e8c27a" /><path d="M-1.4 -5.5H1.4V7H-1.4ZM-8 -.8H8V1.6H-8Z" fill="#b3261e" stroke="none" /><path d="M0 -5.5C-7 -12.5 -9 -5.5 0 -5.5C9 -5.5 7 -12.5 0 -5.5Z" fill="none" stroke="#b3261e" strokeWidth={1.7} />
+  </g>
+)
 
 /** The frame of an old chart: a scale of light and dark degrees on all four sides. */
 function Frame() {
@@ -102,6 +110,8 @@ const kept = ({ x, y, zoom }: View): View => ({ zoom, x: clamp(x, WIDTH * (1 - z
 const zoomed = ({ x, y, zoom }: View, to: number, px: number, py: number): View => { const next = clamp(to, 1, MOST), k = next / zoom; return kept({ zoom: next, x: px - (px - x) * k, y: py - (py - y) * k }) }
 
 export interface ChartProps extends Coloured {
+  /** Parcels that have arrived. The others are marked where somebody waits for them. */
+  deliveredIds: readonly string[]
   /** The stamp that is being pressed right now. */
   fresh?: string | null
   /** Where the player is at the moment. */
@@ -112,7 +122,7 @@ export interface ChartProps extends Coloured {
 }
 
 /** The country in relief, with a picture for every place the journal leads to. It can be dragged and enlarged. */
-export function Chart({ stampIds, colours, fresh = null, here, chosen, onChoose, className = '' }: ChartProps) {
+export function Chart({ stampIds, colours, deliveredIds, fresh = null, here, chosen, onChoose, className = '' }: ChartProps) {
   const [view, setView] = useState(WHOLE), [held, setHeld] = useState(false), box = useRef<HTMLDivElement>(null), touches = useRef(new Map<number, [number, number]>()), moved = useRef(0)
   // Somebody who picks a place from the list while the chart is enlarged wants to see it.
   const [shown, setShown] = useState(chosen)
@@ -145,7 +155,7 @@ export function Chart({ stampIds, colours, fresh = null, here, chosen, onChoose,
 
   // Pictures and names grow more slowly than the land, so that enlarging makes room between them.
   const calm = view.zoom ** -0.6, save = { stampIds, colours }
-  const route = through(DESTINATIONS.map(({ at }) => project(at)))
+  const awaited = new Set(carried({ stampIds, deliveredIds }).map(({ to }) => to)), route = through(DESTINATIONS.map(({ at }) => project(at)))
   return (
     <div className={`relative ${className}`}>
       <div ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className={`size-full touch-pan-y overflow-hidden rounded-sm shadow-[0_0.6rem_2rem_rgb(18_52_58/0.45)] ${view.zoom > 1 ? 'touch-none' : ''} ${held ? 'cursor-grabbing' : 'cursor-grab'}`}>
@@ -175,7 +185,7 @@ export function Chart({ stampIds, colours, fresh = null, here, chosen, onChoose,
                 <g key={id} transform={`translate(${x} ${y}) scale(${calm})`} role="button" tabIndex={0} aria-label={name} aria-pressed={picked} onClick={() => choose(id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onChoose(id) } }} className="group cursor-pointer outline-none">
                   <g transform={`scale(${size})`}>
                     <circle r={33} fill="none" stroke="#b3261e" strokeWidth={3} opacity={picked ? 1 : 0} className="transition-opacity group-focus-visible:opacity-100" />
-                    <g className="transition-transform duration-200 group-hover:scale-110"><Badge id={id} share={shareOf(save, id)} /></g>
+                    <g className="transition-transform duration-200 group-hover:scale-110"><Badge id={id} share={shareOf(save, id)} />{awaited.has(id) && <Gift />}</g>
                     {stampIds.includes(id) && <g data-testid={`stamp-${id}`} transform="translate(27 -23) scale(.72)"><Seal fresh={fresh === id} /></g>}
                   </g>
                   <text y={28 * size + 13} textAnchor="middle" fill={shareOf(save, id) > 0 ? '#b3261e' : '#12343a'} fontWeight={600} className={PLACE} {...HALO}>{name}</text>
