@@ -2,6 +2,7 @@ import { Bone, Color, CylinderGeometry, DetachedBindMode, type BufferGeometry, G
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { isWoman, type Look } from '@/shared/config/look'
+import { gameClock } from '@/shared/lib/game-clock'
 import { clamp, easeShare } from '@/shared/lib/math'
 import { ANKLE, COLLAR, WAIST, type BodyModel, type Gear } from './bodies'
 import { join, shared, type Member } from './gathering'
@@ -10,7 +11,7 @@ import { BONES, PELVIS, RECORDED_HIP, type Clip } from './moves'
 import { strokeAt } from './strokes'
 
 /** Movements on the spot. Without one, people stand, walk or run, whatever their speed asks for. */
-export type Act = 'tell' | 'hail' | 'bow' | 'listen' | 'sit' | 'look' | 'table' | 'eat' | 'drink' | 'talk' | 'phone' | 'picture' | 'crouch' | 'work' | 'ride' | 'breathe' | 'swim' | 'tread' | 'snack' | 'dig' | 'chop' | 'light' | 'map' | 'row' | 'mount' | 'plant' | 'gather' | 'pour' | 'pick' | 'hang' | 'beat' | 'fish' | 'lie' | 'scull'
+export type Act = 'tell' | 'hail' | 'bow' | 'listen' | 'sit' | 'look' | 'table' | 'eat' | 'drink' | 'talk' | 'phone' | 'picture' | 'crouch' | 'work' | 'ride' | 'breathe' | 'swim' | 'tread' | 'snack' | 'dig' | 'chop' | 'light' | 'map' | 'row' | 'mount' | 'plant' | 'gather' | 'pour' | 'pick' | 'hang' | 'beat' | 'fish' | 'lie' | 'scull' | 'stretch' | 'kite'
 /** What somebody with a rod is doing. */
 export type Angling = 'cast' | 'wait' | 'bite' | 'reel' | 'caught'
 
@@ -47,9 +48,12 @@ const aimAt = new Vector3(), crawling = new Vector3(), outward = new Vector3(), 
 /** Seconds in which one movement turns into the next. */
 const BLEND = 0.38
 
+/** Where the hands go in the morning exercise: aside, up, back. */
+const STRETCH = [[0.2, 0.82, -0.26], [0.2, 1.36, -0.5], [0.17, 1.92, -0.12], [0.62, 1.3, -0.06]] as const
+
 const SEATED = new Set<Act>(['sit', 'look', 'table', 'eat', 'drink'])
 
-const CLIP: Partial<Record<Act, string>> = { tell: 'talk', hail: 'idle', bow: 'idle', listen: 'idle', eat: 'table', ride: 'sit', swim: 'idle', tread: 'idle', snack: 'idle', lie: 'idle', scull: 'idle', dig: 'idle', chop: 'idle', light: 'crouch', map: 'idle', row: 'sit', mount: 'sit', plant: 'crouch', gather: 'crouch', pour: 'idle', pick: 'idle', hang: 'idle', beat: 'idle', fish: 'idle' }
+const CLIP: Partial<Record<Act, string>> = { tell: 'talk', hail: 'idle', bow: 'idle', listen: 'idle', eat: 'table', ride: 'sit', swim: 'idle', tread: 'idle', snack: 'idle', lie: 'idle', scull: 'idle', dig: 'idle', chop: 'idle', light: 'crouch', map: 'idle', row: 'sit', mount: 'sit', plant: 'crouch', gather: 'crouch', pour: 'idle', pick: 'idle', hang: 'idle', beat: 'idle', fish: 'idle', stretch: 'idle', kite: 'idle' }
 /** Only the men were recorded doing everything. The skeletons are the same. */
 const either = (moves: Map<string, Clip>, kind: 'm' | 'f', name: string) => moves.get(`${kind}-${name}`) ?? moves.get(`m-${name}`)!
 
@@ -410,6 +414,21 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
         hold('Bip01_Spine1').rotateZ(0.1 * eased)
         hold('Bip01_Head').rotateZ(-0.2 * eased)
         for (const [side, way] of [['L', -1], ['R', 1]] as const) reach(side, aimAt.set(way * 0.075, 0.98 - 0.05 * eased + way * 0.015, -0.21 - 0.1 * eased).multiplyScalar(size), share * folded)
+      }
+      if (act === 'stretch') {
+        // Morning exercise, all together: the arms go forward, up, and down again to the sides, as slowly as one breathes.
+        const round = (gameClock.elapsed / 2.2) % 4, k = Math.floor(round), t_ = round - k, soft = t_ * t_ * (3 - 2 * t_), p = STRETCH[k]!, q = STRETCH[(k + 1) % 4]!, high = clamp((p[1] + (q[1] - p[1]) * soft - 1.3) / 0.6, 0, 1)
+        hold('Bip01_Head').rotateZ(0.16 * high)
+        crouch(0.05 * (1 - high) * share, 0.03 * (1 - high) * share, 0.13)
+        for (const [side, way] of [['L', -1], ['R', 1]] as const) reach(side, aimAt.set(way * (p[0] + (q[0] - p[0]) * soft), p[1] + (q[1] - p[1]) * soft, p[2] + (q[2] - p[2]) * soft).multiplyScalar(size), share)
+      }
+      if (act === 'kite') {
+        // The string in a raised hand, a pull now and then, and the eyes on the sky.
+        const pull = Math.max(Math.sin(beat * 1.3 + offset), 0) ** 6
+        hold('Bip01_Head').rotateZ(0.36 * share)
+        hold('Bip01_Spine1').rotateZ(0.07 * share)
+        reach('R', aimAt.set(0.2, 1.74 - 0.2 * pull, -0.3 + 0.16 * pull).multiplyScalar(size), share, want.set(0.4, -1, 0.1).clone())
+        reach('L', aimAt.set(-0.14, 1.14, -0.32).multiplyScalar(size), share)
       }
       if (act === 'listen') {
         // The head a little to the side, and now and then two small nods.
