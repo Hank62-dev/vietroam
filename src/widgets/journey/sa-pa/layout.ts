@@ -1,9 +1,10 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily } from '@/features/locals'
 import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import type { Blades } from '@/shared/nature/Grass'
 import { part, type Part } from '@/shared/nature/lib/parts'
@@ -79,7 +80,11 @@ export const canDrive = (x: number, z: number) => inLevel(TOWN, x, z, -2)
 const DAY = [6, 21] as [number, number], facing = (a: Vec3, b: Vec3) => Math.atan2(a[0] - b[0], a[2] - b[2])
 const group = ([x, y, z]: Vec3, count: number, seed: number): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.62, y, z + Math.cos(angle) * 0.62]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 1700), act: i % 2 ? 'breathe' : 'talk', hours: DAY } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [7, 21], meal } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'raptor', at: [-10, 62, 0], radius: 45, count: 3 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([8.3, 30.03, 127.8], 2170),
   ...group([0, Y, 118], 3, 1), ...group([24, Y, 131], 2, 2), ...group([-16, Y, 134], 3, 3), ...group([-29, HOMES[2]!.y - 0.02, 57.6], 2, 5), { at: [-2.4, 30, 124], yaw: Math.PI, look: someone(1741, 'woman'), act: 'look', hours: DAY }, { at: [-1.6, 30, 124], yaw: Math.PI, look: someone(1745, 'man'), act: 'sit', hours: DAY },
   { at: [4, Y, 129], yaw: Math.PI + 0.3, look: someone(1748, 'man'), act: 'picture', hours: DAY }, { at: [3.4, VIEW.y, 83.8], yaw: 0, look: someone(1751, 'woman'), act: 'picture', hours: DAY }, { at: [SUMMIT.x + 2.4, SUMMIT.y, SUMMIT.z + 3], yaw: Math.PI, look: someone(1755, 'man'), act: 'picture', hours: DAY },
   guest(1, 1, 1760, 'eat', 'com-lam'), guest(1, -1, 1763, 'eat', 'com-lam'), guest(3, 1, 1766, 'eat', 'ca-hoi'), guest(3, -1, 1769, 'table', 'ca-hoi'),

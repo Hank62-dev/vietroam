@@ -74,7 +74,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 28, path: [[[60, 60, 260], [0, 10, 40]], [[20, 40, 196], [-20, 8, 40]], [[-30, 18, 130], [-64, 7, 86]], [[-46, 9, 92], [-72, 7, 84]], [[-34, 6, 66], [-60, 5, 60]], [[-24, 5, 52], [-34, 3, 36]]] },
   stage: {
     mist: (hour) => (hour > 4 && hour < 7.5 ? 0.0016 * Math.sin(((hour - 4) / 3.5) * Math.PI) : 0),
-    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
+    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, birds: made.BIRDS, kites: made.KITES, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: coconutPalm, spots: made.PALMS, trunk: TRUNK.coconut }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: pepper, spots: made.PEPPERS }],
     boats: { models: { blue: () => trawler('#2d6f9e', '#e8e2d0'), green: () => trawler('#3f7f6a', '#f0e6c8'), ghe: () => ghe('#2f6d7a'), small: () => move(boat('#3a86a8', { at: [0, 0, 0], turn: [0, 0, 0] }), { scale: 1.35 }), coracle, sampan }, fleet: made.FLEET },
   },

@@ -70,7 +70,7 @@ export const PLAN: PlacePlan = {
   goals: { meet: t('Ra bến thuyền tìm cô Ngần, người chèo thuyền qua những giấc mơ của núi.'), back: t('Ba trang đã đủ màu nước, màu mái, màu mây. Về bến, cô Ngần đang gác chèo đợi.'), done: t('Dấu Tràng An đã in, lặng như mặt nước không gió. Lên thuyền thêm một vòng, nghe hang đá thầm thì nhé.') },
   arrival: { seconds: 24, path: [[[150, 92, -190], [20, 10, -60]], [[128, 56, -96], [40, 8, -40]], [[96, 22, -40], [20, 12, 10]], [[86, 15, 26], [10, 12, 40]], [[40, 13, 74], [-40, 9, 60]], [[4, 6, 116], [-30, 8, 40]]] },
   stage: {
-    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, karst: { near: NEAR, far: FAR }, woods: [made.WOOD_ON_HILL, made.FLATWOOD], tables: made.TABLES, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, signs: SIGNS, Old: Caves,
+    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, karst: { near: NEAR, far: FAR }, woods: [made.WOOD_ON_HILL, made.FLATWOOD], tables: made.TABLES, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, birds: made.BIRDS, standers: made.STANDERS, walks: made.WALKS, signs: SIGNS, Old: Caves,
     plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: temple, spots: made.FRANGIPANIS, trunk: TRUNK.frangipani }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
     boats: { models: { boat: rowingBoat }, fleet: made.FLEET, ferry: { way: WAY, stops: made.STOPS, kind: 'boat', half: BOAT_HALF, seat: [1.75, 0.06, 0], pace: 3.4, crew: { at: [-2.1, 0.12, 0], look: { body: 'female-adult-09', shirt: '#7a4f86', trousers: '#2b2f36', tan: 0.7, hat: true }, act: 'scull' } } },
   },

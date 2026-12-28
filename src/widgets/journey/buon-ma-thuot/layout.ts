@@ -1,9 +1,10 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { EDE, inDress, chairAt, someone } from '@/features/locals'
+import { EDE, inDress, chairAt, someone, daily } from '@/features/locals'
 import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -132,7 +133,11 @@ export const canDrive = (x: number, z: number) => (inLevel(VILLAGE, x, z, -1) &&
 const DAY = [6, 21] as [number, number], NIGHT = [17.6, 23] as [number, number], facing = (a: Vec3, b: Vec3) => Math.atan2(a[0] - b[0], a[2] - b[2])
 const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.7, y, z + Math.cos(angle) * 0.7]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 2100), act: i % 2 ? 'breathe' : 'talk', hours } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [6.5, 21], meal } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'raptor', at: [10, 45, 0], radius: 40, count: 3 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([28, 6.95, 5.9], 2660),
   // Around the fire, where the gongs are played at night
   // The women around the fire wear what their mothers wove.
   ...inDress(range(7, (i): Stander => { const a = (i / 7) * Math.PI * 2 + 0.3, at: Vec3 = [FIRE[0] + Math.cos(a) * 4.4, Y, FIRE[2] + Math.sin(a) * 4.4]; return { at, yaw: facing(at, FIRE), look: { ...someone(2200 + i), shirt: i % 2 ? '#1d2233' : '#7a2620', hat: false }, act: i % 3 === 0 ? 'talk' : 'breathe', hours: NIGHT } }), EDE),

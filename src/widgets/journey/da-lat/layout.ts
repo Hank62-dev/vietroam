@@ -1,11 +1,12 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
 import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -138,7 +139,11 @@ const DAY = [6, 21] as [number, number], NIGHT = [16.5, 23] as [number, number],
 const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.7, y, z + Math.cos(angle) * 0.7]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 2600), act: i % 2 ? 'breathe' : 'talk', hours } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [6.5, 22], meal } }
 const taken = BENCHES[1]!
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'swift', at: [-60, 34, -40], radius: 40, count: 10 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-111, 3.25, -46.9], 2730),
   ...group([-141, Y, -56.6], 3, 1, NIGHT), ...group([-128, Y, -57], 2, 2, NIGHT), ...group([-114, Y, -58.6], 3, 3, NIGHT), ...group([-150, U + 0.06, -104], 3, 4), ...group([122, STATION.y + 0.06, 30], 3, 5), ...group([145.6, STATION.y + 0.06, 24], 2, 6), ...group([-68, CHURCH.y + 0.06, 79], 3, 7), ...group([12, TRAI_MAT.y + 0.06, -118], 2, 8),
   ...range(5, (i): Stander => ({ at: [line(i + (i > 1 ? 2 : 0)), Y, -58.9], yaw: 0, look: someone(2700 + i), act: i % 2 ? 'breathe' : 'talk', hours: NIGHT })), { at: [LOOKOUT.x + 1.4, LOOKOUT.y + 0.05, LOOKOUT.z - 3.4], yaw: 0.3, look: someone(2720, 'woman'), act: 'picture', hours: DAY }, { at: [116, STATION.y + 0.06, 18], yaw: -S / 2, look: someone(2724, 'man'), act: 'picture', hours: DAY },
   { at: taken.at, yaw: taken.yaw, look: someone(2727, 'woman'), act: 'sit', hours: DAY }, { at: [34, GARDEN.y + 0.02, -70.6], yaw: 0, look: { ...someone(2730, 'woman'), hat: true }, act: 'work', hours: [6, 17.5] }, { at: [58.9, GARDEN.y + 0.02, -74], yaw: 0, look: { ...someone(2733, 'man'), hat: true }, act: 'work', hours: [6, 17.5] },

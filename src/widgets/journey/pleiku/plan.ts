@@ -83,7 +83,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 26, path: [[[-120, 46, 120], [-40, 0, 10]], [[-90, 26, 60], [20, 20, -60]], [[-20, 30, 10], [80, 34, -80]], [[40, 52, -30], [88, 44, -86]], [[30, 44, -80], [-20, 16, -100]], [[-20, 26, -62], [-14, 16, -100]], [[-56, 14, -88], [-14, 15, -100]]] },
   stage: {
     mist: (hour) => 0.013 * smoothstep(3, 5.2, hour) * (1 - smoothstep(7, 9, hour)),
-    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, pines: true, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Village, Modern: Gliders,
+    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, pines: true, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, birds: made.BIRDS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Village, Modern: Gliders,
     plants: [
       { make: () => pineTree(4), spots: made.PINES, trunk: TRUNK.pine }, { make: () => pineTree(9), spots: made.PINES_TOO, trunk: TRUNK.pine }, { make: () => shadeTree(6), spots: made.TREES, trunk: TRUNK.shade }, { make: () => sunflowerBush(3), spots: made.SUNFLOWERS }, { make: () => teaRow(5), spots: made.TEA },
       { make: () => bush(3), spots: made.BUSHES }, { make: () => fern(2), spots: made.FERNS }, { make: () => bush(8), spots: made.SWEET.map((spot) => ({ ...spot, scale: spot.scale * 0.42 })) }, { make: () => bush(12, true), spots: made.FLOWERS },

@@ -1,9 +1,11 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily, flyers } from '@/features/locals'
 import { box, move } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
+import type { KiteSpot } from '@/shared/nature/Kites'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import type { Lantern } from '@/shared/nature/PaperLanterns'
 import { part, type Part } from '@/shared/nature/lib/parts'
@@ -120,7 +122,13 @@ const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stand
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [6, 21], meal } }
 const onBench = (index: number, aside: number, seed: number, act: Stander['act']): Stander => { const { at: [x, y, z], yaw } = BENCHES[index]!; return { at: [x + Math.cos(yaw) * aside, y, z - Math.sin(yaw) * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: DAY } }
 const worker = (at: Vec3, yaw: number, seed: number, kind: 'woman' | 'man', hours = WORK): Stander => ({ at, yaw, look: { ...someone(seed, kind), hat: true }, act: 'work', hours })
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'raptor', at: [-60, 40, 40], radius: 35, count: 3 }, { kind: 'swift', at: [-30, 20, 40], radius: 34, count: 8 }]
+export const KITES: KiteSpot[] = [{ at: [-71, 2.23, 41.1], wind: 1.2 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-35.7, 2.23, 41.4], 2940),
+  ...flyers(KITES, 3408),
   ...group([-20, UP, 35.6], 3, 1), ...group([-134, UP, 36], 2, 2), ...group([20, UP, 37], 3, 3, DUSK), ...group([72, UP, 37], 2, 5), ...group([-34, UP, -93.8], 3, 6), ...group([52, UP, -93.8], 2, 7), ...group([-46, UP, 38], 3, 8, DUSK),
   onBench(0, -0.4, 4401, 'look'), onBench(0, 0.4, 4404, 'sit'), onBench(2, 0, 4407, 'sit'), { at: [SHRINE.x + 4.6, top, SHRINE.head + 3], yaw: Math.PI, look: someone(4410, 'woman'), act: 'look', hours: DUSK }, { at: [-49, onSand(-49, 54)[1], 54], yaw: Math.PI, look: someone(4413, 'man'), act: 'picture', hours: DUSK }, { at: [PIER.x + 1, FLOOR, -150], yaw: 0, look: someone(4416, 'woman'), act: 'picture', hours: DAWN },
   worker([-40, UP, -46.5], 0, 4419, 'woman'), worker([-12, UP, -34.5], Math.PI, 4422, 'man'), worker([-20, UP, -52.5], 0, 4425, 'woman'), worker([59, UP, VATS.z + 5], Math.PI, 4428, 'man'), worker([75, UP, VATS.z - 5], 0, 4431, 'man'), worker([-25.6, onSand(-25.6, -100)[1], -100], 0.6, 4434, 'woman', DAWN), worker([41.6, onSand(41.6, -100.4)[1], -100.4], 0, 4437, 'man', DAWN),

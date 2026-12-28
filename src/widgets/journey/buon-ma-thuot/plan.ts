@@ -80,7 +80,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 26, path: [[[70, 44, -10], [84, 16, -110]], [[74, 26, -48], [84, 12, -118]], [[60, 20, -40], [30, 8, -10]], [[40, 22, -6], [-30, 8, -40]], [[-10, 24, 20], [-60, 8, -20]], [[20, 15, 14], [-10, 8, -14]], [[38, 10, 4], [22, 8, -8]]] },
   stage: {
     mist: (hour) => 0.012 * smoothstep(3, 5.5, hour) * (1 - smoothstep(6.6, 8.6, hour)),
-    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Wild,
+    land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, birds: made.BIRDS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Wild,
     plants: [{ make: coffee, spots: made.COFFEE }, { make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: ferns, spots: made.FERNS }], boats: { models: { dugout: sampan }, fleet: made.FLEET },
   },
   spots: [

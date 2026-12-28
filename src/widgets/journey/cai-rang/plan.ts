@@ -76,7 +76,7 @@ export const PLAN: PlacePlan = {
   stage: {
     // Fog on the river before the sun is up
     mist: (hour) => 0.009 * smoothstep(3, 5, hour) * (1 - smoothstep(6.2, 8, hour)),
-    showers: [[10, 11.4]], land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, BA_BA), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
+    showers: [[10, 11.4]], land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, birds: made.BIRDS, standers: inDress(made.STANDERS, BA_BA), walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED },
     plants: [{ make: nipa, spots: made.NIPAS }, { make: coconutPalm, spots: made.PALMS, trunk: TRUNK.coconut }, { make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: floating, spots: made.HYACINTHS }],
     boats: {
       old: true,

@@ -1,10 +1,11 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
 import { box, move, rod, slab } from '@/shared/lib/mesh-kit'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -144,7 +145,12 @@ const group = ([x, z]: [number, number], count: number, seed: number, hours = DA
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (S / 2), look: { ...someone(seed), hat: false }, act, hours: LATE, meal } }
 /** Sellers in the market stand behind their stalls, buyers in the aisles. */
 const trade = (x: number, z: number, side: 1 | -1, seed: number, seller: boolean): Stander => ({ at: inMarket(x, 0.05, z), yaw: side > 0 ? S : 0, look: someone(seed, seller ? 'woman' : undefined), act: seed % 2 ? 'talk' : 'breathe', hours: [6, 19] })
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'swift', at: [-60, 40, -40], radius: 40, count: 12 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-44.5, 2.23, 92.9], 2800),
+  ...daily([-12.9, 2.2, 36.3], 2835),
   ...group([-44, 84], 3, 1), ...group([-40, 5], 3, 2), ...group([14, -5], 3, 3, LATE), ...group([46, 4.6], 4, 4, LATE), ...group([-90, -91.4], 3, 5), ...group([-86, -58], 2, 6), ...group([88, -14], 3, 7, LATE), ...group([88, 142], 2, 8), ...group([-100, -101], 2, 9), ...group([4, -38.4], 2, 10, LATE), ...group([60, -38.4], 3, 11, LATE), ...group([32, 131.4], 2, 12),
   { at: [-83.4, UP, -66], yaw: S / 2, look: someone(3230, 'woman'), act: 'picture', hours: DAY }, { at: [-38, UP, -4], yaw: S / 2, look: someone(3233, 'man'), act: 'picture', hours: LATE }, { at: [97.4, UP, 4], yaw: -S / 2, look: someone(3236, 'woman'), act: 'picture', hours: DAY }, { at: [-97.6, UP, -112], yaw: 0, look: someone(3239, 'man'), act: 'phone', hours: DAY },
   ...[[-13.9, -12, 1], [-13.9, -40, -1], [3, -16, 1], [-3, -40, -1], [13.9, -20, -1], [13.9, -45, 1], [3.2, -46, 1], [-3.2, -10, -1]].map(([x, z, side], i) => trade(x!, z!, side as 1 | -1, 3250 + i * 3, i % 2 === 0)), ...[BENCHES[1]!, BENCHES[4]!].map(({ at, yaw }, i): Stander => ({ at, yaw, look: someone(3280 + i, i ? 'man' : 'woman'), act: 'sit', hours: LATE })),

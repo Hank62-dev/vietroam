@@ -1,11 +1,13 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily, flyers } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
 import { box, move } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
+import type { KiteSpot } from '@/shared/nature/Kites'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -123,7 +125,14 @@ const DAY = [6, 22] as [number, number], VISIT = [7, 18] as [number, number], fa
 const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.62, y, z + Math.cos(angle) * 0.62]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 1900), act: i % 2 ? 'breathe' : 'talk', hours } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [6, 22], meal } }
 const onBench = (index: number, aside: number, seed: number, act: Stander['act']): Stander => { const { at: [x, y, z], yaw } = BENCHES[index]!; return { at: [x + Math.cos(yaw) * aside, y, z - Math.sin(yaw) * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: DAY } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'swift', at: [0, 26, -110], radius: 40, count: 12 }, { kind: 'egret', at: [0, 7, 16], radius: 20, count: 6 }]
+export const KITES: KiteSpot[] = [{ at: [0.3, 2, 55.2], wind: 0 }, { at: [-6, 2, 55.2], wind: 0.25 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([10, 2.03, 47.3], 2380),
+  ...daily([-1.7, 2.03, -95.2], 2415),
+  ...flyers(KITES, 3336),
   ...group([-18, UP, 50], 3, 1), ...group([48, UP, 49.6], 2, 2), ...group([-46, UP, 45], 3, 3), ...group([6, UP, -98], 3, 5, VISIT), ...group([-12, UP, -170], 3, 6, VISIT), ...group([16, UP, -186], 2, 7, VISIT), ...group([HILL.x - 4.6, HILL.y + 0.04, -82], 2, 8, VISIT),
   onBench(1, -0.4, 1960, 'look'), onBench(1, 0.4, 1964, 'sit'), onBench(3, 0.1, 1968, 'sit'), { at: [-2.6, UP, -124.6], yaw: 0, look: someone(1971, 'woman'), act: 'picture', hours: VISIT }, { at: [76, UP, 43.6], yaw: -0.9, look: someone(1974, 'man'), act: 'picture', hours: DAY }, { at: [HILL.x + 3, HILL.y + 0.04, -61.6], yaw: 0.25, look: someone(1977, 'woman'), act: 'picture', hours: VISIT }, { at: [-9, TOP, NOON[2] + 11.6], yaw: Math.PI, look: someone(1980, 'man'), act: 'look', hours: VISIT },
   guest(1, 1, 1985, 'eat', 'bun-bo'), guest(1, -1, 1988, 'eat', 'bun-bo'), guest(2, 1, 1991, 'table', 'bun-bo'), guest(4, 1, 1994, 'eat', 'com-hen'), guest(4, -1, 1997, 'eat', 'com-hen'), guest(5, -1, 2000, 'table', 'com-hen'),

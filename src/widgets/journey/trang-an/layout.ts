@@ -2,12 +2,13 @@ import type { BufferGeometry } from 'three'
 import { hammockBetween } from '@/entities/item'
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { ball, box, move, rod, turned } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import { t } from '@/shared/i18n'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -149,7 +150,11 @@ export const GLINTS = POSTS.slice(0, 4).map(([x, y, z]) => ({ at: [x, y + 3, z] 
 const DAY = [6, 18.4] as [number, number], facing = (a: Vec3, b: Vec3) => Math.atan2(a[0] - b[0], a[2] - b[2])
 const group = ([x, y, z]: Vec3, count: number, seed: number): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.62, y, z + Math.cos(angle) * 0.62]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 700), act: i % 2 ? 'breathe' : 'talk', hours: DAY } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [9, 20], meal } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'egret', at: [-12, 6, 88], radius: 17, count: 9 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-11.7, 1.96, 124.2], 2310),
   ...group([-20, FLAT + 0.06, 121], 3, 3), ...group([8, FLAT + 0.06, 121.4], 2, 7), ...group([40, FLAT, 127.4], 3, 11), ...group([TEMPLE[0] + 6, TEMPLE[1] + 0.06, TEMPLE[2] + 9], 2, 14),
   { at: [19.6, FLAT, 117.94], yaw: 0, look: someone(702, 'woman'), act: 'look', hours: DAY }, { at: [20.4, FLAT, 117.94], yaw: 0, look: someone(707, 'man'), act: 'sit', hours: DAY },
   { at: [TEMPLE[0] - 1.2, TEMPLE[1] + 0.06, TEMPLE[2] + 4.9], yaw: 0, look: { ...someone(731, 'woman'), hat: false }, act: 'breathe', hours: DAY }, { at: [ISLET[0] - 2, ISLET[1] + 0.6, ISLET[2] + 2], yaw: 2.4, look: someone(735, 'man'), act: 'picture', hours: DAY },

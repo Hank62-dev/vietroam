@@ -69,7 +69,7 @@ export const PLAN: PlacePlan = {
   goals: { meet: t('Tìm cô Nhàn, người rót từng chén nước chè bên bờ hồ còn vương sương.'), back: t('Ba trang đã thắm màu Hà Nội. Về bờ hồ, cô Nhàn đang ủ ấm một chén chè đợi cháu.'), done: t('Dấu Hà Nội đã son trên giấy. Đi một vòng hồ lúc phố lên đèn nhé, nghe thành phố thì thầm với nước.') },
   arrival: { seconds: 24, path: [[[150, 74, 150], [0, 6, 0]], [[70, 44, 100], [0, 6, 20]], [[34, 20, 84], [2, 5, 30]], [[6, 9, 74], [6, 4, 20]], [[-22, 6, 62], [10, 3.4, 10]], [[-44, 4, 52], [0, 3.4, 40]]] },
   stage: {
-    Modern: GoldenTurtle, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.2 }), walks: made.WALKS,
+    Modern: GoldenTurtle, land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, tables: made.TABLES, signs: SIGNS, lanterns: made.LANTERNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, birds: made.BIRDS, standers: inDress(made.STANDERS, { ...AO_DAI, share: 0.2 }), walks: made.WALKS,
     plants: [{ make: tree, spots: made.TREES, trunk: TRUNK.shade }, { make: shrub, spots: made.BUSHES }, { make: flowers, spots: made.FLOWERS }, { make: () => frangipani(2), spots: [{ at: [JADE.x + 5, CITY, JADE.z + 3], turn: 1, scale: 0.8 }], trunk: TRUNK.frangipani }],
     traffic: { roads: made.ROADS, parked: made.PARKED },
   },

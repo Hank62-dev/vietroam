@@ -1,11 +1,13 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily, flyers } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
 import { box, move } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
+import type { KiteSpot } from '@/shared/nature/Kites'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import { scatter } from '@/shared/nature/lib/scatter'
@@ -141,7 +143,13 @@ const DAY = [6, 22] as [number, number], VISIT = [7, 17.5] as [number, number], 
 const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.62, y, z + Math.cos(angle) * 0.62]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 2300), act: i % 2 ? 'breathe' : 'talk', hours } })
 const guest = (index: number, sideOf: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, sideOf); return { at: [x - sideOf * 0.06, y, z], yaw: sideOf * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [6, 22], meal } }
 const onBench = (index: number, aside: number, seed: number, act: Stander['act']): Stander => { const { at: [x, y, z], yaw } = BENCHES[index]!; return { at: [x + Math.cos(yaw) * aside, y, z - Math.sin(yaw) * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: DAY } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'swift', at: [10, 24, 10], radius: 45, count: 10 }]
+export const KITES: KiteSpot[] = [{ at: [-34.5, 2.23, -124.1], wind: 0 }, { at: [-27, 2.2, -126.1], wind: -0.2 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-42.8, 2.23, 69.2], 2450),
+  ...flyers(KITES, 3345),
   ...group([-28, UP, 70], 3, 1), ...group([52, UP, 67], 3, 2), ...group([-80, UP, 67], 2, 3), ...group([-50, UP, -27.6], 3, 4), ...group([22, UP, -122], 3, 5), ...group([TERRACE.x - 4, TERRACE.y + 0.05, -74], 2, 6, VISIT), ...group([88.6, UP, -66], 2, 7, VISIT),
   // The crowd that waits for the dragon to breathe
   ...range(12, (i): Stander => ({ at: [-24 + i * 1.5 + (i > 5 ? 9 : 0), UP, -25 - (i % 3) * 1.1], yaw: facing([-24 + i * 1.5 + (i > 5 ? 9 : 0), 0, -25], [0, 0, -44]), look: someone(2400 + i * 3), act: i % 3 === 0 ? 'picture' : 'look', hours: EVENING })).filter(({ at: [x] }) => Math.abs(x) > 9.6),

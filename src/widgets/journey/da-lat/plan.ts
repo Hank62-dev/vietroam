@@ -81,7 +81,7 @@ export const PLAN: PlacePlan = {
   arrival: { seconds: 26, path: [[[60, 60, 150], [-20, 40, -300]], [[46, 34, 90], [-20, 8, -40]], [[20, 14, 34], [-30, 3, -10]], [[-20, 7, 12], [-90, 6, -30]], [[-74, 12, -2], [-128, 8, -70]], [[-104, 13, -36], [-130, 6, -66]], [[-114, 7, -50], [-122, 5, -62]]] },
   stage: {
     mist: (hour) => 0.016 * smoothstep(3, 5, hour) * (1 - smoothstep(6.4, 9, hour)) + 0.0035 * smoothstep(16.5, 19, hour),
-    showers: [[11.7, 13.2]], land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, pines: true, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Petals,
+    showers: [[11.7, 13.2]], land, blocks: made.BLOCKS, parts: made.SCENERY, grass: made.grass, woods: made.WOODS, pines: true, tables: made.TABLES, signs: SIGNS, lamps: made.LAMPS, pools: made.POOLS, glints: made.GLINTS, birds: made.BIRDS, standers: made.STANDERS, walks: made.WALKS, traffic: { roads: made.ROADS, parked: made.PARKED }, Old: Petals,
     plants: [{ make: pine, spots: made.PINES, trunk: TRUNK.pine }, { make: pineToo, spots: made.PINES_TOO, trunk: TRUNK.pine }, { make: cherry, spots: made.CHERRIES, trunk: TRUNK.cherry }, { make: hydrangea, spots: made.HYDRANGEAS }, { make: shrub, spots: made.BUSHES }, { make: ferns, spots: made.FERNS }],
     boats: { models: { swan, engine, wagon }, fleet: made.FLEET, ferry: { way: RAIL.map(([x, , z]) => [x, z] as const), stops: made.STOPS, kind: 'wagon', half: made.WAGON_HALF, seat: [0.6, 1.05, -0.86], pace: 6, guests: made.GUESTS, rail: { height: railHeight, cars: made.CARS, Steam } } },
   },

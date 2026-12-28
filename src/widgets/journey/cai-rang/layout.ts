@@ -1,11 +1,12 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
 import { box, move } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import type { Lantern } from '@/shared/nature/PaperLanterns'
 import { part, type Part } from '@/shared/nature/lib/parts'
@@ -134,7 +135,11 @@ const DAY = [5.5, 22] as [number, number], WORK = [5, 17] as [number, number], N
 const group = ([x, y, z]: Vec3, count: number, seed: number, hours = DAY): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.62, y, z + Math.cos(angle) * 0.62]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 3300), act: i % 2 ? 'breathe' : 'talk', hours } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [5.5, 21], meal } }
 const onBench = (index: number, aside: number, seed: number, act: Stander['act']): Stander => { const { at: [x, y, z], yaw } = BENCHES[index]!; return { at: [x + Math.cos(yaw) * aside, y, z - Math.sin(yaw) * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: DAY } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'egret', at: [-92, 6, -24], radius: 18, count: 9 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-98.5, 1.73, -51.3], 2870),
   ...group([-134, UP, -49], 3, 1), ...group([-52, UP, -48], 2, 2), ...group([-120, UP, -67.6], 3, 3), ...group([-20, UP, -48], 3, 4, NIGHT), ...group([60, UP, -67.6], 2, 5), ...group([112, UP, 66.4], 2, 6, WORK), ...group([-24, UP, 86.6], 3, 7, WORK),
   onBench(1, -0.4, 3401, 'look'), onBench(1, 0.4, 3404, 'sit'), onBench(3, 0.1, 3407, 'sit'), { at: [38.6, FLOOR, -9.4], yaw: -Math.PI / 2, look: someone(3410, 'woman'), act: 'picture', hours: WORK }, { at: [17, FLOOR, -4.6], yaw: Math.PI / 2, look: someone(3413, 'man'), act: 'look', hours: WORK }, { at: [-35, UP, 84], yaw: facing([-35, 0, 84], [-30, 0, 94]), look: someone(3416, 'woman'), act: 'picture', hours: WORK },
   { at: [83, UP, 58.3], yaw: Math.PI, look: { ...someone(3419, 'woman'), hat: true }, act: 'work', hours: WORK }, { at: [105, UP, 60.3], yaw: 0, look: { ...someone(3422, 'man'), hat: true }, act: 'work', hours: WORK }, { at: [99, UP, 74.4], yaw: Math.PI, look: { ...someone(3425, 'man'), hat: false }, act: 'work', hours: WORK },
