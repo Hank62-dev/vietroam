@@ -36,7 +36,7 @@ import { act, bringJournal, endTalk, endVisit, keepPlace, lightToCome, rested, s
 function News({ high = false }: { high?: boolean }) {
   const news = useNews((state) => state.news)
   if (!news) return null
-  return <p key={news.id} role="status" className={`pointer-events-none absolute inset-x-4 ${high ? 'bottom-38' : 'bottom-4'} mx-auto w-fit max-w-full animate-news rounded-2xl px-4 py-1.5 text-center text-[0.9375rem] font-semibold text-pretty ${news.good ? 'bg-seal' : 'bg-ink/85'}`}>{news.text}</p>
+  return <p key={news.id} role="status" className={`pointer-events-none absolute inset-x-4 ${high ? 'bottom-38 pointer-coarse:portrait:bottom-48 sideways:bottom-28' : 'bottom-4'} mx-auto w-fit max-w-full animate-news rounded-2xl px-4 py-1.5 text-center text-[0.9375rem] font-semibold text-pretty ${news.good ? 'bg-seal' : 'bg-ink/85'}`}>{news.text}</p>
 }
 
 /** More places to jump to with ?debug. */

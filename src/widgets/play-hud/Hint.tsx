@@ -33,7 +33,7 @@ export function Hint({ fresh }: { fresh: boolean }) {
     <><Cap>{name('map')}</Cap> {t('mở bản đồ nơi này, tìm đường tới bất cứ đâu')}</>,
   ], touch = [t('Kéo bên trái để đi, theo dấu chân trên đất.'), t('Kéo bên phải để nhìn quanh.'), t('Đẩy cần hết cỡ để chạy.'), t('Chạm vào bản đồ tròn để tìm đường tới bất cứ đâu.')]
   return (
-    <p key={lesson} className="absolute inset-x-4 bottom-5 mx-auto w-fit max-w-[calc(100vw-2rem)] animate-rise rounded-full bg-ink/80 px-5 py-2 text-center text-[0.9375rem] font-semibold text-pretty pointer-coarse:bottom-32">
+    <p key={lesson} className="absolute inset-x-4 bottom-5 mx-auto w-fit max-w-[calc(100vw-2rem)] animate-rise rounded-full bg-ink/80 px-5 py-2 text-center text-[0.9375rem] font-semibold text-pretty pointer-coarse:portrait:bottom-32">
       <span className="pointer-coarse:hidden">{mouse[lesson]}</span><span className="hidden pointer-coarse:inline">{touch[lesson]}</span>
     </p>
   )

@@ -52,7 +52,7 @@ export function Trail({ steps, tracked, sketches, marks, hour, percent, onStep, 
     return () => clearTimeout(timer)
   }, [key])
   return (
-    <div className="absolute top-17 left-3 flex items-center gap-2.5 sm:top-4 sm:left-4 sm:items-start sm:gap-3 sideways:top-3 sideways:items-center">
+    <div className="absolute top-17 left-3 flex items-start gap-2.5 sm:top-4 sm:left-4 sm:gap-3 sideways:top-3">
       <button type="button" onClick={onMap} aria-label={t('Mở bản đồ nơi này')} className="group pointer-events-auto relative size-21 shrink-0 cursor-pointer rounded-full sm:size-34 sideways:size-21">
         {/* The rim is a ring of paint that closes as the place gets its colours back. */}
         <span aria-hidden className="absolute inset-0 rounded-full shadow-[0_3px_14px_rgb(18_52_58/0.45)]" style={{ background: percent === 0 ? '#fff8e6' : `conic-gradient(from 0deg, #1f8f9a, #6fa84a ${(percent ?? 100) * 0.4}%, #e3ae3a ${(percent ?? 100) * 0.75}%, #c9452f ${percent ?? 100}%, #fff8e6 ${percent ?? 100}%)` }} />
@@ -61,7 +61,7 @@ export function Trail({ steps, tracked, sketches, marks, hour, percent, onStep, 
       </button>
       <div className="flex w-64 flex-col items-start gap-1.5 max-sm:w-[min(16rem,calc(100vw-7.5rem))] sm:mt-1 sm:w-68 sideways:mt-0">
         {open && (
-          <ul aria-label={t('Việc đang dở')} className="pointer-events-auto w-full animate-rise order-last overflow-hidden rounded-xl bg-ink/90">
+          <ul aria-label={t('Việc đang dở')} className="pointer-events-auto w-full animate-rise order-last max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain rounded-xl sideways:max-h-[calc(100dvh-8.5rem)] bg-ink/90">
             {steps.map(({ id, title, now, done, all }) => (
               <li key={id}>
                 <button type="button" aria-pressed={id === tracked} onClick={() => { onStep(id); setOpen(false) }} className="flex w-full cursor-pointer items-start gap-3 px-3.5 py-2.5 text-left hover:bg-paper/12 aria-pressed:bg-paper/12">
@@ -80,7 +80,7 @@ export function Trail({ steps, tracked, sketches, marks, hour, percent, onStep, 
             <b className="truncate text-[0.9375rem] font-bold">{title}{step && step.all > 1 && step.done > 0 && ` ${step.done}/${step.all}`}</b>
             <span className="shrink-0 text-xs tabular-nums opacity-85" aria-label={t('Đã tô màu {0}/{1} trang', sketches.done, sketches.all)}>{sketches.done}/{sketches.all}</span>
           </span>
-          {step && told !== key && <span className="block text-sm text-pretty opacity-90 max-sm:line-clamp-2">{step.now}</span>}
+          {step && told !== key && <span className="block text-sm text-pretty opacity-90 max-sm:line-clamp-2 sideways:line-clamp-2">{step.now}</span>}
           <span className="mt-0.5 flex items-center gap-2 text-sm font-semibold text-[#ffd98a] tabular-nums [&_svg]:size-4.5 [&_svg]:shrink-0 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-[2.4] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]"><Icon name={icon} />{text}</span>
         </button>
       </div>

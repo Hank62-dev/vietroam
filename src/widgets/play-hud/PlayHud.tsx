@@ -77,7 +77,7 @@ export function PlayHud({ spots, testSpots, fresh, aboard, busy, onVisit, steps,
       <Tools onJournal={onJournal} onMap={onMap} onPhoto={onPhoto} onBag={onBag} onPause={onPause} />
       <p className="sr-only">{partOfDay(hour)}, {formatHour(hour)}</p>
       {!aboard && <Trail steps={steps} tracked={tracked} sketches={sketches} marks={marks} hour={formatHour(hour)} percent={living ? percent : null} onStep={onStep} onMap={onMap} />}
-      {!aboard && <p key={zone?.id} role="status" className="absolute inset-x-4 top-[14%] animate-zone text-center font-hand text-2xl/[1.8] [text-shadow:0_0_2px_var(--color-ink),0_0_10px_var(--color-ink),0_1px_22px_var(--color-ink)] sm:text-3xl/[1.8]">{zone?.name}</p>}
+      {!aboard && <p key={zone?.id} role="status" className="absolute inset-x-4 top-[14%] animate-zone max-sm:portrait:top-44 sideways:top-16 sideways:left-96 text-center font-hand text-2xl/[1.8] [text-shadow:0_0_2px_var(--color-ink),0_0_10px_var(--color-ink),0_1px_22px_var(--color-ink)] sm:text-3xl/[1.8]">{zone?.name}</p>}
       {!aboard && !moving && !busy && <Hint fresh={fresh} />}
     </div>
   )
