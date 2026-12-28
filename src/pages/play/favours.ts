@@ -2,6 +2,7 @@ import { strokesOf } from '@/entities/character'
 import { useProgress, updateProgress, type SaveData } from '@/entities/progress'
 import type { Interactable } from '@/entities/interactable'
 import type { Line, Npc } from '@/entities/npc'
+import { parcelFor, parcelFrom, type Parcel } from '@/entities/parcel'
 import { playerView, type Deed } from '@/entities/player'
 import { questStep } from '@/entities/quest'
 import { isLocked, isStepDone, openSteps, stepsDone, stepsOf, taskState, type Task } from '@/entities/task'
@@ -63,9 +64,17 @@ export function favours(save: SaveData): Favour[] {
 /** Those named with what one calls them; Ama Kông Lai and Dính stay as they are. */
 export const inSentence = (name: string) => (language() === 'vi' && /^(Bác|Cô|Chú|Chị|Anh|Ông|Bà|Dì|Mệ|O|Ngoại)\s/.test(name) ? name[0]!.toLowerCase() + name.slice(1) : name)
 
+/** What this person is waiting for, if the player has brought it: only the keeper of the seal gets parcels, and not before one has met, or while the seal itself is due. */
+export function expected(npcId: string, save: SaveData): Parcel | undefined {
+  const step = questStep(region.quest, save)
+  return npcId === region.quest.guideId && (step === 'sketches' || step === 'done') ? parcelFor(region.id, save) : undefined
+}
+
 /** What somebody has to say today. */
 export function linesOf(person: Npc, save: SaveData): Line[] {
-  const task = tasks.find(({ giverId, id }) => giverId === person.id && !save.doneTaskIds.includes(id) && taskState(tasks.find((other) => other.id === id)!, save) !== 'done'), own = person.lines?.(save) ?? []
+  const task = tasks.find(({ giverId, id }) => giverId === person.id && !save.doneTaskIds.includes(id) && taskState(tasks.find((other) => other.id === id)!, save) !== 'done'), own = person.lines?.(save) ?? [], parcel = expected(person.id, save)
+  if (parcel) return parcel.thanks
+  if (person.id === region.quest.guideId && questStep(region.quest, save) === 'return') return [...own, ...(parcelFrom(region.id)?.give ?? [])]
   if (!task || !isKnown(save)) return person.id === region.quest.guideId && isKnown(save) && questStep(region.quest, save) !== 'return' ? chat(region.id, dayClock.hour, own) : own
   switch (taskState(task, save)) {
     case 'new': return task.ask

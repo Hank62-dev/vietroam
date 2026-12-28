@@ -22,7 +22,7 @@ import { isWithin } from '@/shared/lib/hours'
 import { playEffect } from '@/shared/lib/sound'
 import { beyond, type WorldShape } from '@/shared/lib/world'
 import { strikeGong } from '@/shared/lib/sound/gong'
-import { openSketches, settleTalk, taskLights, work, workTargets } from './favours'
+import { expected, openSketches, settleTalk, taskLights, work, workTargets } from './favours'
 import { region as currentRegion } from './region'
 
 // This file is only fetched once the region is there.
@@ -55,7 +55,7 @@ const { edge }: WorldShape = region.shape
 export const startPlace = ({ place }: SaveData): Travel => (place?.destinationId !== region.id ? region.spots[0]! : region.lost(...place.position) || (edge && beyond(edge, place.position[0], place.position[2])) ? region.refuge(...place.position) : place)
 
 const sketchSpots = (save: SaveData) => openSketches(save).map(region.sketchSpot)
-const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
+export const guide = region.targets.find(({ action }) => action.type === 'talk' && action.npcId === region.quest.guideId)!
 
 /** Things the player can use right now. */
 export const openTargets = (save: SaveData, hammock: Hammock | null = null): Interactable[] => [...region.targets, ...(hammock ? [{ id: 'hammock', position: hammock.middle, radius: 2.4, prompt: t('Nằm võng'), action: { type: 'hammock' } } satisfies Interactable] : []), ...(bike.position[1] > -20 ? [{ id: 'bike', position: bike.position, radius: 2.2, prompt: t('Lên xe máy'), action: { type: 'ride' } } satisfies Interactable] : []), ...sketchSpots(save), ...workTargets(save)]
@@ -254,9 +254,14 @@ export function rested() {
 /** Someone has said all there was to say. */
 export function endTalk(npcId: string) {
   resumeWalk()
-  const { save } = useProgress.getState(), finished = npcId === region.quest.guideId && questStep(region.quest, save) === 'return'
+  const { save } = useProgress.getState(), parcel = expected(npcId, save), finished = npcId === region.quest.guideId && questStep(region.quest, save) === 'return'
   updateProgress(({ metNpcIds, stampIds }) => ({ metNpcIds: add(metNpcIds, npcId), stampIds: finished ? add(stampIds, region.id) : stampIds }))
   if (finished) return openJournal('map', region.id)
+  if (parcel) {
+    updateProgress(({ deliveredIds }) => ({ deliveredIds: add(deliveredIds, parcel.from) }))
+    playEffect('match')
+    return openJournal('letter', parcel.from)
+  }
   const news = settleTalk(npcId)
   if (news) tell(news, true)
 }

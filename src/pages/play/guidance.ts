@@ -1,5 +1,6 @@
 import { useProgress, type SaveData } from '@/entities/progress'
 import { questStep } from '@/entities/quest'
+import { DESTINATIONS } from '@/shared/config/destinations'
 import type { Interactable } from '@/entities/interactable'
 import { playerView } from '@/entities/player'
 import { create } from 'zustand'
@@ -7,8 +8,8 @@ import { endWay, leadTo, useWay, type Goal } from '@/features/navigate'
 import { t } from '@/shared/i18n'
 import type { Pin } from '@/widgets/area-map'
 import type { Vec3 } from '@/shared/lib/world'
-import { favours, inSentence, openSketches, stepTargets } from './favours'
-import { goal, guides } from './model'
+import { expected, favours, inSentence, openSketches, stepTargets } from './favours'
+import { goal, guide as keeper, guides } from './model'
 import { region } from './region'
 
 const here = region()
@@ -18,12 +19,14 @@ export interface Step { id: string; title: string; now: string; done: number; al
 
 export function stepsOf(save: SaveData): Step[] {
   const step = questStep(here.quest, save)
-  if (step === 'done') return []
+  const parcel = expected(here.quest.guideId, save)
+  const brought: Step[] = parcel ? [{ id: 'parcel', title: t('Trao quà cho {0}', inSentence(here.people.find(({ id }) => id === here.quest.guideId)!.name)), now: t('{0}, từ {1} gởi tới. Trao tận tay để nghe thêm một chuyện về ông.', parcel.thing, DESTINATIONS.find(({ id }) => id === parcel.from)!.name), done: 0, all: 0, targets: [keeper], drawing: false }] : []
+  if (step === 'done') return brought
   if (step !== 'sketches') return [{ id: step, title: t('Gặp {0}', inSentence(here.people.find(({ id }) => id === here.quest.guideId)!.name)), now: goal(save), done: 0, all: 0, targets: guides(save), drawing: false }]
-  return favours(save).map((favour): Step => {
+  return [...brought, ...favours(save).map((favour): Step => {
     const work = stepTargets(favour.id, save), drawing = work.length === 0
     return { ...favour, targets: drawing ? openSketches(save).filter(({ id }) => id === favour.id).map(here.sketchSpot) : work, drawing }
-  }).filter(({ targets }) => targets.length > 0)
+  }).filter(({ targets }) => targets.length > 0)]
 }
 
 /** What the player has chosen on the map: a step, or some other place. Without a choice the nearest step is as good as any. */
