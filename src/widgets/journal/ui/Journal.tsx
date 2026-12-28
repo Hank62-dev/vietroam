@@ -11,10 +11,11 @@ import { useShortcut } from '@/shared/lib/use-shortcut'
 import { Dialog } from '@/shared/ui/dialog'
 import { AlbumPages } from './AlbumPages'
 import { FoodPages } from './FoodPages'
+import { LetterPages } from './LetterPages'
 import { PlacePages } from './PlacePages'
 import { SketchPages } from './SketchPages'
 
-const TABS: { id: JournalTab; name: string }[] = [{ id: 'sketches', name: t('Ký họa') }, { id: 'places', name: t('Địa danh') }, { id: 'food', name: t('Món ngon') }, { id: 'album', name: t('Album') }, { id: 'map', name: t('Bản đồ') }]
+const TABS: { id: JournalTab; name: string }[] = [{ id: 'sketches', name: t('Ký họa') }, { id: 'places', name: t('Địa danh') }, { id: 'food', name: t('Món ngon') }, { id: 'album', name: t('Album') }, { id: 'letter', name: t('Thư ông') }, { id: 'map', name: t('Bản đồ') }]
 
 interface Props { place: string; stamped: boolean; sketches: readonly Sketch[]; landmarks: readonly Landmark[]; foods: readonly Food[]; map: ReactNode; onClose: () => void }
 
@@ -45,6 +46,7 @@ export function Journal({ place, stamped, sketches, landmarks, foods, map, onClo
             {tab === 'places' && <PlacePages landmarks={landmarks} onTurn={turn} />}
             {tab === 'food' && <FoodPages foods={foods} onTurn={turn} />}
             {tab === 'map' && map}
+            {tab === 'letter' && <LetterPages fresh={revealing !== null} />}
             {tab === 'album' && <AlbumPages landmarks={landmarks} onTurn={turn} />}
           </div>
           {!(saved && kept) && <p role="alert" className="bg-seal px-5 py-2 text-paper sm:px-8">{t('Trình duyệt không cho lưu dữ liệu, nên ảnh và tiến trình sẽ mất khi bạn đóng trang. Hãy tải những tấm ảnh muốn giữ về máy.')}</p>}

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type JournalTab = 'sketches' | 'places' | 'food' | 'album' | 'map'
+export type JournalTab = 'sketches' | 'places' | 'food' | 'album' | 'letter' | 'map'
 
 interface Session {
   /** What the player is busy with. Walking and looking around only work in 'walk'. */
