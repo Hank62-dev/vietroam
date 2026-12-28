@@ -44,15 +44,28 @@ const GROW = /* glsl */ `
     gl_FragColor = vec4(mix(texture2D(tSame, vUv).rgb, wide, 0.62), 1.0);
   }
 `
+/** Averages the 4 x 4 pattern of the corners, but not across the edge of a thing. At half size, where they were found. */
+const SOFTEN = /* glsl */ `
+  varying vec2 vUv; uniform sampler2D tFrom; uniform vec2 uStep;
+  void main() {
+    float here = textureLod(tFrom, vUv, 0.0).y, sum = 0.0, weight = 0.0001;
+    for (int x = -1; x <= 2; x++) for (int y = -1; y <= 2; y++) {
+      vec2 c = textureLod(tFrom, vUv + (vec2(float(x), float(y)) - 0.5) * uStep, 0.0).xy;
+      float w = max(1.0 - abs(c.y - here) / (0.04 * here + 0.05), 0.0);
+      sum += c.x * w; weight += w;
+    }
+    gl_FragColor = vec4(weight > 0.01 ? sum / weight : 1.0, here, 0.0, 1.0);
+  }
+`
 const COMBINE = /* glsl */ `
   ${postGlsl}
   uniform sampler2D tCorners, tGlow; uniform vec2 uCornerStep; uniform float uCorners;
   void main() {
     vec3 color = max(at(tColor, vUv).rgb, 0.0);
     if (uCorners > 0.0) {
-      // Averages the 4 x 4 pattern of the corners, but not across the edge of a thing.
+      // The four nearest of them, without those that belong to something else.
       float here = distanceAt(vUv), sum = 0.0, weight = 0.0001;
-      for (int x = -1; x <= 2; x++) for (int y = -1; y <= 2; y++) {
+      for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) {
         vec2 c = at(tCorners, vUv + (vec2(float(x), float(y)) - 0.5) * uCornerStep).xy;
         float w = max(1.0 - abs(c.y - here) / (0.04 * here + 0.05), 0.0);
         sum += c.x * w; weight += w;
@@ -69,11 +82,12 @@ const COMBINE = /* glsl */ `
 /** `corners` costs the most and is left out on weak machines. */
 export function createDarkroom({ corners = true, samples = 4 } = {}) {
   const target = createSceneTarget(16, 16, samples), soft = () => new WebGLRenderTarget(8, 8, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false })
-  const occluded = soft(), out = soft(), small = Array.from({ length: LEVELS }, soft), wide = Array.from({ length: LEVELS - 1 }, soft)
+  const occluded = soft(), softened = soft(), out = soft(), small = Array.from({ length: LEVELS }, soft), wide = Array.from({ length: LEVELS - 1 }, soft)
   const shared = { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uSize: { value: new Vector2() }, uRange: { value: new Vector2() } }
   const cornerSize = new Vector2(), find = createPass({ ...shared, uSize: { value: cornerSize }, uLens: { value: new Vector2() } }, CORNERS)
   const shrink = createPass({ tFrom: { value: null }, uStep: { value: new Vector2() }, uFirst: { value: 0 } }, SHRINK), grow = createPass({ tFrom: { value: null }, tSame: { value: null }, uStep: { value: new Vector2() } }, GROW)
-  const combine = createPass({ ...shared, tCorners: { value: occluded.texture }, tGlow: { value: wide[0]!.texture }, uCornerStep: { value: new Vector2() }, uCorners: { value: corners ? 0.92 : 0 } }, COMBINE)
+  const soften = createPass({ tFrom: { value: occluded.texture }, uStep: { value: new Vector2() } }, SOFTEN)
+  const combine = createPass({ ...shared, tCorners: { value: softened.texture }, tGlow: { value: wide[0]!.texture }, uCornerStep: { value: new Vector2() }, uCorners: { value: corners ? 0.92 : 0 } }, COMBINE)
 
   function resize(width: number, height: number) {
     if (target.width === width && target.height === height) return
@@ -81,6 +95,7 @@ export function createDarkroom({ corners = true, samples = 4 } = {}) {
     out.setSize(width, height)
     cornerSize.set(Math.max(width >> 1, 1), Math.max(height >> 1, 1))
     occluded.setSize(cornerSize.x, cornerSize.y)
+    softened.setSize(cornerSize.x, cornerSize.y)
     for (const [i, level] of small.entries()) level.setSize(Math.max(width >> (i + 1), 1), Math.max(height >> (i + 1), 1))
     for (const [i, level] of wide.entries()) level.setSize(small[i]!.width, small[i]!.height)
   }
@@ -94,7 +109,7 @@ export function createDarkroom({ corners = true, samples = 4 } = {}) {
       gl.setRenderTarget(target)
       gl.compile(scene, camera)
       gl.setRenderTarget(before)
-      for (const pass of [shrink, grow, combine, ...(corners ? [find] : [])]) pass.ask(gl)
+      for (const pass of [shrink, grow, combine, ...(corners ? [find, soften] : [])]) pass.ask(gl)
     },
     /** Draws the scene in linear light, ready for a last pass that ends with `finish`. */
     expose(gl: WebGLRenderer, scene: Scene, camera: Camera, width: number, height: number) {
@@ -108,6 +123,9 @@ export function createDarkroom({ corners = true, samples = 4 } = {}) {
         ;(find.uniforms.uLens!.value as Vector2).set(half * aspect, half)
         gl.setRenderTarget(occluded)
         find.draw(gl)
+        ;(soften.uniforms.uStep!.value as Vector2).set(1 / cornerSize.x, 1 / cornerSize.y)
+        gl.setRenderTarget(softened)
+        soften.draw(gl)
         ;(combine.uniforms.uCornerStep!.value as Vector2).set(1 / cornerSize.x, 1 / cornerSize.y)
       }
       for (const [i, level] of small.entries()) {
@@ -130,7 +148,7 @@ export function createDarkroom({ corners = true, samples = 4 } = {}) {
       combine.draw(gl)
       gl.setRenderTarget(before)
     },
-    dispose() { for (const thing of [target, occluded, out, ...small, ...wide, find, shrink, grow, combine]) thing.dispose() },
+    dispose() { for (const thing of [target, occluded, softened, out, ...small, ...wide, find, soften, shrink, grow, combine]) thing.dispose() },
   }
 }
 export type Darkroom = ReturnType<typeof createDarkroom>

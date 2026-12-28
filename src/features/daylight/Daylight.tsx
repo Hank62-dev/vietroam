@@ -80,7 +80,7 @@ export function Daylight({ darkness = bay.darkness, mist = bay.mist, showers = D
   const quality = useQuality(), { range, pixels } = SHADOWS[quality], gl = useThree((state) => state.gl), scene = useThree((state) => state.scene)
   useEffect(() => { loadSurfaces(quality === 'low' ? 512 : 1024).catch((error: unknown) => console.warn('The surfaces could not be loaded', error)).finally(hold()) }, [quality])
   useEffect(() => {
-    const sky = quality === 'low' ? createSkyMap(1024, 320, 2) : createSkyMap(2048, 640, 2), ocean = createOcean(quality === 'low' ? 128 : 256)
+    const sky = quality === 'low' ? createSkyMap(1024, 320, 2) : createSkyMap(2048, 640, 1), ocean = createOcean(quality === 'low' ? 128 : 256)
     Object.assign(bay, { gl, scene })
     lightBay(dayClock.hour, playerView.position)
     const release = hold()
