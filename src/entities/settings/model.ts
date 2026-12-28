@@ -45,9 +45,18 @@ export function changeLanguage(language: Settings['language']) {
 export const changeSettings = (change: Partial<Settings>) => useSettings.setState(change)
 
 const TOUCH = matchMedia('(pointer: coarse)').matches
-const useStruggle = create(() => ({ struggling: false }))
+/** Changing to the lighter picture in the middle of the game stops it for seconds, so a machine that needed it once starts with it for a week. */
+const WEAK = 'vietroam-weak', WEEK = 7 * 86_400_000
+function wasWeak() {
+  try { return Date.now() - Number(localStorage.getItem(WEAK) ?? 0) < WEEK } catch { return false }
+}
+const useStruggle = create(() => ({ struggling: wasWeak() }))
 /** The machine cannot keep up, even with fewer pixels. */
-export const reportStruggle = () => useStruggle.setState({ struggling: true })
+export function reportStruggle() {
+  if (useStruggle.getState().struggling) return
+  useStruggle.setState({ struggling: true })
+  try { localStorage.setItem(WEAK, String(Date.now())) } catch { /* Then it finds out again next time. */ }
+}
 
 /** `low` draws no shadows and fewer trees. */
 export function useQuality(): 'high' | 'low' {
