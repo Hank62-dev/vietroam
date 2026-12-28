@@ -7,7 +7,8 @@ import { useDebugStore } from './store'
 /** Goes inside the canvas and measures it. */
 export function DebugProbe() {
   const meter = useRef<ReturnType<typeof createFrameMeter>>(null)
-  useFrame(({ gl }, delta) => {
+  useFrame(({ gl, scene, camera }, delta) => {
+    if (!meter.current) Object.assign(window, { stage: { gl, scene, camera } })   // for measuring by hand
     meter.current ??= createFrameMeter()
     const stats = meter.current(delta)
     // The counts are those of the previous frame: this runs before the current one is drawn.

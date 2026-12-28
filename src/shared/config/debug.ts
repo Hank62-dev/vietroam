@@ -15,5 +15,8 @@ export const QUALITY = DEBUG && (query.get('quality') === 'low' ? 'low' : query.
 /** `?debug&dpr=0.4` draws fewer pixels, for machines without a graphics card. */
 export const FULL_DPR = (DEBUG && Number(query.get('dpr'))) || Math.min(devicePixelRatio, 1.5)
 
+/** `?debug&still` keeps the sharpness as it is, to compare one measurement with another. */
+export const STILL = DEBUG && query.has('still')
+
 /** `?debug&rest=600` leaves so many seconds between two pictures, while the game goes on. For the same machines. */
 export const REST = (DEBUG && Number(query.get('rest'))) || 0
