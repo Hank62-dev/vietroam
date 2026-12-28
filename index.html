@@ -83,5 +83,15 @@
       }
     </script>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Cloudflare Web Analytics counts visits, without cookies. Only on the real site, so that work and tests do not count. README.md tells players about it. -->
+    <script>
+      if (location.hostname === 'vietroam.vercel.app') {
+        const beacon = document.createElement('script')
+        beacon.type = 'module'
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+        beacon.dataset.cfBeacon = '{"token": "26ff24e0dcd340f0bb2bbf40c3a574e8"}'
+        document.body.append(beacon)
+      }
+    </script>
   </body>
 </html>

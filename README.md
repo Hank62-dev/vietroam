@@ -55,7 +55,8 @@ pnpm test:e2e --project=desktop --project=mobile
 
 ## Quyền riêng tư
 
-- Không cần tài khoản, không quảng cáo, không gắn công cụ theo dõi hay phân tích.
+- Không cần tài khoản, không quảng cáo.
+- Trang dùng Cloudflare Web Analytics để đếm lượt ghé: trang giới thiệu, quốc gia, loại trình duyệt, thiết bị và tốc độ tải. Công cụ này không dùng cookie. Tiến trình chơi không được gửi đi: xem [chính sách của Cloudflare](https://www.cloudflare.com/privacypolicy/).
 - Tiến trình, ảnh chụp trong game và cài đặt chỉ nằm trong trình duyệt của người chơi (IndexedDB và localStorage), không gửi về máy chủ. Xóa dữ liệu trang web là xóa hết, và không khôi phục được.
 - Trang chạy trên Vercel. Như mọi máy chủ web, Vercel nhận các thông tin kỹ thuật của lượt truy cập như địa chỉ IP: xem [chính sách của Vercel](https://vercel.com/legal/privacy-policy).
 - Các liên kết "Nguồn" trong game dẫn sang trang khác, có chính sách riêng.
