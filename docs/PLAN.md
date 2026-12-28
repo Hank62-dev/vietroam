@@ -308,6 +308,15 @@ Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùn
 - [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
 
+### M10. Mượt, có chuyện, sống động, chơi trên điện thoại
+
+- [x] Mượt hơn: mặt đất vẽ sau cùng, lá xa thưa bớt, làm mềm cạnh ở nửa độ phân giải; máy yếu được nhớ một tuần. Cảnh nặng nhất từ khoảng 42 xuống 29 ms mỗi khung hình (Iris Xe, 1280×720, mức cao)
+- [x] Lý do đi tiếp: 15 món quà gửi từ nơi này sang nơi khác, mỗi lần trao được một dòng trong thư ông, cuối cùng là một lá thư hồi âm
+- [x] Trời và người theo giờ: chim ở cả 15 nơi, diều chiều ở Hạ Long, Nha Trang, Đà Nẵng, Huế, Phú Quốc; sáng sớm tập thể dục, trưa ngồi nghỉ, tối tụ lại trò chuyện; không ai hiện ra hay biến mất ngay trước mắt
+- [x] Lối xuống sông Nho Quế là đường đất có bờ và đá kè
+- [x] Điện thoại (giả lập Pixel 7, dọc và ngang): tràn màn hình khi bắt đầu, các thẻ nằm trọn trong màn hình, dòng nhắc không đè nhau, danh sách việc cuộn được
+- [ ] Đo và chơi thử trên điện thoại thật (iPhone không cho trang web tràn màn hình)
+
 ## 5. Rủi ro chính
 
 | Rủi ro | Cách xử lý |
