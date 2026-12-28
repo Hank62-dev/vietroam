@@ -25,19 +25,21 @@ interface Props {
   motion?: RefObject<Motion>
   /** Keeps a crowd from moving in step. */
   offset?: number
+  /** Drawn by itself and not with everybody else: only the player, who has to look right from close by. */
+  alone?: boolean
 }
 
 /** A person with a skeleton, dressed and moving. Suspends until the model is there. */
-export function Person({ ref, name, look, motion, offset = 0 }: Props) {
-  const [body, moves, gear] = use(loadPerson(look)), figure = useMemo(() => createFigure(body, moves, look, gear, offset), [body, moves, look, gear, offset])
+export function Person({ ref, name, look, motion, offset = 0, alone = false }: Props) {
+  const [body, moves, gear] = use(loadPerson(look)), figure = useMemo(() => createFigure(body, moves, look, gear, offset, alone), [body, moves, look, gear, offset, alone])
   const waited = useRef(0), shown = useRef(false)
-  useEffect(() => () => figure.dispose(), [figure])
+  useEffect(() => { const leave = figure.join(); return () => { leave?.(); figure.dispose() } }, [figure])
   useFrame(({ camera }) => {
     if (figure.root.parent?.parent?.visible === false || figure.root.parent?.visible === false) return
     const away = figure.root.getWorldPosition(place).distanceTo(camera.position)
     // Those far away move in fewer, larger steps, and beyond the haze not at all.
     waited.current += gameClock.delta
-    if (shown.current && (gameClock.delta === 0 || waited.current < (away < 16 ? 0 : away < 34 ? 0.03 : away < 60 ? 0.06 : 0.12))) return
+    if (shown.current && (gameClock.delta === 0 || waited.current < (!figure.seen() ? 0.25 : away < 16 ? 0 : away < 34 ? 0.03 : away < 60 ? 0.06 : 0.12))) return
     figure.update(waited.current, motion?.current ?? IDLE, away)
     waited.current = 0
     shown.current = true

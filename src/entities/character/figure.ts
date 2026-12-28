@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { isWoman, type Look } from '@/shared/config/look'
 import { clamp, easeShare } from '@/shared/lib/math'
 import { ANKLE, COLLAR, WAIST, type BodyModel, type Gear } from './bodies'
+import { join, shared, type Member } from './gathering'
 import { createHolding, staffOnPack, TOOL_REACH, type Holding } from './holdings'
 import { BONES, PELVIS, RECORDED_HIP, type Clip } from './moves'
 import { strokeAt } from './strokes'
@@ -69,7 +70,7 @@ const from = new Quaternion(), to = new Quaternion(), a = new Vector3(), b = new
 function dress(material: MeshStandardMaterial, { rest, shirt, trousers, hip }: BodyModel, look: Look) {
   const uniforms = {
     uRest: { value: rest }, uBig: { value: hip / 0.9 }, uTan: { value: look.tan ?? 0.35 },
-    uShirt: { value: new Color(look.shirt ?? '#ffffff').multiplyScalar(look.shirt ? 1 : 0) }, uTrousers: { value: new Color(look.trousers ?? '#ffffff').multiplyScalar(look.trousers ? 1 : 0) }, uMeans: { value: new Vector2(shirt, trousers) },
+    uShirt: { value: dye(look.shirt) }, uTrousers: { value: dye(look.trousers) }, uMeans: { value: new Vector2(shirt, trousers) },
   }
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
@@ -141,14 +142,24 @@ const NEAR = 9, FAR = 34
 /** Farther away a shadow is only a few pixels. */
 const SHADOW = 30
 
-/** A body that moves. `update` puts it into the pose of the moment. */
-export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Look, gear: Gear | null, offset: number) {
+const wardrobe = new Map<BodyModel, MeshStandardMaterial>()
+/** One material for everybody with this body. */
+function dressAll(body: BodyModel, look: Look) {
+  let cloth = wardrobe.get(body)
+  if (!cloth) wardrobe.set(body, (cloth = shared(dress(clothOf(body), body, look))))
+  return cloth
+}
+const clothOf = (body: BodyModel) => new MeshStandardMaterial({ map: body.colour, normalMap: body.relief, roughness: 0.78, alphaTest: 0.4, vertexColors: body.painted })
+const dye = (color: string | undefined) => new Color(color ?? '#ffffff').multiplyScalar(color ? 1 : 0)
+
+/** A body that moves. `update` puts it into the pose of the moment. Only the player is drawn `alone`. */
+export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Look, gear: Gear | null, offset: number, alone: boolean) {
   // The skeleton stays out of the scene: three.js would walk through eighty bones for everyone in every frame. Its space is
   // that of the feet, and it is only worked out anew when the person moves.
   const root = new Group(), scene = clone(body.scene), kind = isWoman(look.body) ? 'f' : 'm', size = body.hip / RECORDED_HIP[kind]
   scene.rotation.y = Math.PI                                       // the models look towards +z
   // The costumes of the player have one level only, and perhaps a cap that comes off.
-  const levels = new Map<string, SkinnedMesh>(), bones = new Map<string, Bone>(), material = dress(new MeshStandardMaterial({ map: body.colour, normalMap: body.relief, roughness: 0.78, alphaTest: 0.4, vertexColors: body.painted }), body, look)
+  const levels = new Map<string, SkinnedMesh>(), bones = new Map<string, Bone>(), material = alone ? dress(clothOf(body), body, look) : dressAll(body, look)
   scene.traverse((object) => {
     if ((object as Bone).isBone) bones.set(object.name, object as Bone)
     if ((object as SkinnedMesh).isSkinnedMesh) levels.set(object.name, object as SkinnedMesh)
@@ -157,7 +168,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     mesh.material = material
     mesh.receiveShadow = true
   }
-  const cap = levels.get('cap') ?? null
+  const cap = levels.get('cap') ?? null, member: Member | null = alone ? null : { root, hip: body.hip, mesh: [...levels.values()][0]!, material, shadow: false, shirt: dye(look.shirt), trousers: dye(look.trousers), tan: look.tan ?? 0.35, moved: true, seen: true }
   scene.updateMatrixWorld(true)
   // Whoever moves stays inside this ball, which spares three.js from looking at every point.
   for (const mesh of levels.values()) mesh.boundingSphere = new Sphere(new Vector3(0, body.hip, 0), body.hip * 1.35).applyMatrix4(mesh.bindMatrix.clone().invert())
@@ -165,7 +176,7 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     mesh.bindMode = DetachedBindMode
     mesh.bindMatrixInverse.copy(mesh.bindMatrix).invert()
     mesh.matrixAutoUpdate = false
-    root.add(mesh)
+    if (alone) root.add(mesh)
     mesh.matrix.copy(mesh.bindMatrix)
   }
   const list = BONES.map((name) => bones.get(name) ?? new Bone()), pelvis = bones.get(PELVIS)!, holder = pelvis.parent!, hold = (name: string) => bones.get(name)!
@@ -284,7 +295,8 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
     /** `away` is the distance from the eye. */
     update(delta: number, { speed, grounded, act, byHand, hands, ride, pack, packTurn, stroke: rowed, crawl = 0, holding = null, beat = 0, angling = 'wait', strain = 0 }: Motion, away: number) {
       const level = away < NEAR || look.backpack || !levels.has('middle') ? 'near' : away < FAR ? 'middle' : 'far'
-      for (const [name, mesh] of levels) { mesh.visible = name === level || mesh === cap; mesh.castShadow = away < SHADOW }
+      if (member) Object.assign(member, { mesh: levels.get(level) ?? member.mesh, shadow: away < SHADOW, moved: true })
+      else for (const [name, mesh] of levels) { mesh.visible = name === level || mesh === cap; mesh.castShadow = away < SHADOW }
       for (const { mesh } of worn) mesh.castShadow = away < SHADOW
       sinceStart += delta
       const stroke = rowed ?? sinceStart * 0.5
@@ -576,7 +588,11 @@ export function createFigure(body: BodyModel, moves: Map<string, Clip>, look: Lo
       if (hands) { reach('L', hands.left, 1); reach('R', hands.right, 1) }
       }
     },
-    dispose() { material.dispose(); for (const mesh of levels.values()) mesh.skeleton.dispose() },
+    /** Has them drawn with the others, until the function it returns is called. */
+    join: () => (member ? join(member, levels.values()) : undefined),
+    /** Whether anybody can see them. */
+    seen: () => !member || member.seen || member.shadow,
+    dispose() { if (alone) material.dispose(); for (const mesh of levels.values()) mesh.skeleton.dispose() },
   }
 }
 export type Figure = ReturnType<typeof createFigure>

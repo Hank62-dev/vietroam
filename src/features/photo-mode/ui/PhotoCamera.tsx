@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Matrix4, PerspectiveCamera } from 'three'
+import { everybody } from '@/entities/character'
 import { shareInView, type Landmark } from '@/entities/landmark'
 import type { CharacterWorld } from '@/entities/physics'
 import { playerView } from '@/entities/player'
@@ -54,9 +55,11 @@ export function PhotoCamera({ world, landmarks, sketches, completedSketchIds, on
     controls.jump = false
     takeScroll()
     gameClock.setPaused(true)
+    everybody.wanted = true
     return () => {
       Object.assign(controls, { lockable: true, pitch, sensitivity: 1, jump: false })
       gameClock.setPaused(false)
+      everybody.wanted = false
       live.current?.studio.dispose()
       live.current = null
       resetLens()

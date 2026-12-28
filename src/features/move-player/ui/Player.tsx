@@ -445,7 +445,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   const outfit = useProgress(({ save }) => save.outfit)
   return (
     <>
-      <Person ref={avatar} name={LAYER.avatar} look={outfitOf(outfit).look} motion={motion} />
+      <Person alone ref={avatar} name={LAYER.avatar} look={outfitOf(outfit).look} motion={motion} />
       <group ref={canopy} visible={false}><mesh geometry={sail} material={surfaceMaterial} castShadow /></group>
     </>
   )
