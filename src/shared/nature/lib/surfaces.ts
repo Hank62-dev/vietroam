@@ -22,7 +22,7 @@ function stack(size: number, colours: boolean) {
   texture.magFilter = LinearFilter
   texture.minFilter = LinearMipmapLinearFilter
   texture.generateMipmaps = true
-  texture.anisotropy = 8
+  texture.anisotropy = 4
   return texture
 }
 

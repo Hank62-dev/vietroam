@@ -1,6 +1,7 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { startTransition, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { NoToneMapping } from 'three'
+import { Crowd } from '@/entities/character'
 import { useSession } from '@/entities/session'
 import { useQuality } from '@/entities/settings'
 import { advanceDay } from '@/entities/time-of-day'
@@ -8,6 +9,7 @@ import { AdaptResolution } from '@/features/adapt-resolution'
 import { PlayInterface, PlayScene, preloadPlay, region, Studio } from '@/pages/play'
 import { DEBUG, FULL_DPR } from '@/shared/config/debug'
 import { gameClock } from '@/shared/lib/game-clock'
+import { sortThings } from '@/shared/lib/order'
 import { beginFrame } from '@/shared/lib/pace'
 import { hold } from '@/shared/lib/readiness'
 import { moveLoader } from '@/shared/ui/loader'
@@ -54,13 +56,14 @@ export default function Stage({ playing, asleep, arriving, onReady, onLeave }: P
         camera={{ fov: 50, near: 0.15, far: 4000, position: home }}
         gl={{ toneMapping: NoToneMapping, antialias: false }}
         // One frame is drawn in several steps, and the measurements are about all of them.
-        onCreated={({ gl }) => { gl.info.autoReset = false; gl.debug.checkShaderErrors = DEBUG }}
+        onCreated={({ gl }) => { sortThings(gl); gl.info.autoReset = false; gl.debug.checkShaderErrors = DEBUG }}
         aria-label={view}
         role="img"
       >
         <ClockDriver />
         <ContextWatch onChange={setLost} />
         <Unhurried><Scene /></Unhurried>
+        <Crowd />
         {playing ? <Suspense><PlayScene /></Suspense> : <TitleCamera home={home} look={look} />}
         <Suspense><Studio on={settled} /></Suspense>
         <Picture onStep={(share) => { if (!settled) moveLoader(0.2 + share * 0.76) }} onReady={() => { onReady(); setSettled(true) }} />

@@ -1,5 +1,6 @@
 import { MeshStandardMaterial } from 'three'
 import { SURFACE } from '@/shared/lib/mesh-kit'
+import { late } from '@/shared/lib/order'
 import { surfacesGlsl } from '../lib/surfaces'
 import { bayUniforms, commonGlsl, outdoorsGlsl, soakGlsl } from './common'
 import { shoreGlsl } from './shore'
@@ -331,7 +332,7 @@ export function createLandMaterial() {
       .replace('#include <normal_fragment_maps>', `normal = normalize(normal + (viewMatrix * vec4(bump.x, 0.0, bump.y, 0.0)).xyz * 0.9);\nif (vAir.y > 0.05) {${soakGlsl('1.0 - edge')}}`)
       .replace('#include <opaque_fragment>', outdoorsGlsl)
   }
-  return material
+  return late(material, 2)
 }
 
 export const landMaterial = createLandMaterial()

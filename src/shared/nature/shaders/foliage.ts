@@ -1,6 +1,7 @@
 import { DoubleSide, MeshStandardMaterial, SRGBColorSpace, TextureLoader } from 'three'
 import coloursUrl from '../assets/foliage.webp?url'
 import holesUrl from '../assets/foliage-holes.webp?url'
+import { late } from '@/shared/lib/order'
 import { bayUniforms, commonGlsl, outdoorsGlsl } from './common'
 
 /** Leaves on cards: they move in the wind, and the sun shines through them. With `grows`, copies far from the eye sink into the ground. */
@@ -38,7 +39,7 @@ function createFoliageMaterial(grows = 0) {
         ${outdoorsGlsl}`)
   }
   material.customProgramCacheKey = () => `foliage ${grows}`
-  return material
+  return late(material, 1)
 }
 
 export const GRASS_REACH = 19
