@@ -10,6 +10,10 @@ export interface SaveData {
   tastedFoodIds: string[]
   /** Destinations whose story is finished. */
   stampIds: string[]
+  /** Parcels that have reached whoever they were for, by the place they came from. */
+  deliveredIds: string[]
+  /** What was written back under grandfather's letter. */
+  replyId: number | null
   /** Favours that are under way: one bit for each place that has been seen to. */
   tasks: Record<string, number>
   doneTaskIds: string[]
