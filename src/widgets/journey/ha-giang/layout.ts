@@ -1,11 +1,12 @@
 import type { Pool } from '@/features/daylight'
 import type { Stander, Table } from '@/features/locals'
-import { chairAt, someone } from '@/features/locals'
+import { chairAt, someone, daily } from '@/features/locals'
 import type { Stop } from '@/features/ride-boat'
 import { t } from '@/shared/i18n'
 import { box, move, rod } from '@/shared/lib/mesh-kit'
 import { noise2 } from '@/shared/lib/noise'
 import type { Block, Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import { part, type Part } from '@/shared/nature/lib/parts'
 import type { Lamp } from '@/shared/nature/lib/place-map'
@@ -18,7 +19,7 @@ import { table } from '@/shared/nature/models/meal'
 import type { Vessel } from '../kit/fleet'
 import type { Parked, Walk } from '../kit/plan'
 import type { Road } from '../kit/roads'
-import { dense, ribbon, slopes, solid, steps, wall } from '../kit/ways'
+import { dense, ribbon, slopes, solid, steps, track, wall } from '../kit/ways'
 import { BEACH, CLIMB, climbAt, FIELD, inLevel, KNOLL, land, LANDING, LOOKOUT, riverX, ROAD, roadX, roadY, steep, TRAIL, trailAt, YARD } from './land'
 import { basket, buckwheat, dryWall, earthHouse, milestone } from './models'
 
@@ -64,6 +65,11 @@ export const BLOCKS: Block[] = [
 export const riverStones = [...range(26, (i) => ({ at: [BEACH.x + (chance(i) - 0.4) * 14, BEACH.y, BEACH.z + (chance(i + 40) - 0.5) * 34] as Vec3, r: 0.3 + chance(i + 80) ** 2 * 1.3 })), ...range(18, (i) => ({ at: [LANDING.x + (chance(i + 100) - 0.6) * 12, LANDING.y, LANDING.z + (chance(i + 140) - 0.5) * 30] as Vec3, r: 0.3 + chance(i + 180) ** 2 * 1 }))].map(({ at: [x, , z], r }) => ({ at: [x, height(x, z), z] as Vec3, r })).filter(({ at: [x, , z] }) => trailAt(x, z).away > 3.4 && Math.abs(z - NORTH[2]) > 3 && Math.abs(z - DOCK[2]) > 3.4 && BENCHES.every((b) => Math.hypot(b.at[0] - x, b.at[2] - z) > 2.4) && Object.values(BOARD_SPOTS).every((b) => Math.hypot(b.at[0] - x, b.at[2] - z) > 2.4))
 BLOCKS.push(...riverStones.filter(({ r }) => r > 0.6).map(({ at, r }): Block => ({ shape: 'cylinder', position: [at[0], at[1] - 0.3, at[2]], size: [r * 1.7, r + 0.2, r * 1.7], color: '#000000', hidden: true })))
 
+/** Rough stones along the way down, laid close where the path turns. They lie half in the bank, so nobody stumbles over them. */
+const trailStones = dense(TRAIL, 1.1).flatMap(([x, y, z], i, all) => {
+  const next = all[Math.min(i + 1, all.length - 1)]!, before = all[Math.max(i - 1, 0)]!, long = Math.hypot(next[0] - before[0], next[2] - before[2]) || 1, nx = -(next[2] - before[2]) / long, nz = (next[0] - before[0]) / long
+  return [-1, 1].filter((side) => chance(i * 2 + side + 300) < 0.62).map((side, k) => { const aside = side * (1.5 + 0.22 * chance(i + k * 50 + 400)); return { at: [x + nx * aside, y - 0.02, z + nz * aside] as Vec3, r: 0.15 + 0.17 * chance(i * 3 + k + 500) } })
+})
 const flowers = range(1250, (i): Vec3 => [FIELD.x + ((i * 0.61803) % 1 - 0.5) * 2 * (FIELD.hx - 0.6), FIELD.y - 0.05, FIELD.z + ((i * 0.754877) % 1 - 0.5) * 2 * (FIELD.hz - 0.6)]).filter(([x, , z]) => Math.abs(x - FIELD.x - 1.5 * Math.sin(z * 0.3)) > 0.8)
 export const LEAVES: PlantSpot[] = flowers.filter((_, i) => i % 2 === 0).map((at, i) => ({ at, turn: i * 2.3, scale: 0.3 + chance(i) * 0.12 }))
 const deck = ([x, y, z]: Vec3, deep: number) => [box(6, 0.14, deep, DECK, { at: [x - 1.2, y + 0.13, z], surface: 'planks' }), ...[-1, 1].flatMap((s) => [-3.8, 1.4].map((a) => rod(0.1, 0.12, 3.6, '#5d4a38', { at: [x + a, 0, z + s * (deep / 2 - 0.1)], surface: 'bark' }, 8)))]
@@ -80,7 +86,7 @@ export const SCENERY: Part[] = [
   part('baskets', false, 70, () => [...basket([-91.6, TOP, -38.8], 'corn'), ...basket([-90.9, TOP, -39.2], 'greens'), ...basket([-85.6, TOP, -19.6], 'corn'), ...basket([-85.4, TOP, -18.9]), ...basket([-92, TOP, -4.4], 'greens')]),
   part('kitchen', true, 90, () => [...pan(COUNTERS.chao, '#6f5a4a'), ...pan(COUNTERS.co, '#8a5a34'), ...move(stall([0, 0, 0], '#7a4f86', 'fruit'), { at: STALL, turn: [0, Math.PI / 2, 0] })]), part('tables', true, 90, () => TABLES.flatMap(({ at }) => table(at))),
   part('benches', true, 90, () => BENCHES.flatMap(({ at, yaw }) => move(bench([0, 0, 0]), { at, turn: [0, yaw, 0] }))), part('boards', true, 90, () => infoBoards(Object.values(BOARD_SPOTS))),
-  part('trail', false, 200, () => [ribbon(dense(TRAIL, 3), 2.7, '#b3a68f', 'asphalt', 0.05)]), part('climb', false, 200, () => steps(CLIMB, 2.2, STONE, { rail: '#7d786c' })), part('landings', true, 260, () => [...deck(DOCK, 5), ...deck(NORTH, 4)]),
+  part('trail', false, 200, () => [track(dense(TRAIL, 1.6), 2.5, '#a08d72', 'asphalt'), ...trailStones.map(({ at, r }, i) => boulder(r, i, ['#a7a296', '#8f8b80', '#9b968a'][i % 3]!, { at, turn: [0, i * 2.1, 0], scale: [1.15, 0.8, 0.95] }, 2))]), part('climb', false, 200, () => steps(CLIMB, 2.2, STONE, { rail: '#7d786c' })), part('landings', true, 260, () => [...deck(DOCK, 5), ...deck(NORTH, 4)]),
   part('river stones', false, 200, () => riverStones.map(({ at: [x, y, z], r }, i) => boulder(r, i, ['#a7a296', '#8f8b80', '#b5b0a3'][i % 3]!, { at: [x, y + r * 0.25, z], turn: [0, i * 2, 0], scale: [1.1, 0.72, 0.95] }, r > 0.6 ? 4 : 2))),
   part('lamps', true, 200, () => LAMP_POSTS.flatMap(([x, y, z]) => [rod(0.06, 0.09, 3.4, '#4a4640', { at: [x, y + 1.7, z] }, 8), rod(0.24, 0.05, 0.2, '#3a3733', { at: [x, y + 3.5, z] }, 12), rod(0.15, 0.15, 0.06, '#ffdca0', { at: [x, y + 3.38, z], surface: 'lamp' }, 12)])),
 ]
@@ -102,7 +108,11 @@ export const canDrive = (x: number, z: number) => Math.abs(x - roadX(z)) < 3.5 |
 const DAY = [6, 19] as [number, number], facing = (a: Vec3, b: Vec3) => Math.atan2(a[0] - b[0], a[2] - b[2])
 const group = ([x, y, z]: Vec3, count: number, seed: number): Stander[] => range(count, (i) => { const angle = (i / count) * Math.PI * 2 + seed, at: Vec3 = [x + Math.sin(angle) * 0.62, y, z + Math.cos(angle) * 0.62]; return { at, yaw: facing(at, [x, y, z]), look: someone(seed * 10 + i + 1500), act: i % 2 ? 'breathe' : 'talk', hours: DAY } })
 const guest = (index: number, side: 1 | -1, seed: number, act: Stander['act'], meal: string): Stander => { const [x, y, z] = chairAt(TABLES[index]!.at, side); return { at: [x - side * 0.06, y, z], yaw: side * (Math.PI / 2), look: { ...someone(seed), hat: false }, act, hours: [7, 20], meal } }
+/** Who is in the sky by day. */
+export const BIRDS: Flock[] = [{ kind: 'raptor', at: [-20, 92, -20], radius: 45, count: 4 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily([-98.2, 63.95, -24.9], 2100),
   ...group([-86, TOP, -27], 3, 1), ...group([-84.6, TOP, -9], 2, 2), ...group([LOOKOUT.x - 1, TOP, -11], 3, 3), ...group([LANDING.x - 1, LANDING.y, 95], 2, 4), { at: [BENCHES[1]!.at[0], TOP, BENCHES[1]!.at[2]], yaw: -Math.PI / 2, look: someone(1541, 'woman'), act: 'look', hours: DAY },
   { at: [LOOKOUT.x + 5.4, TOP, -29], yaw: -Math.PI / 2, look: someone(1545, 'man'), act: 'picture', hours: DAY }, { at: [LOOKOUT.x + 5.3, TOP, -12.4], yaw: -Math.PI / 2 - 0.4, look: someone(1549, 'woman'), act: 'picture', hours: DAY }, { at: [BEACH.x, BEACH.y, -124], yaw: -Math.PI / 2 + 0.3, look: someone(1553, 'man'), act: 'picture', hours: DAY },
   guest(1, 1, 1560, 'eat', 'chao-au-tau'), guest(1, -1, 1563, 'eat', 'chao-au-tau'), guest(3, 1, 1566, 'eat', 'thang-co'), guest(3, -1, 1569, 'table', 'thang-co'),

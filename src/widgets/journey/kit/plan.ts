@@ -14,6 +14,8 @@ import type { Shower } from '@/shared/nature/lib/rain'
 import type { Stop } from '@/features/ride-boat'
 import type { Look } from '@/shared/config/look'
 import type { Hours } from '@/shared/lib/hours'
+import type { Flock } from '@/shared/nature/Birds'
+import type { KiteSpot } from '@/shared/nature/Kites'
 import type { Block, Ground, SoundMap, Spot, Vec3 } from '@/shared/lib/world'
 import type { PlantSpot } from '@/shared/nature/Copies'
 import type { Blades } from '@/shared/nature/Grass'
@@ -77,6 +79,9 @@ export interface Stage {
   /** Lamps the water mirrors. */
   glints?: readonly { at: Vec3; paint?: Vec3 }[]
   /** Whatever only this place has. */
+  birds?: Flock[]
+  /** Where kites are flown in the afternoon. The children belong to the standers. */
+  kites?: KiteSpot[]
   Old?: ComponentType
   Modern?: ComponentType<{ low: boolean }>
 }

@@ -4,10 +4,11 @@ import { useQuality } from '@/entities/settings'
 import type { Npc } from '@/entities/npc'
 import { Camp } from '@/features/camp'
 import { Daylight, PoolLights } from '@/features/daylight'
-import { Chairs, isKept, Meals, Standing, Talkers } from '@/features/locals'
+import { Chairs, Flying, isKept, Meals, Standing, Talkers } from '@/features/locals'
 import { LAYER } from '@/shared/config/scene'
 import { withDetail } from '@/shared/lib/detail'
 import { strips } from '@/shared/lib/mesh-kit'
+import { Birds } from '@/shared/nature/Birds'
 import { Grass } from '@/shared/nature/Grass'
 import { Karst } from '@/shared/nature/Karst'
 import { PaperLanterns } from '@/shared/nature/PaperLanterns'
@@ -78,6 +79,8 @@ export function Scene({ stage, people }: { stage: Stage; people: readonly Npc[] 
       <group name={LAYER.people}>
         <Talkers people={people} />
         {crowd.map((who, i) => <Standing key={i} who={who} offset={i * 0.77} />)}
+        {stage.birds && <Birds flocks={stage.birds} share={low ? 0.6 : 1} />}
+        {stage.kites && <Flying spots={stage.kites} />}
         {walks && <Walkers walks={walks} standers={standers} blocks={blocks} share={low ? 0.4 : 1} />}
       </group>
       <PoolLights pools={pools} />

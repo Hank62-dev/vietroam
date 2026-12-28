@@ -1,10 +1,10 @@
 import { useFrame } from '@react-three/fiber'
-import { Suspense, useMemo, useRef } from 'react'
+import { Suspense, useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Person, type Motion } from '@/entities/character'
 import { playerView, reportBody } from '@/entities/player'
 import { dayClock } from '@/entities/time-of-day'
-import { isRainedOn, someone, umbrellaOf, type Stander } from '@/features/locals'
+import { createPresence, isRainedOn, NOON, someone, umbrellaOf, type Stander } from '@/features/locals'
 import type { Look } from '@/shared/config/look'
 import { gameClock } from '@/shared/lib/game-clock'
 import { isWithin, type Hours } from '@/shared/lib/hours'
@@ -26,7 +26,7 @@ function along(points: readonly Vec3[], lengths: readonly number[], total: numbe
 }
 
 function Walker({ walk, look, start, aside, reach, pace, hours, offset }: { walk: { points: readonly Vec3[]; lengths: number[]; total: number; fixtures: readonly Fixture[] }; look: Look; start: number; aside: number; reach: number; pace: number; hours?: Hours; offset: number }) {
-  const group = useRef<Group>(null), motion = useRef<Motion>({ speed: pace, grounded: true }), gone = useRef(start), speed = useRef(pace), step = useRef(0), own = umbrellaOf(offset)
+  const group = useRef<Group>(null), motion = useRef<Motion>({ speed: pace, grounded: true }), gone = useRef(start), speed = useRef(pace), step = useRef(0), own = umbrellaOf(offset), [present] = useState(createPresence), homely = Math.floor(offset * 1.7) % 2 === 0
   useFrame(({ camera }) => {
     const on = group.current!, delta = Math.min(gameClock.delta, 0.1), { x, z } = playerView.position, { at, yaw } = along(walk.points, walk.lengths, walk.total, gone.current, aside)
     // Nobody walks through the player, nor through whoever and whatever stands on the way: one goes around them, or waits where it is too narrow for two.
@@ -40,7 +40,9 @@ function Walker({ walk, look, start, aside, reach, pace, hours, offset }: { walk
     motion.current.holding = wet ? own : null
     speed.current += ((blocked ? 0 : wet && !own ? pace * 1.9 : pace) - speed.current) * easeShare(5, delta)
     gone.current += speed.current * delta
-    on.visible = Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN && (!hours || isWithin(dayClock.hour, hours))
+    // At noon half of them look for shade.
+    const due = (!hours || isWithin(dayClock.hour, hours)) && !(homely && isWithin(dayClock.hour, NOON))
+    on.visible = present(due, camera, at) && Math.hypot(camera.position.x - at[0], camera.position.z - at[2]) < SEEN
     on.position.set(at[0] + Math.cos(yaw) * step.current, at[1], at[2] - Math.sin(yaw) * step.current)
     if (on.visible) reportBody(on.position.x, on.position.y, on.position.z)
     const turn = yaw - on.rotation.y
