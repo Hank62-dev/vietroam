@@ -1,7 +1,9 @@
 import type { Act } from '@/entities/character'
-import { chairAt, someone, type Stander } from '@/features/locals'
+import { chairAt, daily, flyers, someone, type Stander } from '@/features/locals'
 import type { Hours } from '@/shared/lib/hours'
 import type { Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
+import type { KiteSpot } from '@/shared/nature/Kites'
 import { CAVE } from './cave'
 import { BENCHES, JETTY, VILLAGE, WALK } from './layout'
 import { TABLES } from './tables'
@@ -19,7 +21,12 @@ const atTable = (table: number, side: 1 | -1, seed: number, act: Act, meal: stri
 const inCave = (section: number, aside: number, yaw: number, seed: number, act: Act): Stander => { const { at: [x, y, z], side } = CAVE[section]!; return { at: [x + side[0] * aside, y, z + side[1] * aside], yaw, look: { ...someone(seed), hat: false }, act, hours: [7, 18] } }
 const posing = sand(-24, 14.5), taking = sand(-22.4, 17), child = sand(8, 23.4), other = sand(9.1, 23), parent = sand(8.7, 25.2)
 
+/** Black kites over the summit, and egrets low over the water. */
+export const BIRDS: Flock[] = [{ kind: 'raptor', at: [PEAK.x, PEAK.y + 26, PEAK.z - 10], radius: 42, count: 6 }, { kind: 'egret', at: [-4, 5, -2], radius: 16, count: 7 }]
+export const KITES: KiteSpot[] = [{ at: sand(-1, 20.5), wind: 0.15 }, { at: sand(20.5, 23), wind: -0.2 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily(sand(-14, 23.5), 3400).map((who) => ({ ...who, at: sand(who.at[0], who.at[2]) })), ...flyers(KITES, 3470),
   // The beach
   { at: [BENCHES[1]![0] - 0.4, BENCHES[1]![1], BENCHES[1]![2] - 0.06], yaw: 0, look: someone(702, 'woman'), act: 'look', hours: DAY }, { at: [BENCHES[1]![0] + 0.42, BENCHES[1]![1], BENCHES[1]![2] - 0.06], yaw: 0, look: someone(707, 'man'), act: 'sit', hours: DAY },
   { at: posing, yaw: facing(posing, taking), look: someone(711, 'woman'), act: 'breathe', hours: DAY }, { at: taking, yaw: facing(taking, posing), look: someone(714, 'man'), act: 'picture', hours: DAY },

@@ -2,10 +2,11 @@ import { Suspense, useMemo } from 'react'
 import { useQuality } from '@/entities/settings'
 import { Camp } from '@/features/camp'
 import { Daylight, PoolLights } from '@/features/daylight'
-import { Chairs, Meals, Standing, Talkers } from '@/features/locals'
+import { Chairs, Flying, Meals, Standing, Talkers } from '@/features/locals'
 import { LAYER } from '@/shared/config/scene'
 import { withDetail } from '@/shared/lib/detail'
 import { strips } from '@/shared/lib/mesh-kit'
+import { Birds } from '@/shared/nature/Birds'
 import { Grass } from '@/shared/nature/Grass'
 import { bush, coconutPalm, fern, shadeTree } from '@/shared/nature/models/foliage'
 import { PaperLanterns } from '@/shared/nature/PaperLanterns'
@@ -16,7 +17,7 @@ import { Signs } from '@/shared/nature/Signs'
 import { SkyAndSea } from '@/shared/nature/SkyAndSea'
 import { Woods } from '@/shared/nature/Woods'
 import { depthInside } from '../lib/cave'
-import { STANDERS } from '../lib/crowd'
+import { BIRDS, KITES, STANDERS } from '../lib/crowd'
 import { LANTERNS, POOLS } from '../lib/lights'
 import { PEOPLE } from '../lib/people'
 import { BUSHES, FERNS, grows, HILL, PALMS, SHADE_TREES } from '../lib/plants'
@@ -61,6 +62,7 @@ export function HaLongBay() {
         <Talkers people={PEOPLE} />
         {STANDERS.map((who, i) => <Standing key={i} who={who} offset={i * 0.77} />)}
       </group>
+      <group name={LAYER.people}><Birds flocks={BIRDS} share={low ? 0.6 : 1} /><Flying spots={KITES} /></group>
       <PoolLights pools={POOLS} />
       <SkyAndSea low={low} />
     </>

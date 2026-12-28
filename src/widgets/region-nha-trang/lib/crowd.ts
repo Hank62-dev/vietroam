@@ -1,9 +1,11 @@
 import type { Act } from '@/entities/character'
-import { chairAt, someone, type Stander } from '@/features/locals'
+import { chairAt, daily, flyers, someone, type Stander } from '@/features/locals'
 import type { Look } from '@/shared/config/look'
 import type { Hours } from '@/shared/lib/hours'
 import { clamp, easeShare, smoothstep } from '@/shared/lib/math'
 import type { Vec3 } from '@/shared/lib/world'
+import type { Flock } from '@/shared/nature/Birds'
+import type { KiteSpot } from '@/shared/nature/Kites'
 import { BASKETS, BENCHES, BOATS, CRATE, LOTUS, MARKET } from './layout'
 import { PALMS } from './palms'
 import { TABLES } from './tables'
@@ -29,7 +31,12 @@ const atTable = (table: number, side: 1 | -1, seed: number, act: Act, meal: stri
 const onSand = (x: number, z: number): Vec3 => [x, groundHeight(x, z), z]
 const posing = onSand(16, 13), taking = onSand(16.6, 16.4), child = onSand(-9.5, 9.5), other = onSand(-8.4, 9.2), parent = onSand(-8.6, 11.2)
 
+/** Swiftlets, whose nests this coast is known for. */
+export const BIRDS: Flock[] = [{ kind: 'swift', at: [0, 26, 14], radius: 44, count: 16 }]
+export const KITES: KiteSpot[] = [{ at: onSand(5, 10), wind: 0.2 }, { at: onSand(27, 11), wind: -0.15 }, { at: onSand(-38, 11), wind: 0.1 }]
 export const STANDERS: Stander[] = [
+  // Exercise at dawn, a rest at noon, an evening together
+  ...daily(onSand(24, 19), 3500).map((who) => ({ ...who, at: onSand(who.at[0], who.at[2]) })), ...flyers(KITES, 3570),
   onBench(2, -0.42, 3, 'look', 'man'), onBench(2, 0.42, 14, 'sit', 'woman'), onBench(5, 0.1, 21, 'sit', 'man'), onBench(7, -0.4, 33, 'look'), onBench(7, 0.42, 38, 'look'),
   atTable(1, -1, 41, 'eat', 'bun-cha-ca', DAY), atTable(1, 1, 46, 'table', 'bun-cha-ca', DAY), atTable(3, 1, 52, 'eat', 'nem-nuong', DAY), atTable(3, -1, 57, 'table', 'nem-nuong', DAY),
   ...[5, 6, 7, 8, 9].flatMap((table, i) => [atTable(table, 1, 60 + i * 5, i % 2 ? 'table' : 'eat', i % 2 ? 'nem-nuong' : 'banh-can', EVENING), ...(i % 3 ? [atTable(table, -1, 63 + i * 5, i % 2 ? 'eat' : 'table', 'banh-can', EVENING)] : [])]),
