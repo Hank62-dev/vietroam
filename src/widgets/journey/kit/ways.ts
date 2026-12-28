@@ -47,5 +47,14 @@ export function ribbon(points: readonly Vec3[], wide: number, color: string, sur
   })
   return loft(rows, color, { surface })
 }
+/** A trodden path on a steep slope: worn in the middle, uneven at the sides, with banks that reach down to the ground however far that falls away. */
+export function track(points: readonly Vec3[], wide: number, color: string, surface: Surface, bank = 1.6): BufferGeometry {
+  const rows = points.map((at, i): Vec3[] => {
+    const a = points[Math.max(i - 1, 0)]!, b = points[Math.min(i + 1, points.length - 1)]!, long = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, nx = -(b[2] - a[2]) / long, nz = (b[0] - a[0]) / long
+    const ragged = (side: number) => 0.16 * Math.sin(i * 1.9 + side * 2.3) + 0.12 * Math.sin(i * 0.83 + side)
+    return ([[-1, 0.62, -bank], [-1, 0.14, -0.12], [-1, 0, 0.05], [-1, -wide / 4, 0.02], [1, -wide / 4, 0.02], [1, 0, 0.05], [1, 0.14, -0.12], [1, 0.62, -bank]] as const).map(([side, out, up]): Vec3 => { const aside = side * (wide / 2 + out + ragged(side)); return [at[0] + nx * aside, at[1] + up, at[2] + nz * aside] })
+  })
+  return loft(rows, color, { surface })
+}
 /** More points along the same line, `step` metres apart. */
 export const dense = (points: readonly Vec3[], step: number): Vec3[] => [...legsOf(points).flatMap(({ from, dx, dy, dz, flat }) => { const count = Math.max(Math.round(flat / step), 1); return range(count, (i): Vec3 => [from[0] + (dx * i) / count, from[1] + (dy * i) / count, from[2] + (dz * i) / count]) }), points.at(-1)!]
