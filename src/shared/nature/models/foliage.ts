@@ -19,7 +19,7 @@ const PLAIN: Vec3 = [1, 1, 1], /** Turns green leaves into white petals. */ BLOS
 /** A green place without holes on the sheet. */
 const GREEN = [364 / 2048, 1 - 311 / 2048] as const
 function sheets() {
-  const positions: number[] = [], normals: number[] = [], uvs: number[] = [], colours: number[] = [], sways: number[] = [], index: number[] = []
+  const positions: number[] = [], normals: number[] = [], uvs: number[] = [], colours: number[] = [], sways: number[] = [], index: number[] = [], flats: number[] = []
   const point = (p: Vector3, n: Vector3, u: number, v: number, shade: number, sway: number, warm = 0, [r, g, b] = PLAIN) => {
     positions.push(p.x, p.y, p.z); normals.push(n.x, n.y, n.z); uvs.push(u, v); colours.push(shade * (1 + warm) * r, shade * g, shade * (1 - warm) * b); sways.push(sway)
     return positions.length / 3 - 1
@@ -34,7 +34,22 @@ function sheets() {
         corners.push(point(p, n, a < 0 ? u0 : u1, b < 0 ? v0 : v1, shade, sway, warm, tint))
       }
       const [a, b, c, d] = corners as [number, number, number, number]
+      flats.push(a)
       index.push(a, b, c, a, c, d)
+    },
+    /** Every second card, larger: from afar, and in the shadow, nobody can tell. Only for plants that are nothing but cards. */
+    thin(from: number): Plant['far'] {
+      if (flats.length < 12 || index.length !== flats.length * 6) return undefined
+      const few = sheets(), corner = new Vector3(), normal = new Vector3(), GROWN = 1.36
+      for (const [k, first] of flats.entries()) {
+        if (k % 2) continue
+        const middle = new Vector3(), made: number[] = []
+        for (let i = 0; i < 4; i++) middle.add(corner.fromArray(positions, (first + i) * 3).multiplyScalar(0.25))
+        for (let i = first; i < first + 4; i++) made.push(few.point(corner.fromArray(positions, i * 3).sub(middle).multiplyScalar(GROWN).add(middle), normal.fromArray(normals, i * 3), uvs[i * 2]!, uvs[i * 2 + 1]!, 1, sways[i]!, 0, [colours[i * 3]!, colours[i * 3 + 1]!, colours[i * 3 + 2]!]))
+        const [a, b, c, d] = made as [number, number, number, number]
+        few.index.push(a, b, c, a, c, d)
+      }
+      return { leaves: few.build(), from }
     },
     build() {
       const geometry = new BufferGeometry()
@@ -77,7 +92,7 @@ export function shadeTree(seed: number): Plant {
       cards.card('broad', place, right, up, middle, 0.45 + 0.6 * deep * (0.75 + 0.25 * high), 0.05 + 0.04 * deep, next(-0.05, 0.09))
     }
   }
-  return { wood: merge(wood), leaves: cards.build() }
+  return { wood: merge(wood), leaves: cards.build(), far: cards.thin(45) }
 }
 
 /** Frangipani, as in every temple yard: bare forks that end in wheels of leaves with white flowers. */
@@ -130,7 +145,7 @@ export function bush(seed: number, blooming = false, blossom: 'bougainvillea' | 
     const [right, up] = across(out.clone().add(new Vector3(next(-0.4, 0.4), next(0, 0.4), next(-0.4, 0.4))).normalize(), next(0, 6.3), flower ? next(0.26, 0.36) : next(0.4, 0.55))
     cards.card(flower ? blossom : blooming ? 'hedge' : 'broad', out.multiplyScalar(flower ? 0.86 : next(0.6, 0.78)), right, up, middle, (0.45 + 0.5 * high) * next(0.88, 1.12), 0.015)
   }
-  return { wood: null, leaves: cards.build() }
+  return { wood: null, leaves: cards.build(), far: cards.thin(20) }
 }
 
 /** A pine of the highlands, 13 m high: a bare, reddish trunk that is not quite straight, and tufts of long needles at the ends of crooked limbs. */
@@ -172,7 +187,7 @@ export function cherryTree(seed: number): Plant {
       cards.card('cherry', at, right, up, middle, (0.72 + 0.4 * Math.min(at.distanceTo(middle) / 2.4, 1)) * next(0.9, 1.1), 0.03)
     }
   }
-  return { wood: merge(wood), leaves: cards.build() }
+  return { wood: merge(wood), leaves: cards.build(), far: cards.thin(45) }
 }
 
 /** A coffee shrub, 2 m high: tiers of branches that reach out flat, with white blossom strung along them if it is `blooming`. */
@@ -184,7 +199,7 @@ export function coffeeBush(seed: number, blooming = false): Plant {
     cards.card('broad', at, right, up, middle, (0.3 + 0.26 * high) * next(0.85, 1.1), 0.015)
     if (blooming && k < 23) { const [r, u] = across(out.clone().add(new Vector3(next(-0.3, 0.3), 0.2, next(-0.3, 0.3))).normalize(), next(0, 6.3), next(0.075, 0.12)); cards.card('broad', at.clone().addScaledVector(out, 0.1).add(new Vector3(next(-0.12, 0.12), 0.05, next(-0.12, 0.12))), r, u, middle, 1, 0.015, 0, BLOSSOM) }
   }
-  return { wood: null, leaves: cards.build() }
+  return { wood: null, leaves: cards.build(), far: cards.thin(24) }
 }
 
 /** A thicket of Tithonia, the “dã quỳ” that turns the highlands yellow in November: about one unit in radius and height, with flowers on long stalks that look up and to the sun. */
@@ -224,14 +239,14 @@ export function teaRow(seed: number, long = 4.4): Plant {
     middle.set(x, -0.3, 0)
     cards.card('hedge', new Vector3(x, side ? next(0.3, 0.52) : HIGH + next(-0.05, 0.03), Math.min(Math.max(aside, -HALF), HALF)), right, up, middle, side ? next(0.36, 0.55) : next(0.86, 1.12), 0.006, side ? 0 : 0.06)
   }
-  return { wood: null, leaves: cards.build() }
+  return { wood: null, leaves: cards.build(), far: cards.thin(26) }
 }
 
 /** Low leaves that cover the earth of a bed, about 1 m across. */
 export function carpet(seed: number): Plant {
   const next = dice(seed), cards = sheets(), middle = new Vector3(0, -2, 0)
   for (let k = 0; k < 5; k++) { const lean = new Vector3(next(-0.4, 0.4), 1, next(-0.4, 0.4)).normalize(), [right, up] = across(lean, next(0, 6.3), next(0.3, 0.42)); cards.card('hedge', new Vector3(next(-0.35, 0.35), next(0.06, 0.16), next(-0.35, 0.35)), right, up, middle, next(0.5, 0.8), 0.01) }
-  return { wood: null, leaves: cards.build() }
+  return { wood: null, leaves: cards.build(), far: cards.thin(20) }
 }
 
 /** Bougainvillea grown over an arch, `half` wide on each side and `high`, around z = 0. */
@@ -287,7 +302,7 @@ export function pepperVine(seed: number): Plant {
     cards.card('hedge', at, right, up, new Vector3(0, at.y - 0.25, 0), (0.42 + 0.3 * high) * next(0.85, 1.1), 0.012, next(-0.05, 0.05))
     if (k % 5 === 2) for (let i = 0; i < 5; i++) corns.push(ball(0.016, i % 2 ? '#c8321f' : '#6f9a35', { at: [at.x * 1.62, at.y - i * 0.026, at.z * 1.62] }, 5))
   }
-  return { wood: merge(corns), leaves: cards.build() }
+  return { wood: merge(corns), leaves: cards.build(), far: cards.thin(26) }
 }
 
 /** Water hyacinth: round leaves and pale purple flowers that drift on a river. A patch 1.5 m across. */
@@ -313,7 +328,7 @@ export function hedge(width: number, depth: number, seed: number): Plant {
   const x = () => next(-width / 2, width / 2), side = (sign: number) => (): [Vector3, Vector3] => [new Vector3(x(), next(0.12, HIGH), (sign * depth) / 2), new Vector3(0, 0, sign)], end = (sign: number) => (): [Vector3, Vector3] => [new Vector3((sign * width) / 2, next(0.12, HIGH), next(-depth / 2, depth / 2)), new Vector3(sign, 0, 0)]
   cover(Math.round(width * depth * 9), () => [new Vector3(x(), HIGH + next(-0.04, 0.06), next(-depth / 2, depth / 2)), UP.clone()])
   for (const sign of [-1, 1]) { cover(Math.round(width * 6), side(sign)); cover(Math.round(depth * 6), end(sign)) }
-  return { wood: null, leaves: cards.build() }
+  return { wood: null, leaves: cards.build(), far: cards.thin(22) }
 }
 
 /** Single blades, one unit wide and high, that lean out and bend over. Seen from above they are a tuft too, which crossed cards are not. */

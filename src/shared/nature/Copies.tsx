@@ -6,8 +6,8 @@ export interface PlantSpot { at: Vec3; turn: number; scale: number }
 
 const place = new Object3D()
 
-/** One plant many times. */
-export function Copies({ geometry, material, spots, shadow = true }: { geometry: BufferGeometry; material: Material; spots: readonly PlantSpot[]; shadow?: boolean }) {
+/** One plant many times. With `shadow="only"` they are not seen themselves. */
+export function Copies({ geometry, material, spots, shadow = true }: { geometry: BufferGeometry; material: Material; spots: readonly PlantSpot[]; shadow?: boolean | 'only' }) {
   const mesh = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     for (const [i, { at, turn, scale }] of spots.entries()) {
@@ -20,5 +20,12 @@ export function Copies({ geometry, material, spots, shadow = true }: { geometry:
     mesh.current!.instanceMatrix.needsUpdate = true
     mesh.current!.computeBoundingSphere()
   }, [spots])
-  return <instancedMesh ref={mesh} args={[geometry, material, spots.length]} castShadow={shadow} receiveShadow />
+  useLayoutEffect(() => {
+    if (shadow !== 'only') return
+    const things = mesh.current!, { count } = things, nothing = () => {}
+    things.onBeforeRender = () => { things.count = 0 }
+    things.onAfterRender = () => { things.count = count }
+    return () => { things.onBeforeRender = things.onAfterRender = nothing }
+  }, [shadow, spots])
+  return <instancedMesh ref={mesh} args={[geometry, material, spots.length]} castShadow={shadow !== false} receiveShadow />
 }

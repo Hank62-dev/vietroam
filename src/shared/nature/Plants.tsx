@@ -22,7 +22,7 @@ function Thicket({ near, far: { leaves: far, from }, spots }: { near: BufferGeom
     close.current.visible = camera.position.distanceTo(middle) < wide + from
     away.current.visible = !close.current.visible
   })
-  return <><group ref={close}><Copies geometry={near} material={foliageMaterial} spots={spots} /></group><group ref={away} visible={false}><Copies geometry={far} material={foliageMaterial} spots={spots} shadow={false} /></group></>
+  return <><group ref={close}><Copies geometry={near} material={foliageMaterial} spots={spots} shadow={false} /><Copies geometry={far} material={foliageMaterial} spots={spots} shadow="only" /></group><group ref={away} visible={false}><Copies geometry={far} material={foliageMaterial} spots={spots} shadow={false} /></group></>
 }
 
 /** One kind of plant in many places. */
