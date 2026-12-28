@@ -32,13 +32,13 @@ export function Bag({ onClose, outfit, onWear, ...things }: Props) {
   const tab = (id: typeof open, name: string): ReactNode => <button type="button" role="tab" id={`bag-tab-${id}`} aria-controls="bag-inside" aria-selected={open === id} onClick={() => setOpen(id)} className="rucksack-tab min-h-11 cursor-pointer px-4 font-semibold sm:px-6">{name}</button>
   return (
     <Dialog label={t('Giỏ đồ')} onClose={onClose} className="rucksack h-dvh max-h-none w-screen max-w-none overflow-visible sm:h-auto sm:max-h-[94dvh] sm:w-[min(62rem,calc(100vw-2rem))]">
-      <div className="rucksack-body flex h-full max-h-[inherit] flex-col">
+      <div className="rucksack-body relative flex h-full max-h-[inherit] flex-col">
         <header className="rucksack-flap relative flex shrink-0 items-center justify-between px-4 sm:px-10">
           <h2 className="rucksack-patch font-hand text-xl/[1.8] sm:text-2xl/[1.8]">{t('Giỏ đồ')}</h2>
           <Buckle /><Buckle />
           <button type="button" onClick={onClose} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-black/35 px-4 font-semibold hover:bg-black/55">{t('Đóng')} <KeyCap action="bag" /></button>
         </header>
-        <div role="tablist" aria-label={t('Ngăn')} className="flex shrink-0 gap-1 px-4 pt-5 sm:px-10">{tab('things', t('Đồ dùng'))}{tab('clothes', t('Trang phục'))}</div>
+        <div role="tablist" aria-label={t('Ngăn')} className="flex shrink-0 gap-1 px-4 pt-5 sm:px-10 sideways:absolute sideways:top-1 sideways:left-44 sideways:pt-0">{tab('things', t('Đồ dùng'))}{tab('clothes', t('Trang phục'))}</div>
         <div role="tabpanel" id="bag-inside" aria-labelledby={`bag-tab-${open}`} className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_19rem] md:grid-rows-1">
           {open === 'things' ? <Things {...things} /> : <Wardrobe worn={outfit} onWear={onWear} />}
         </div>
@@ -74,13 +74,13 @@ function Things({ bag, onUse }: Pick<Props, 'bag' | 'onUse'>) {
         ))}
       </div>
 
-      <aside className="rucksack-tag relative m-3 mt-0 flex gap-4 bg-paper p-4 text-ink sm:m-6 sm:mt-0 md:mt-10 md:mr-8 md:ml-0 md:flex-col md:self-start md:p-6 md:pt-12">
-        <ItemPicture id={chosen} className="size-20 shrink-0 md:mx-auto md:size-40" />
+      <aside className="rucksack-tag relative m-3 mt-0 flex gap-4 bg-paper p-4 text-ink sm:m-6 sm:mt-0 md:mt-10 md:mr-8 md:ml-0 md:flex-col md:self-start md:p-6 md:pt-12 sideways:mt-3 sideways:mr-4 sideways:max-h-[calc(100%-1.5rem)] sideways:gap-1 sideways:overflow-y-auto sideways:p-3 sideways:pt-10">
+        <ItemPicture id={chosen} className="size-20 shrink-0 md:mx-auto md:size-40 sideways:hidden" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="font-hand text-lg/[1.7] md:text-2xl/[1.8]">{item.name}</p>
-          <p aria-live="polite" className="text-sm text-pretty md:mt-1 md:min-h-20 md:text-base">{count > 0 || !item.more ? item.note : item.more}</p>
+          <p aria-live="polite" className="text-sm text-pretty md:mt-1 md:min-h-20 md:text-base sideways:min-h-0 sideways:text-sm">{count > 0 || !item.more ? item.note : item.more}</p>
           {counted && <p className="mt-1 text-sm tabular-nums opacity-75 max-md:hidden">{t('Còn {0}', count)}</p>}
-          {item.use && <button type="button" disabled={count < 1} onClick={() => onUse(chosen)} className="mt-3 min-h-12 cursor-pointer rounded-md bg-seal px-6 font-semibold text-paper disabled:cursor-default disabled:bg-ink/25 md:mt-5">{item.use}</button>}
+          {item.use && <button type="button" disabled={count < 1} onClick={() => onUse(chosen)} className="mt-3 min-h-12 cursor-pointer rounded-md bg-seal px-6 font-semibold text-paper disabled:cursor-default disabled:bg-ink/25 md:mt-5 sideways:mt-2 sideways:min-h-11">{item.use}</button>}
         </div>
       </aside>
     </>

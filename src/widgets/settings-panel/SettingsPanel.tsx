@@ -69,7 +69,7 @@ export function SettingsPanel({ onClose, onLeave, onFree, onLoaded }: Props) {
         </>
       ),
     },
-    { id: 'keys', name: t('Bàn phím'), icon: 'keys', hidden: 'pointer-coarse:hidden', show: () => <KeyList /> },
+    { id: 'keys', name: t('Bàn phím'), icon: 'keys', hidden: 'pointer-coarse:hidden!', show: () => <KeyList /> },
     ...(onLoaded ? [{ id: 'save', name: t('Tệp lưu'), icon: 'save', show: () => <Backup onLoaded={onLoaded} /> } as const] : []),
   ]
   const [open, setOpen] = useState(pages[0]!.id), page = pages.find(({ id }) => id === open)!
