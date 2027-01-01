@@ -55,6 +55,22 @@ export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
   // Young shoots, much brighter than the old leaves under them
   tea: (done, seed) => (done ? null : range(44, (i) => { const x = (chance(i + seed) - 0.5) * 1.3, z = (chance(i * 3 + seed) - 0.5) * 0.62; return [-1, 0, 1].map((k) => cone(0.013, 0.1 - Math.abs(k) * 0.02, k ? '#b9dc5e' : '#dcf08a', { at: [x + k * 0.022, 0.8 - z * z * 0.5 - x * x * 0.06, z], turn: [0.1, i, -k * 0.6], surface: 'leaves' }, 4)) }).flat()),
   potatoes: (done, seed) => [mound(0.42, '#8a4a2c'), ...(done ? [...range(9, (i) => blob(0.06 + chance(i) * 0.04, '#7c4026', { at: [Math.cos(i * 0.7) * 0.42, 0.03, Math.sin(i * 0.7) * 0.42], scale: [1.2, 0.6, 1] }, 1)), ...range(6, (i) => ball(0.062, i % 2 ? '#a8506a' : '#8f4258', { at: [Math.cos(i * 1.1 + seed) * 0.15, 0.16 + (i % 2) * 0.05, Math.sin(i * 1.1 + seed) * 0.15], scale: [1.9, 0.9, 0.9], turn: [0, i * 1.3, 0.2] }, 9))] : [])],
+  // Burrs that have split open, and the nuts that have rolled out of them
+  chestnuts: (done, seed) => (done ? null : [
+    ...range(7, (i) => { const a = i * 2.4 + seed, far = 0.5 * Math.sqrt((i + 0.4) / 7); return move([ball(0.06, '#8f8a3e', { scale: [1, 0.72, 1] }, 9), ...range(26, (k) => { const up = chance(k + i) * 1.3, b = k * 2.4; return cone(0.006, 0.055, k % 2 ? '#a8a052' : '#7f7a34', { at: [Math.cos(b) * Math.cos(up) * 0.07, Math.sin(up) * 0.055, Math.sin(b) * Math.cos(up) * 0.07], turn: [Math.sin(b) * (1.57 - up), 0, -Math.cos(b) * (1.57 - up)] }, 3) }), ball(0.026, '#5e2f1a', { at: [0.01, 0.05, 0], scale: [1.1, 0.8, 1] }, 8)], { at: [Math.cos(a) * far, 0.045, Math.sin(a) * far], turn: [0.3 * Math.sin(i), i, 0.2] }) }).flat(),
+    ...range(16, (i) => ball(0.027, i % 3 ? '#6a361e' : '#8a5230', { at: [Math.cos(i * 2.4 + 1) * 0.15 * Math.sqrt(i * 0.7), 0.022, Math.sin(i * 2.4 + 1) * 0.15 * Math.sqrt(i * 0.7)], scale: [1.1, 0.78, 1], turn: [0, i, 0.2] }, 8)), ...range(9, (i) => box(0.13, 0.004, 0.045, i % 2 ? '#a8793a' : '#8a5f2e', { at: [Math.cos(i * 1.9) * 0.44, 0.012, Math.sin(i * 1.9) * 0.44], turn: [0.1, i * 1.3, 0] })),
+  ]),
+  // A piece of the rim of a water wheel on two trestles, and the tubes that scoop
+  tubes: (done) => [
+    ...[-0.8, 0.8].flatMap((x) => [-1, 1].map((k) => rod(0.028, 0.034, 1.02, '#8a6a42', { at: [x, 0.47, -0.3 + k * 0.17], turn: [k * 0.34, 0, 0] }, 7))), ...[-0.48, -0.12].flatMap((z) => range(10, (i) => { const a = (i / 9 - 0.5) * 1.1, b = ((i + 1) / 9 - 0.5) * 1.1, r = 2; return i === 9 ? [] : [rod(0.026, 0.026, 0.26, '#a98a4a', { at: [(Math.sin(a) + Math.sin(b)) * r / 2, 0.98 - r + (Math.cos(a) + Math.cos(b)) * r / 2 + 0.06, z], turn: [0, 0, Math.PI / 2 - (a + b) / 2] }, 6)] }).flat()),
+    ...range(4, (i) => { const a = (i / 3 - 0.5) * 0.9; return rod(0.02, 0.02, 0.42, '#8f743c', { at: [Math.sin(a) * 2, 1.04 - 2 + Math.cos(a) * 2, -0.3], turn: [Math.PI / 2, 0, 0] }, 6) }),
+    ...(done ? range(4, (i) => { const a = (i / 3 - 0.5) * 0.9; return [rod(0.05, 0.05, 0.56, i % 2 ? '#8fa04a' : '#a3ad58', { at: [Math.sin(a) * 2.06, 1.12 - 2 + Math.cos(a) * 2.02, -0.3], turn: [Math.PI / 2 - 0.35, 0, 0] }, 10), rod(0.042, 0.042, 0.012, '#2f2c1a', { at: [Math.sin(a) * 2.06, 1.215 - 2 + Math.cos(a) * 2.02, -0.565], turn: [Math.PI / 2 - 0.35, 0, 0] }, 10), ring(0.054, 0.007, '#c9b27a', { at: [Math.sin(a) * 2.06, 1.12 - 2 + Math.cos(a) * 2.02, -0.3], turn: [-0.35, 0, 0] }, 12)] }).flat() : []),
+  ],
+  // An anvil on a stump, with iron fresh from the fire, or a knife that is finished
+  forge: (done) => [
+    rod(0.24, 0.28, 0.5, '#6a4c34', { at: [0, 0.25, 0], surface: 'bark' }, 16), rod(0.235, 0.235, 0.01, '#a9835a', { at: [0, 0.505, 0] }, 16), box(0.2, 0.12, 0.16, '#3d4245', { at: [0, 0.56, 0] }), box(0.42, 0.09, 0.2, '#5a6165', { at: [0, 0.665, 0], surface: 'steel' }), cone(0.08, 0.2, '#5a6165', { at: [-0.3, 0.675, 0], turn: [0, 0, Math.PI / 2], surface: 'steel' }, 12),
+    ...(done ? [box(0.3, 0.007, 0.075, '#c2c8ca', { at: [0.02, 0.716, 0], turn: [0, 0.25, 0], surface: 'steel' }), rod(0.016, 0.018, 0.13, '#7a4c2c', { at: [0.23, 0.722, -0.052], turn: [0, 0.25, Math.PI / 2] }, 8)] : [box(0.3, 0.016, 0.06, '#ff6a24', { at: [0, 0.72, 0], turn: [0, 0.25, 0], surface: 'lamp' }), rod(0.009, 0.009, 0.5, '#2c2f31', { at: [0.38, 0.724, -0.095], turn: [0, 0.25, Math.PI / 2] }, 6)]),
+  ],
   fish: () => null,
   cakes: () => [...bowlOfCoals(), ring(0.24, 0.006, '#8d9396', { at: [0, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 24), ...range(5, (i) => rod(0.003, 0.003, 0.46, '#8d9396', { at: [(i - 2) * 0.09, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 5)), rod(0.17, 0.17, 0.008, '#efe0b8', { at: [0, 0.515, 0] }, 24), ...range(14, (i) => blob(0.012 + chance(i) * 0.01, i % 3 ? '#d99a3a' : '#7fa83a', { at: [Math.cos(i * 2.4) * chance(i + 2) * 0.13, 0.525, Math.sin(i * 2.4) * chance(i + 2) * 0.13] }, 0))],
   coals: () => [...bowlOfCoals(), turned([[0, 0], [0.13, 0], [0.19, 0.16], [0.17, 0.17]], '#5a5e60', { at: [0, 0.47, 0] }, 20)],
@@ -69,7 +85,7 @@ export const LEAFY: Partial<Record<Thing, (done: boolean, seed: number) => { pla
   tea: (_, seed) => ({ plant: teaRow(seed, 1.5), scale: 1 }), potatoes: (done, seed) => (done ? null : { plant: bush(seed), scale: 0.4 }),
 }
 /** What lies there until the hands take it up. */
-export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { lantern: () => lantern('#d9382c', false, 0.14), gourds: () => [ball(0.13, '#c8752c', { at: [-0.06, 0.2, 0.1], scale: [1, 0.72, 1] }, 12), ...pineapple([0.12, 0.2, 0.1])], cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
+export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { lantern: () => lantern('#d9382c', false, 0.14), gourds: () => [ball(0.13, '#c8752c', { at: [-0.06, 0.2, 0.1], scale: [1, 0.72, 1] }, 12), ...pineapple([0.12, 0.2, 0.1])], tubes: () => range(4, (i) => rod(0.05, 0.05, 0.56, i % 2 ? '#8fa04a' : '#a3ad58', { at: [0.05, 0.055 + Math.floor(i / 3) * 0.09, 0.12 + (i % 3) * 0.105], turn: [0, 0, Math.PI / 2] }, 10)), cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
 /** The pile from which parcels are taken. */
 export const pile = () => [...parcel([0, 0, 0], 0.1), ...parcel([0.4, 0, 0.06], -0.2), ...parcel([0.18, 0.225, 0.02], 0.35), frustum(1.1, 0.7, 1.1, 0.7, 0.02, '#8a6a48', { at: [0.18, -0.01, 0.02], surface: 'planks' })]
 /** What hangs on the line, head up. */

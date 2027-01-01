@@ -135,7 +135,7 @@ export function work(taskId: string, step: number, tell: (text: string, good?: b
     const yaw = task.yaw ?? 0, fishing = task.craft === 'fish'
     playerView.seat = null
     playerView.deed = {
-      act: task.craft, holding: fishing ? 'rod' : task.thing === 'stones' || task.thing === 'gongs' ? 'mallet' : null, seconds: Infinity, spent: 0, onDone: () => {}, beat: 9,
+      act: task.craft, holding: fishing ? 'rod' : task.thing === 'forge' ? 'hammer' : task.thing === 'stones' || task.thing === 'gongs' ? 'mallet' : null, seconds: Infinity, spent: 0, onDone: () => {}, beat: 9,
       at: fishing ? { x: place[0] - Math.sin(yaw) * 5, z: place[2] - Math.cos(yaw) * 5, reach: 5 } : { x: place[0], z: place[2], reach: 0.78 },
     }
     return beginSkill(task, step, finish, task.thing === 'gongs' ? (stroke) => strikeGong([98, 131, 147, 196, 131][stroke % 5]!, 0) : undefined)
