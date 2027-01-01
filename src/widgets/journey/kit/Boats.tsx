@@ -40,14 +40,14 @@ export function Boats({ models, fleet, ferry }: NonNullable<Stage['boats']>) {
         {fleet.map(({ kind, crew, guests, round }, i) => (
           <group key={i}>
             <mesh geometry={shapes[kind]} material={surfaceMaterial} castShadow receiveShadow />
-            <group name={LAYER.modern}>
+            <group name={LAYER.people}>
               {crew !== undefined && <Boatman at={kind === 'coracle' ? [-0.1, -0.12, 0] : [-0.9, 0.05, 0]} look={{ ...someone(crew * 31 + 800), hat: true }} act={kind === 'coracle' ? (round ? 'row' : 'sit') : round ? 'scull' : 'breathe'} seed={crew} />}
               {guests?.map((at, k) => <Boatman key={k} at={[...at]} look={{ ...someone(i * 17 + k * 5 + 860), hat: false }} act="sit" seed={i + k} />)}
             </group>
           </group>
         ))}
       </group>
-      {ferry && <Ferry way={ferry.way} stops={ferry.stops} half={ferry.half} seat={ferry.seat} pace={ferry.pace} rail={train}><mesh geometry={shapes[ferry.kind]} material={surfaceMaterial} castShadow receiveShadow />{ferry.guests && <Guests of={ferry.guests} seed={900} />}{ferry.crew && <Boatman {...ferry.crew} seed={2} />}</Ferry>}
+      {ferry && <Ferry way={ferry.way} stops={ferry.stops} half={ferry.half} seat={ferry.seat} pace={ferry.pace} rail={train}><mesh geometry={shapes[ferry.kind]} material={surfaceMaterial} castShadow receiveShadow />{ferry.guests && <Guests of={ferry.guests} seed={900} />}{ferry.crew && <group name={LAYER.people}><Boatman {...ferry.crew} seed={2} /></group>}</Ferry>}
     </>
   )
 }
