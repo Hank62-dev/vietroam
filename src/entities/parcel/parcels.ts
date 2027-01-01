@@ -135,10 +135,19 @@ export const PARCELS: readonly Parcel[] = [
     ],
   },
   {
-    from: 'phu-quoc', to: 'da-lat', thing: t('Túi tiêu đảo'),
-    give: [them(t('Lên Đà Lạt, con gởi cô Mận túi tiêu đảo này nghe. Xứ lạnh, nêm chút tiêu cho chén cháo nó ôm mình.'))],
+    from: 'phu-quoc', to: 'mui-ne', thing: t('Túi tiêu đảo'),
+    give: [them(t('Ghé Mũi Né, con gởi ông Năm Gió túi tiêu đảo này nghe. Hồi trước ổng đi ghe ngang đây, khen tiêu đảo cay mà hiền.'))],
     thanks: [
-      them(t('Tiêu Phú Quốc, mới mở ra đã ấm cái mũi.')),
+      them(t('Tiêu Phú Quốc! Nồi cá kho chiều nay coi như đi du lịch ngoài đảo một chuyến.')),
+      them(t('Ông nhớ rồi. Bữa hốt cát đó, ổng chỉ từng nhúm mà hỏi: nhúm này đỏ hả ông, còn nhúm này? Ông nói hồng như má con gái mới lớn. Ổng cười, mà cúi xuống nhìn lâu lắm, như kiếm cái gì mới rớt.')),
+      them(t('Sáng sau ổng đi rồi. Mảnh giấy này ổng cài dưới vành thúng. Ông trét thúng bao nhiêu lần, lần nào cũng chừa chỗ đó ra.')),
+    ],
+  },
+  {
+    from: 'mui-ne', to: 'da-lat', thing: t('Chai cát nhiều màu'),
+    give: [them(t('Con lên Đà Lạt thì đưa cô Mận chai cát này giùm ông. Xứ sương mù, chưng một chai nắng trên bàn cho đỡ nhớ biển.'))],
+    thanks: [
+      them(t('Trời ơi, cả một bãi biển nằm gọn trong lòng bàn tay. Vàng, đỏ, hồng, lớp nào ra lớp đó.')),
       them(t('Má kể lúc đưa khăn, ổng hỏi: khăn màu gì vậy chị? Má nói đỏ. Ổng quàng vô, gật gật: đỏ thì chắc ấm lắm. Má thương, mà không dám hỏi thêm.')),
       them(t('Mảnh giấy này má quấn làm lõi cuộn len. Đan hết len mới thấy chữ, chắc ổng tính trước rồi.')),
     ],
@@ -169,6 +178,7 @@ export const LETTER: readonly string[] = [
   t('Rồi ông đi. Đi cho kịp, để coi hết những gì còn coi được.'),
   t('Tới đâu ông cũng kiếm một người mà hỏi: chỗ này màu gì? Người ta tả, ông nhắm mắt lại, thấy hết.'),
   t('Có bữa ông ngồi bè giữa thác, nghe nước mà đoán: chỗ nào ồn là trắng, chỗ nào im là xanh. Đoán trúng, ông mừng như con nít.'),
+  t('Có ông già nọ đếm màu cát cho ông nghe, đếm tới khản tiếng. Nắm cát trôi hết qua kẽ tay, mà màu thì ở lại.'),
   t('Cho nên con đừng tội nghiệp ông. Con mắt thì thiếu, chớ trong lòng chưa bữa nào thiếu màu.'),
   t('Chỉ tiếc mấy trang giấy. Ông không dám tô, sợ tô sai màu áo người ta.'),
   t('Nên ông chừa lại cho con. Không phải việc ông bỏ dở đâu, là phần của con đó.'),
