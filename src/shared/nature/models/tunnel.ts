@@ -7,7 +7,7 @@ import { chance, range } from './build'
 import { drip } from './dripstone'
 
 /** A cave over a river, along a line on the water. */
-export interface Tunnel { points: readonly (readonly [x: number, z: number])[]; /** Half its width, and the height of its ceiling above the water. */ half: number; high: number; seed: number }
+export interface Tunnel { points: readonly (readonly [x: number, z: number])[]; /** Half its width, and the height of its ceiling above the water. */ half: number; high: number; seed: number; /** What hangs from the ceiling ends at least this high above the water. */ clear?: number }
 export interface Course { at: readonly [x: number, z: number]; side: readonly [x: number, z: number]; half: number; high: number; along: number }
 
 const STEP = 1.3, FOOT = -1.8
@@ -39,7 +39,7 @@ export const boredBy = (tunnels: readonly Tunnel[]) => {
 
 /** Walls and ceiling, seen from inside, with everything that hangs from them. */
 export function tunnelRock(tunnel: Tunnel): BufferGeometry {
-  const { courses } = coursesOf(tunnel), { seed } = tunnel, ACROSS = 26, positions: number[] = [], index: number[] = []
+  const { courses } = coursesOf(tunnel), { seed, clear = 2.9 } = tunnel, ACROSS = 26, positions: number[] = [], index: number[] = []
   for (const { at: [x, z], side: [sx, sz], half, high } of courses) for (let j = 0; j <= ACROSS; j++) {
     const angle = (j / ACROSS) * Math.PI, c = Math.cos(angle), s = Math.sin(angle), aside = half * Math.sign(c) * Math.abs(c) ** 0.55, px = x + sx * aside, pz = z + sz * aside
     const rough = (noise2(px * 0.5 + s * 3 + seed, pz * 0.5 + s * 2) - 0.35) * 1.3 + (noise2(px * 1.6, pz * 1.6 + s * 6) - 0.5) * 0.5, out = Math.max(rough, -0.35)
@@ -54,7 +54,7 @@ export function tunnelRock(tunnel: Tunnel): BufferGeometry {
   // Whichever way round it was sewn: the ceiling has to look down.
   if (shell.getAttribute('normal').getY(Math.floor(courses.length / 2) * row + ACROSS / 2) > 0) { shell.setIndex(index.map((_, i) => index[i - (i % 3) + (2 - (i % 3))]!)); shell.computeVertexNormals() }
   const drips = courses.slice(2, -2).flatMap(({ at: [x, z], side: [sx, sz], half, high }, i) => range(3, (k) => {
-    const luck = i * 3 + k + seed * 40, aside = (chance(luck) * 2 - 1) * half * 0.85, roof = FOOT + (high - FOOT) * Math.max(1 - (Math.abs(aside) / half) ** 3.4, 0.05) ** 0.4, room = roof - (Math.abs(aside) < 1.9 ? 2.9 : 0.4), long = Math.min(0.3 + chance(luck + 200) ** 2 * 1.9, room)
+    const luck = i * 3 + k + seed * 40, aside = (chance(luck) * 2 - 1) * half * 0.85, roof = FOOT + (high - FOOT) * Math.max(1 - (Math.abs(aside) / half) ** 3.4, 0.05) ** 0.4, room = roof - (Math.abs(aside) < 1.9 ? clear : clear - 2.5), long = Math.min(0.3 + chance(luck + 200) ** 2 * 1.9, room)
     return long < 0.25 ? null : drip([x + sx * aside, roof + 0.55, z + sz * aside] as Vec3, 0.1 + long * (0.1 + 0.08 * chance(luck + 90)), -long - 0.55, luck)
   })).filter((stone) => stone !== null)
   return mergeGeometries([shell, ...drips])!
