@@ -28,6 +28,8 @@ export interface PlaceSettings {
   calm: number
   surf: number
   murk: number
+  /** How deep the wind has combed the dry sand of the dunes, 0 to 1. */
+  ripples?: number
   shallows: Vec3
   deep: Vec3
   haze: Vec3
@@ -39,7 +41,7 @@ export interface PlaceSettings {
 const vec = (values: readonly number[]) => `vec3(${values.map((value) => value.toFixed(5)).join(', ')})`
 
 /** Tells the shaders about the place. Has to run before the first picture; the pictures themselves follow with bakePlace(). */
-export function describePlace({ middle: [x, z], half, offShore, river, beach = false, painted = !beach, ceiling = 0, calm, surf, murk, shallows, deep, haze, underWater, swallows = beach ? undefined : [0.62, 0.2, 0.42] }: PlaceSettings) {
+export function describePlace({ middle: [x, z], half, offShore, river, beach = false, painted = !beach, ceiling = 0, calm, surf, murk, ripples = 0, shallows, deep, haze, underWater, swallows = beach ? undefined : [0.62, 0.2, 0.42] }: PlaceSettings) {
   setPlace({
     calm, offShore, swallows, painted,
     look: /* glsl */ `
@@ -58,7 +60,7 @@ export function describePlace({ middle: [x, z], half, offShore, river, beach = f
   }
 `,
     shore: /* glsl */ `
-  const float SURF = ${surf.toFixed(3)}, MURK = ${murk.toFixed(3)};
+  const float SURF = ${surf.toFixed(3)}, MURK = ${murk.toFixed(3)}, RIPPLES = ${ripples.toFixed(3)};
   const vec3 SHALLOWS = ${vec(shallows)}, DEEP = ${vec(deep)};
   float offShore(vec2 p) { return placeMap(p).r; }
   float along(vec2 p) { return p.x + p.y * 0.6; }

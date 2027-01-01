@@ -27,7 +27,7 @@ setPlace({
 `,
   // offShore() is the same formula as in terrain.ts.
   shore: /* glsl */ `
-  const float SURF = 0.22, MURK = 0.34;
+  const float SURF = 0.22, MURK = 0.34, RIPPLES = 0.0;
   const vec3 SHALLOWS = vec3(0.026, 0.118, 0.096), DEEP = vec3(0.013, 0.070, 0.062);
   float offShore(vec2 p) {
     float a = distance(p, vec2(${ISLE.x.toFixed(1)}, ${ISLE.z.toFixed(1)})) - ${ISLE.radius.toFixed(1)}, b = ${COVE.radius.toFixed(1)} - distance(p, vec2(${COVE.x.toFixed(1)}, ${COVE.z.toFixed(1)})), share = clamp(0.5 + (a - b) / 12.0, 0.0, 1.0);

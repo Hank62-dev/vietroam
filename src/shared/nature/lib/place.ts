@@ -8,7 +8,7 @@ export interface Place {
   offShore(x: number, z: number): number
   /** GLSL with HAZE, UNDER_WATER, lampLight(), and indoorsAt(), which is 1 where no daylight comes. */
   look: string
-  /** GLSL with SURF, SHALLOWS, DEEP, MURK, offShore(), along(), riverInside(), onBeachSide() and wildAt(). */
+  /** GLSL with SURF, SHALLOWS, DEEP, MURK, RIPPLES, offShore(), along(), riverInside(), onBeachSide() and wildAt(). */
   shore: string
   /** Bare ground takes the colour of the mesh instead of that of beach sand. */
   painted?: boolean

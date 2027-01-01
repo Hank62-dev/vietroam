@@ -274,6 +274,13 @@ export function createLandMaterial() {
           color = ground(at, 2.1, SAND) / SAND_MEAN * (PAINTED ? diffuseColor.rgb * 1.5 : vec3(0.60, 0.485, 0.335)) * (0.82 + 0.4 * soft_);
           bump = bumps(at, 2.1, SAND) * vec3(0.9, 0.9, 1.0);
           bump.xy += (1.0 - smoothstep(0.05, 0.25, pixel)) * 0.3 * vec2(specks(at * 2.6 + 3.0) - 0.5, specks(at * 2.6 + 31.0) - 0.5);
+          if (RIPPLES > 0.0) {
+            // Combed by the wind: fine ripples close by, broad ones farther off
+            float high = RIPPLES * smoothstep(2.9, 5.0, vAir.y), bend = 2.2 * patches(at * 0.21) + 0.5 * specks(at * 0.5), crest = dot(at, vec2(0.38, 0.92)) + bend;
+            float small = high * (1.0 - smoothstep(0.03, 0.11, pixel)) * (0.45 + 0.55 * soft_), broad = high * (1.0 - smoothstep(0.2, 0.7, pixel));
+            bump.xy += vec2(0.38, 0.92) * (0.55 * small * cos(crest * 27.0) + 0.1 * broad * cos(crest * 4.1 + 2.0 * soft_));
+            color *= 1.0 - 0.13 * small * (0.5 + 0.5 * sin(crest * 27.0)) - 0.05 * broad * sin(crest * 4.1 + 2.0 * soft_);
+          }
         }
         if (PAINTED && steep > 0.0) {
           // Bare walls of limestone, with the dark traces of rain

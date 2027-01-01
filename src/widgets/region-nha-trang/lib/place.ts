@@ -28,7 +28,7 @@ setPlace({
 `,
   // shoreZ() and riverInside() are the same lines as in terrain.ts.
   shore: /* glsl */ `
-  const float SURF = 1.0, MURK = 0.10;
+  const float SURF = 1.0, MURK = 0.10, RIPPLES = 0.0;
   const vec3 SHALLOWS = vec3(0.010, 0.105, 0.112), DEEP = vec3(0.003, 0.034, 0.058);
   float shoreZ(float x) { return 5.0 * sin(x * 0.021) + 2.5 * sin(x * 0.057 + 1.3); }
   float offShore(vec2 p) { return shoreZ(p.x) - p.y; }
