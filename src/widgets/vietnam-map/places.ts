@@ -17,6 +17,7 @@ export const ABOUT: Record<string, string> = {
   'da-lat': t('Rừng thông thở sương, hồ Xuân Hương lặng gương, nhà ga cũ đợi tàu.'),
   'mui-ne': t('Đồi cát đổi dáng theo gió, suối cạn lội chân trần giữa vách đỏ trắng, vịnh nhỏ đậu kín thuyền.'),
   'ho-chi-minh': t('Chợ Bến Thành, Bưu điện Trung tâm, và những con hẻm thức cùng trăng.'),
+  'tra-su': t('Xuồng rẽ bèo đi giữa rừng tràm ngập nước, thốt nốt đứng lẻ trên đồng, khung cửi gõ nhịp dưới nhà sàn.'),
   'cai-rang': t('Chợ trôi trên sông, ghe thương thứ gì thì treo thứ ấy lên cây bẹo.'),
   'phu-quoc': t('Đảo lớn nhất Việt Nam, bãi cát dài đón mặt trời lặn, làng chài thắp sao trên biển.'),
 }
@@ -38,6 +39,7 @@ export const NOTES: Record<string, string> = {
   'da-lat': t('Thông reo suốt đêm như ai đọc thư tình. Sáng ra giấy ẩm, màu tự loang thành sương.'),
   'mui-ne': t('Đi bộ dọc biển, dép quàng qua cổ. Cát vô đầy túi, đầy giày, đầy cả mấy câu muốn nói.'),
   'ho-chi-minh': t('Vẽ được nửa cái chợ thì người đông quá, đành chừa trắng nửa kia, để dành cho lần thương sau.'),
+  'tra-su': t('Xanh tới đâu, tôi hỏi. Xanh tới hết con mắt, người ta nói. Tôi tin, và chép lại.'),
   'cai-rang': t('Chưa đi. Ghi lại để nhớ: phải tới trước mặt trời, lúc sông còn ngái ngủ.'),
   'phu-quoc': t('Chưa đi. Trang này để trống, như một bờ cát chưa ai đặt chân, cho người tới sau.'),
 }

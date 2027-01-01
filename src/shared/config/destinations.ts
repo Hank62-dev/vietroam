@@ -17,6 +17,7 @@ export const DESTINATIONS: Destination[] = [
   { id: 'da-lat', name: 'Đà Lạt', province: 'Lâm Đồng', at: [108.44, 11.94], open: true },
   { id: 'mui-ne', name: 'Mũi Né', province: 'Lâm Đồng', at: [108.29, 10.94], open: true },
   { id: 'ho-chi-minh', name: 'TP. Hồ Chí Minh', province: 'TP. Hồ Chí Minh', at: [106.7, 10.78], open: true },
+  { id: 'tra-su', name: 'Trà Sư', province: 'An Giang', at: [105.06, 10.58], open: true },
   { id: 'cai-rang', name: 'Cái Răng', province: 'Cần Thơ', at: [105.75, 10], open: true },
   { id: 'phu-quoc', name: 'Phú Quốc', province: 'An Giang', at: [104, 10.2], open: true },
 ]

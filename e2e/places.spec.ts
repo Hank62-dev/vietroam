@@ -11,6 +11,7 @@ const PLACES = [
   { id: 'hue', guide: 'Mệ Hường', order: 'Gọi một tô bún bò', dish: 'Bún bò Huế' },
   { id: 'da-nang', guide: 'Bác Thạch', order: 'Gọi một tô mì Quảng', dish: 'Mì Quảng' },
   { id: 'hoi-an', guide: 'Cô Liễu', order: 'Gọi một tô cao lầu', dish: 'Cao lầu' },
+  { id: 'tra-su', guide: 'Bác Ba Tràm', order: 'Gọi một tô bún cá', dish: 'Bún cá Châu Đốc' },
   { id: 'mui-ne', guide: 'Ông Năm Gió', order: 'Gọi một dĩa gỏi cá mai', dish: 'Gỏi cá mai' },
   { id: 'ban-gioc', guide: 'Ké Thàng', order: 'Mua hạt dẻ rang', dish: 'Hạt dẻ Trùng Khánh' },
   { id: 'pleiku', guide: 'Già Siu Bônh', order: 'Mua khoai lang nướng', dish: 'Khoai lang nướng' },

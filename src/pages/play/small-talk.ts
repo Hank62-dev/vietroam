@@ -56,6 +56,11 @@ const TOPICS: Record<string, [ask: string, answer: string][]> = {
     [WORK, t('Đan một cái áo len mất cả tuần, đan luôn mấy buổi chiều vô trong đó. Nên người bán len ai cũng thương mấy hôm trở gió.')],
     [MIND, t('Hoa ngoài đường là để ngắm, đừng hái. Thương thì để nó đứng đó mà nở.')],
   ],
+  'tra-su': [
+    [WHEN, t('Đầu chiều, lúc mưa vừa tạnh. Rừng tràm xả mùi lá ra, hít một hơi là sạch luôn mấy chuyện cũ.')],
+    [WORK, t('Giữ rừng là giữ cái im. Mà im giỏi lắm mới nghe được tiếng bèo nó lớn.')],
+    [CHILD, t('Mùa nước lên, bọn tui chèo xuồng đi học. Trễ giờ thì nói tại bèo níu, thầy cũng tin.')],
+  ],
   'mui-ne': [
     [WHEN, t('Mặt trời mới ló, cát còn mát, gió chưa kịp xóa nếp đêm qua. Đứng trên đồi giờ đó, tự nhiên muốn tha thứ cho hết thảy.')],
     [WORK, t('Đi lưới rùng là phải đi lùi. Chân lùi mà lòng tiến, cứ từng bước, từng bước, kéo được cả buổi sáng vô bờ.')],
