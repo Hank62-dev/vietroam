@@ -99,10 +99,19 @@ export const PARCELS: readonly Parcel[] = [
     ],
   },
   {
-    from: 'ha-giang', to: 'ho-chi-minh', thing: t('Tấm vải lanh'),
-    give: [them(t('Có tấm vải lanh vợ chú dệt, chú gửi cô Sáu Vải trong Sài Gòn. Vải núi xuống phố lần đầu, nhờ cháu dắt đi hộ.'))],
+    from: 'ha-giang', to: 'ban-gioc', thing: t('Bi đông rượu ngô'),
+    give: [them(t('Sang Bản Giốc, cháu đưa ké Thàng bi đông rượu ngô này hộ chú. Người chống bè đứng trong sương cả ngày, phải có chút lửa trong ngực.'))],
     thanks: [
-      them(t('Vải lanh thiệt nè! Cả đời bán vải, giờ mới có tấm vải đi từ trên núi xuống tìm mình.')),
+      them(t('Rượu ngô cao nguyên đá! Mở nắp ra đã nghe gió đèo. Ké nhấp một ngụm, còn lại để dành hôm lạnh.')),
+      them(t('Bây giờ ké mới dám kể. Giữa thác, ông ấy hỏi: nước chỗ này trắng hay xanh? Ké bảo trên thì trắng, dưới thì xanh như lá chuối non. Ông ấy nhắm mắt lại, cười: vậy là tôi nghe đúng.')),
+      them(t('Mảnh giấy này ông ấy nhét trong ống tre ở đầu bè. Ké thay bè ba lần rồi, ống tre thì vẫn giữ.')),
+    ],
+  },
+  {
+    from: 'ban-gioc', to: 'ho-chi-minh', thing: t('Con dao Phúc Sen'),
+    give: [them(t('Ké gửi cô Sáu Vải trong Sài Gòn con dao Phúc Sen. Dao núi cắt vải phố, ngọt như cắt một dải mây. Đường xa, cháu gói cho kỹ.'))],
+    thanks: [
+      them(t('Dao rèn tay thiệt nè, nặng mà êm! Cả đời cắt vải, giờ mới có con dao đi từ trên núi xuống tìm mình.')),
       them(t('Hồi đó ổng ngoắc tui lại, hỏi cây vải con ôm màu gì. Tui nói hồng cánh sen. Ổng hỏi tới: cánh sen hồi sáng hay cánh sen hồi chiều? Tui bán vải tới giờ chưa ai hỏi kỹ vậy.')),
       them(t('Rồi ổng cho tui mảnh giấy này. Tui gói trong miếng vải hồng, đúng cây vải hôm đó.')),
     ],
@@ -149,7 +158,7 @@ export const PARCELS: readonly Parcel[] = [
 /** Grandfather's letter, one piece for every parcel. Read in this order, whoever the pieces came from. */
 export const LETTER: readonly string[] = [
   t('Gởi đứa nào đang cầm cuốn sổ này.'),
-  t('Lá thư này ông xé làm mười lăm mảnh, gởi mười lăm người ông nhớ. Con đi cho hết rồi hãy biết.'),
+  t('Lá thư này ông xé ra nhiều mảnh, mỗi người ông nhớ thì giữ một mảnh. Con đi cho hết rồi hãy biết.'),
   t('Đi chậm thôi. Ai mời nước thì ngồi xuống, ai kể chuyện thì nghe cho tới khúc cuối.'),
   t('Hồi đó ai cũng hỏi sao ông không tô màu. Ông cười, nói để dành.'),
   t('Nói cho vui vậy thôi. Thiệt ra ông giấu một chuyện, giấu cả bà nội con.'),
@@ -159,6 +168,7 @@ export const LETTER: readonly string[] = [
   t('Biết là không níu được, ông rửa cọ, cất đi, rồi chuốt một cây bút chì.'),
   t('Rồi ông đi. Đi cho kịp, để coi hết những gì còn coi được.'),
   t('Tới đâu ông cũng kiếm một người mà hỏi: chỗ này màu gì? Người ta tả, ông nhắm mắt lại, thấy hết.'),
+  t('Có bữa ông ngồi bè giữa thác, nghe nước mà đoán: chỗ nào ồn là trắng, chỗ nào im là xanh. Đoán trúng, ông mừng như con nít.'),
   t('Cho nên con đừng tội nghiệp ông. Con mắt thì thiếu, chớ trong lòng chưa bữa nào thiếu màu.'),
   t('Chỉ tiếc mấy trang giấy. Ông không dám tô, sợ tô sai màu áo người ta.'),
   t('Nên ông chừa lại cho con. Không phải việc ông bỏ dở đâu, là phần của con đó.'),

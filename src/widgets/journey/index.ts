@@ -7,6 +7,7 @@ export const PLACES = {
   'ha-noi': async () => (await import('./ha-noi')).region,
   'ho-chi-minh': async () => (await import('./ho-chi-minh')).region,
   'da-lat': async () => (await import('./da-lat')).region,
+  'ban-gioc': async () => (await import('./ban-gioc')).region,
   pleiku: async () => (await import('./pleiku')).region,
   'buon-ma-thuot': async () => (await import('./buon-ma-thuot')).region,
   'hoi-an': async () => (await import('./hoi-an')).region,

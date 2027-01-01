@@ -56,6 +56,11 @@ const TOPICS: Record<string, [ask: string, answer: string][]> = {
     [WORK, t('Đan một cái áo len mất cả tuần, đan luôn mấy buổi chiều vô trong đó. Nên người bán len ai cũng thương mấy hôm trở gió.')],
     [MIND, t('Hoa ngoài đường là để ngắm, đừng hái. Thương thì để nó đứng đó mà nở.')],
   ],
+  'ban-gioc': [
+    [WHEN, t('Tháng chín, tháng mười. Nước xanh lại sau mùa lũ, lúa chín vàng tới tận chân thác. Còn trong ngày thì lúc sương chưa kịp mặc áo.')],
+    [CHILD, t('Thả ống tre xuống suối, chạy theo xem ống nhà ai tới trước. Cái nào trôi mất thì bảo là nó đi chơi biển.')],
+    [MIND, t('Đá dưới thác trơn lắm, cháu đừng ham. Nước nó hát hay, nhưng nó không biết bế người.')],
+  ],
   pleiku: [
     [WHEN, t('Tháng mười một, lúc hoa quỳ tràn lên núi. Mà sáng nào có sương thì sáng đó cũng là mùa đẹp nhất.')],
     [WORK, t('Lưng thì mỏi, nhưng ngẩng lên thấy hàng thông, cúi xuống thấy búp non. Mỏi vậy cũng đáng một đời.')],

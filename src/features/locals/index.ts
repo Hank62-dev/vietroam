@@ -1,7 +1,7 @@
 export { Chairs } from './Chairs'
 export { daily, flyers, NOON } from './day'
 export { Flying } from './Flying'
-export { AO_DAI, BA_BA, EDE, HMONG, inDress, isKept, someone, takenHours, type Stander } from './folk'
+export { AO_DAI, BA_BA, EDE, HMONG, inDress, isKept, someone, takenHours, TAY, type Stander } from './folk'
 export { Meals } from './Meals'
 export { createPresence } from './presence'
 export { Standing } from './Standing'

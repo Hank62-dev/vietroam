@@ -3,6 +3,7 @@ import { t } from '@/shared/i18n'
 /** What waits at each place, in one sentence. */
 export const ABOUT: Record<string, string> = {
   'ha-giang': t('Con đèo treo mình trên cao nguyên đá, nhìn thẳng xuống dòng Nho Quế xanh như ngọc.'),
+  'ban-gioc': t('Thác buông ba bậc xuống đồng lúa chín, làng đá giữ lửa, hang Ngườm Ngao giấu tiếng hổ gầm.'),
   'sa-pa': t('Những bậc ruộng viết từng dòng thơ lên sườn núi, dưới chân Hoàng Liên Sơn.'),
   'ha-noi': t('Hồ Gươm phủ sương, ba mươi sáu phố, và Khuê Văn Các soi bóng ở Văn Miếu.'),
   'ha-long': t('Ngàn đảo đá nhô lên từ giấc ngủ của biển, buồm nâu lướt ở giữa.'),
@@ -22,6 +23,7 @@ export const ABOUT: Record<string, string> = {
 /** What grandfather wrote down there, or why the page stayed empty. All of it is fiction. */
 export const NOTES: Record<string, string> = {
   'ha-giang': t('Đường vòng quanh lưng núi, nhìn xuống chỉ thấy một sợi nước xanh. Đứng đó mới biết mình nhỏ như một dấu chấm trong bài thơ dài.'),
+  'ban-gioc': t('Theo đoàn ngựa thồ ba ngày. Nghe thác trước khi thấy thác, như nghe tiếng người thương sau cánh cửa.'),
   'sa-pa': t('Sương tan trong chừng một ấm trà. Ruộng hiện ra từng nấc, như có người đang vẽ bằng ánh sáng.'),
   'ha-noi': t('Đi một vòng hồ lúc phố chưa ai dậy. Rêu trên tường biết nhiều chuyện tình hơn tôi.'),
   'ha-long': t('Đếm đảo tới ba mươi thì thuyền rẽ, lại phải đếm từ đầu. Biển không muốn ai đếm hết mình.'),

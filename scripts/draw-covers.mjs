@@ -8,7 +8,7 @@ import { chromium } from '@playwright/test'
 /** The sketch of each place that looks best across a whole screen, and whose pencil and colours show the same things. */
 const PAGE = {
   'nha-trang': 'vinh-buoi-som', 'ha-long': 'vinh-tu-tren-cao', 'trang-an': 'dam-nuoc-som', 'ha-noi': 'thap-giua-ho', 'ha-giang': 'duong-lung-nui', 'sa-pa': 'nha-tho-tren-doc', hue: 'cong-sau-mua', 'da-nang': 'nui-dung-gan-bien',
-  'hoi-an': 'pho-den-dau', pleiku: 'nha-rong-va-nui-vang', 'buon-ma-thuot': 'thac-khoi', 'da-lat': 'san-ga-vang', 'ho-chi-minh': 'mai-nha-rong', 'cai-rang': 'cho-tren-ngon-sao', 'phu-quoc': 'mat-troi-lan-xuong-bien',
+  'ban-gioc': 'nuoc-xuong-ba-bac', 'hoi-an': 'pho-den-dau', pleiku: 'nha-rong-va-nui-vang', 'buon-ma-thuot': 'thac-khoi', 'da-lat': 'san-ga-vang', 'ho-chi-minh': 'mai-nha-rong', 'cai-rang': 'cho-tren-ngon-sao', 'phu-quoc': 'mat-troi-lan-xuong-bien',
 }
 const WIDTH = 1440, HEIGHT = 810, OUT = new URL('../public/covers/', import.meta.url), wanted = process.argv.slice(2).filter((id) => !id.includes('=')), pick = Object.fromEntries(process.argv.slice(2).filter((id) => id.includes('=')).map((id) => id.split('=')))
 

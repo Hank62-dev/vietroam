@@ -23,7 +23,7 @@ export function LetterPages({ fresh }: { fresh: boolean }) {
   return (
     <div className="notebook-spread flex-1">
       <article aria-label={t('Lá thư của ông')} className="flex flex-col gap-3">
-        <h3 className="font-hand text-2xl/[1.8]">{t('Lá thư xé làm mười lăm')}</h3>
+        <h3 className="font-hand text-2xl/[1.8]">{t('Lá thư xé ra nhiều mảnh')}</h3>
         {found === 0 && <p className="notebook-line">{t('Trang này chưa có chữ nào. Ở mỗi nơi, khi ba bức họa đã đủ màu, người giữ con dấu sẽ nhờ bạn mang một món quà tới nơi khác. Trao tận tay, họ sẽ gởi lại một mảnh thư của ông.')}</p>}
         <div className="notebook-ruled">
           {LETTER.slice(0, found).map((line, i) => <p key={line} ref={i === found - 1 ? newest : undefined} className={fresh && i === found - 1 ? 'animate-rise text-seal' : undefined}>{line}</p>)}

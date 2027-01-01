@@ -32,6 +32,8 @@ export const AO_DAI: Dress = { woman: 'local-ao-dai', shirts: ['#6a3f86', '#e9e4
 export const BA_BA: Dress = { woman: 'local-ba-ba', man: 'local-ba-ba-man', shirts: ['#7a4a6a', '#3f6f7a', '#8a5a3a', '#4a4550', '#a8606a', '#5a6f4a'], trousers: ['#23252c'], share: 0.6 }
 export const HMONG: Dress = { woman: 'local-hmong', man: 'local-hmong-man', shirts: ['#1f2a4a', '#1b2238', '#26335a'], trousers: ['#1b2030'], share: 0.4 }
 export const EDE: Dress = { woman: 'local-ede', shirts: ['#17181d', '#1b1c26'], trousers: ['#17181d'], share: 1 }
+/** Indigo without any pattern: a long tunic for her, a short jacket for him. */
+export const TAY: Dress = { woman: 'local-ao-dai', man: 'local-ba-ba-man', shirts: ['#1d2946', '#202c4e', '#18223c'], trousers: ['#171b28'], share: 1 }
 /** The same people, some of them in the clothes of the region. Whoever takes pictures of the mountains is a visitor. */
 export const inDress = (standers: readonly Stander[], dress: Dress, visitors = true): Stander[] => standers.map((who, i) => {
   const { look } = who, body = isWoman(look.body) ? dress.woman : dress.man
