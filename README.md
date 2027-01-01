@@ -8,7 +8,7 @@ Game khám phá Việt Nam 3D, chơi ngay trên trình duyệt, không cần t�
 
 ## Trong game có gì
 
-- **Mười lăm điểm đến:** Nha Trang, Hạ Long, Tràng An, Hà Nội, Mã Pí Lèng, Sa Pa, Huế, Đà Nẵng, Hội An, Pleiku, Buôn Ma Thuột, Đà Lạt, TP.HCM, Cái Răng và Phú Quốc.
+- **Mười tám điểm đến:** Nha Trang, Hạ Long, Tràng An, Hà Nội, Mã Pí Lèng, Bản Giốc, Sa Pa, Huế, Đà Nẵng, Hội An, Pleiku, Buôn Ma Thuột, Đà Lạt, Mũi Né, TP.HCM, Trà Sư, Cái Răng và Phú Quốc.
 - **Một câu chuyện:** An dọn gác, tìm thấy cuốn sổ của ông nội, rồi đi tìm từng góc ông từng ngồi vẽ. Đứng đúng chỗ, chụp đúng góc và đúng giờ thì nét chì lên màu.
 - **Việc để làm:** câu cá, cấy lúa, hái cà phê, treo đèn lồng, chèo thúng, đi xe máy, bay dù lượn từ miệng núi lửa xuống hồ, ngồi ăn, nằm võng, hỏi chuyện người địa phương.
 - **Bản đồ từng nơi và chỉ đường** tới chỗ cần đến.

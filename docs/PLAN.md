@@ -198,6 +198,9 @@ Tư liệu cho Hà Nội (trong game Văn Miếu đặt sát hồ, ngoài đời
 - [x] TP.HCM: chợ Bến Thành đi vào được với các sạp hàng, bưu điện có sảnh mái vòm, nhà thờ, trụ sở Ủy ban nhìn xuống phố đi bộ, hẻm có cà phê vợt, cơm tấm, hủ tiếu gõ, buýt sông từ Bạch Đằng qua Nhà Rồng, Cầu Mống, xe chạy khắp phố. Tranh của ông chỉ có nửa cái chợ, nửa kia để trắng.
 - [x] Cái Răng: bến Ninh Kiều và nhà lồng chợ, chợ nổi giữa sông với ghe hàng treo cây bẹo, bè nổi ăn hủ tiếu, lò tráng bánh có sân phơi, vườn chôm chôm qua cầu khỉ, nhà cổ Bình Thủy bước lên hiên được, cầu lớn bắc qua sông, sương sớm. Ông chưa tới, vẽ theo lời kể của ông lái ghe; người dẫn đường là con gái ông lái
 - [x] Phú Quốc: dải đảo có biển ở cả hai phía, mặt trời mọc ở làng chài Hàm Ninh và lặn cạnh Dinh Cậu; nhà thùng nước mắm đi vào được, vườn tiêu, cầu gỗ dài ra nhà bè, cầu cảng với ghe câu mực, đêm có hàng đèn ngoài khơi. Ba trang sổ để trắng, không có nét chì để dò theo: người trên đảo chỉ chỗ đứng
+- [x] Bản Giốc (Cao Bằng): thác ba bậc trên sông Quây Sơn, động Ngườm Ngao có nhũ đá vào xem được, làng đá Khuổi Ky, lò rèn Phúc Sen, cọn nước, rừng dẻ; ba tranh, ba món, ba việc
+- [x] Mũi Né (Lâm Đồng): đồi cát có gợn theo gió, trượt ván từ đỉnh xuống, suối lội chân trần giữa hai vách đất đỏ, vịnh kín thuyền thúng, tháp Pô Sah Inư, vườn thanh long chong đèn đêm; ba tranh, ba món, ba việc
+- [x] Trà Sư (An Giang): rừng tràm ngập nước, thảm bèo rẽ ra sau mũi xuồng rồi chừng mười bảy giây sau khép lại, cầu tre, tháp vọng rừng leo tới đỉnh, lò đường giữa đồng thốt nốt, làng Chăm với khung cửi dưới nhà sàn; ba tranh, ba món, ba việc
 
 Tư liệu cho Mã Pí Lèng (vực trong game chỉ cao 64 m để đi bộ xuống được, bảng giới thiệu có nói):
 
@@ -295,6 +298,40 @@ Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùn
 - Hàm Ninh: [Đại Đoàn Kết](https://daidoanket.vn/lang-chai-co-ham-ninh-10054589.html). Câu mực đêm: [Việt Nam News](https://vietnamnews.vn/life-style/1728611/24-hours-as-a-fisherman-in-phu-quoc-beneath-the-stars-and-waves.html).
 - Bún quậy: [VnExpress](https://vnexpress.net/bun-quay-phu-quoc-4066543.html). Gỏi cá trích: [VnExpress](https://vnexpress.net/goi-ca-trich-phu-quoc-2823685.html).
 
+Tư liệu cho Bản Giốc (thác, động, làng đá và lò rèn được kéo lại gần nhau hơn ngoài đời):
+
+- Thác Bản Giốc: [Nhân Dân](https://nhandan.vn/thac-ban-gioc-ngay-nang-dep-post708762.html), [Nhân Dân](https://nhandan.vn/canh-tien-ban-gioc-post311544.html), [VOV](https://vov.vn/du-lich/toan-canh-thac-ban-gioc-hung-vy-noi-bien-cuong-677017.vov), [VnExpress](https://vnexpress.net/kham-pha-thac-nuoc-dep-nhat-viet-nam-2858497.html).
+- Động Ngườm Ngao: [VTC News](https://vtcnews.vn/chiem-nguong-thien-nhien-ky-thu-tai-dong-nguom-ngao-cao-bang-ar891758.html), [PLO](https://plo.vn/ngo-ngang-truoc-ve-dep-ky-bi-cua-dong-nguom-ngao-post739164.html), [Pháp luật Việt Nam](https://baophapluat.vn/ky-bi-nhung-hang-dong-bong-lai-tien-canh-noi-bien-cuong-post221490.html).
+- Làng đá Khuổi Ky: [VnExpress](https://vnexpress.net/lang-da-co-o-cao-bang-4336257.html), [Nông nghiệp và Môi trường](https://nongnghiepmoitruong.vn/lang-da-khuoi-ky-hon-400-nam-tuoi-cua-nguoi-tay-i351970.html), [Đại Đoàn Kết](https://daidoanket.vn/lang-da-khuoi-ky-ban-lang-binh-yen-vung-bien-gioi-10263037.html), [Nhân Dân](https://nhandan.vn/tham-lang-da-mien-bien-vien-post374992.html).
+- Lò rèn Phúc Sen: [VOV](https://vov.vn/du-lich/lang-ren-quanh-nam-do-lua-o-pac-rang-cao-bang-828963.vov), [Pháp luật Việt Nam](https://baophapluat.vn/tham-lang-dao-bua-nguoi-nung-an-post159272.html), [Tạp chí Công Thương](https://tapchicongthuong.vn/magazine/emagazine--dao-phuc-sen--giu-lua-nghe-ren-cua-nguoi-nung-an-547596.htm).
+- Cọn nước bên suối: [Báo Lào Cai](https://baolaocai.vn/ve-dep-con-nuoc-trong-vung-cvdc-toan-cau-unesco-non-nuoc-cao-bang-post906148.html), [Báo Mới](https://baomoi.com/con-nuoc-dac-trung-van-hoa-vung-cao-c48108785.epi).
+- Rừng dẻ Trùng Khánh: [MIA](https://mia.vn/cam-nang-du-lich/dac-san-hat-de-trung-khanh-cao-bang-16644), [VietNamNet](https://vietnamnet.vn/top-5-dac-san-cao-bang-ngon-tu-tuyet-mua-lam-qua-bieu-khach-2082628.html).
+- Vịt quay bảy vị: [VietNamNet](https://vietnamnet.vn/top-5-dac-san-cao-bang-ngon-tu-tuyet-mua-lam-qua-bieu-khach-2082628.html), [VnExpress](https://vnexpress.net/mon-ngon-cao-bang-2342689.html).
+- Bánh cuốn nước xương: [VietNamNet](https://vietnamnet.vn/top-5-dac-san-cao-bang-ngon-tu-tuyet-mua-lam-qua-bieu-khach-2082628.html), [VnExpress](https://vnexpress.net/mon-ngon-cao-bang-2342689.html).
+- Hạt dẻ Trùng Khánh: [MIA](https://mia.vn/cam-nang-du-lich/dac-san-hat-de-trung-khanh-cao-bang-16644), [VnExpress](https://vnexpress.net/mon-ngon-cao-bang-2342689.html).
+
+Tư liệu cho Mũi Né (đồi cát, suối, làng chài, tháp Chăm và vườn thanh long được kéo lại gần nhau; chuyện đếm màu cát chỉ là lời kể trong game):
+
+- Đồi Cát Bay: [VnExpress](https://vnexpress.net/cam-nang-du-lich-mui-ne-3838646.html), [VinWonders](https://vinwonders.com/vi/bai-viet-du-lich/doi-cat-mui-ne/).
+- Suối Tiên: [VnExpress](https://vnexpress.net/cam-nang-du-lich-mui-ne-3838646.html), [VinWonders](https://vinwonders.com/vi/bai-viet-du-lich/du-lich-mui-ne/).
+- Làng chài Mũi Né: [VietnamPlus](https://www.vietnamplus.vn/theo-buoc-chan-giat-lui-kham-pha-nghe-keo-luoi-rung-cua-ngu-dan-bien-mui-ne-post1144644.vnp), [Báo Lâm Đồng](https://baolamdong.vn/nhip-song-binh-yen-o-lang-chai-mui-ne-443184.html), [VnExpress](https://vnexpress.net/mua-danh-ca-gan-bo-mui-ne-4308163.html).
+- Tháp Pô Sah Inư: [Pháp luật Việt Nam](https://baophapluat.vn/bi-an-toa-thap-co-tho-cong-chua-cham-pa-post226951.html), [Văn Hóa](https://baovanhoa.vn/van-hoa/ky-2-giu-hon-di-san-danh-thuc-gia-tri-du-lich-260291.html), [VnExpress](https://vnexpress.net/le-hoi-kate-cua-nguoi-cham-4527801.html).
+- Vườn thanh long: [VOH](https://voh.com.vn/lam-nong/xu-ly-thanh-long-ra-hoa-trai-vu-bang-den-255545.html), [VOV](https://vov.vn/kinh-te/giai-bai-toan-dien-cho-thanh-long-442517.vov).
+- Lẩu thả: [VnExpress](https://vnexpress.net/lau-tha-phan-thiet-4085148.html), [VnExpress](https://vnexpress.net/12-mon-ngon-tru-danh-dat-phan-thiet-3030208.html).
+- Gỏi cá mai: [VinWonders](https://vinwonders.com/vi/wonderpedia/news/mon-ngon-phan-thiet/), [VnExpress](https://vnexpress.net/12-mon-ngon-tru-danh-dat-phan-thiet-3030208.html).
+- Thanh long: [Nhân Dân](https://nhandan.vn/thuan-hoa-nang-gio-lam-giau-tu-thanh-long-post947831.html).
+
+Tư liệu cho Trà Sư (làng Châu Phong ngoài đời ở bên kia sông Hậu, gần Châu Đốc; bảng giới thiệu có nói rõ):
+
+- Rừng tràm Trà Sư: [Vietnam Discovery](https://vietnamdiscovery.com/vi/attractions/tra-su-cajuput-forest/), [VnExpress](https://vnexpress.net/kham-pha-an-giang-cuoi-mua-nuoc-noi-3505402.html).
+- Cầu tre trong rừng: [VinWonders](https://vinwonders.com/?p=245393), [Pháp luật Việt Nam](https://baophapluat.vn/mot-ngay-lam-lu-khach-o-rung-tram-tra-su.html).
+- Tháp vọng rừng: [VietNamNet](https://vietnamnet.vn/rung-tram-tra-su-mua-doc-nhat-trong-nam-gio-may-la-co-anh-dep-me-2204063.html), [VOH](https://voh.com.vn/du-lich/rung-tram-tra-su-thien-nhien-uu-dai-dang-de-dat-chan-kham-pha-471691.html).
+- Đồng thốt nốt Bảy Núi: [Văn Hóa](https://baovanhoa.vn/gin-giu-vi-ngot-hon-que-141338.html), [Nhân Dân](https://nhandan.vn/cheo-leo-nghe-treo-thot-not-post759991.html), [Lao Động](https://news.laodong.vn/kinh-doanh/muu-sinh-tren-ngon-thot-not-cao-chot-vot-de-lay-mat-o-mien-tay-1698678.ldo).
+- Làng Chăm Châu Phong: [VietnamPlus](https://www.vietnamplus.vn/lang-cham-chau-phong-diem-den-hap-dan-tren-hanh-lang-du-lich-song-mekong-post1142511.vnp), [Báo Mới](https://baomoi.com/nhip-kinh-cau-noi-lang-cham-ben-dong-song-hau-c55411727.epi), [Sài Gòn Giải Phóng](https://www.sggp.org.vn/sac-mau-chau-phong-300793.html).
+- Bún cá Châu Đốc: [VnExpress](https://vnexpress.net/dam-da-bun-ca-chau-doc-2749807.html), [VnExpress](https://vnexpress.net/mon-ngon-dac-trung-cua-dat-an-giang-3143359.html).
+- Canh chua cá linh bông điên điển: [VietnamPlus](https://www.vietnamplus.vn/khai-thac-loc-troi-bien-gia-tri-cua-mua-nuoc-noi-thanh-san-pham-du-lich-post1133088.vnp), [VnExpress](https://vnexpress.net/san-vat-mua-lu-mien-tay-2321871.html).
+- Bánh bò thốt nốt: [VinWonders](https://vinwonders.com/vi/wonderpedia/news/banh-bo-thot-not-an-giang/), [Việt Nam News](https://vietnamnews.vn/life-style/1605586/palm-sugar-honeycomb-cake-a-specialty-of-an-giang.html).
+
 ### M9. Giúp người, tô màu, và soát lại toàn bộ game
 
 **Điểm nhấn của game:** thế giới là một trang ký họa. Chỗ chưa tới chỉ có nét chì, và màu loang ra từ chính việc mình làm cho nơi đó: đi tới, nói chuyện, ăn một món, giúp một người, tìm ra góc vẽ. Người chơi luôn thấy phía trước còn chỗ chưa có màu, nên luôn có lý do đi tiếp.
@@ -303,7 +340,7 @@ Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùn
 
 - [x] Thế giới tô màu, phần trăm đã lên màu cho mỗi nơi
 - [x] Bản đồ Việt Nam cũng là nét chì: mỗi nơi, Hoàng Sa và Trường Sa lên màu theo những gì đã làm, có phần trăm cho cả nước
-- [x] 45 việc ở 15 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, gỡ ghẹ, đảo thùng nước mắm, câu mực, nướng bánh tráng, giao hàng, dắt dê, dọn bãi
+- [x] 54 việc ở 18 nơi, mỗi trang ký họa một việc: câu cá, cấy lúa, trồng cây, tưới hoa, hái cà phê, treo đèn lồng, phơi vải chàm, khâu nón, đánh chiêng, đục đá, quạt bếp, treo cây bẹo, tráng hủ tiếu, hái chôm chôm, gỡ ghẹ, đảo thùng nước mắm, câu mực, nướng bánh tráng, giao hàng, dắt dê, dọn bãi, quai búa, nhặt hạt dẻ, buộc cọn nước, kéo lưới rùng, chong đèn thanh long, gom ván, hái điên điển, thăm lợp, thắng đường thốt nốt
 - [x] Câu cá có bốn bước: quăng, chờ phao chìm, giật đúng lúc, thu dây mà không để đứt; việc gõ nhịp canh kim vào giữa
 - [x] Danh sách việc đang dở trên màn hình; cột sáng chỉ người cần gặp hoặc chỗ cần làm
 - [ ] Hoạt ảnh, hiệu ứng, độ thật, độ nét, tương tác ở mọi điểm đến; tìm chỗ yếu rồi sửa
@@ -312,7 +349,7 @@ Tư liệu cho Phú Quốc (hai bờ được kéo lại gần nhau, không dùn
 
 - [x] Mượt hơn: mặt đất vẽ sau cùng, lá xa thưa bớt, làm mềm cạnh ở nửa độ phân giải; máy yếu được nhớ một tuần. Cảnh nặng nhất từ khoảng 42 xuống 29 ms mỗi khung hình (Iris Xe, 1280×720, mức cao)
 - [x] Lý do đi tiếp: 15 món quà gửi từ nơi này sang nơi khác, mỗi lần trao được một dòng trong thư ông, cuối cùng là một lá thư hồi âm
-- [x] Trời và người theo giờ: chim ở cả 15 nơi, diều chiều ở Hạ Long, Nha Trang, Đà Nẵng, Huế, Phú Quốc; sáng sớm tập thể dục, trưa ngồi nghỉ, tối tụ lại trò chuyện; không ai hiện ra hay biến mất ngay trước mắt
+- [x] Trời và người theo giờ: chim ở cả 18 nơi, diều chiều ở Hạ Long, Nha Trang, Đà Nẵng, Huế, Phú Quốc; sáng sớm tập thể dục, trưa ngồi nghỉ, tối tụ lại trò chuyện; không ai hiện ra hay biến mất ngay trước mắt
 - [x] Lối xuống sông Nho Quế là đường đất có bờ và đá kè
 - [x] Điện thoại (giả lập Pixel 7, dọc và ngang): tràn màn hình khi bắt đầu, các thẻ nằm trọn trong màn hình, dòng nhắc không đè nhau, danh sách việc cuộn được
 - [ ] Đo và chơi thử trên điện thoại thật (iPhone không cho trang web tràn màn hình)
@@ -339,10 +376,10 @@ Lộ trình sau Nha Trang, theo đơn vị hành chính hiện nay:
 | Pack | Điểm đến (tỉnh/thành hiện nay) |
 | :-- | :-- |
 | 1. Miền Bắc | Hà Nội; Hạ Long (Quảng Ninh); Tràng An (Ninh Bình) |
-| 2. Vùng cao | Sa Pa (Lào Cai); Mã Pí Lèng (Tuyên Quang, trước là Hà Giang) |
-| 3. Miền Trung | Huế; Đà Nẵng; Hội An (Đà Nẵng, trước là Quảng Nam) |
+| 2. Vùng cao | Sa Pa (Lào Cai); Mã Pí Lèng (Tuyên Quang, trước là Hà Giang); Bản Giốc (Cao Bằng) |
+| 3. Miền Trung | Huế; Đà Nẵng; Hội An (Đà Nẵng, trước là Quảng Nam); Mũi Né (Lâm Đồng, trước là Bình Thuận) |
 | 4. Tây Nguyên | Đà Lạt (Lâm Đồng); Buôn Ma Thuột (Đắk Lắk); Pleiku (Gia Lai) |
-| 5. Miền Nam | TP. Hồ Chí Minh; Cái Răng (Cần Thơ); Phú Quốc (An Giang, trước là Kiên Giang) |
+| 5. Miền Nam | TP. Hồ Chí Minh; Cái Răng (Cần Thơ); Trà Sư (An Giang); Phú Quốc (An Giang, trước là Kiên Giang) |
 
 Pack 1 đang làm (M8). Các pack sau lên kế hoạch chi tiết khi tới lượt.
 
