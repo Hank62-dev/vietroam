@@ -47,6 +47,8 @@ export const playerView = {
   rowing: false,
   /** Hanging under a paraglider: which way it set off, how high above the ground it is, and how far it has flown. */
   gliding: null as { yaw: number; high: number; far: number } | null,
+  /** Sliding down a dune: which way it set off, metres per second, and how far it has gone. */
+  sledding: null as { yaw: number; speed: number; far: number } | null,
   deed: null as Deed | null,
   /** Carried in the arms while walking. */
   load: null as string | null,
@@ -59,7 +61,7 @@ export const playerView = {
 }
 
 /** What the interface needs to know about the player. Changes rarely. */
-export const usePlayerStore = create<{ present: boolean; rescued: boolean; riding: boolean; swimming: boolean; rowing: boolean; gliding: boolean; /** At the end of what one can walk to. */ edge: boolean }>(() => ({ present: false, rescued: false, riding: false, swimming: false, rowing: false, gliding: false, edge: false }))
+export const usePlayerStore = create<{ present: boolean; rescued: boolean; riding: boolean; swimming: boolean; rowing: boolean; gliding: boolean; sledding: boolean; /** At the end of what one can walk to. */ edge: boolean }>(() => ({ present: false, rescued: false, riding: false, swimming: false, rowing: false, gliding: false, sledding: false, edge: false }))
 
 /** The basket boat of the player: where it floats, or far below when it is not in use. */
 /** How far the hammock has swung out, around the line between its knots, `high` metres above the ground. */

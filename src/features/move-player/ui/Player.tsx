@@ -16,9 +16,11 @@ import { playEffect } from '@/shared/lib/sound'
 import { merge } from '@/shared/lib/mesh-kit'
 import type { Vec3 } from '@/shared/lib/world'
 import { BRAKES, SUNNY, wing } from '@/shared/nature/models/glider'
+import { BOARD, BOARDS, sled } from '@/shared/nature/models/sled'
 import { surfaceMaterial } from '@/shared/nature/shaders/surface'
 import { fly, startGlide, type Glide } from '../lib/glider'
 import { besideBike, rideBike, squeezePast, stepAside } from '../lib/rider'
+import { slide, startSlide, type Slide } from '../lib/sled'
 import { createSitting, type Pose, type Sitting } from '../lib/sitting'
 import { createWalker } from '../lib/walker'
 
@@ -75,6 +77,8 @@ interface State {
   rested: number
   /** The flight under the paraglider. */
   glide: Glide | null
+  /** The way down a dune. */
+  slide: Slide | null
   /** Way of the boat through the water. */
   drift: { x: number; z: number }
   /** How the body moved in the last frame, where it was, and what is left of the way from there: 1 down to 0. */
@@ -99,7 +103,7 @@ interface Props {
 
 export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   const canvas = useThree((state) => state.gl.domElement), short = useThree((state) => state.size.height < 500)
-  const game = useRef<State>(null), avatar = useRef<Group>(null), canopy = useRef<Group>(null), sail = useMemo(() => merge(wing(SUNNY)), []), motion = useRef<Motion>({ speed: 0, grounded: true })
+  const game = useRef<State>(null), avatar = useRef<Group>(null), canopy = useRef<Group>(null), sail = useMemo(() => merge(wing(SUNNY)), []), board = useRef<Group>(null), plastic = useMemo(() => merge(sled(BOARDS[0])), []), motion = useRef<Motion>({ speed: 0, grounded: true })
 
   useEffect(() => {
     controls.yaw = spawn.yaw
@@ -113,14 +117,14 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   }, [])
 
   useFrame(({ camera }, delta) => {
-    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false, turned: 0, sitting: null, eye: EYE, aside: 0, view: null, yaw: spawn.yaw, untouched: 0, prone: 0, slant: 0, stroke: 0, lift: 0, mounted: false, glide: null, lying: 0, rested: 0, drift: { x: 0, z: 0 }, way: '', body: { at: new Vector3(), turn: new Quaternion() }, change: { at: new Vector3(), turn: new Quaternion(), left: 0 }, zoom: 0 }
+    game.current ??= { walker: createWalker(world, spawn.position), reach: 5, cabinReach: 0, distance: 1, facing: spawn.yaw, smoothY: spawn.position[1], company: 0, aboard: false, turned: 0, sitting: null, eye: EYE, aside: 0, view: null, yaw: spawn.yaw, untouched: 0, prone: 0, slant: 0, stroke: 0, lift: 0, mounted: false, glide: null, slide: null, lying: 0, rested: 0, drift: { x: 0, z: 0 }, way: '', body: { at: new Vector3(), turn: new Quaternion() }, change: { at: new Vector3(), turn: new Quaternion(), left: 0 }, zoom: 0 }
     const state = game.current, { walker } = state, { mode } = useSession.getState()
 
     const travel = takeTravel()
     if (travel) {
       playerView.carrier = playerView.seat = null
       playerView.riding = playerView.rowing = false
-      playerView.deed = playerView.gliding = null
+      playerView.deed = playerView.gliding = playerView.sledding = null
       state.sitting = null
       walker.placeAt(travel.position)
       controls.yaw = state.facing = travel.yaw
@@ -187,7 +191,8 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       motion.current.act = speech.first && motion.current.beat < BOW_SECONDS ? 'bow' : speech.who === 'me' ? 'tell' : 'listen'
     }
     if (playerView.gliding && (riding || carrier || pose || rescued)) playerView.gliding = null
-    const { gliding } = playerView
+    if (playerView.sledding && (riding || carrier || pose || rescued)) playerView.sledding = null
+    const { gliding, sledding } = playerView
     motion.current.byHand = BY_HAND.has(playerView.seat?.mealId ?? '')
     const { deed } = playerView
     motion.current.holding = playerView.load && !riding && !carrier && !pose && !walker.swimming ? (playerView.load as Holding) : null
@@ -235,8 +240,24 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
           if (end === 'land') walker.placeAt([...walker.feet])
           else playEffect('step-water')
         }
+      } else if (sledding) {
+        // Squats on the board and holds on to its string.
+        const run = (state.slide ??= startSlide(walker.feet, sledding.yaw)), end = slide(world, run, { steer: move.x, push: move.y }, gameClock.delta)
+        sledding.speed = run.speed
+        sledding.far = run.far
+        motion.current.act = 'crouch'
+        motion.current.holding = null
+        HANDS.left.set(-0.05, 0.58, -0.33)
+        HANDS.right.set(0.05, 0.58, -0.33)
+        motion.current.hands = HANDS
+        state.facing = run.yaw
+        if (end) {
+          playerView.sledding = null
+          walker.placeAt([...walker.feet])
+          if (end === 'water') playEffect('step-water')
+        }
       } else if (!rescued && !carrier && !pose) {
-        state.glide = null
+        state.glide = state.slide = null
         if (playerView.rowing) {
           // The boat goes where its nose points, comes round slowly, runs with every stroke and glides on after the last one.
           const wish = Math.hypot(x, z), nose = { x: -Math.sin(state.facing), z: -Math.cos(state.facing) }, ahead = wish > 0.05 ? Math.max((x * nose.x + z * nose.z) / wish, 0) * wish : 0, pull = 1.5 * (0.62 + 0.6 * Math.abs(Math.sin(state.stroke * Math.PI * 2)))
@@ -256,15 +277,15 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     }
     // Whatever moves reports again until the next frame.
     obstacles.length = bodies.length = 0
-    const swimming = !carrier && !pose && !riding && !playerView.gliding && walker.swimming, under = swimming && walker.feet[1] < -PLAYER.floatDepth - 0.5
+    const swimming = !carrier && !pose && !riding && !playerView.gliding && !playerView.sledding && walker.swimming, under = swimming && walker.feet[1] < -PLAYER.floatDepth - 0.5
     // Back in shallow water the boat stays behind.
     if (!swimming) playerView.rowing = false
     const { rowing } = playerView
     playerView.swim = swimming && !rowing ? { breath: walker.breath, under } : null
     const known = usePlayerStore.getState(), edge = !carrier && world.atEdge(walker.feet[0], walker.feet[2])
     if (known.edge !== edge) usePlayerStore.setState({ edge })
-    const aloft = playerView.gliding !== null, flight = aloft ? state.glide : null
-    if (known.swimming !== (swimming && !rowing) || known.riding !== riding || known.rowing !== rowing || known.gliding !== aloft) usePlayerStore.setState({ swimming: swimming && !rowing, riding, rowing, gliding: aloft })
+    const aloft = playerView.gliding !== null, flight = aloft ? state.glide : null, ride = playerView.sledding ? state.slide : null
+    if (known.swimming !== (swimming && !rowing) || known.riding !== riding || known.rowing !== rowing || known.gliding !== aloft || known.sledding !== (ride !== null)) usePlayerStore.setState({ swimming: swimming && !rowing, riding, rowing, gliding: aloft, sledding: ride !== null })
     if (rowing) {
       const before = Math.floor(state.stroke), pace = walker.speed
       state.stroke += gameClock.delta * (Math.hypot(x, z) > 0.1 ? 0.62 : 0.05 + pace * 0.16)
@@ -301,6 +322,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       else if (perch) state.facing = perch.yaw
       else if (riding) state.facing = bike.yaw
       else if (flight) state.facing = flight.yaw
+      else if (ride) state.facing = ride.yaw
       else if (Math.hypot(towards[0]!, towards[1]!) > 0.1) {
         const turn = Math.atan2(-towards[0]!, -towards[1]!) - state.facing
         state.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(rowing ? 1.9 : 12, delta)
@@ -313,6 +335,9 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         // Swings out under the wing in a turn, and forward or back when it slows down or dives.
         attitude.setFromEuler(tilt.set(clamp((8.6 - flight.speed) * 0.035, -0.2, 0.14), state.facing, -flight.bank))
         avatar.current.position.set(px, state.smoothY, pz)
+      } else if (ride) {
+        attitude.setFromEuler(tilt.set(ride.slope, state.facing, -ride.bank))
+        avatar.current.position.set(px, state.smoothY, pz).add(offset.set(0, BOARD.seat, 0.08).applyQuaternion(attitude))
       } else if (rowing) {
         // Sits on the plank; the boat follows the waves, and its owner the boat.
         const at = (dx: number, dz: number) => swell?.(px + dx, pz + dz, gameClock.elapsed) ?? 0, high = (at(0.8, 0) + at(-0.8, 0) + at(0, 0.8) + at(0, -0.8)) / 4
@@ -348,7 +373,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
         motion.current.pack!.set(bx, by, bz).applyQuaternion(level).add(offset.set(px, py, pz)).sub(avatar.current.position).applyQuaternion(reclined)
         motion.current.packTurn = reclined.clone().multiply(level)
       } else motion.current.packTurn = undefined
-      const way = carrier ? 'carried' : flight ? 'wing' : riding ? 'bike' : rowing ? 'boat' : 'feet', { body, change } = state
+      const way = carrier ? 'carried' : flight ? 'wing' : ride ? 'sled' : riding ? 'bike' : rowing ? 'boat' : 'feet', { body, change } = state
       if (way !== state.way) {
         // Not in one jump: what is still missing melts away.
         change.left = !travel && !carrier && state.way !== '' && state.way !== 'carried' && body.at.distanceTo(avatar.current.position) < 2.5 ? 1 : 0
@@ -366,6 +391,10 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       body.at.copy(avatar.current.position)
       body.turn.copy(attitude)
       avatar.current.quaternion.copy(attitude)
+      if (board.current) {
+        board.current.visible = ride !== null
+        if (ride) { board.current.position.set(px, state.smoothY, pz); board.current.quaternion.copy(attitude) }
+      }
       if (canopy.current) {
         // The wing fills from the middle outwards.
         canopy.current.visible = flight !== null
@@ -384,19 +413,19 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
       state.reach += (state.view.reach - state.reach) * share
       if (pose?.seated && Math.abs(off) < 0.03) state.view = null
     }
-    if ((riding || flight) && Math.abs(controls.yaw - state.yaw) < 0.0005) state.untouched += delta
+    if ((riding || flight || ride) && Math.abs(controls.yaw - state.yaw) < 0.0005) state.untouched += delta
     else state.untouched = 0
     if (riding && state.untouched > LOOK_AROUND && Math.abs(bike.speed) > 0.8) {
       // Behind the bike again, faster the faster it goes.
       const turn = bike.yaw - controls.yaw
       controls.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(1 + Math.abs(bike.speed) * 0.22, delta)
     }
-    if (flight && state.untouched > LOOK_AROUND * 0.6) {
-      const turn = flight.yaw - controls.yaw
+    if ((flight || ride) && state.untouched > LOOK_AROUND * 0.6) {
+      const turn = (flight ?? ride)!.yaw - controls.yaw
       controls.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * easeShare(1.7, delta)
     }
     state.yaw = controls.yaw
-    state.eye += ((perch ? perch.eye : pose?.seated ? SEATED_EYE : rowing ? PLAYER.floatDepth + 1.15 : swimming ? (under ? 1.15 : PLAYER.floatDepth + 0.42) : riding ? 1.42 : flight ? 2.4 : EYE) - state.eye) * easeShare(4, delta)
+    state.eye += ((perch ? perch.eye : pose?.seated ? SEATED_EYE : rowing ? PLAYER.floatDepth + 1.15 : swimming ? (under ? 1.15 : PLAYER.floatDepth + 0.42) : riding ? 1.42 : ride ? 1.1 : flight ? 2.4 : EYE) - state.eye) * easeShare(4, delta)
     if (carrier) state.cabinReach = zoom > 0 && state.cabinReach < 2.5 ? 6 : state.cabinReach < 5 && zoom < 0 ? 0 : clamp(state.cabinReach * Math.exp(zoom * 0.001), 0, 14)
     else state.reach = clamp(state.reach * Math.exp(zoom * 0.001), 2.2, 10)
     const flat = Math.cos(controls.pitch)
@@ -436,8 +465,8 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
     camera.position.copy(place)
     camera.lookAt(target)
     // On the bike the picture opens with the speed and leans a little into the turn.
-    state.zoom += ((riding ? Math.min(Math.abs(bike.speed) / 17, 1) : flight ? Math.min(flight.speed / 13.5, 1) : 0) - state.zoom) * easeShare(1.8, delta)
-    camera.rotateZ(state.zoom * (flight ? -flight.bank * 0.3 : bike.lean * 0.16))
+    state.zoom += ((riding ? Math.min(Math.abs(bike.speed) / 17, 1) : flight ? Math.min(flight.speed / 13.5, 1) : ride ? Math.min(ride.speed / 13, 1) : 0) - state.zoom) * easeShare(1.8, delta)
+    camera.rotateZ(state.zoom * (flight ? -flight.bank * 0.3 : ride ? -ride.bank * 0.2 : bike.lean * 0.16))
     const view = VIEW.still + VIEW.fast * state.zoom
     if (camera instanceof PerspectiveCamera && Math.abs(camera.fov - view) > 0.02) { camera.fov = view; camera.updateProjectionMatrix() }
   }, -50)
@@ -446,6 +475,7 @@ export function Player({ world, spawn, partner, lost, refuge, swell }: Props) {
   return (
     <>
       <Person alone ref={avatar} name={LAYER.avatar} look={outfitOf(outfit).look} motion={motion} />
+      <group ref={board} visible={false}><mesh geometry={plastic} material={surfaceMaterial} castShadow /></group>
       <group ref={canopy} visible={false}><mesh geometry={sail} material={surfaceMaterial} castShadow /></group>
     </>
   )

@@ -61,6 +61,21 @@ function GlidePanel() {
   )
 }
 
+/** On a board on the sand: how fast it goes. */
+function SledPanel() {
+  const speed = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const timer = setInterval(() => { if (speed.current && playerView.sledding) speed.current.textContent = String(Math.round(playerView.sledding.speed * 3.6)) }, 120)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <Dock>
+      <p className="px-4 text-sm tabular-nums"><span ref={speed} data-testid="speed" className="mr-1 inline-block min-w-7 text-right text-xl/none font-bold">0</span>km/h</p>
+      <Lesson of="sled">{t('A D nghiêng ván, W chúi người cho mau, S ghì gót chân xuống cát')}</Lesson>
+    </Dock>
+  )
+}
+
 /** In the sea: the air that is left, and the keys. */
 function SwimPanel() {
   const bar = useRef<HTMLDivElement>(null), keys = useSettings((state) => state.keys)
@@ -83,6 +98,6 @@ function SwimPanel() {
 
 /** What matters while the player is not simply on foot. */
 export function MovePanel() {
-  const { riding, swimming, rowing, gliding } = usePlayerStore()
-  return riding ? <BikePanel /> : rowing ? <BoatPanel /> : gliding ? <GlidePanel /> : swimming ? <SwimPanel /> : null
+  const { riding, swimming, rowing, gliding, sledding } = usePlayerStore()
+  return riding ? <BikePanel /> : rowing ? <BoatPanel /> : gliding ? <GlidePanel /> : sledding ? <SledPanel /> : swimming ? <SwimPanel /> : null
 }

@@ -31,7 +31,7 @@ import { knownSketches, linesOf } from '../favours'
 import { choosePin, chooseStep, dropPin, endGuidance, guide, pinsOf, stepsOf, useTracked } from '../guidance'
 import { HOME, region, travelTo } from '../region'
 import { startArrival, useArrival } from '../arrival'
-import { act, bringJournal, endTalk, endVisit, keepPlace, lightToCome, rested, standUp, takeOut, tellEdge, tellFlight, tellRescue, useNews, visit, waitHere, wear } from '../model'
+import { act, bringJournal, endTalk, endVisit, keepPlace, lightToCome, rested, standUp, takeOut, tellEdge, tellFlight, tellSlide, tellRescue, useNews, visit, waitHere, wear } from '../model'
 
 function News({ high = false }: { high?: boolean }) {
   const news = useNews((state) => state.news)
@@ -62,7 +62,7 @@ const LOOK_AROUND = 6000
 
 /** The part of the game that is ordinary web page, laid over the canvas. */
 export default function PlayInterface({ debug, arriving, onLeave }: { debug: boolean; arriving: boolean; onLeave: () => void }) {
-  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing, { riding, swimming, rowing, gliding, rescued, edge } = usePlayerStore()
+  const { mode, subject, revealing } = useSession(), save = useProgress((state) => state.save), inCabin = useRide((state) => state.cabin !== null), atFair = useFair((state) => state.ride !== null), sailing = useBoat((state) => state.stage !== 'waiting'), aboard = inCabin || atFair || sailing, { riding, swimming, rowing, gliding, sledding, rescued, edge } = usePlayerStore()
   const busy = useSkill((state) => state.skill !== null), near = useTarget((state) => state.target !== null)
   const { spots, landmarks, foods, people, sketches, cable, boat, id: here, name: hereName } = region(), walking = mode === 'walk', aiming = mode === 'photo', packed = mode === 'bag'
   const board = mode === 'reading' && landmarks.find(({ id }) => id === subject), dish = mode === 'tasting' && foods.find(({ id }) => id === subject), person = mode === 'talking' && people.find(({ id }) => id === subject)
@@ -72,6 +72,10 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
     const flight = gliding && playerView.gliding
     return () => { if (flight && !playerView.gliding) tellFlight(flight.far, playerView.position.y < 0.3) }
   }, [gliding])
+  useEffect(() => {
+    const ride = sledding && playerView.sledding
+    return () => { if (ride && !playerView.sledding) tellSlide(ride.far, playerView.position.y < 0) }
+  }, [sledding])
   useEffect(() => endVisit, [])
   useEffect(() => { bringJournal(); if (arriving) startArrival() }, [arriving])
   const flying = mode === 'arriving', { titled, drained } = useArrival(), living = useSettings((state) => state.living), [fresh] = useState(arriving)
@@ -107,11 +111,11 @@ export default function PlayInterface({ debug, arriving, onLeave }: { debug: boo
   return (
     <>
       {flying && <Arrival titled={titled} drained={drained && living} place={here === HOME ? undefined : hereName} onSkip={land} />}
-      {(walking || aiming) && <TouchControls jump={walking && !aboard && !riding && !rowing && !gliding} water={walking && swimming} />}
+      {(walking || aiming) && <TouchControls jump={walking && !aboard && !riding && !rowing && !gliding && !sledding} water={walking && swimming} />}
       {walking && (
         <>
           <PlayHud spots={spots} testSpots={extra} steps={steps} tracked={tracked} sketches={{ done: sketches.filter(({ id }) => save.completedSketchIds.includes(id)).length, all: sketches.length }} marks={marks} fresh={fresh} aboard={aboard} busy={busy || near} onVisit={visit} onStep={chooseStep} onJournal={() => openJournal()} onMap={openMap} onPhoto={openPhotoMode} onBag={openBag} onPause={pause} />
-          {!aboard && !riding && !swimming && !rowing && !gliding && !busy && <InteractPrompt onAct={act} />}
+          {!aboard && !riding && !swimming && !rowing && !gliding && !sledding && !busy && <InteractPrompt onAct={act} />}
           <SkillPanel />
           <MovePanel />
           <FairPanel />

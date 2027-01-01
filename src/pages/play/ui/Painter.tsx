@@ -40,7 +40,7 @@ export function Painter() {
     const page = cover.current, { mode } = useSession.getState()
     if (!page || mode === 'arriving' || mode === 'journal') return
     const { x, z } = playerView.position, { gliding } = playerView, first = last.current.x === Infinity
-    if ((playerView.safe || gliding) && Math.hypot(x - last.current.x, z - last.current.z) > STRIDE) {
+    if ((playerView.safe || gliding || playerView.sledding) && Math.hypot(x - last.current.x, z - last.current.z) > STRIDE) {
       // Whoever flies over the page wets it as far as the eye can see.
       const wide = NEAR_FEET + (gliding?.high ?? 0) * 1.3
       page.paint(x, z, wide, first ? 0 : wide - (gliding ? 34 : 14))

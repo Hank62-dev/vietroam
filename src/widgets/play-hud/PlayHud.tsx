@@ -52,7 +52,7 @@ interface Props extends ToolsProps, Omit<TrailProps, 'hour' | 'percent'> {
 
 /** What lies over the picture while one walks: the way in one corner, five small buttons in another, and nothing else that stays. */
 export function PlayHud({ spots, testSpots, fresh, aboard, busy, onVisit, steps, tracked, sketches, marks, onStep, onJournal, onMap, onPhoto, onBag, onPause }: Props) {
-  const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), moving = usePlayerStore((state) => state.riding || state.swimming || state.rowing || state.gliding)
+  const zone = useZone(spots), rescued = usePlayerStore((state) => state.rescued), moving = usePlayerStore((state) => state.riding || state.swimming || state.rowing || state.gliding || state.sledding)
   const here = zone?.id, { percent } = usePainted(), living = useSettings((state) => state.living), hour = useHour()
   useEffect(() => { if (here && !aboard) onVisit(here) }, [here, aboard, onVisit])
   return (

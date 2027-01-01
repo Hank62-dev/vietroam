@@ -40,6 +40,9 @@ export const tellRescue = () => tell(t('Có chiếc ghe đi ngang, dịu dàng k
 /** At the end of a flight. */
 export const tellFlight = (metres: number, wet: boolean) => tell(wet ? t('Bạn vừa bay {0} mét rồi đáp vào giữa mắt hồ. Ướt hết áo, mà lòng thì ráo hoảnh.', Math.round(metres / 10) * 10) : metres < 60 ? t('Chân lại chạm đất rồi. Leo lên lần nữa đi, gió vẫn còn chờ.') : t('Bạn vừa bay {0} mét, nhẹ như một cánh dã quỳ. Đất đỏ đón chân bạn về.', Math.round(metres / 10) * 10), true)
 
+/** At the foot of a dune. */
+export const tellSlide = (metres: number, wet: boolean) => tell(wet ? t('Ván trôi thẳng xuống nước. Cát trong tóc, muối trên môi, đủ cả một mùa hè.') : metres < 18 ? t('Mới trôi một đoạn ngắn. Phủi cát, leo lên lại, đồi vẫn nằm đó chờ bạn.') : t('Bạn vừa trôi {0} mét trên lưng đồi cát. Gió đang xóa vết ván, chỉ còn tiếng cười là giữ lại.', Math.round(metres)), true)
+
 export const tellEdge = () => tell(t('Nét chì của ông dừng ở đây. Phía ngoài còn là khoảng trời chưa kể, mình quay lại nha.'))
 
 const add = (list: string[], ...ids: string[]) => [...new Set([...list, ...ids])]
@@ -100,6 +103,10 @@ export function act(action: Action) {
     case 'glide':
       playerView.seat = null
       playerView.gliding = { yaw: action.yaw, high: 0, far: 0 }
+      return
+    case 'sled':
+      playerView.seat = null
+      playerView.sledding = { yaw: action.yaw, speed: 0, far: 0 }
       return
     case 'fair': return startFair(action.ride)
     case 'sail': return boardBoat(action.stop, region.boat!.stops.length)
@@ -173,7 +180,7 @@ export function takeOut(id: ItemId) {
     return
   }
   if (afloat) return tell(t('Lên bờ rồi hãy lấy ra dùng.'))
-  if (playerView.gliding) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
+  if (playerView.gliding || playerView.sledding) return tell(t('Xuống đất rồi hãy lấy ra dùng.'))
   if (playerView.riding) return id === 'xe-may' ? undefined : tell(t('Xuống xe đã.'))
   if (id === 'xe-may') {
     if (playerView.position.y < 0.4) return tell(t('Lên chỗ đất khô hơn rồi gọi xe.'))
@@ -229,6 +236,7 @@ export function waitHere() {
   const { position: { x, y, z }, swim, rowing } = playerView
   if (swim || rowing) return tell(t('Lên bờ rồi hãy ngồi đợi nhé.'))
   if (playerView.gliding) return tell(t('Đang bay mà, đáp xuống rồi hãy ngồi.'))
+  if (playerView.sledding) return tell(t('Ván còn đang trôi, tới chân đồi rồi hãy ngồi.'))
   playerView.seat = stoolBehind([x, y, z], controls.yaw)
   openRest()
 }
@@ -295,7 +303,7 @@ export function endVisit() {
   endBoat()
   playerView.seat = playerView.swim = null
   playerView.riding = playerView.rowing = false
-  playerView.deed = playerView.load = playerView.gliding = null
+  playerView.deed = playerView.load = playerView.gliding = playerView.sledding = null
   endSkill()
   playerView.freshUntil = 0
   coracle.position.y = -60
