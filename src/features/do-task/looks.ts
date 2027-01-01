@@ -1,5 +1,6 @@
 import type { BufferGeometry } from 'three'
 import type { Thing } from '@/entities/task'
+import { beam } from '@/shared/nature/models/build'
 import { ball, blob, box, cone, frustum, merge, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 import { BOARDS, sled } from '@/shared/nature/models/sled'
 import { bush, coffeeBush, shadeTree, teaRow, type Plant } from '@/shared/nature/models/foliage'
@@ -81,6 +82,22 @@ export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
   bulbs: (done) => [rod(0.028, 0.036, 2.35, '#a08358', { at: [0, 1.17, -0.3], surface: 'planks' }, 8), rod(0.014, 0.014, 0.46, '#a08358', { at: [0, 2.3, -0.1], turn: [Math.PI / 2, 0, 0] }, 6), ...(done ? [rod(0.005, 0.005, 0.22, '#2a2a2a', { at: [0, 2.19, 0.1] }, 4), rod(0.022, 0.03, 0.06, '#d8d4c8', { at: [0, 2.07, 0.1] }, 9), ball(0.07, '#ffc65a', { at: [0, 1.98, 0.1], scale: [1, 1.15, 1], surface: 'lamp' }, 14)] : [rod(0.005, 0.005, 0.12, '#2a2a2a', { at: [0, 2.24, 0.1] }, 4)])],
   // A board that somebody has left where it came to rest, half under the sand
   boards: (done, seed) => (done ? null : move(sled(BOARDS[seed % BOARDS.length]!), { at: [0, 0.02, 0], turn: [0.12, seed * 1.3, 0.14] })),
+  // Điên điển: thin stems in the water's edge, feathery leaves, and yellow blossoms that hang in rows
+  sesbania: (done, seed) => range(6, (i) => {
+    const a = i * 1.05 + seed, far = 0.25 + chance(i + seed) * 0.3, high = 1.5 + chance(i * 3 + seed) * 0.7, top: [number, number, number] = [Math.cos(a) * (far + 0.5), high, Math.sin(a) * (far + 0.5)], along = (t: number): [number, number, number] => [Math.cos(a) * (far * 0.4 + (far * 0.6 + 0.5) * t), high * t, Math.sin(a) * (far * 0.4 + (far * 0.6 + 0.5) * t)]
+    return [beam(along(0), top, 0.035, '#6f7a44'), ...range(9, (k) => { const [x, y, z] = along(0.35 + k * 0.075), turn = a + (k % 2 ? 1.3 : -1.3); return range(5, (n) => ball(0.05, n % 2 ? '#6f9a3c' : '#86ac4a', { at: [x + Math.cos(turn) * (0.07 + n * 0.07), y + 0.04 - n * n * 0.006, z + Math.sin(turn) * (0.07 + n * 0.07)], scale: [0.75, 0.16, 0.4], turn: [0, -turn, 0], surface: 'leaves' }, 6)) }).flat(), ...(done && i % 3 ? [] : range(done ? 3 : 10, (k) => { const [x, y, z] = along(0.5 + (k % 5) * 0.115), turn = a + k * 1.9; return [ball(0.042, k % 3 ? '#f2c52e' : '#e8a820', { at: [x + Math.cos(turn) * 0.11, y - 0.07 - (k % 3) * 0.05, z + Math.sin(turn) * 0.11], scale: [0.8, 1.15, 0.45], turn: [0, turn, 0.3] }, 7)] }).flat())]
+  }).flat(),
+  // A trap of split bamboo on the edge of the bridge, with a rope that goes down into the water; lifted, it lies there full of fish
+  traps: (done, seed) => {
+    const cage = [...range(18, (i) => rod(0.008, 0.008, 0.78, i % 2 ? '#b89a58' : '#a2874a', { at: [0, 0.16 + Math.sin(i * 0.349) * 0.15, Math.cos(i * 0.349) * 0.15], turn: [0, 0, Math.PI / 2] }, 4)), ...range(5, (i) => ring(0.155, 0.009, '#7f6a3c', { at: [-0.38 + i * 0.19, 0.16, 0], turn: [0, Math.PI / 2, 0] }, 18))]
+    return [rod(0.03, 0.035, 1.5, '#8f7a48', { at: [0, 0.35, -0.16], surface: 'trunk' }, 7), ring(0.05, 0.012, '#c9b27a', { at: [0, 0.86, -0.16], turn: [Math.PI / 2, 0, 0] }, 12), ...(done ? [...move([...cage, ...range(13, (i) => move([ball(0.04, i % 3 ? '#b9c4c4' : '#8f9f98', { scale: [2, 0.85, 0.5] }, 8), cone(0.03, 0.05, '#9aa8a4', { at: [-0.09, 0, 0], turn: [0, 0, -Math.PI / 2] }, 4)], { at: [(chance(i + seed) - 0.5) * 0.56, 0.07 + (i % 3) * 0.045, (chance(i * 3 + seed) - 0.5) * 0.15], turn: [0, i * 1.3, 0.1] })).flat()], { at: [0, 0, 0.12] })] : [beam([0, 0.86, -0.17], [0.04, -0.9, -0.42], 0.022, '#c9b27a')])]
+  },
+  // Palm juice in an iron pan on a stove of clay: thin and cloudy, or boiled down until it is thick and golden
+  syrup: (done) => [
+    turned([[0.5, 0], [0.54, 0.5], [0.47, 0.56], [0.42, 0.5]], '#a5714e', { surface: 'plaster' }, 24), box(0.36, 0.3, 0.16, '#1c1512', { at: [0, 0.2, 0.46] }), ...range(4, (i) => rod(0.03, 0.04, 0.5, i % 2 ? '#6a4a34' : '#3a2a22', { at: [-0.1 + i * 0.07, 0.1, 0.62], turn: [1.4, 0, 0], surface: 'bark' }, 6)), ball(0.1, '#ff8a3a', { at: [0, 0.14, 0.42], scale: [1.3, 0.7, 0.5], surface: 'lamp' }, 8),
+    turned([[0, 0.42], [0.3, 0.47], [0.48, 0.58], [0.56, 0.7], [0.58, 0.7], [0.5, 0.56], [0, 0.4]], '#3a3836', { surface: 'steel' }, 30), rod(0.5, 0.5, 0.01, done ? '#b8661c' : '#c9b184', { at: [0, 0.625, 0], surface: 'broth' }, 30), ...range(done ? 9 : 26, (i) => ball(done ? 0.022 : 0.03, done ? '#d98a34' : '#efe2c4', { at: [Math.cos(i * 2.4) * 0.09 * Math.sqrt(i), 0.632, Math.sin(i * 2.4) * 0.09 * Math.sqrt(i)], scale: [1, 0.45, 1] }, 8)),
+    rod(0.018, 0.022, 1, '#9a7c54', { at: [0.34, 0.95, -0.12], turn: [0.25, 0, -0.75] }, 7),
+  ],
   fish: () => null,
   cakes: () => [...bowlOfCoals(), ring(0.24, 0.006, '#8d9396', { at: [0, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 24), ...range(5, (i) => rod(0.003, 0.003, 0.46, '#8d9396', { at: [(i - 2) * 0.09, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 5)), rod(0.17, 0.17, 0.008, '#efe0b8', { at: [0, 0.515, 0] }, 24), ...range(14, (i) => blob(0.012 + chance(i) * 0.01, i % 3 ? '#d99a3a' : '#7fa83a', { at: [Math.cos(i * 2.4) * chance(i + 2) * 0.13, 0.525, Math.sin(i * 2.4) * chance(i + 2) * 0.13] }, 0))],
   coals: () => [...bowlOfCoals(), turned([[0, 0], [0.13, 0], [0.19, 0.16], [0.17, 0.17]], '#5a5e60', { at: [0, 0.47, 0] }, 20)],
