@@ -283,6 +283,39 @@ export function coconutPalm(): Plant {
   return { wood: merge(wood), leaves: cards.build() }
 }
 
+/** A melaleuca that stands in water: a pale trunk that peels like paper, a few steep limbs, and thin leaves high up. About 9 m. */
+export function melaleuca(seed: number): Plant {
+  const next = dice(seed), cards = sheets(), wood: BufferGeometry[] = [], PAPER = '#d2c6ae', foot = new Vector3(0, -1.6, 0), fork = new Vector3(next(-0.3, 0.3), 4.2, next(-0.3, 0.3)), top = new Vector3(next(-0.6, 0.6), 8.6, next(-0.6, 0.6)), middle = new Vector3(0, 5.5, 0)
+  wood.push(limb(foot, fork, 0.17, 0.11, PAPER, 6), limb(fork, top, 0.11, 0.03, PAPER, 5))
+  for (let i = 0; i < 9; i++) {
+    const high = i / 8, from = i < 7 ? fork.clone().lerp(top, high * 0.9) : foot.clone().lerp(fork, 0.72 + (i - 7) * 0.14), angle = i * 2.4 + next(-0.4, 0.4), out = next(0.7, 1.25) * (1.1 - high * 0.4), end = from.clone().add(new Vector3(Math.cos(angle) * out, next(0.9, 1.5), Math.sin(angle) * out))
+    wood.push(limb(from, end, 0.045, 0.015, PAPER, 3))
+    for (let k = 0; k < 7; k++) {
+      const place = end.clone().add(new Vector3(next(-0.55, 0.55), next(-0.5, 0.7), next(-0.55, 0.55))), tilt = new Vector3(next(-0.8, 0.8), next(0.1, 0.9), next(-0.8, 0.8)).normalize(), [right, up] = across(tilt, next(0, 6.3), next(0.42, 0.62))
+      cards.card('hedge', place, right, up, middle, next(0.55, 0.95) * (0.75 + 0.3 * high), 0.06, next(-0.02, 0.08))
+    }
+  }
+  return { wood: merge(wood), leaves: cards.build(), far: cards.thin(40) }
+}
+
+/** A sugar palm: a straight dark trunk, and a ball of stiff fans. About 11 m high. `simple`: for those nobody gets close to. */
+export function sugarPalm(seed: number, simple = false): Plant {
+  const next = dice(seed), HIGH = 8.8, FANS = simple ? 15 : 27, BLADES = simple ? 7 : 15, SIDES = simple ? 5 : 11, HALF = simple ? 0.27 : 0.14, crown = new Vector3(0, HIGH, 0), fans: number[][][] = [], wood: BufferGeometry[] = [limb(new Vector3(0, -0.3, 0), new Vector3(0, 1.2, 0), 0.34, 0.24, '#5f564a', SIDES), limb(new Vector3(0, 1.1, 0), crown, 0.24, 0.19, '#6a6054', SIDES), ball(0.42, '#5a4a38', { at: [0, HIGH, 0], scale: [1, 1.3, 1], surface: 'bark' }, simple ? 5 : 9)]
+  for (let i = 0; i < (simple ? 0 : 9); i++) { const a = i * 0.72, low = i % 2 ? 0.25 : 0.45; wood.push(ball(0.13, i % 3 ? '#2f2a2a' : '#4a3a2c', { at: [Math.cos(a) * 0.45, HIGH - low, Math.sin(a) * 0.45] }, 8)) }
+  for (let i = 0; i < FANS; i++) {
+    // From the young leaf that stands upright to the old one that hangs at the trunk
+    const age = (i + 0.5) / FANS, pitch = 1.45 - age * 2.25, angle = i * 2.39996 + next(-0.2, 0.2), ahead = new Vector3(Math.cos(angle) * Math.cos(pitch), Math.sin(pitch), Math.sin(angle) * Math.cos(pitch)), long = next(0.95, 1.25), hub = crown.clone().addScaledVector(ahead, long), old = age > 0.9
+    if (!simple) wood.push(limb(crown, hub, 0.035, 0.022, '#7f8a44', 4))
+    const side = new Vector3(-Math.sin(angle), 0, Math.cos(angle)), flat = new Vector3().crossVectors(side, ahead), size = next(1.15, 1.4)
+    for (let k = 0; k < BLADES; k++) {
+      const turn = (k / (BLADES - 1) - 0.5) * 4.3, way = ahead.clone().multiplyScalar(Math.cos(turn)).addScaledVector(side, Math.sin(turn)), wide = new Vector3().crossVectors(way, flat).normalize(), tip = hub.clone().addScaledVector(way, size * (0.86 + 0.14 * Math.cos(turn))).addScaledVector(flat, 0.12).add(new Vector3(0, -0.14, 0)), mid = hub.clone().lerp(tip, 0.55)
+      fans.push([hub.toArray(), mid.clone().addScaledVector(wide, HALF).addScaledVector(flat, -0.03).toArray(), tip.toArray(), mid.clone().addScaledVector(wide, -HALF).addScaledVector(flat, 0.03).toArray(), [old ? 1 : 0]])
+    }
+  }
+  const sheet = (blades: number[][][], color: string) => { const geometry = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(blades.flatMap(([a, b, c, d]) => [...a!, ...b!, ...c!, ...a!, ...c!, ...d!, /* and from below */ ...a!, ...c!, ...b!, ...a!, ...d!, ...c!])), 3)).setAttribute('uv', new BufferAttribute(new Float32Array(blades.length * 24), 2)); geometry.computeVertexNormals(); return piece(geometry, color, { surface: 'leaves' }) }
+  return { wood: merge([...wood, sheet(fans.filter(([, , , , old]) => !old![0]), '#6f9440'), sheet(fans.filter(([, , , , old]) => old![0]), '#a08a4c')]), leaves: sheets().build() }
+}
+
 /** Water coconut: no trunk, only tall feathers that stand in the mud and lean outwards at the top. About 6 m high. */
 export function nipaPalm(seed: number): Plant {
   const next = dice(seed), cards = sheets(), COUNT = 11
