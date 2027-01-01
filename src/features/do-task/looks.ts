@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three'
 import type { Thing } from '@/entities/task'
 import { ball, blob, box, cone, frustum, merge, move, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
+import { BOARDS, sled } from '@/shared/nature/models/sled'
 import { bush, coffeeBush, shadeTree, teaRow, type Plant } from '@/shared/nature/models/foliage'
 import { bowlOfCoals, flowerBed, fishShape, hatShape, squidShape } from './shapes'
 
@@ -71,6 +72,15 @@ export const THINGS: Record<Exclude<Thing, 'goat'>, Look> = {
     rod(0.24, 0.28, 0.5, '#6a4c34', { at: [0, 0.25, 0], surface: 'bark' }, 16), rod(0.235, 0.235, 0.01, '#a9835a', { at: [0, 0.505, 0] }, 16), box(0.2, 0.12, 0.16, '#3d4245', { at: [0, 0.56, 0] }), box(0.42, 0.09, 0.2, '#5a6165', { at: [0, 0.665, 0], surface: 'steel' }), cone(0.08, 0.2, '#5a6165', { at: [-0.3, 0.675, 0], turn: [0, 0, Math.PI / 2], surface: 'steel' }, 12),
     ...(done ? [box(0.3, 0.007, 0.075, '#c2c8ca', { at: [0.02, 0.716, 0], turn: [0, 0.25, 0], surface: 'steel' }), rod(0.016, 0.018, 0.13, '#7a4c2c', { at: [0.23, 0.722, -0.052], turn: [0, 0.25, Math.PI / 2] }, 8)] : [box(0.3, 0.016, 0.06, '#ff6a24', { at: [0, 0.72, 0], turn: [0, 0.25, 0], surface: 'lamp' }), rod(0.009, 0.009, 0.5, '#2c2f31', { at: [0.38, 0.724, -0.095], turn: [0, 0.25, Math.PI / 2] }, 6)]),
   ],
+  // The end of a dragnet: a wet rope that runs out into the waves, and the full bag once it has come in
+  rope: (done, seed) => [
+    ...(done ? [] : [...range(12, (i) => rod(0.021, 0.021, 0.92, i % 2 ? '#c9b27a' : '#b89c62', { at: [0.05 * Math.sin(i * 1.3), 0.5 - 0.47 * Math.min(i / 5, 1), 0.3 + i * 0.86], turn: [Math.PI / 2 + (i < 5 ? 0.11 : 0), 0.05 * Math.sin(i * 2), 0], surface: 'weave' }, 7))]), ...range(3, (k) => ring(0.2 + k * 0.035, 0.022, '#c2a86c', { at: [0.5, 0.03 + k * 0.03, -0.1], turn: [Math.PI / 2, 0, 0] }, 20)),
+    ...(done ? [...range(6, (i) => ball(0.36, i % 2 ? '#3f7f86' : '#4f9490', { at: [Math.cos(i * 1.05) * 0.5, 0.1, 0.5 + Math.sin(i * 1.05) * 0.42], scale: [1, 0.5, 0.9], surface: 'weave' }, 9)), ...range(46, (i) => { const r = 0.07 * Math.sqrt(i); return move([ball(0.034, i % 4 ? '#c3d0d8' : '#8fa8b6', { scale: [0.5, 0.8, 2.3] }, 7), cone(0.03, 0.05, '#9fb0b8', { at: [0, 0, 0.09], turn: [-Math.PI / 2, 0, 0], scale: [0.3, 1, 1] }, 4)], { at: [Math.cos(i * 2.4) * r, 0.27 - r * 0.24 + chance(i + seed) * 0.05, 0.5 + Math.sin(i * 2.4) * r * 0.85], turn: [chance(i) - 0.5, i * 1.7, 1.2] }) }).flat()] : []),
+  ],
+  // A lamp over the dragon fruit, on a pole between two rows
+  bulbs: (done) => [rod(0.028, 0.036, 2.35, '#a08358', { at: [0, 1.17, -0.3], surface: 'planks' }, 8), rod(0.014, 0.014, 0.46, '#a08358', { at: [0, 2.3, -0.1], turn: [Math.PI / 2, 0, 0] }, 6), ...(done ? [rod(0.005, 0.005, 0.22, '#2a2a2a', { at: [0, 2.19, 0.1] }, 4), rod(0.022, 0.03, 0.06, '#d8d4c8', { at: [0, 2.07, 0.1] }, 9), ball(0.07, '#ffc65a', { at: [0, 1.98, 0.1], scale: [1, 1.15, 1], surface: 'lamp' }, 14)] : [rod(0.005, 0.005, 0.12, '#2a2a2a', { at: [0, 2.24, 0.1] }, 4)])],
+  // A board that somebody has left where it came to rest, half under the sand
+  boards: (done, seed) => (done ? null : move(sled(BOARDS[seed % BOARDS.length]!), { at: [0, 0.02, 0], turn: [0.12, seed * 1.3, 0.14] })),
   fish: () => null,
   cakes: () => [...bowlOfCoals(), ring(0.24, 0.006, '#8d9396', { at: [0, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 24), ...range(5, (i) => rod(0.003, 0.003, 0.46, '#8d9396', { at: [(i - 2) * 0.09, 0.5, 0], turn: [Math.PI / 2, 0, 0] }, 5)), rod(0.17, 0.17, 0.008, '#efe0b8', { at: [0, 0.515, 0] }, 24), ...range(14, (i) => blob(0.012 + chance(i) * 0.01, i % 3 ? '#d99a3a' : '#7fa83a', { at: [Math.cos(i * 2.4) * chance(i + 2) * 0.13, 0.525, Math.sin(i * 2.4) * chance(i + 2) * 0.13] }, 0))],
   coals: () => [...bowlOfCoals(), turned([[0, 0], [0.13, 0], [0.19, 0.16], [0.17, 0.17]], '#5a5e60', { at: [0, 0.47, 0] }, 20)],
@@ -85,7 +95,7 @@ export const LEAFY: Partial<Record<Thing, (done: boolean, seed: number) => { pla
   tea: (_, seed) => ({ plant: teaRow(seed, 1.5), scale: 1 }), potatoes: (done, seed) => (done ? null : { plant: bush(seed), scale: 0.4 }),
 }
 /** What lies there until the hands take it up. */
-export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { lantern: () => lantern('#d9382c', false, 0.14), gourds: () => [ball(0.13, '#c8752c', { at: [-0.06, 0.2, 0.1], scale: [1, 0.72, 1] }, 12), ...pineapple([0.12, 0.2, 0.1])], tubes: () => range(4, (i) => rod(0.05, 0.05, 0.56, i % 2 ? '#8fa04a' : '#a3ad58', { at: [0.05, 0.055 + Math.floor(i / 3) * 0.09, 0.12 + (i % 3) * 0.105], turn: [0, 0, Math.PI / 2] }, 10)), cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
+export const LOOSE: Partial<Record<Thing, () => BufferGeometry[]>> = { bulbs: () => [ball(0.07, '#f0dcae', { at: [0, 0.08, 0.1], scale: [1, 1.15, 1] }, 12), rod(0.022, 0.03, 0.06, '#d8d4c8', { at: [0.09, 0.07, 0.1], turn: [0, 0, 1.4] }, 8)], lantern: () => lantern('#d9382c', false, 0.14), gourds: () => [ball(0.13, '#c8752c', { at: [-0.06, 0.2, 0.1], scale: [1, 0.72, 1] }, 12), ...pineapple([0.12, 0.2, 0.1])], tubes: () => range(4, (i) => rod(0.05, 0.05, 0.56, i % 2 ? '#8fa04a' : '#a3ad58', { at: [0.05, 0.055 + Math.floor(i / 3) * 0.09, 0.12 + (i % 3) * 0.105], turn: [0, 0, Math.PI / 2] }, 10)), cloth: () => [soft(0.42, 0.16, 0.4, '#2c3f73', { at: [0, 0.22, 0.1] })] }
 /** The pile from which parcels are taken. */
 export const pile = () => [...parcel([0, 0, 0], 0.1), ...parcel([0.4, 0, 0.06], -0.2), ...parcel([0.18, 0.225, 0.02], 0.35), frustum(1.1, 0.7, 1.1, 0.7, 0.02, '#8a6a48', { at: [0.18, -0.01, 0.02], surface: 'planks' })]
 /** What hangs on the line, head up. */

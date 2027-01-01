@@ -37,7 +37,7 @@ const cast = (last: Skill['last']) => { stage('cast', { gained: 0, strain: 0, la
 /** Where the needle is on the bar, 0 to 1. It gets quicker with every good stroke. */
 export const needleAt = ({ since, gained }: Skill, now = gameClock.elapsed) => 0.5 - 0.5 * Math.cos((now - since) * (2.1 + gained * 0.32))
 
-const SOUND: Partial<Record<Task['thing'], Effect>> = { stones: 'knock', cakes: 'sizzle', coals: 'sizzle', hats: 'rustle', forge: 'clang' }
+const SOUND: Partial<Record<Task['thing'], Effect>> = { stones: 'knock', cakes: 'sizzle', coals: 'sizzle', hats: 'rustle', forge: 'clang', rope: 'splash' }
 
 /** The button, at the right moment or not. */
 export function press() {

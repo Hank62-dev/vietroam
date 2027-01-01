@@ -2,7 +2,7 @@ import { BufferAttribute, Mesh, MeshStandardMaterial, type BufferGeometry } from
 import { ball, box, capsule, cone, loft, merge, ring, rod, soft, turned } from '@/shared/lib/mesh-kit'
 
 /** Things for the hands. Food and drinks stand on their grip and point up; tools have their grip at the origin and reach along -z. */
-export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'oar' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds' | 'tubes' | 'hammer' | 'jug' | Umbrella
+export type Holding = 'banh-mi' | 'nuoc-suoi' | 'ca-phe' | 'dua' | 'nuoc-ep' | 'cuoc' | 'riu' | 'bat-lua' | 'paddle' | 'oar' | 'ban-do' | 'rod' | 'seedling' | 'can' | 'parcel' | 'mallet' | 'lantern' | 'cloth' | 'gourds' | 'tubes' | 'hammer' | 'bulbs' | 'jug' | Umbrella
 export type Umbrella = 'du-den' | 'du-xanh' | 'du-do' | 'du-vang'
 
 const WOOD = '#9a6a3c', IRON = '#6d757a', EDGE = '#d6dcdf', AHEAD = Math.PI / 2
@@ -46,6 +46,7 @@ const SHAPES: Record<Holding, () => ReturnType<typeof box>[]> = {
   'gourds': () => [rod(0.005, 0.005, 0.34, '#d8d0b8', { at: [0, -0.16, 0] }, 4), ball(0.13, '#c8752c', { at: [0, -0.4, 0], scale: [1, 0.72, 1] }, 12), rod(0.012, 0.018, 0.06, '#6a6a3a', { at: [0, -0.29, 0] }, 6), ball(0.075, '#d39a34', { at: [0.13, -0.32, 0], scale: [1, 1.35, 1] }, 9), ...Array.from({ length: 5 }, (_, i) => cone(0.02, 0.13, '#6a8f48', { at: [0.13 + Math.cos(i * 1.26) * 0.025, -0.18, Math.sin(i * 1.26) * 0.025] }, 4))],
   // Two tubes of bamboo on a string
   'tubes': () => [rod(0.004, 0.004, 0.2, '#c9b27a', { at: [0, -0.1, 0] }, 4), ...[-1, 1].map((k) => rod(0.048, 0.048, 0.5, k > 0 ? '#8fa04a' : '#a3ad58', { at: [k * 0.05, -0.42, 0], turn: [0, 0, k * 0.1] }, 10))],
+  'bulbs': () => [rod(0.004, 0.004, 0.2, '#2a2a2a', { at: [0, -0.1, 0] }, 4), rod(0.022, 0.03, 0.06, '#d8d4c8', { at: [0, -0.22, 0] }, 9), ball(0.07, '#f0dcae', { at: [0, -0.31, 0], scale: [1, 1.15, 1] }, 14)],
   'hammer': () => [handle(0.5, 0.015), box(0.055, 0.15, 0.055, IRON, { at: [0, -0.02, -0.4] }), box(0.05, 0.012, 0.05, EDGE, { at: [0, -0.1, -0.4] })],
   // A pail of zinc, tipped the way a watering can is
   'jug': () => [turned([[0, -0.32], [0.09, -0.32], [0.125, -0.1], [0.115, -0.1], [0.085, -0.3], [0, -0.3]], '#a9b2b6'), rod(0.11, 0.11, 0.01, '#a8551c', { at: [0, -0.16, 0] }, 18), ring(0.12, 0.006, '#7a8388', { at: [0, -0.1, 0], turn: [0, 0, 0] }, 18, Math.PI)],
